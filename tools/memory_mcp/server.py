@@ -123,7 +123,7 @@ def _ledger(operation, *, write: bool = False):
 def memory_assertion_preview(batch: dict[str, Any]) -> dict:
     """Preview a batch of noesis-memory-v2 assertions (and supersessions); returns an approval_hash."""
     _, scopes = _context()
-    return _ledger(lambda ledger: ledger.preview(batch, scopes=scopes), write=True)
+    return _ledger(lambda ledger: ledger.preview(batch, scopes=scopes))  # a read: never creates tables
 
 
 @mcp.tool()

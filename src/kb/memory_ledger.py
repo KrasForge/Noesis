@@ -143,7 +143,14 @@ class MemoryLedger:
         return {"namespace": namespace, "batch_id": batch_id, "idempotency_key": key,
                 "praxis_process_id": process, "assertions": normalized}
 
+    def _ready(self) -> bool:
+        """Whether the ledger tables exist; previews and queries on a fresh warehouse see an empty ledger."""
+        return self.conn.execute("SELECT count(*) FROM information_schema.tables WHERE table_name IN "
+                                 "('knowledge_memory_assertions','knowledge_memory_ledger_watermarks')").fetchone()[0] == 2
+
     def watermark(self, namespace: str) -> int:
+        if not self._ready():
+            return 0
         row = self.conn.execute("SELECT watermark FROM knowledge_memory_ledger_watermarks WHERE namespace=?",
                                 [namespace]).fetchone()
         return int(row[0]) if row else 0
@@ -157,8 +164,9 @@ class MemoryLedger:
             target = item["supersedes"]
             if target is None:
                 continue
-            row = self.conn.execute("SELECT namespace, superseded_by FROM knowledge_memory_assertions "
-                                    "WHERE assertion_id=?", [target]).fetchone()
+            row = None if not self._ready() else self.conn.execute(
+                "SELECT namespace, superseded_by FROM knowledge_memory_assertions WHERE assertion_id=?",
+                [target]).fetchone()
             if row is None or row[0] != payload["namespace"]:
                 conflicts.append({"index": index, "code": "supersedes_not_found", "assertion_id": target})
             elif row[1] is not None:
@@ -243,6 +251,9 @@ class MemoryLedger:
         authorize(scopes, READ_SCOPE, namespace)
         if not 1 <= limit <= 1000:
             raise LedgerError("invalid_query", "limit must be 1..1000")
+        if not self._ready():
+            return {"contract": CONTRACT, "namespace": namespace, "as_of_ms": as_of_ms, "valid_at_ms": valid_at_ms,
+                    "assertions": [], "contradictions": []}
         sql = ["SELECT * FROM knowledge_memory_assertions WHERE namespace=?"]
         args: list[Any] = [namespace]
         if as_of_ms is None:
