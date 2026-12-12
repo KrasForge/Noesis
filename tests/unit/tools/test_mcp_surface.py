@@ -166,6 +166,7 @@ DOCUMENTED_WRITES = {
     ("namespaces_mcp", "preview_namespace_import"),
     ("memory_mcp", "apply_memory_lifecycle"),
     ("memory_mcp", "consolidate_memories"),
+    ("memory_mcp", "memory_assertion_commit"),
     ("memory_mcp", "correct_memory"),
     ("memory_mcp", "forget_memory"),
     ("memory_mcp", "import_standard_mcp_memory"),
