@@ -84,8 +84,8 @@ default is the curated Noesis MCP gateway:
 
 ```console
 python -m pip install -e ".[server]"
-noesis serve
-# default: http://127.0.0.1:8100/mcp
+NOESIS_MCP_AUTH_TOKEN=<32+ random characters> noesis serve
+# default: http://127.0.0.1:8100/mcp; HTTP without a token is refused
 
 # explicit advanced/compatibility surfaces:
 noesis serve --surface api
