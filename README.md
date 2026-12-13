@@ -318,7 +318,8 @@ The `noesis` command is the stable, local entry point
 ### MCP
 
 Most agent hosts need only the **`noesis` gateway**. `noesis serve` exposes it
-at `http://127.0.0.1:8100/mcp`. It provides a small everyday tool set:
+at `http://127.0.0.1:8100/mcp` and refuses to start over HTTP without
+`NOESIS_MCP_AUTH_TOKEN` or `NOESIS_MCP_AUTH_TOKENS_FILE`. It provides a small everyday tool set:
 `domains`, `add`, `search`, `ask`, `brief`, `documents`, `claims`,
 `inspect_source`, `coverage`, `watch`, `inbox`, `explore`, `research`, and
 `export`.
@@ -432,7 +433,8 @@ does not start Deep Research, run source-pack jobs, or pay for data.
 
 ```bash
 python -m pip install -e ".[server]"
-noesis serve                      # MCP gateway at http://127.0.0.1:8100/mcp
+export NOESIS_MCP_AUTH_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+noesis serve                      # MCP gateway at http://127.0.0.1:8100/mcp (Bearer token required)
 noesis serve --surface kb-mcp     # specialist KB server
 noesis serve --surface api        # REST API
 ```

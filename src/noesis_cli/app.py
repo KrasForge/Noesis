@@ -677,7 +677,20 @@ def _serve_report(config, args: argparse.Namespace) -> dict[str, Any]:
         "endpoint": endpoint,
         "auth": "bearer-token"
         if token_set
-        else ("application-policy" if args.surface == "api" else "none"),
+        else (
+            "application-policy"
+            if args.surface == "api"
+            else (
+                "none"
+                if transport == "stdio"
+                else (
+                    "unauthenticated-loopback"
+                    if os.environ.get("NOESIS_MCP_ALLOW_UNAUTHENTICATED", "").strip().lower()
+                    in {"1", "true", "yes"}
+                    else "missing (startup refuses)"
+                )
+            )
+        ),
         "warehouse": str(config.warehouse),
         "enabled_surfaces": [args.surface],
         "dry_run": args.dry_run,
@@ -833,7 +846,16 @@ def _command_serve(args: argparse.Namespace) -> int:
     os.environ["NOESIS_MCP_TRANSPORT"] = args.transport
     os.environ["NOESIS_MCP_HTTP_HOST"] = str(report["host"] or config.mcp_host)
     os.environ["NOESIS_MCP_HTTP_PORT"] = str(report["port"] or config.mcp_port)
-    run_server(mcp)
+    from src.mcp_host.transport import TransportConfigError
+
+    try:
+        run_server(mcp)
+    except TransportConfigError as exc:
+        raise CLIError(
+            "auth_required",
+            str(exc),
+            repair="set NOESIS_MCP_AUTH_TOKEN or NOESIS_MCP_AUTH_TOKENS_FILE",
+        ) from exc
     return 0
 
 

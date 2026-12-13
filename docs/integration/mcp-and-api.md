@@ -14,7 +14,7 @@ small daily-driver surface: `domains`, `add`, `search`, `ask`, `brief`,
 `explore`, `research`, and `export`. Start it with:
 
 ```bash
-noesis serve
+NOESIS_MCP_AUTH_TOKEN=<32+ random characters> noesis serve
 # Streamable HTTP: http://127.0.0.1:8100/mcp
 ```
 
@@ -161,8 +161,10 @@ noesis serve --host 0.0.0.0 --port 8110
 - **Auth is fail-closed.** With `NOESIS_MCP_AUTH_TOKEN` set, every HTTP
   request must present the token as a Bearer credential; if the installed
   fastmcp offers no supported token verifier, the server **refuses to start**
-  rather than silently serving unauthenticated. Unset means open — intended
-  only for the localhost default.
+  rather than silently serving unauthenticated. With neither
+  `NOESIS_MCP_AUTH_TOKEN` nor `NOESIS_MCP_AUTH_TOKENS_FILE`, HTTP startup is
+  refused. For local development only, `NOESIS_MCP_ALLOW_UNAUTHENTICATED=1`
+  serves open, and only on a loopback bind.
 
 The default gateway's `inbox`, `explore`, and `research` tools operate as the
 workspace principal from `.noesis/config.json`, which is appropriate for the
