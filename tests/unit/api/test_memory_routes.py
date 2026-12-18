@@ -17,8 +17,8 @@ ASSERTIONS = [{"subject_entity": "project:modulo", "predicate": "status", "objec
                "source_locator": "noesis:doc/42#p3"}]
 
 
-def receipt(assertions=ASSERTIONS, key=KEY_BYTES):
-    body = {"process_id": "praxis-p1", "attempt_id": "a1", "contract_hash": "c" * 64, "snapshot_digest": "s" * 64,
+def receipt(assertions=ASSERTIONS, key=KEY_BYTES, namespace="owner"):
+    body = {"process_id": "praxis-p1", "attempt_id": "a1", "namespace": namespace, "contract_hash": "c" * 64, "snapshot_digest": "s" * 64,
             "assertions_digest": assertions_digest(assertions), "issued_at_ms": 1_000}
     return {**body, "signature": sign(body, key)}
 
@@ -75,6 +75,7 @@ def test_a_verified_batch_is_committed_and_replays_are_idempotent(client):
      "praxis_receipt_signature_invalid"),
     (["memory:promote"], batch(praxis_receipt=receipt(assertions=[{**ASSERTIONS[0], "object_value": "x"}])), 403,
      "praxis_receipt_batch_mismatch"),
+    (["memory:promote"], batch(namespace="intruder"), 403, "praxis_receipt_namespace_mismatch"),  # replayed
 ])
 def test_anything_short_of_a_verified_receipt_is_refused(client, permissions, body, status, code):
     client.permissions["value"] = permissions

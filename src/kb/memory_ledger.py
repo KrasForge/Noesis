@@ -201,7 +201,9 @@ class MemoryLedger:
                                   "agent writes need a verified Praxis receipt or a quarantine namespace")
             return None
         try:
-            return verify(payload["praxis_receipt"], {"praxis_process_id": payload["praxis_process_id"],
+            # payload["namespace"] is the namespace authorized above and committed into below.
+            return verify(payload["praxis_receipt"], {"namespace": payload["namespace"],
+                                                      "praxis_process_id": payload["praxis_process_id"],
                                                       "assertions": payload["raw_assertions"]}, self.receipt_key)
         except ReceiptError as exc:
             raise LedgerError(exc.code, "the Praxis receipt does not authorize this batch") from None

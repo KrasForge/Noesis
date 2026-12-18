@@ -104,9 +104,13 @@ directly. A batch either carries a `praxis_receipt` that praxis.host signed afte
 verification approved the run, or it goes to a `quarantine:<namespace>`
 namespace pending verification; anything else fails with
 `praxis_receipt_required`. A receipt is HMAC-SHA256 over the process, attempt,
-contract hash, snapshot digest, the digest of exactly the submitted
+namespace, contract hash, snapshot digest, the digest of exactly the submitted
 `assertions`, and the issue time, keyed with `NOESIS_PRAXIS_RECEIPT_KEY` (shared
-with praxis.host; without it receipts fail closed). A verified batch is committed
+with praxis.host; without it receipts fail closed). The signed namespace must equal
+the batch's `namespace`, the namespace it is committed into, so a receipt cannot be
+replayed into another namespace (`praxis_receipt_namespace_mismatch`). This matches
+Praxis 1.3.0 (ADR 0008); receipts without `namespace`, as Praxis 1.2.0 issued them,
+are rejected. A verified batch is committed
 into the owner's namespace and registered in the local artifact graph, so
 `noesis-lineage.artifact_upstream` traces it to the Praxis process and every
 cited source. Read tools keep read-only warehouse connections. praxis.host sends
