@@ -14,6 +14,10 @@ Usage::
         app.include_router(news_router)
 """
 
+from src.areas import extend as _extend
+
+_extend(__name__, __path__)  # modules of a packs checkout (NOESIS_PACKS_DIR)
+
 from src.domains.base import DomainPack, Enricher
 from src.domains.registry import (
     get_enabled_packs,

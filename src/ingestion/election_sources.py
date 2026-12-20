@@ -91,6 +91,7 @@ UNIT_SCHEMES = (
 )
 MAX_CONTESTS = 50_000
 MAX_ROWS = 2_000_000
+MAX_PREAMBLE = 40  # lines of prose looked through for a header row
 REVIEW_BOUNDARY = (
     "Published figures only, as each authority released them: preliminary and certified results stay separate "
     "vintages, a poll is never a result, and nothing predicts seats or outcomes, aggregates polls into one number "
@@ -358,6 +359,20 @@ def _csv(
         raise ElectionFormatError(
             "input_limit", "file has more rows than the parser accepts"
         )
+    # A published file may open with lines of prose (licence, status, "Stand") before its header row.
+    first = next(
+        (
+            at
+            for at, line in enumerate(body[:MAX_PREAMBLE])
+            if set(required) <= {cell.strip() for cell in line.split(delimiter)}
+        ),
+        0,
+    )
+    comments += [
+        " ".join(cell.strip() for cell in line.split(delimiter) if cell.strip())
+        for line in body[:first]
+    ]
+    body = body[first:]
     reader = csv.DictReader(io.StringIO("\n".join(body)), delimiter=delimiter)
     header = [h.strip() for h in reader.fieldnames or []]
     missing = [c for c in required if c not in header]
@@ -523,7 +538,11 @@ def parse_kerg(raw: bytes) -> dict[str, Any]:
             raise ElectionFormatError(
                 "schema_drift", "a party or candidate row names its vote (1 or 2)"
             )
-        kind = {"partei": "party", "einzelbewerber": "candidate"}.get(group)
+        kind = {
+            "partei": "party",
+            "einzelbewerber": "candidate",
+            "einzelbewerber/wählergruppe": "candidate",
+        }.get(group)
         if kind is None:
             raise ElectionFormatError(
                 "schema_drift", f"unknown group kind {row['Gruppenart']!r}"
@@ -576,7 +595,11 @@ def parse_kerg(raw: bytes) -> dict[str, Any]:
                 "native_id": f"{wahlart}:{election_date}",
                 "kind": {"BT": "bundestag"}.get(wahlart, wahlart.casefold()),
                 "name": next(
-                    (c.split(" - ")[0] for c in comments if "wahl" in c.casefold()),
+                    (
+                        c.split(" - ")[0]
+                        for c in comments
+                        if re.search(r"wahl\b", c.casefold())
+                    ),
                     None,
                 ),
                 "election_date": election_date,
