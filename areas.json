@@ -42,6 +42,16 @@
       }
     },
     {
+      "id": "bafin-notices",
+      "title": "BaFin notices",
+      "tools": "tools.knowledge_engine_mcp.bafin_notices",
+      "tool_names": "BAFIN_TOOLS",
+      "writes": "BAFIN_WRITES",
+      "projectors": {
+        "noesis-bafin-notice-v1": "src.domains.market.bafin_notices:BafinNoticeProjector"
+      }
+    },
+    {
       "id": "business",
       "title": "Business statistics",
       "tools": "tools.knowledge_engine_mcp.business",
@@ -104,6 +114,11 @@
       "projectors": {
         "noesis-development-finance-record-v1": "src.kb.development_finance:DevelopmentFinanceProjector"
       }
+    },
+    {
+      "id": "economic-releases",
+      "title": "Economic releases and comparisons",
+      "tools": "tools.knowledge_engine_mcp.economic_releases"
     },
     {
       "id": "education-statistics",
@@ -322,6 +337,17 @@
       "writes": "LOGISTICS_WRITES",
       "projectors": {
         "noesis-logistics-record-v1": "src.kb.logistics_series:LogisticsProjector"
+      }
+    },
+    {
+      "id": "market",
+      "title": "Markets and insurance",
+      "projectors": {
+        "noesis-insurance-record-v1": "src.domains.market.insurance:InsuranceProjector"
+      },
+      "server": {
+        "name": "noesis-market",
+        "path": "tools/market_mcp/server.py"
       }
     },
     {

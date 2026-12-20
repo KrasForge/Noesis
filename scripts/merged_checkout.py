@@ -45,6 +45,13 @@ def merge(noesis: Path, target: Path) -> tuple[int, int]:
     listed = json.loads((noesis / "config/areas.json").read_text(encoding="utf-8"))
     listed["areas"] += json.loads((PACKS / "areas.json").read_text(encoding="utf-8"))["areas"]
     (target / "config/areas.json").write_text(json.dumps(listed, indent=2) + "\n", encoding="utf-8")
+    registered = json.loads((noesis / ".mcp.json").read_text(encoding="utf-8"))
+    for area in listed["areas"]:
+        if area.get("server"):
+            registered["mcpServers"][area["server"]["name"]] = {
+                "type": "stdio", "command": "python3", "args": [area["server"]["path"]], "env": {},
+            }
+    (target / ".mcp.json").write_text(json.dumps(registered, indent=2) + "\n", encoding="utf-8")
     # The MCP catalogue of this combination: the core's own one lists only the core's tools.
     subprocess.run([sys.executable, "scripts/generate_mcp_catalog.py"], cwd=target, check=True)
     return len(core), len(mine)
