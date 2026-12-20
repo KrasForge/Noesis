@@ -70,7 +70,7 @@ _SECRET_FIELDS = frozenset(
 _BUDGET_CEILINGS = {
     "timeout_ms": 120_000,
     "max_results": 100_000,
-    "max_bytes": 100_000_000,
+    "max_bytes": 250_000_000,
     "max_pages": 100,
 }
 
@@ -461,7 +461,24 @@ SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"icij-offshore-leaks"})
 def native_connector_module(connector: str) -> Any:
     import importlib
 
-    return importlib.import_module(NATIVE_CONNECTOR_MODULES[connector])
+    from src.areas import AreaMissing
+
+    try:
+        return importlib.import_module(NATIVE_CONNECTOR_MODULES[connector])
+    except AreaMissing as error:
+        raise SourcePackError("area_not_installed", f"connector {connector!r}: {error}") from error
+
+
+def installed_sources(manifest: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The sources whose connector is here: those of the core and of the areas that are installed."""
+    from src.areas import optional
+
+    return [
+        source
+        for source in manifest["sources"]
+        if source["connector"] not in NATIVE_CONNECTOR_MODULES
+        or optional(NATIVE_CONNECTOR_MODULES[source["connector"]]) is not None
+    ]
 
 
 def replay_native_fixture(
@@ -1037,9 +1054,27 @@ class SourcePackConformance:
             runner = (runners or {}).get(source["connector"])
             if runner is None and fixture.get("native_pages"):
                 runner = replay_native_fixture
-            normalized = list(
-                runner(source, fixture) if runner else fixture.get("normalized") or []
-            )
+            try:
+                normalized = list(
+                    runner(source, fixture) if runner else fixture.get("normalized") or []
+                )
+            except SourcePackError as error:
+                if error.code != "area_not_installed":
+                    raise
+                # It cannot be replayed here, and it cannot run here either.
+                results.append(
+                    {
+                        "source_id": source["source_id"],
+                        "connector": source["connector"],
+                        "fixture_hash": source["fixture"]["sha256"],
+                        "output_hash": None,
+                        "valid": True,
+                        "skipped": "area_not_installed",
+                        "records": 0,
+                        "scenarios": sorted(fixture.get("scenarios") or []),
+                    }
+                )
+                continue
             output_hash = _digest(normalized)
             valid = output_hash == source["fixture"]["expected_output_hash"]
             results.append(
@@ -1062,7 +1097,7 @@ class SourcePackConformance:
             "sources": results,
             "coverage": {
                 "configured": len(results),
-                "verified": sum(item["valid"] for item in results),
+                "verified": sum(item["valid"] and "skipped" not in item for item in results),
             },
         }
 

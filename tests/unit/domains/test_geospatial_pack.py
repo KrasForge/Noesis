@@ -14,6 +14,7 @@ from collections import Counter
 import duckdb
 import pytest
 
+from src import areas
 from src.domains.pack_format import PackManifest, validate_manifest
 from src.domains.pack_install import install_manifest, installed_packs, uninstall
 from src.ingestion.geojson_features import feature_key
@@ -24,7 +25,13 @@ from src.ingestion.source_packs import (
     SourcePackStore,
 )
 from src.kb.geospatial_features import GeospatialFeatureStore, pack_readiness
-from tests.unit.geospatial_pack_helpers import PUBLIC_DNS, ROOT, SCOPES, install, manifest
+from tests.unit.geospatial_pack_helpers import (
+    PUBLIC_DNS,
+    ROOT,
+    SCOPES,
+    install,
+    manifest,
+)
 
 PACK_JSON = ROOT / "packs/geospatial/pack.json"
 DISTRICTS = "alkis_bezirke:bezirksgrenzen"
@@ -54,7 +61,7 @@ def test_source_pack_declares_only_implemented_adapters_and_passes_offline_confo
     result = SourcePackConformance(ROOT).offline(value)
     assert result["valid"]
     assert {item["source_id"]: item["records"] for item in result["sources"]} == {
-        "berlin-bezirksgrenzen": 12, "berlin-schulen": 930, "vbb-gtfs": 1}
+        "berlin-bezirksgrenzen": 12, "berlin-schulen": 930, "vbb-gtfs": int(areas.has("transit"))}
 
 
 def test_readiness_reports_install_terms_and_optional_dependencies():

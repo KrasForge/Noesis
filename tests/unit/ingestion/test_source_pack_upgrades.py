@@ -207,5 +207,6 @@ def test_disabled_pack_can_upgrade_without_enabling_it(seeded):
                             secret_available=lambda _ref: True,  # epo-ops requires a credential
                             dns_resolver=lambda _: ["8.8.8.8"])
     assert receipt["preflight"]["ready"] is False
-    assert all(source["ready"] for source in receipt["preflight"]["sources"])
+    assert all(source["ready"] or source["failures"] == ["area_not_installed"]
+               for source in receipt["preflight"]["sources"])
     assert SourcePackStore(conn).status(old["pack_id"])["enabled"] is False

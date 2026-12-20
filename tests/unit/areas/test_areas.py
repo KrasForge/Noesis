@@ -90,6 +90,28 @@ def test_none_and_unknown_selections(packs, monkeypatch) -> None:
         areas.enabled()
 
 
+def test_a_plus_adds_to_the_areas_that_are_on_anyway(packs, monkeypatch) -> None:
+    default = set(areas.enabled())
+    monkeypatch.setenv("NOESIS_AREAS", "+demo")
+    assert set(areas.enabled()) == default | {"demo"}
+
+
+def test_code_of_an_area_that_is_not_installed_names_the_remedy() -> None:
+    with pytest.raises(areas.AreaMissing, match="NOESIS_PACKS_DIR"):
+        from src.kb import no_such_area  # noqa: F401
+    with pytest.raises(areas.AreaMissing, match="NOESIS_PACKS_DIR"):
+        import src.ingestion.no_such_sources  # noqa: F401
+
+
+def test_a_connector_of_an_area_that_is_not_installed_is_refused(monkeypatch) -> None:
+    from src.ingestion import source_packs
+
+    monkeypatch.setitem(source_packs.NATIVE_CONNECTOR_MODULES, "demo", "src.ingestion.no_such_sources")
+    with pytest.raises(source_packs.SourcePackError, match="'demo'") as refused:
+        source_packs.native_connector_module("demo")
+    assert refused.value.code == "area_not_installed"
+
+
 def test_a_packs_directory_without_a_list_is_refused(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("NOESIS_PACKS_DIR", str(tmp_path))
     with pytest.raises(areas.AreaError, match="no area list"):

@@ -187,7 +187,8 @@ def test_offline_fixtures_are_pinned_and_replay_deterministically() -> None:
         }
         result = gate.offline(manifest, runners=connectors)
         assert result["offline"] and result["valid"]
-        assert result["coverage"]["configured"] == result["coverage"]["verified"]
+        skipped = sum("skipped" in item for item in result["sources"])  # areas that are not installed
+        assert result["coverage"]["configured"] == result["coverage"]["verified"] + skipped
         assert len(seen) == len(result["sources"])
         assert all(item["scenarios"] for item in result["sources"])
 

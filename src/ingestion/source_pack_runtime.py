@@ -409,7 +409,7 @@ def validate_run_request(value: Mapping[str, Any]) -> dict[str, Any]:
     if (
         not 1 <= max_pages <= 100
         or not 1 <= max_results <= 100_000
-        or not 1 <= max_bytes <= 100_000_000
+        or not 1 <= max_bytes <= 250_000_000
         or not 1 <= timeout_ms <= 120_000
         or not 1 <= concurrency <= 16
         or not 0 <= retries <= 3
@@ -477,6 +477,9 @@ def validate_run_request(value: Mapping[str, Any]) -> dict[str, Any]:
     return normalized
 
 
+USER_AGENT = "Noesis/1.0"
+
+
 @dataclass(frozen=True)
 class RuntimePage:
     records: tuple[Mapping[str, Any], ...]
@@ -536,7 +539,8 @@ class HTTPSPageAdapter:
     ) -> Mapping[str, Any]:
         query = urllib.parse.urlencode(params)
         target = url + ("?" + query if query else "")
-        request = urllib.request.Request(target, headers=dict(headers), method="GET")
+        # Several statistics offices refuse the default "Python-urllib".
+        request = urllib.request.Request(target, headers={"User-Agent": USER_AGENT, **headers}, method="GET")
 
         class PublicSameHostRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, response_headers, newurl):
@@ -789,18 +793,16 @@ class RuntimeAdapterFactory:
         self, builders: Mapping[str, Callable[..., RuntimeSourceAdapter]] | None = None
     ) -> None:
         from src.ingestion.geojson_features import GeoJsonFeatureAdapter
-        from src.ingestion.source_packs import (
-            NATIVE_CONNECTOR_MODULES,
-            native_connector_module,
-        )
+        from src.ingestion.source_packs import NATIVE_CONNECTOR_MODULES
         from src.ingestion.wfs_api import WfsFeatureAdapter
 
         self.builders: dict[str, Callable[..., Any]] = {
             kind: HTTPSPageAdapter for kind in SUPPORTED_CONNECTORS
         }
         self.builders.update({"geojson": GeoJsonFeatureAdapter, "wfs": WfsFeatureAdapter})
+        # A native connector may belong to an area that is not installed, so each is imported when it is used.
         for connector in NATIVE_CONNECTOR_MODULES:
-            self.builders[connector] = native_connector_module(connector).ADAPTERS[connector]
+            self.builders.pop(connector, None)
         self.builders.update(dict(builders or {}))
 
     def compile(
@@ -810,7 +812,14 @@ class RuntimeAdapterFactory:
         transport: Callable[..., Any] | None = None,
         secret: str | None = None,
     ) -> RuntimeSourceAdapter:
+        from src.ingestion.source_packs import (
+            NATIVE_CONNECTOR_MODULES,
+            native_connector_module,
+        )
+
         kind = str(source.get("connector") or "")
+        if kind in NATIVE_CONNECTOR_MODULES and kind not in self.builders:
+            self.builders[kind] = native_connector_module(kind).ADAPTERS[kind]
         if kind not in SUPPORTED_CONNECTORS or kind not in self.builders:
             raise SourcePackError(
                 "unknown_connector", "runtime connector is not allowlisted"
@@ -942,6 +951,8 @@ class SourcePackRuntime:
         secret_available: Callable[[str], bool] | None = None,
         dns_resolver: Callable[[str], Sequence[str]] | None = None,
     ) -> dict[str, Any]:
+        from src.ingestion.source_packs import installed_sources
+
         normalized = validate_run_request(request)
         manifest, enabled = self._manifest(normalized["pack_id"])
         selected = [
@@ -985,6 +996,8 @@ class SourcePackRuntime:
             except (OSError, ValueError, SourcePackError):
                 failures.append("network_policy")
             auth = source["auth"]
+            if not installed_sources({"sources": [source]}):
+                failures.append("area_not_installed")
             secret_ready = auth["kind"] == "none" or bool(
                 secret_available and secret_available(auth.get("secret_ref", ""))
             )
@@ -1076,7 +1089,12 @@ class SourcePackRuntime:
                 )
                 continue
             if fixture.get("native_pages") and source["connector"] in NATIVE_CONNECTOR_MODULES:
-                module = native_connector_module(source["connector"])
+                try:
+                    module = native_connector_module(source["connector"])
+                except SourcePackError as error:
+                    if error.code != "area_not_installed":
+                        raise
+                    continue
                 result[source["source_id"]] = self.factory.compile(
                     source, transport=module.fixture_transport(fixture["native_pages"]),
                     secret=module.FIXTURE_SECRET,
@@ -1327,9 +1345,12 @@ class SourcePackRuntime:
             if not normalized["source_ids"]
             or source["source_id"] in normalized["source_ids"]
         ]
+        from src.ingestion.source_packs import installed_sources
+
+        # A pack may call a source required whose area is not installed here; only a request can insist on it.
         required = set(normalized["required_sources"]) or {
             source["source_id"]
-            for source in selected
+            for source in installed_sources({"sources": selected})
             if dict(source.get("health") or {}).get("required", False)
         }
         unknown_required = required - {source["source_id"] for source in selected}

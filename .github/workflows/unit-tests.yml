@@ -65,18 +65,16 @@ jobs:
             tests/unit/agent \
             tests/unit/alerts \
             tests/unit/analytics \
+            tests/unit/areas \
             tests/unit/app \
             tests/unit/argument_mining \
             tests/unit/composition/test_pack_taxonomy.py \
-            tests/unit/composition/test_source_depth.py \
             tests/unit/config \
             tests/unit/domains \
-            tests/unit/engineering_safety \
             tests/unit/evidence_bundle \
             tests/unit/handlers \
             tests/unit/ingestion \
             tests/unit/kb \
-            tests/unit/linguistics \
             tests/unit/logging \
             tests/unit/mcp_host \
             tests/unit/ml \

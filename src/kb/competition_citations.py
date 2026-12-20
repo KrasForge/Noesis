@@ -15,7 +15,7 @@ titles - never by topic or name similarity:
   Competition and Consumers Act 2024`` (their legislation.gov.uk identifiers)
   and ``legislation.gov.uk/ukpga/yyyy/n`` links;
 * **US statutes** ``15 U.S.C. § 18`` (the courts feature's parser,
-  :func:`src.kb.legal_court_citations.parse_us_citations`) and the named
+  :func:`src.kb.legal_citations.parse_us_citations`) and the named
   sections of the Sherman, Clayton and FTC Acts at their fixed codification
   (``Section 7 of the Clayton Act`` is ``15 U.S.C. § 18``);
 * **OJ references** ``OJ C 401, 1.10.2025, p. 5``;
@@ -111,7 +111,7 @@ def parse_references(text: Any) -> list[dict[str, Any]]:
     for match in _UK_LINK.finditer(text):
         ident = "/".join(match.groups())
         add("statute", match, f"uk:{ident}", _uk_forms(ident))
-    from src.kb.legal_court_citations import parse_us_citations
+    from src.kb.legal_citations import parse_us_citations
 
     for item in parse_us_citations(text):
         if item["kind"] == "statute":

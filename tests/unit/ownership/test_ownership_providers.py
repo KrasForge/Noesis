@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from src import areas
 from src.ingestion.ownership_providers import (
     ADAPTERS,
     FIXTURE_SECRET,
@@ -102,6 +103,7 @@ def test_live_verification_is_honest_and_the_pack_declares_it_per_source():
         "icij-offshore-leaks": "unverified-live"}
 
 
+@pytest.mark.skipif(not areas.has("procurement"), reason="needs the areas of noesis-packs")
 def test_offline_conformance_of_every_pinned_fixture():
     result = SourcePackConformance(ROOT).offline(load_source_pack())
     # Four registry sources, the SEC holdings source (#2883), the competition feature's five (#2217), the

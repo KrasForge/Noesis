@@ -6,6 +6,7 @@ from pathlib import Path
 import duckdb
 import jsonschema
 
+from src import areas
 from src.ingestion.source_pack_runtime import SourcePackRuntime
 from src.ingestion.source_packs import SourcePackStore, load_source_packs
 from src.kb.derived_revisions import DerivedRevisionStore
@@ -13,6 +14,10 @@ from src.kb.maintenance import MaintenanceOrchestrator, fixture_adapter_provider
 from src.kb.unified_query import UnifiedQueryEngine, build_local_catalog
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+# The economic pack has sources of areas that live in noesis-packs; without them a run is partial.
+COMPLETE = "complete" if areas.has("labour") else "partial"
 
 
 class Clock:
@@ -101,7 +106,7 @@ def test_crash_resume_atomic_query_visibility_receipts_and_replay():
 
     clock.value = int(failed["retry_at_ms"])
     receipt = orchestrator.run_once("worker-2", **execution_kwargs(orchestrator))
-    assert receipt["status"] == "complete"
+    assert receipt["status"] == COMPLETE
     assert set(receipt["artifacts"]["published"]) == {
         "index",
         "embedding",
@@ -141,7 +146,7 @@ def test_crash_resume_atomic_query_visibility_receipts_and_replay():
     clock.value = 60_100
     assert len(orchestrator.enqueue_due()["created"]) == 1
     empty_delta = orchestrator.run_once("worker-3", **execution_kwargs(orchestrator))
-    assert empty_delta["status"] == "complete"
+    assert empty_delta["status"] == COMPLETE
     assert empty_delta["documents"]["selected"] == 0
     assert empty_delta["artifacts"]["watermark"] == receipt["artifacts"]["watermark"]
     assert empty_delta["artifacts"]["published"] == receipt["artifacts"]["published"]
@@ -173,7 +178,7 @@ def test_cancel_retry_attempt_history_and_health_are_credential_safe():
     assert first["status"] == "retry"
     clock.value = int(first["retry_at_ms"])
     second = orchestrator.run_once("worker", **execution_kwargs(orchestrator))
-    assert second["status"] == "complete"
+    assert second["status"] == COMPLETE
     job = orchestrator.inspect_job(job_id)
     assert [item["attempt"] for item in job["attempt_history"]] == [1, 2]
     encoded = json.dumps(job)
@@ -209,7 +214,7 @@ def test_derived_projection_stays_hidden_until_outer_generation_commit():
 
     clock.value = int(interrupted["retry_at_ms"])
     completed = orchestrator.run_once("worker-2", **execution_kwargs(orchestrator))
-    assert completed["status"] == "complete"
+    assert completed["status"] == COMPLETE
     assert derived.health()["generations"] == 1
     assert derived.projection(namespace, "lexical")
     conn.close()

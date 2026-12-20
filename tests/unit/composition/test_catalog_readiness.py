@@ -9,6 +9,7 @@ import json
 import duckdb
 import pytest
 
+from src import areas
 from src.composition.contracts import validate_readiness
 from src.composition.readiness import CompositionView, assess, redact
 from src.composition.resolver import resolve
@@ -118,6 +119,7 @@ def test_shadow_mode_returns_the_legacy_catalog_byte_for_byte(legacy):
     assert all(d["annotation"].split(":")[0] in {"resolved", "intended"} for d in grouped["geospatial"])
 
 
+@pytest.mark.skipif(not areas.has("weather"), reason="needs the areas of noesis-packs")
 def test_committed_shadow_report_for_registered_bundles():
     sink = []
     enabled = json.loads((corpus.ROOT / "config/domain_packs.json").read_text())["enabled_packs"]

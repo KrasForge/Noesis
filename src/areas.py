@@ -8,7 +8,8 @@ entry of an area list:
 * ``areas.json`` in the directory ``NOESIS_PACKS_DIR`` names lists the areas of a packs checkout
   (``noesis-packs``); they are *available* and off until ``NOESIS_AREAS`` names them.
 
-``NOESIS_AREAS`` is ``all``, ``none`` or a comma-separated list of area ids. An area that is off contributes no
+``NOESIS_AREAS`` is ``all``, ``none`` or a comma-separated list of area ids; a list that starts with ``+`` adds to
+the areas that are on anyway (``+elections,lobbying``). An area that is off contributes no
 tool and stores no record; its modules can still be imported, because some areas read each other.
 """
 
@@ -30,6 +31,28 @@ CONTRACT = "noesis-areas-v1"
 
 class AreaError(RuntimeError):
     """The area list or the selection is wrong, or an area that is off was asked to do something."""
+
+
+class AreaMissing(ModuleNotFoundError):
+    """Code of a subject area was needed, and the area is not installed here."""
+
+
+class _Missing:
+    """The last import finder: it names the remedy when a module of an area is not there."""
+
+    PACKAGES = ("src.kb.", "src.ingestion.", "src.domains.political.", "tools.knowledge_engine_mcp.")
+
+    @classmethod
+    def find_spec(cls, name: str, path: Any = None, target: Any = None) -> None:
+        if name.startswith(cls.PACKAGES):
+            # Without name=, so that "from src.kb import x" raises this too and not "cannot import name".
+            raise AreaMissing(
+                f"{name} is not installed; subject areas are in noesis-packs: set NOESIS_PACKS_DIR to a checkout"
+            )
+
+
+if not any(getattr(finder, "__name__", "") == "_Missing" for finder in sys.meta_path):
+    sys.meta_path.append(_Missing)
 
 
 @dataclass(frozen=True)
@@ -108,7 +131,9 @@ def enabled() -> dict[str, Area]:
         return dict(known)
     if wanted == "none":
         return {}
-    names = [name.strip() for name in wanted.split(",") if name.strip()]
+    names = [name.strip() for name in wanted.removeprefix("+").split(",") if name.strip()]
+    if wanted.startswith("+"):
+        names += [key for key, area in known.items() if not area.external]
     unknown = sorted(set(names) - set(known))
     if unknown:
         raise AreaError("NOESIS_AREAS names unknown areas: " + ", ".join(unknown))
@@ -163,6 +188,14 @@ def disabled_owner(schema: str) -> str | None:
         (key for key, area in available().items() if key not in on and schema in area.projectors),
         None,
     )
+
+
+def optional(module: str) -> Any | None:
+    """A module of an area, or None when the area is not installed."""
+    try:
+        return importlib.import_module(module)
+    except AreaMissing:
+        return None
 
 
 def has(area: str) -> bool:

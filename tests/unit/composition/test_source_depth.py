@@ -13,6 +13,10 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
+from src import areas
+
 ROOT = Path(__file__).resolve().parents[3]
 TAXONOMY = json.loads((ROOT / "packs/taxonomy.json").read_text())
 DEPTH = json.loads((ROOT / "packs/depth.json").read_text())
@@ -95,6 +99,7 @@ def test_provider_entries_are_well_formed():
             assert parent in DEPTH["providers"] and parent != provider, f"{provider} derives from unknown {parent}"
 
 
+@pytest.mark.skipif(not areas.has("funding"), reason="needs the areas of noesis-packs")
 def test_publishers_read_outside_source_packs_are_quoted_by_the_named_file():
     for provider, entry in DEPTH["providers"].items():
         for item in entry.get("publishers", []):

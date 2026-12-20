@@ -23,10 +23,16 @@ import json
 import duckdb
 import pytest
 
+from src import areas
 from src.composition import local_adapters
 from src.composition.adapter import adapt_all, v1_view, workflow_templates
-from src.composition.contracts import validate_provider_descriptor, validate_readiness, validate_workflow_template
-from src.composition.lifecycle import CompositionCoordinator, SimulatedCrash as ActivationCrash
+from src.composition.contracts import (
+    validate_provider_descriptor,
+    validate_readiness,
+    validate_workflow_template,
+)
+from src.composition.lifecycle import CompositionCoordinator
+from src.composition.lifecycle import SimulatedCrash as ActivationCrash
 from src.composition.resolver import resolve
 from src.composition.shadow import SHADOW_REPORT, provider_descriptors
 from src.composition.workflows import (
@@ -54,6 +60,9 @@ SCOPES = berlin.SCOPES | INTAKE_SCOPES | {"operator", "knowledge:read"}
 TEMPLATES = {t["id"]: t for t in workflow_templates()}
 OSINT_WF = TEMPLATES["osint.location-investigation"]
 RESEARCH_WF = TEMPLATES["science.place-evidence"]
+
+# Every shipped bundle is registered here, and some name tools of areas that live in noesis-packs.
+pytestmark = pytest.mark.skipif(not areas.has("agrifood"), reason="needs the areas of noesis-packs")
 
 
 class Clock:
