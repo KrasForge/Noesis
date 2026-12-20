@@ -289,7 +289,7 @@ dbt_packages/
 data/tls/server.key
 data/tls/server.crt
 data/backups/*.enc
-artifacts/figures/
+artifacts/
 
 # Local runtime state and frontend dependencies
 node_modules/

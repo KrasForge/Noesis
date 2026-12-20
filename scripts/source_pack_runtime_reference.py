@@ -14,7 +14,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.ingestion.source_pack_runtime import SourcePackRuntime
-from src.ingestion.source_packs import SourcePackStore, load_source_packs
+from src.ingestion.source_packs import (
+    SourcePackStore,
+    installed_sources,
+    load_source_packs,
+)
 
 
 def main() -> int:
@@ -27,7 +31,7 @@ def main() -> int:
         for manifest in manifests:
             store.install(manifest, principal_id="reference", enable=True)
             adapters = runtime.fixture_adapters(manifest["pack_id"], ROOT)
-            for source in manifest["sources"]:
+            for source in installed_sources(manifest):
                 runtime.accept_license(
                     manifest["pack_id"], source["source_id"], principal_id="reference"
                 )
@@ -50,9 +54,9 @@ def main() -> int:
         coverage = runtime.runtime_coverage()
         domains = sorted(coverage["domains"])
         passed = (
-            len(receipts) == 22
+            len(receipts) == sum(len(installed_sources(manifest)) for manifest in manifests) > 20
             and all(item["watermark"] for item in receipts)
-            and len(domains) == 6
+            and len(domains) >= 6
         )
         print(
             json.dumps(

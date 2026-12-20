@@ -6,6 +6,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from src import areas
 from src.ingestion.source_pack_runtime import (
     RECEIPT_CONTRACT,
     FixturePageAdapter,
@@ -16,8 +17,10 @@ from src.ingestion.source_pack_runtime import (
     validate_run_request,
 )
 from src.ingestion.source_packs import (
+    NATIVE_CONNECTOR_MODULES,
     SourcePackError,
     SourcePackStore,
+    installed_sources,
     load_source_packs,
 )
 
@@ -170,6 +173,11 @@ def test_factory_compiles_every_declared_connector_and_rejects_drift(setup):
     kinds = set()
     for manifest in manifests:
         for item in manifest["sources"]:
+            connector = NATIVE_CONNECTOR_MODULES.get(item["connector"])
+            if connector and areas.optional(connector) is None:
+                with pytest.raises(SourcePackError, match="noesis-packs"):
+                    factory.compile(item)
+                continue
             adapter = factory.compile(
                 item,
                 transport=lambda **_: {"status": 200, "content": b'{"items":[]}'},
@@ -177,7 +185,7 @@ def test_factory_compiles_every_declared_connector_and_rejects_drift(setup):
             assert adapter.describe()["source_hash"] == item["source_hash"]
             kinds.add(item["connector"])
     assert kinds
-    changed = dict(manifests[0]["sources"][0])
+    changed = dict(source(manifests, "research-discovery", "crossref-works")[1])
     changed["endpoint"] = "https://example.test/changed"
     with pytest.raises(SourcePackError) as caught:
         factory.compile(changed)
@@ -618,7 +626,10 @@ def test_six_domain_offline_execution(setup):
     _, manifests, runtime = setup
     completed = set()
     for manifest in manifests:
-        selected = manifest["sources"][0]
+        installed = installed_sources(manifest)
+        if not installed:  # every source of this pack belongs to an area of noesis-packs
+            continue
+        selected = installed[0]
         accept(runtime, manifest, selected)
         fixture = json.loads((ROOT / selected["fixture"]["path"]).read_text())
         if fixture.get("native_pages"):
@@ -635,6 +646,9 @@ def test_six_domain_offline_execution(setup):
         )
         assert result["watermark"] == 1
         completed.update(manifest["domains"])
+    if not areas.has("agrifood"):
+        assert completed >= {"economic", "political", "research", "technical"}
+        return
     assert completed == {
         "agrifood",
         "astronomy",

@@ -19,6 +19,7 @@ from src.ingestion.source_pack_runtime import RuntimePage, SourcePackRuntime
 from src.ingestion.source_packs import (
     SourcePackError,
     SourcePackStore,
+    installed_sources,
     load_source_packs,
 )
 from src.kb.maintenance import MaintenanceOrchestrator
@@ -40,7 +41,8 @@ class _UnavailableAdapter:
 
 def main() -> int:
     conn = duckdb.connect(":memory:")
-    manifests = load_source_packs(ROOT / "config/source_packs")
+    # A pack whose sources all belong to areas of noesis-packs has nothing to run when those are not installed.
+    manifests = [m for m in load_source_packs(ROOT / "config/source_packs") if installed_sources(m)]
     store = SourcePackStore(conn)
     runtime = SourcePackRuntime(conn, sleep=lambda _: None)
     for manifest in manifests:
@@ -101,13 +103,8 @@ def main() -> int:
     passed = bool(
         len(enqueue["created"]) == len(manifests)
         and len(generations) == len(manifests)
-        and domains
-        == [
-            "agrifood", "astronomy", "chemicals", "clinical", "corporate-ownership", "economic", "energy",
-            "engineering-safety", "fisheries", "geospatial", "humanitarian", "legal", "linguistics", "market",
-            "materials", "natural-hazards", "onchain", "osint", "oss-ecosystems", "political", "procurement",
-            "products", "research", "scientific", "society", "sports", "technical", "weather",
-        ]
+        and {"corporate-ownership", "economic", "geospatial", "market", "onchain", "osint", "political", "research",
+             "scientific", "technical"} <= set(domains)
         and statuses == {"complete", "partial"}
         and all(item["matched"] for item in replays)
         and query["items"]

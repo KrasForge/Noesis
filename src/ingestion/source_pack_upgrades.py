@@ -10,7 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from src.ingestion.source_packs import (
-    SourcePackConformance, SourcePackError, SourcePackStore, validate_source_pack,
+    SourcePackConformance,
+    SourcePackError,
+    SourcePackStore,
+    validate_source_pack,
 )
 
 IMPACT_CONTRACT = "noesis-source-pack-upgrade-impact-v1"
@@ -350,9 +353,12 @@ class SourcePackUpgradeStore:
                  "operation": "search", "source_ids": [], "network": "disabled"},
                 secret_available=secret_available, dns_resolver=dns_resolver,
             )
-            if not preflight["sources"] or any(not source["ready"] for source in preflight["sources"]):
+            # A source of an area that is not installed cannot run here; it must not keep the others from upgrading.
+            blocked = {source["source_id"]: source["failures"] for source in preflight["sources"]
+                       if not source["ready"] and source["failures"] != ["area_not_installed"]}
+            if not preflight["sources"] or blocked:
                 raise SourcePackError("preflight_failed", "candidate credential, license or network preflight failed",
-                                      failures={source["source_id"]: source["failures"] for source in preflight["sources"] if source["failures"]})
+                                      failures=blocked)
             old_schedule = self.conn.execute(
                 "SELECT schedule_json,enabled FROM source_pack_schedules WHERE pack_id=?", [value["pack_id"]]
             ).fetchone()

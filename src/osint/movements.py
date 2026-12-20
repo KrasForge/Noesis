@@ -114,6 +114,7 @@ NEVER = (
     "key a movement on a natural person, or resolve a natural person",
     "track in real time, alert on positions or mirror ADS-B or AIS feeds",
 )
+_IMO = re.compile(r"^(?:IMO)?(\d{7})$", re.IGNORECASE)
 _ICAO24 = re.compile(r"^[0-9a-f]{6}$")
 _MMSI = re.compile(r"^\d{9}$")
 _GFW = re.compile(r"^[0-9a-f-]{8,64}$")
@@ -200,9 +201,13 @@ def hours_between(start: Any, end: Any) -> float:
 
 
 def imo_key(value: Any) -> str | None:
-    from src.kb.fisheries_records import imo_key as fisheries_imo_key
-
-    return fisheries_imo_key(value)
+    """The 7-digit IMO ship number when well formed and its check digit verifies; else None."""
+    match = _IMO.fullmatch(str(value or "").strip().replace(" ", ""))
+    if not match:
+        return None
+    digits = match.group(1)
+    check = sum(int(d) * w for d, w in zip(digits[:6], range(7, 1, -1))) % 10
+    return digits if check == int(digits[6]) else None
 
 
 def identifier_key(scheme: str, value: Any) -> str | None:
