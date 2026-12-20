@@ -249,15 +249,29 @@ class AuthoredReportStore:
 
     def _market_rights(self, state, principal_id, scopes, *, external):
         """Fail closed when cited market evidence lost its export rights."""
-        from src.domains.market.entitlements import recheck_market_dependencies
+        from src.areas import optional
 
+        entitlements = optional("src.domains.market.entitlements")
+        if entitlements is None:
+            # Without the market area nobody can say whether market evidence may leave; a warehouse that never had
+            # any has nothing to withhold.
+            held = self.conn.execute(
+                "SELECT count(*) FROM information_schema.tables WHERE starts_with(table_name, 'market_')"
+            ).fetchone()[0]
+            if held:
+                raise ReportError(
+                    "market_rights_unknown",
+                    "this warehouse holds market evidence and the market area is not installed, so its export rights "
+                    "cannot be checked; attach noesis-packs (NOESIS_PACKS_DIR)",
+                )
+            return {"state": "not_market_backed", "market_dependencies": 0, "reason_codes": []}
         dependencies = [
             dep
             for section in state["content"]["sections"]
             for assertion in section["assertions"]
             for dep in assertion["dependencies"]
         ]
-        rights = recheck_market_dependencies(
+        rights = entitlements.recheck_market_dependencies(
             self.conn, dependencies, operation="export", principal_id=principal_id,
             scopes=scopes, external=external, now_ms=int(self.now()),
         )

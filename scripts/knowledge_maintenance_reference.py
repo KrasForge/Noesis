@@ -103,7 +103,7 @@ def main() -> int:
     passed = bool(
         len(enqueue["created"]) == len(manifests)
         and len(generations) == len(manifests)
-        and {"corporate-ownership", "economic", "geospatial", "market", "onchain", "osint", "political", "research",
+        and {"corporate-ownership", "economic", "geospatial", "onchain", "osint", "political", "research",
              "scientific", "technical"} <= set(domains)
         and statuses == {"complete", "partial"}
         and all(item["matched"] for item in replays)

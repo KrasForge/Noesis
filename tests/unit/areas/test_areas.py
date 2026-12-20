@@ -126,3 +126,33 @@ def test_a_source_of_an_area_that_is_off_is_refused_by_name(packs) -> None:
     runtime.projectors, runtime.conn = {}, None
     with pytest.raises(SourcePackError, match="'demo' is not switched on"):
         runtime._projector({"mapping": {"target_schema": "demo-record-v1"}})
+
+
+def test_the_server_of_an_area_is_offered_only_while_it_is_on(packs, monkeypatch) -> None:
+    listed = json.loads((packs / "areas.json").read_text())
+    listed["areas"][0]["server"] = {"name": "noesis-demo", "path": "tools/demo_mcp/server.py"}
+    (packs / "areas.json").write_text(json.dumps(listed))
+    areas._known.cache_clear()
+    assert areas.servers() == {}
+    monkeypatch.setenv("NOESIS_AREAS", "+demo")
+    entry = areas.servers()["noesis-demo"]
+    assert entry["args"] == [str(packs / "tools/demo_mcp/server.py")]
+    assert entry["env"]["PYTHONPATH"] == str(areas.ROOT)
+
+    from src.mcp_host.config import load_server_specs
+
+    assert "noesis-demo" in {spec.name for spec in load_server_specs()}
+
+
+@pytest.mark.skipif(areas.has("market"), reason="the market area answers this itself")
+def test_a_report_is_not_exported_when_its_market_rights_cannot_be_checked() -> None:
+    duckdb = pytest.importorskip("duckdb")
+    from src.kb.authored_reports import AuthoredReportStore, ReportError
+
+    conn = duckdb.connect()
+    store = AuthoredReportStore(conn)
+    state = {"content": {"sections": []}}
+    assert store._market_rights(state, "alice", set(), external=True)["state"] == "not_market_backed"
+    conn.execute("CREATE TABLE market_bars (id TEXT)")
+    with pytest.raises(ReportError, match="market area is not installed"):
+        store._market_rights(state, "alice", set(), external=True)

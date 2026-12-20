@@ -77,12 +77,6 @@ def _geospatial_projector(conn: Any) -> Any:
     return GeospatialFeatureProjector(conn)
 
 
-def _insurance_projector(conn: Any) -> Any:
-    from src.domains.market.insurance import InsuranceProjector
-
-    return InsuranceProjector(conn)
-
-
 # Mapping target schemas whose records are also projected into a domain store.
 # A projector receives each committed page before its checkpoint advances and
 # the source outcome afterwards, so replayed pages must project idempotently.
@@ -96,7 +90,6 @@ def _osint_movement_projector(conn: Any) -> Any:
 
 PROJECTORS: dict[str, Callable[[Any], Any]] = {
     "noesis-geospatial-feature-v1": _geospatial_projector,
-    "noesis-insurance-record-v1": _insurance_projector,
     "noesis-osint-movement-record-v1": _osint_movement_projector,
     **areas.projectors(),  # the subject areas that are switched on
 }

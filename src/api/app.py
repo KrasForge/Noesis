@@ -320,6 +320,8 @@ def try_import_market_routes():
     """Try to import point-in-time market analytics routes."""
     global MARKET_ROUTES_AVAILABLE
     try:
+        import src.domains.market.capabilities  # noqa: F401 - the market area may not be installed
+
         from src.api.routes import market_routes
         _imported_modules['market_routes'] = market_routes
         MARKET_ROUTES_AVAILABLE = True

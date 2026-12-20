@@ -7,6 +7,10 @@ package registers the built-in connectors so they are resolvable by source type
 via :func:`get_connector`.
 """
 
+from src.areas import extend as _extend
+
+_extend(__name__, __path__)  # modules of a packs checkout (NOESIS_PACKS_DIR)
+
 from src.ingestion.connectors.base import Connector, RawDocument, SourceRef
 from src.ingestion.connectors.registry import (
     available_source_types,

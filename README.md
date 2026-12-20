@@ -109,7 +109,7 @@ flowchart LR
 
     subgraph Surfaces
         CLI[noesis CLI]
-        MCP["MCP: gateway +<br/>28 specialist servers"]
+        MCP["MCP: gateway +<br/>27 specialist servers"]
         API[REST API]
     end
 
@@ -159,8 +159,8 @@ export NOESIS_AREAS=+elections,lobbying   # "+" adds to what is on; "all" is eve
 python -m src.areas                       # what is on and what is available
 ```
 
-Ownership, companies and BaFin notices are part of Noesis itself, because the
-core uses them.
+Ownership and companies are part of Noesis itself, because the core uses them.
+The market area brings an MCP server of its own, `noesis-market`.
 
 The areas are described in `packs/`: 30 bundles with about 100 provider
 descriptors. Each bundle is classified by
@@ -354,7 +354,6 @@ Each subsystem is also available as a specialist FastMCP server under
 | `noesis-osint` | Corroboration, reliability, contradictions, dossiers, paths, timelines, and image provenance |
 | `noesis-sources` | Source profiles, trustworthiness, comparison, and outlet clusters |
 | `noesis-research` | Citation graph, venue credibility, and literature claims |
-| `noesis-market` | Market analytics: instruments, prices, filed facts, metrics, and insurance |
 | `noesis-onchain` | Read-only on-chain observations and probable address clusters (no attribution) |
 | `noesis-provisioning` | Lifecycle of namespaced knowledge graphs |
 | `noesis-domain-packs` | Enable and disable packs, and run enrichers |

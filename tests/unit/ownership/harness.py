@@ -16,7 +16,9 @@ from datetime import datetime
 from pathlib import Path
 
 import duckdb
+import pytest
 
+from src import areas
 from src.ingestion.ownership_providers import FIXTURE_SECRET
 from src.ingestion.source_pack_runtime import SourcePackRuntime
 from src.kb import ownership_bundle
@@ -87,6 +89,8 @@ def source_ref(name: str, at_ms: int) -> dict:
 
 def seed_market(conn) -> dict:
     """A fictional issuer (CIK -> LEI in the instrument master), one security and one corporate action."""
+    if not areas.has("market"):
+        pytest.skip("needs the market area of noesis-packs")
     from src.domains.market.actions import MarketCorporateActionStore
     from src.domains.market.instruments import MarketInstrumentStore
     from tests.unit.domains.market_entitlement_fixtures import register_market_entitlement

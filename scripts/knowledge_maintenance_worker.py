@@ -80,9 +80,11 @@ def main() -> int:
     if args.live_delivery and brief_enabled:
         from src.domains.market.delivery import MarketBriefDeliveryWorker
         brief_worker = MarketBriefDeliveryWorker(conn, brief_config)
-    from src.domains.market.entitlements import MarketRetentionSchedule
+    market_retention = None
+    if dict(settings.get("market_retention") or {}).get("enabled") is True:
+        from src.domains.market.entitlements import MarketRetentionSchedule
 
-    market_retention = MarketRetentionSchedule(conn, settings.get("market_retention"))
+        market_retention = MarketRetentionSchedule(conn, settings["market_retention"])
     adapters = None if network == "live" else fixture_adapter_provider(orchestrator)
     dns = None if network == "live" else lambda _: ["8.8.8.8"]
     print(
@@ -93,7 +95,7 @@ def main() -> int:
                 "owner_id": args.owner_id,
                 "network": network,
                 "subscription_delivery": delivery_worker.readiness() if delivery_worker else {"ready": False},
-                "market_retention": market_retention.readiness(),
+                "market_retention": market_retention.readiness() if market_retention else {"enabled": False},
                 "market_brief_delivery": brief_worker.readiness() if brief_worker else {"ready": False},
             }
         ),
@@ -117,9 +119,10 @@ def main() -> int:
                 cancelled=stop.is_set,
             )
             print(json.dumps(result, sort_keys=True), flush=True)
-            retention_result = market_retention.tick(args.owner_id)
-            if retention_result["runs"]:
-                print(json.dumps(retention_result, sort_keys=True), flush=True)
+            if market_retention is not None:
+                retention_result = market_retention.tick(args.owner_id)
+                if retention_result["runs"]:
+                    print(json.dumps(retention_result, sort_keys=True), flush=True)
             brief_result = None
             if brief_worker is not None:
                 brief_result = brief_worker.tick(args.owner_id)

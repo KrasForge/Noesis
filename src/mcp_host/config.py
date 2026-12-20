@@ -78,7 +78,12 @@ def _is_project_server(entry: dict) -> bool:
     if entry.get("command") not in _PYTHON_COMMANDS:
         return False
     args = entry.get("args") or []
-    return bool(args) and isinstance(args[0], str) and args[0].startswith("tools/")
+    if not args or not isinstance(args[0], str):
+        return False
+    from src.areas import packs_dir
+
+    packs = packs_dir()
+    return args[0].startswith("tools/") or packs is not None and args[0].startswith(f"{packs}/tools/")
 
 
 def load_server_specs(path: Optional[Path] = None) -> List[ServerSpec]:
@@ -93,6 +98,10 @@ def load_server_specs(path: Optional[Path] = None) -> List[ServerSpec]:
         servers = raw.get("mcpServers", {})
         if not isinstance(servers, dict):
             return []
+        if path is None:
+            from src import areas
+
+            servers = {**servers, **areas.servers()}
     except (OSError, ValueError):
         return []
 

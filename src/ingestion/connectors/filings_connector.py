@@ -25,7 +25,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import os
-from typing import Any, Iterable, List, Optional
+from typing import TYPE_CHECKING, Any, Iterable, List, Optional
 
 from services.ingest.common.document_model import Document
 from src.ingestion.connectors.base import (
@@ -43,7 +43,9 @@ from src.ingestion.connectors.edgar import (
 from src.ingestion.connectors.filings import Filing, FilingFact, filing_to_document
 from src.ingestion.connectors.registry import register_connector
 from src.ingestion.sec_user_agent import SEC_USER_AGENT_ENV, SecUserAgentError
-from src.domains.market.financial_facts import MarketFinancialFactStore
+
+if TYPE_CHECKING:
+    from src.domains.market.financial_facts import MarketFinancialFactStore
 
 FILERS_ENV = "NOESIS_EDGAR_FILERS"
 

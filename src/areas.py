@@ -40,7 +40,8 @@ class AreaMissing(ModuleNotFoundError):
 class _Missing:
     """The last import finder: it names the remedy when a module of an area is not there."""
 
-    PACKAGES = ("src.kb.", "src.ingestion.", "src.domains.political.", "tools.knowledge_engine_mcp.")
+    PACKAGES = ("src.kb.", "src.ingestion.", "src.domains.political.", "src.domains.economic.", "src.domains.market",
+                "tools.knowledge_engine_mcp.", "tools.market_mcp")
 
     @classmethod
     def find_spec(cls, name: str, path: Any = None, target: Any = None) -> None:
@@ -63,6 +64,7 @@ class Area:
     tool_names: str | None = None  # the constants in that module: every tool, and those that write
     writes: str | None = None
     projectors: dict[str, str] = field(default_factory=dict)  # record schema -> "module:Class"
+    server: dict[str, str] | None = None  # an MCP server of its own: its name and the path of its file
     external: bool = False
 
     def module(self) -> Any:
@@ -179,6 +181,22 @@ def projectors() -> dict[str, Callable[[Any], Any]]:
 def _factory(target: str) -> Callable[[Any], Any]:
     module, name = target.split(":")
     return lambda conn: getattr(importlib.import_module(module), name)(conn)
+
+
+def servers() -> dict[str, dict[str, Any]]:
+    """The MCP servers of the areas that are on and come from a packs checkout, as ``.mcp.json`` entries."""
+    root = packs_dir()
+    chosen = {key: os.environ[key] for key in ("NOESIS_PACKS_DIR", "NOESIS_AREAS") if os.environ.get(key)}
+    return {
+        area.server["name"]: {
+            "type": "stdio",
+            "command": "python3",
+            "args": [str(root / area.server["path"])],
+            "env": {"PYTHONPATH": str(ROOT), **chosen},
+        }
+        for area in enabled().values()
+        if area.external and area.server
+    }
 
 
 def disabled_owner(schema: str) -> str | None:
