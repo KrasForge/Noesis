@@ -22,7 +22,7 @@ def settings_for(credential, timeout_s, max_bytes):
         "ZYTE_API_KEY": credential,
         "ZYTE_API_TRANSPARENT_MODE": False,
         "ZYTE_API_MAX_REQUESTS": 1,
-        "ZYTE_API_RETRY_POLICY": "src.scraper.zyte_worker.NoRetryPolicy",
+        "ZYTE_API_RETRY_POLICY": "src.ingestion.zyte_worker.NoRetryPolicy",
         "ZYTE_API_SESSION_ENABLED": False,
         "ZYTE_API_USE_ENV_PROXY": False,
         "ROBOTSTXT_OBEY": True,

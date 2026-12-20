@@ -14,7 +14,7 @@ from src.evaluation.runtime_errors import BackendError
 
 STATUSES = frozenset({"completed", "partial", "unavailable", "failed", "cancelled"})
 STATUS_OPERATIONS = frozenset(
-    {"ragas", "scrape-fixture", "paddleocr", "lightonocr", "pdf-docling"}
+    {"ragas", "paddleocr", "lightonocr", "pdf-docling"}
 )
 UNAVAILABLE_CODES = frozenset(
     {
@@ -61,11 +61,11 @@ def backend_outcome(operation, output):
     if operation in STATUS_OPERATIONS:
         if not isinstance(output, dict):
             _invalid()
-        # Historic OCR/Docling results may expose only completeness. Ragas and
-        # the scraper have always declared top-level task status.
+        # Historic OCR/Docling results may expose only completeness. Ragas
+        # has always declared top-level task status.
         if "status" in output:
             status = _status(output["status"])
-        elif operation in {"ragas", "scrape-fixture"}:
+        elif operation == "ragas":
             _invalid()
     if status == "completed" and operation in {"paddleocr", "lightonocr"}:
         if "complete" in output and type(output["complete"]) is not bool:

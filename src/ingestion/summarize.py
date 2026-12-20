@@ -14,7 +14,7 @@ repo's heuristic-first / model-optional discipline (cf. ``frames.py``):
 :func:`summarize_documents` is the idempotent batch pass (writes
 ``document_summaries``); :func:`summarize_topic` composes a short brief for a
 topic from its most recent documents. The heavy summarizer already in the repo
-(``src/nlp/ai_summarizer.py``) is async, article-bound and eager-imports torch;
+(now in Metron) is async, article-bound and eager-imports torch;
 this is the corpus-oriented, import-light replacement.
 """
 

@@ -55,14 +55,12 @@ class TestAPIRoutes:
         try:
             from src.api.routes import sentiment_routes
             from src.api.routes import sentiment_trends_routes
-            from src.api.routes import summary_routes  
             from src.api.routes import topic_routes
             from src.api.routes import veracity_routes
             from src.api.routes import veracity_routes_fixed
             
             assert sentiment_routes is not None
             assert sentiment_trends_routes is not None
-            assert summary_routes is not None
             assert topic_routes is not None
             assert veracity_routes is not None
             assert veracity_routes_fixed is not None

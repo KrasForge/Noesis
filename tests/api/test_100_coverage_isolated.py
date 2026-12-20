@@ -21,7 +21,6 @@ from unittest.mock import patch, MagicMock
 # Mock all the problematic modules before any imports
 sys.modules["src.nlp"] = MagicMock()
 sys.modules["src.nlp.article_embedder"] = MagicMock()
-sys.modules["src.nlp.ner_article_processor"] = MagicMock()
 sys.modules["src.nlp.ner_processor"] = MagicMock()
 sys.modules["torch"] = MagicMock()
 sys.modules["pandas"] = MagicMock()

@@ -120,19 +120,13 @@ def test_firecrawl_remains_transformed_and_requires_authorized_budgets():
     assert calls[0]["body"]["storeInCache"] is False
     assert result["representation"] == "provider-transformed-html-not-original-response"
     assert result["actual_billed_usd_micros"] is None
-    from src.scraper.backend_evaluation import fetch_backend
-
-    with pytest.raises(ValueError, match="explicit"):
-        fetch_backend("https://www.berlin.de/page", "firecrawl")
-    replay = fetch_backend(
+    replay = client.scrape(  # the same observation is answered from the ledger, not fetched and paid again
         "https://www.berlin.de/page",
-        "firecrawl",
-        hosted_client=client,
-        observation="obs",
+        "obs",
         allowed_source_hosts=["www.berlin.de"],
         public_url_approved=True,
     )
-    assert replay.markdown == "evidence"
+    assert replay["representation"] == result["representation"]
     assert len(calls) == 1
     conn.close()
 

@@ -232,7 +232,6 @@ def evaluate_manifest(manifest, *, executor=None):
             )
         if case.get("operation") not in OPERATIONS or case["operation"] in {
             "zyte-fetch",
-            "scrape-fixture",
         }:
             raise ValueError(
                 "only registered local inference jobs are permitted in a frozen model benchmark"
