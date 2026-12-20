@@ -1,0 +1,34 @@
+# Where things went (December 2026)
+
+Noesis held three kinds of code: the evidence engine, 59 subject areas, and the
+pipelines and infrastructure of an earlier version. The last two have their own
+repositories now. Nothing was thrown away.
+
+| What | Where |
+|---|---|
+| 56 subject areas: connectors, stores, MCP tools, tests | [noesis-packs](https://github.com/KrasForge/noesis-packs), same paths |
+| Airflow, dbt, Spark, Marquez, CDC, data quality, demos, the archived `legacy/` and `archive/` folders | [Metron](https://github.com/KrasForge/Metron), below `imported/` |
+| Kubernetes, Ansible, Terraform, Docker and monitoring files that no deployment uses | [Oikos](https://github.com/KrasForge/Oikos), below `imported/` |
+
+`imported/PROVENANCE.tsv` in Metron and Oikos lists every file with its old and
+new path. Many files existed two or three times with the same content; they are
+there once. Commit `4f603a24` is the last one that has everything in one place.
+
+## What stayed
+
+- Ownership, companies, competition and BaFin notices. The core uses them.
+- The source lists (`config/source_packs/`), record schemas (`contracts/`) and
+  bundle descriptions (`packs/`) of all areas.
+- `deploy/oci`, `deploy/systemd`, `deploy/bulk`, `deploy/analysis`: the running
+  deployment.
+- `db/`, `migrations/`, `configs/`, `jobs/rag`, `docker/vector`: the optional
+  PostgreSQL search.
+
+Older documents in `docs/` still use the old paths.
+
+## After an update of a running server
+
+Without `NOESIS_PACKS_DIR` the knowledge-engine server offers the tools of the
+core only. To keep an area, put a `noesis-packs` checkout on the server and set
+both variables for the server process. See
+[`src/areas.py`](../../src/areas.py).

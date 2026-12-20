@@ -148,8 +148,22 @@ The system diagram with ingestion and claim-check sequence diagrams is in
 
 ## What it knows about: domain packs
 
-Subject knowledge ships in **domain packs**. `packs/` holds 30 bundles with
-about 100 provider descriptors. Each bundle is classified by
+Subject knowledge comes as **subject areas**: elections, lobbying,
+vulnerabilities, labour statistics, weather and about 50 more. Their code is in a
+repository of its own, [noesis-packs](https://github.com/KrasForge/noesis-packs).
+Noesis works without it; attach a checkout and name the areas you want:
+
+```bash
+export NOESIS_PACKS_DIR=/path/to/noesis-packs
+export NOESIS_AREAS=+elections,lobbying   # "+" adds to what is on; "all" is everything
+python -m src.areas                       # what is on and what is available
+```
+
+Ownership, companies and BaFin notices are part of Noesis itself, because the
+core uses them.
+
+The areas are described in `packs/`: 30 bundles with about 100 provider
+descriptors. Each bundle is classified by
 [ADR-004](docs/architecture/decisions/ADR-004-pack-taxonomy.md) into one of
 nine domains ([`packs/taxonomy.json`](packs/taxonomy.json)):
 
@@ -449,9 +463,11 @@ These run offline on synthetic fixtures:
 | `make knowledge-engine-reference` | The deterministic path from ingest to export, with recovery and watermarks ([guide](docs/guides/knowledge-engine-reference.md)) |
 | `make policy-monitor` | Revision detection, origin-aware corroboration, a stale-guidance watch, and a verified bundle ([guide](docs/guides/policy-monitor.md)) |
 
-Advanced model, scraper, Airflow, dbt, MLflow, and container recipes are still
-supported. See [legacy and advanced entry points](docs/development/legacy-entry-points.md)
-or run `make legacy-help`.
+The Airflow, dbt, Spark and MLflow pipelines moved to
+[Metron](https://github.com/KrasForge/Metron), and the Kubernetes, Terraform and
+Ansible files to [Oikos](https://github.com/KrasForge/Oikos). See
+[where things went](docs/development/repository-split.md). `make legacy-help`
+lists the remaining advanced recipes.
 
 ---
 
@@ -482,6 +498,7 @@ credentials or model weights.
 | `NOESIS_AGENT_API` | Analyst and investigator agent routes |
 | `NOESIS_AGENT_TRANSPORT` | `local` (in-process) or `live` (real MCP host) for agent runs |
 | `NOESIS_PACKS_ADMIN` | Routes for installing and publishing packs |
+| `NOESIS_PACKS_DIR`, `NOESIS_AREAS` | Subject areas from a [noesis-packs](https://github.com/KrasForge/noesis-packs) checkout |
 | `NOESIS_ENABLED_PACKS` | Domain packs to load at startup |
 | `NOESIS_MCP_TRANSPORT=http` | Streamable HTTP for MCP servers (with `NOESIS_MCP_AUTH_TOKEN` or `NOESIS_MCP_AUTH_TOKENS_FILE`) |
 

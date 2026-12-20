@@ -4,7 +4,7 @@ The root quickstart is intentionally the installable `noesis` interface.
 Existing Python modules, REST and MCP servers, infrastructure recipes, and
 environment aliases remain supported for automation that already uses them.
 
-Run `make legacy-help` to discover the retained Airflow, dbt, MLflow, vector,
+Run `make legacy-help` to discover the retained vector,
 container, model, and contract-management recipes. These are advanced platform
 operations, not prerequisites for a private local corpus.
 
