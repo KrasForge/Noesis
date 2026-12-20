@@ -77,14 +77,12 @@ jobs:
             tests/unit/kb \
             tests/unit/logging \
             tests/unit/mcp_host \
-            tests/unit/ml \
             tests/unit/monitoring \
             tests/unit/onchain \
             tests/unit/osint \
             tests/unit/policy_monitor \
             tests/unit/provisioning \
             tests/unit/reports \
-            tests/unit/scraper_adaptive \
             tests/unit/services_api \
             tests/unit/tools \
             tests/unit/knowledge_graph \

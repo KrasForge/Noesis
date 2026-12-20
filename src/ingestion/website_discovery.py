@@ -6,7 +6,7 @@ import time
 from urllib.parse import urljoin, urlsplit
 
 from src.ingestion.source_pack_runtime import HTTPSPageAdapter
-from src.scraper.article_links import scoped_url
+from src.ingestion.article_links import scoped_url
 
 
 def discover_candidates(text, url):

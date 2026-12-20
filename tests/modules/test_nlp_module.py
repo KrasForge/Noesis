@@ -139,21 +139,6 @@ class TestNLPLanguageSupport:
         except Exception:
             pass
 
-class TestNLPKubernetes:
-    """Kubernetes NLP components testing"""
-    
-    def test_kubernetes_nlp_coverage(self):
-        """Test Kubernetes NLP components"""
-        try:
-            from src.nlp.kubernetes import ai_processor
-            from src.nlp.kubernetes import ner_processor
-            from src.nlp.kubernetes import sentiment_processor
-            
-            assert ai_processor is not None
-            assert ner_processor is not None
-            assert sentiment_processor is not None
-        except Exception:
-            pass
 
 class TestNLPMetrics:
     """NLP metrics and monitoring testing"""

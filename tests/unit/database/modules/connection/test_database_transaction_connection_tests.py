@@ -48,7 +48,6 @@ try:
         get_sync_connection,
         setup_test_database,
     )
-    from src.nlp.summary_database import SummaryDatabase, SummaryRecord
     from src.database.snowflake_loader import SnowflakeETLProcessor, SnowflakeArticleRecord
     DATABASE_AVAILABLE = True
 except ImportError:

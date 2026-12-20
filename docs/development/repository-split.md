@@ -7,7 +7,7 @@ repositories now. Nothing was thrown away.
 | What | Where |
 |---|---|
 | 59 subject areas: connectors, stores, MCP tools, tests | [noesis-packs](https://github.com/KrasForge/noesis-packs), same paths |
-| Airflow, dbt, Spark, Marquez, CDC, data quality, demos, the archived `legacy/` and `archive/` folders | [Metron](https://github.com/KrasForge/Metron), below `imported/` |
+| Airflow, dbt, Spark, Marquez, CDC, data quality, demos, the old web scraper (`src/scraper`), AWS-era text processing (parts of `src/nlp`), `src/ml`, the archived `legacy/` and `archive/` folders | [Metron](https://github.com/KrasForge/Metron), below `imported/` |
 | Kubernetes, Ansible, Terraform, Docker and monitoring files that no deployment uses | [Oikos](https://github.com/KrasForge/Oikos), below `imported/` |
 
 `imported/PROVENANCE.tsv` in Metron and Oikos lists every file with its old and
