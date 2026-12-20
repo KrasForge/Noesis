@@ -29,7 +29,11 @@ HERE = Path(__file__).resolve().parents[1]
 
 
 def merged(value: Any, change: Any) -> Any:
-    """``change`` over ``value``: objects are merged, null removes, and an object over a list changes each element."""
+    """``change`` over ``value``: objects are merged and null removes. Over a list of objects, one object changes
+    every element and a list of the same length changes them one by one."""
+    if isinstance(change, list) and isinstance(value, list) and len(change) == len(value) and change \
+            and all(isinstance(item, dict) for item in [*change, *value]):
+        return [merged(a, b) for a, b in zip(value, change, strict=True)]
     if isinstance(change, dict) and isinstance(value, list):
         return [merged(item, change) for item in value]
     if isinstance(change, dict) and isinstance(value, dict):
@@ -37,6 +41,10 @@ def merged(value: Any, change: Any) -> Any:
         result |= {k: v for k, v in change.items() if k not in value}
         return {k: v for k, v in result.items() if v is not None or k not in change}
     return change
+
+
+def _version(manifest: dict) -> tuple[int, ...]:
+    return tuple(int(part) for part in manifest["version"].split("."))
 
 
 def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, str]:
@@ -81,8 +89,13 @@ def main() -> int:
     }
     changes = json.loads((HERE / "live/selections.json").read_text(encoding="utf-8"))
     conn, factory, failed = duckdb.connect(str(options.database)), RuntimeAdapterFactory(), 0
-    for path in sorted((areas.ROOT / "config/source_packs").glob("*.json")):
+    lists: dict[str, dict] = {}  # the newest version of every source list
+    for path in [*(areas.ROOT / "config/source_packs").glob("*.json"), *areas.ROOT.glob("packs/*/source_packs/*.json")]:
         manifest = json.loads(path.read_text(encoding="utf-8"))
+        known = lists.get(manifest["pack_id"])
+        if known is None or _version(manifest) > _version(known):
+            lists[manifest["pack_id"]] = manifest
+    for _, manifest in sorted(lists.items()):
         manifest["sources"] = [merged(s, changes.get(s["source_id"], {})) for s in manifest["sources"]]
         manifest = validate_source_pack(manifest)
         for source in manifest["sources"]:

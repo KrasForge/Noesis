@@ -37,4 +37,7 @@ jobs:
       - name: Test the areas
         run: |
           TESTS=$(git -C noesis-packs ls-files 'tests/*test_*.py')
+          # These are in Noesis and only say something when every area is there.
+          TESTS="$TESTS tests/unit/composition tests/unit/ownership tests/unit/ingestion/test_source_packs.py"
+          TESTS="$TESTS tests/unit/ingestion/test_source_pack_runtime.py tests/unit/kb/test_maintenance.py"
           cd noesis-packs/build/merged && python -m pytest -q -n auto --timeout 300 $TESTS

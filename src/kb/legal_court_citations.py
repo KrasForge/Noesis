@@ -13,7 +13,7 @@ descriptions and opinion paragraphs - never by topic similarity:
 The German statutory citation parser of the federal-statutes feature
 (:mod:`src.kb.legal_citations`, #2105) covers German citation syntax; the
 CourtListener selection is US federal, so US Code and CFR citations are parsed
-here with the same rules: exact syntax only, character offsets kept, and an
+there too (:func:`src.kb.legal_citations.parse_us_citations`) with the same rules: exact syntax only, character offsets kept, and an
 unknown or unacquired target stays an **unresolved** citation with its source
 text. Statutory targets resolve to Legal works at provision level: a work whose
 identifiers list the provision key (``usc_provisions``) or the title
@@ -24,7 +24,6 @@ the citing relationship (followed, distinguished, overruled).
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Callable, Iterable
 from typing import Any
@@ -39,13 +38,9 @@ from src.kb.courts_justice import (
     table_exists,
 )
 
+from src.kb.legal_citations import normalize_reporter, parse_us_citations
+
 LINK_CONTRACT = "noesis-court-citation-link-v1"
-_USC = re.compile(r"(?<![\w.])(\d{1,2})\s+U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§§?|[Ss]ec(?:tion|\.)?)?\s*"
-                  r"(\d+[a-z]?(?:-\d+)?)((?:\([0-9A-Za-z]{1,4}\))*)")
-_CFR = re.compile(r"(?<![\w.])(\d{1,2})\s+C\.?\s?F\.?\s?R\.?\s*(?:§§?|[Pp]art)?\s*(\d+(?:\.\d+)?)((?:\([0-9a-z]{1,4}\))*)")
-_REPORTERS = (r"U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.(?:\s?2d)?|F\.\s?Supp\.(?:\s?(?:2d|3d|4th))?|"
-              r"F\.(?:\s?(?:2d|3d|4th))?|F\.\s?App'x")
-_CASE = re.compile(r"(?<![\w.])(\d{1,4})\s+(" + _REPORTERS + r")\s+(\d{1,5})(?!\d)")
 _DDL = """
 CREATE TABLE IF NOT EXISTS legal_court_citation_links (
   link_id TEXT PRIMARY KEY, namespace TEXT NOT NULL, citing_kind TEXT NOT NULL, citing_record_key TEXT NOT NULL,
@@ -54,32 +49,6 @@ CREATE TABLE IF NOT EXISTS legal_court_citation_links (
   target_work_id TEXT, target_provision TEXT, status TEXT NOT NULL, basis TEXT NOT NULL
 );
 """
-
-
-def normalize_reporter(text: str) -> str:
-    return re.sub(r"\s+", "", str(text)).casefold()
-
-
-def parse_us_citations(text: Any) -> list[dict[str, Any]]:
-    """Exact statute, regulation and reporter citations with their offsets, in text order."""
-    text = str(text or "")
-    found = []
-    for match in _USC.finditer(text):
-        title, section, sub = match.group(1), match.group(2), match.group(3)
-        found.append({"kind": "statute", "raw": match.group(0).strip(), "start": match.start(), "end": match.end(),
-                      "normalized": f"{title} U.S.C. § {section}{sub}", "key": f"usc:{title}:{section}",
-                      "title": title, "provision": f"§ {section}{sub}"})
-    for match in _CFR.finditer(text):
-        title, section, sub = match.group(1), match.group(2), match.group(3)
-        found.append({"kind": "regulation", "raw": match.group(0).strip(), "start": match.start(),
-                      "end": match.end(), "normalized": f"{title} C.F.R. § {section}{sub}",
-                      "key": f"cfr:{title}:{section}", "title": title, "provision": f"§ {section}{sub}"})
-    for match in _CASE.finditer(text):
-        reporter = re.sub(r"\s+", " ", match.group(2)).strip()
-        normalized = f"{match.group(1)} {reporter} {match.group(3)}"
-        found.append({"kind": "case", "raw": match.group(0).strip(), "start": match.start(), "end": match.end(),
-                      "normalized": normalized, "key": "reporter:" + normalize_reporter(normalized)})
-    return sorted(found, key=lambda c: (c["start"], c["kind"]))
 
 
 class CourtCitations:

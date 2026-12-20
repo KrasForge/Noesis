@@ -1,12 +1,176 @@
 {
-  "osv-api": {"vulnerabilities": {"selection": {"ids": ["GHSA-jfh8-c2jp-5v3q"]}}},
-  "nvd-cve-api": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
-  "nvd-cve-history": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
-  "github-advisory-database": {"vulnerabilities": {"selection": {"paths": ["github-reviewed/2021/12/GHSA-jfh8-c2jp-5v3q/GHSA-jfh8-c2jp-5v3q.json"]}}},
-  "first-epss": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
-  "cve-services": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
-  "nvd-cpe-dictionary": {"vulnerabilities": {"selection": {"match_strings": ["cpe:2.3:a:tukaani:xz"]}}},
-  "ilostat-labour-indicators": {"labour_statistics": {"documents": {"params": {"startPeriod": "2015", "endPeriod": null}}}},
-  "oecd-labour-statistics": {"labour_statistics": {"documents": {"params": {"startPeriod": "2024-01", "endPeriod": null}}}},
-  "eurostat-lfs-labour": {"labour_statistics": {"documents": {"params": {"startPeriod": "2015", "endPeriod": null}}}}
+  "osv-api": {
+    "vulnerabilities": {
+      "selection": {
+        "ids": [
+          "GHSA-jfh8-c2jp-5v3q"
+        ]
+      }
+    }
+  },
+  "nvd-cve-api": {
+    "vulnerabilities": {
+      "selection": {
+        "cve_ids": [
+          "CVE-2021-44228",
+          "CVE-2024-3094"
+        ]
+      }
+    }
+  },
+  "nvd-cve-history": {
+    "vulnerabilities": {
+      "selection": {
+        "cve_ids": [
+          "CVE-2021-44228",
+          "CVE-2024-3094"
+        ]
+      }
+    }
+  },
+  "github-advisory-database": {
+    "vulnerabilities": {
+      "selection": {
+        "paths": [
+          "github-reviewed/2021/12/GHSA-jfh8-c2jp-5v3q/GHSA-jfh8-c2jp-5v3q.json"
+        ]
+      }
+    }
+  },
+  "first-epss": {
+    "vulnerabilities": {
+      "selection": {
+        "cve_ids": [
+          "CVE-2021-44228",
+          "CVE-2024-3094"
+        ]
+      }
+    }
+  },
+  "cve-services": {
+    "vulnerabilities": {
+      "selection": {
+        "cve_ids": [
+          "CVE-2021-44228",
+          "CVE-2024-3094"
+        ]
+      }
+    }
+  },
+  "nvd-cpe-dictionary": {
+    "vulnerabilities": {
+      "selection": {
+        "match_strings": [
+          "cpe:2.3:a:tukaani:xz"
+        ]
+      }
+    }
+  },
+  "ilostat-labour-indicators": {
+    "labour_statistics": {
+      "documents": {
+        "params": {
+          "startPeriod": "2015",
+          "endPeriod": null
+        }
+      }
+    }
+  },
+  "oecd-labour-statistics": {
+    "labour_statistics": {
+      "documents": {
+        "params": {
+          "startPeriod": "2024-01",
+          "endPeriod": null
+        }
+      }
+    }
+  },
+  "eurostat-lfs-labour": {
+    "labour_statistics": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2015",
+            "endPeriod": null
+          }
+        },
+        {
+          "key": "A.TOTAL.T.Y15-74.PC.DE+DE30",
+          "params": {
+            "startPeriod": "2015",
+            "endPeriod": null
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2015",
+            "endPeriod": null
+          }
+        },
+        {
+          "key": "A.THS_PER.T.Y15-64.EMP.OC2.DE",
+          "params": {
+            "startPeriod": "2015",
+            "endPeriod": null
+          }
+        }
+      ]
+    }
+  },
+  "berlin-boris-bodenrichtwerte": {
+    "endpoint": "https://gdi.berlin.de/services/wfs/brw2026",
+    "budgets": {
+      "max_pages": 20
+    },
+    "wfs": {
+      "type_names": "brw2026:brw2026_vector",
+      "sort_by": "brwid",
+      "page_size": 100
+    },
+    "geospatial": {
+      "title_property": "brwid"
+    },
+    "housing": {
+      "attributes": {
+        "zone_id": "brwid",
+        "land_value": "brw",
+        "valuation_date": "stichtag",
+        "use": "nutzung",
+        "zone_name": null
+      },
+      "qualifiers": {
+        "floor_area_ratio": "gfz",
+        "development_state": null,
+        "contribution_state": "beitragszustand",
+        "municipality": "bezirk"
+      }
+    }
+  },
+  "berlin-bebauungsplaene": {
+    "wfs": {
+      "type_names": "bplan:b_bp_fs",
+      "sort_by": "planid",
+      "page_size": 100
+    },
+    "budgets": {
+      "max_pages": 40
+    },
+    "geospatial": {
+      "title_property": "planname"
+    },
+    "housing": {
+      "attributes": {
+        "stage": "bp_rechtsstand"
+      },
+      "stages": {
+        "In Kraft getreten": "festgesetzt"
+      },
+      "stage_dates": {
+        "aufstellungsbeschluss": "afs_beschl",
+        "festgesetzt": "festsg_am"
+      },
+      "reference_attributes": null
+    }
+  }
 }
