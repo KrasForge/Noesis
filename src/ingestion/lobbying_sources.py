@@ -824,7 +824,17 @@ def parse_de_lobbyregister(
     for item in payload["results"]:
         if not isinstance(item, Mapping):
             raise LobbyingFormatError("schema_drift", "export result is not an object")
-        details = dict(item.get("registerEntryDetails") or {})
+        # The register's search export keeps account facts in accountDetails; its detail records keep them here.
+        details = {
+            **dict(item.get("accountDetails") or {}),
+            **dict(item.get("registerEntryDetails") or {}),
+        }
+        activity = dict(item.get("activitiesAndInterests") or {}).get("activity")
+        if isinstance(activity, Mapping):
+            activity = activity.get("de") or activity.get("en") or activity.get("code")
+        version = details.get("version")
+        if version is None:
+            version = details.get("registerEntryId")
         identity = dict(item.get("lobbyistIdentity") or {})
         address = dict(identity.get("address") or {})
         country = dict(address.get("country") or {}).get("code")
@@ -974,9 +984,7 @@ def parse_de_lobbyregister(
                 item.get("registerNumber"),
                 name=_clean(identity.get("name")),
                 legal_form=_clean(legal_form.get("de") or legal_form.get("code")),
-                category=_clean(
-                    dict(item.get("activitiesAndInterests") or {}).get("activity")
-                ),
+                category=_clean(activity),
                 section=None,
                 country=country,
                 address={
@@ -994,9 +1002,7 @@ def parse_de_lobbyregister(
                 lifecycle="deregistered" if active is False else "active",
                 registered_on=_day(details.get("firstPublicationDate")),
                 declared_on=_day(details.get("validFromDate")),
-                native_version=None
-                if details.get("version") is None
-                else str(details.get("version")),
+                native_version=None if version is None else str(version),
                 clients=clients,
                 interests=interests,
                 spend=spend,
