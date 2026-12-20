@@ -1,0 +1,64 @@
+# noesis-packs
+
+56 subject areas for [Noesis](https://github.com/KrasForge/Noesis): elections, lobbying, vulnerabilities, labour statistics,
+weather and more. Each one brings its sources, its tables and its MCP tools. They were part of Noesis until December
+2026 and moved here so that Noesis itself stays small. Nothing was dropped.
+
+An area is **available** once Noesis knows this folder, and **on** once you name it.
+
+## Switch areas on
+
+```bash
+git clone https://github.com/KrasForge/noesis-packs
+export NOESIS_PACKS_DIR=$PWD/noesis-packs
+export NOESIS_AREAS=+elections,lobbying     # "+" adds to what is on anyway; "all" switches everything on
+cd Noesis && python -m src.areas            # what is on and what is available
+```
+
+Restart the knowledge-engine server afterwards. Only the tools of the areas that are on are offered.
+
+## Areas
+
+| Field | Ids |
+|---|---|
+| Politics and law | `elections`, `lobbying`, `legislation`, `campaign-finance`, `sanctions`, `legal`, `federal-statutes`, `fact-checks`, `platform-transparency` |
+| Economy | `labour`, `housing`, `trade`, `business`, `tax`, `wealth`, `society-income`, `social-protection`, `public-finance`, `real-estate`, `tourism`, `logistics`, `extractives`, `procurement`, `funding`, `development-finance` |
+| Technology and science | `vulnerabilities`, `oss-ecosystems`, `ai-models`, `internet-infrastructure`, `patents`, `standards`, `mathematics`, `materials`, `life-sciences`, `research-entities`, `astronomy`, `astronomy-registration`, `linguistics`, `education-statistics` |
+| Health and products | `clinical`, `products`, `substances` |
+| Environment and world | `environment`, `weather`, `hazards`, `energy`, `waste`, `agrifood`, `fisheries`, `humanitarian`, `infrastructure`, `transit`, `demographics`, `engineering-safety` |
+| Culture | `cultural`, `sports` |
+
+## Which sources really work
+
+The tests replay authored files, so they cannot notice that a publisher moved or changed its file.
+`scripts/live_check.py` loads the real ones; [docs/live-status.md](docs/live-status.md) has the last result. **Treat every
+area that is not in that table as untested.**
+
+```bash
+NOESIS_PACKS_DIR=$PWD NOESIS_AREAS=+elections,lobbying PYTHONPATH=../Noesis \
+    python scripts/live_check.py --database /tmp/politics.duckdb
+```
+
+## Layout
+
+The folders mirror Noesis, so a module keeps its import name (`src.kb.elections`).
+
+| Path | Content |
+|---|---|
+| `areas.json` | the areas: tools, scopes and stores of each |
+| `src/ingestion/` | connectors |
+| `src/kb/` | tables, queries, matching, monitoring |
+| `tools/knowledge_engine_mcp/` | MCP tools |
+| `live/selections.json` | real identifiers and years for the live check |
+
+The source lists (`config/source_packs/`), the record schemas (`contracts/`) and the bundle descriptions (`packs/`)
+are still in Noesis.
+
+## Test
+
+The tests need both repositories in one tree:
+
+```bash
+python scripts/merged_checkout.py ../Noesis build/merged
+cd build/merged && python -m pytest tests/unit/domains/test_lobbying_sources.py
+```

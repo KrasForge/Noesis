@@ -1,0 +1,40 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      noesis_ref:
+        description: Branch or commit of Noesis to test with
+        default: main
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: noesis-packs
+      - uses: actions/checkout@v4
+        with:
+          repository: KrasForge/Noesis
+          ref: ${{ inputs.noesis_ref || 'main' }}
+          path: Noesis
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install pytest pytest-asyncio pytest-xdist pytest-timeout duckdb jsonschema Pillow PyMuPDF numpy pandas \
+            scikit-learn fastapi httpx uvicorn aiofiles psutil requests fastavro beautifulsoup4 lxml defusedxml \
+            'fastmcp>=3.0,<4.0' pyyaml pyarrow huggingface_hub apscheduler
+          cd Noesis && pip install ".[ingestion,bibliography,evaluation]" && pip uninstall -y noesis-evidence
+      - name: Put both repositories into one tree
+        run: python noesis-packs/scripts/merged_checkout.py Noesis noesis-packs/build/merged
+      - name: Test the areas
+        run: |
+          TESTS=$(git -C noesis-packs ls-files 'tests/*test_*.py')
+          cd noesis-packs/build/merged && python -m pytest -q -n auto --timeout 300 $TESTS

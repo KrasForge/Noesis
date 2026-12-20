@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Load real data from the sources of some areas and say which of them work.
+
+    NOESIS_PACKS_DIR=. NOESIS_AREAS=+lobbying,elections PYTHONPATH=../Noesis \\
+        python scripts/live_check.py --database politics.duckdb
+
+The tests replay authored files, so they cannot show that a publisher moved or changed its file; this does. It takes
+the sources that the switched-on areas of this repository store records for, makes the requests each one declares and
+stores the result in ``--database`` (a new file). The source lists name invented identifiers and years;
+``live/selections.json`` has real ones. Sources that need a key are skipped unless their environment variable is set.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+import duckdb
+
+from src import areas
+from src.ingestion.source_pack_runtime import RuntimeAdapterFactory
+from src.ingestion.source_packs import validate_source_pack
+
+HERE = Path(__file__).resolve().parents[1]
+
+
+def merged(value: Any, change: Any) -> Any:
+    """``change`` over ``value``: objects are merged, null removes, and an object over a list changes each element."""
+    if isinstance(change, dict) and isinstance(value, list):
+        return [merged(item, change) for item in value]
+    if isinstance(change, dict) and isinstance(value, dict):
+        result = {k: merged(v, change[k]) if k in change else v for k, v in value.items()}
+        result |= {k: v for k, v in change.items() if k not in value}
+        return {k: v for k, v in result.items() if v is not None or k not in change}
+    return change
+
+
+def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, str]:
+    """(records stored, "ok" or what went wrong)"""
+    count = 0
+    try:
+        secret = os.environ.get(source["auth"].get("secret_ref") or "")
+        adapter, cursor = factory.compile(source, secret=secret), None
+        store = projector(conn)
+        for _ in range(source["budgets"]["max_pages"]):
+            request = {
+                "operation": min(source["operations"]),
+                "parameters": {},
+                "limit": source["budgets"]["max_results"],
+            }
+            page = adapter.fetch_page(request, cursor=cursor)
+            if page.records:
+                store.project_page(
+                    run_id=f"live:{source['source_id']}", manifest=manifest, source=source, records=page.records,
+                    documents=[], page_receipt=page.receipt, principal_id="operator",
+                )
+            count, cursor = count + len(page.records), page.next_cursor
+            if cursor is None:
+                break
+        return count, "ok" if count else "no records"
+    except Exception as error:  # noqa: BLE001 - one source that fails must not stop the others
+        return count, f"{getattr(error, 'code', type(error).__name__)}: {str(error)[:200]}"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--database", type=Path, required=True, help="a new DuckDB file")
+    parser.add_argument("--source", action="append", help="only this source id (can be repeated)")
+    options = parser.parse_args()
+    if options.database.exists():
+        parser.error(f"{options.database} exists")
+    stored = {
+        schema: areas.projectors()[schema]
+        for area in areas.enabled().values()
+        if area.external or options.source
+        for schema in area.projectors
+    }
+    changes = json.loads((HERE / "live/selections.json").read_text(encoding="utf-8"))
+    conn, factory, failed = duckdb.connect(str(options.database)), RuntimeAdapterFactory(), 0
+    for path in sorted((areas.ROOT / "config/source_packs").glob("*.json")):
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        manifest["sources"] = [merged(s, changes.get(s["source_id"], {})) for s in manifest["sources"]]
+        manifest = validate_source_pack(manifest)
+        for source in manifest["sources"]:
+            projector = stored.get(source["mapping"]["target_schema"])
+            if projector is None or (options.source and source["source_id"] not in options.source):
+                continue
+            auth = source["auth"]
+            if auth["kind"] == "required-secret" and not os.environ.get(auth["secret_ref"]):
+                print(f"{source['source_id']:36} {'-':>7}        needs {auth['secret_ref']}", flush=True)
+                continue
+            started = time.monotonic()
+            count, result = check(source, manifest, conn, factory, projector)
+            failed += result != "ok"
+            print(f"{source['source_id']:36} {count:>7} {time.monotonic() - started:5.0f}s  {result}", flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

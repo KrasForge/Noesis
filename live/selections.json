@@ -1,0 +1,12 @@
+{
+  "osv-api": {"vulnerabilities": {"selection": {"ids": ["GHSA-jfh8-c2jp-5v3q"]}}},
+  "nvd-cve-api": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
+  "nvd-cve-history": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
+  "github-advisory-database": {"vulnerabilities": {"selection": {"paths": ["github-reviewed/2021/12/GHSA-jfh8-c2jp-5v3q/GHSA-jfh8-c2jp-5v3q.json"]}}},
+  "first-epss": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
+  "cve-services": {"vulnerabilities": {"selection": {"cve_ids": ["CVE-2021-44228", "CVE-2024-3094"]}}},
+  "nvd-cpe-dictionary": {"vulnerabilities": {"selection": {"match_strings": ["cpe:2.3:a:tukaani:xz"]}}},
+  "ilostat-labour-indicators": {"labour_statistics": {"documents": {"params": {"startPeriod": "2015", "endPeriod": null}}}},
+  "oecd-labour-statistics": {"labour_statistics": {"documents": {"params": {"startPeriod": "2024-01", "endPeriod": null}}}},
+  "eurostat-lfs-labour": {"labour_statistics": {"documents": {"params": {"startPeriod": "2015", "endPeriod": null}}}}
+}
