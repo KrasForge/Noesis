@@ -265,9 +265,7 @@ kustomize build k8s/overlays/staging | kubectl apply --dry-run=client -f -
 
 ```bash
 
-# Dry run canary deployment
 
-./scripts/deployment/deploy-canary.sh --service api --image-tag test --dry-run
 
 # Health check all services
 
