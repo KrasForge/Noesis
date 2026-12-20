@@ -499,6 +499,7 @@ credentials or model weights.
 | `NOESIS_AGENT_TRANSPORT` | `local` (in-process) or `live` (real MCP host) for agent runs |
 | `NOESIS_PACKS_ADMIN` | Routes for installing and publishing packs |
 | `NOESIS_PACKS_DIR`, `NOESIS_AREAS` | Subject areas from a [noesis-packs](https://github.com/KrasForge/noesis-packs) checkout |
+| `NOESIS_TOOLSET=everyday` | Offer agents the 154 everyday knowledge-engine tools instead of all of them ([`config/toolsets.json`](config/toolsets.json)); tools of attached subject areas stay |
 | `NOESIS_ENABLED_PACKS` | Domain packs to load at startup |
 | `NOESIS_MCP_TRANSPORT=http` | Streamable HTTP for MCP servers (with `NOESIS_MCP_AUTH_TOKEN` or `NOESIS_MCP_AUTH_TOKENS_FILE`) |
 

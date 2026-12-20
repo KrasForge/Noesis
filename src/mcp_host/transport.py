@@ -164,7 +164,10 @@ def run_server(mcp: Any) -> None:
     configured host/port; with ``NOESIS_MCP_AUTH_TOKEN`` set, a static Bearer
     token verifier is attached first, and startup fails if it cannot be.
     """
+    from src.mcp_host import toolsets
+
     cfg = resolve_transport()
+    toolsets.apply(mcp)
     if cfg["transport"] == "stdio":
         mcp.run()
         return
