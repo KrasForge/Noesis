@@ -288,8 +288,8 @@ def _mutability(name: str) -> str:
         return "write"
     if areas.writes(name):
         return "write"
-    from tools.market_mcp.insurance import INSURANCE_WRITES
-    if name in INSURANCE_WRITES:
+    insurance = areas.optional("tools.market_mcp.insurance")
+    if insurance and name in insurance.INSURANCE_WRITES:
         return "write"
     from tools.knowledge_engine_mcp.web_archives import WEB_ARCHIVE_WRITES
     if name in WEB_ARCHIVE_WRITES:
@@ -2050,7 +2050,7 @@ async def build_catalog(
     conformance_errors = []
     registered_project_paths = set()
 
-    for registered_name, entry in raw["mcpServers"].items():
+    for registered_name, entry in {**raw["mcpServers"], **areas.servers()}.items():
         canonical = aliases.get(str(registered_name), str(registered_name))
         path = _server_path(entry, root) if isinstance(entry, Mapping) else None
         if path is None:
@@ -2224,6 +2224,7 @@ async def build_catalog(
     stale_registrations = sorted(
         str(path.relative_to(REPO_ROOT))
         for path in registered_project_paths - shipped_paths
+        if path.is_relative_to(REPO_ROOT)  # a server of a packs checkout is elsewhere
     )
     conformance_errors.extend(
         f"unregistered shipped server: {path}" for path in missing_registrations

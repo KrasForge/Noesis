@@ -2,16 +2,6 @@
   "contract": "noesis-areas-v1",
   "areas": [
     {
-      "id": "bafin-notices",
-      "title": "BaFin notices",
-      "tools": "tools.knowledge_engine_mcp.bafin_notices",
-      "tool_names": "BAFIN_TOOLS",
-      "writes": "BAFIN_WRITES",
-      "projectors": {
-        "noesis-bafin-notice-v1": "src.domains.market.bafin_notices:BafinNoticeProjector"
-      }
-    },
-    {
       "id": "companies",
       "title": "Companies (LEI)",
       "tools": "tools.knowledge_engine_mcp.companies",

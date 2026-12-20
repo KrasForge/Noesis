@@ -101,8 +101,8 @@ def test_composed_geospatial_tool_takes_pack_and_data_from_the_plan(legacy):
     assert server["pack"] is None  # the stem table has no entry; attribution came from the plan
     legacy_tool = next(t for t in legacy["tools"] if t["id"] == SPATIAL_TOOL)
     assert "composition" not in legacy_tool and legacy_tool["required_data"] == ["knowledge-engine-runtime"]
-    untouched = next(t for t in catalog["tools"] if t["id"] == "noesis-market.market_readiness")
-    assert untouched == next(t for t in legacy["tools"] if t["id"] == "noesis-market.market_readiness")
+    untouched = next(t for t in catalog["tools"] if t["id"] == "noesis-onchain.address_observations")
+    assert untouched == next(t for t in legacy["tools"] if t["id"] == "noesis-onchain.address_observations")
 
 
 # ------------------------------------------------------------ C04.4 shadow

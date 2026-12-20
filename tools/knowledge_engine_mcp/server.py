@@ -9039,10 +9039,6 @@ from tools.knowledge_engine_mcp.political_dossiers import (
 
 register_political_dossier_tools(mcp, _safe, lambda: _context())
 
-from tools.knowledge_engine_mcp import economic_releases
-
-economic_releases.register(mcp, _safe, lambda: _context())
-
 from tools.knowledge_engine_mcp.scholarly_families import (
     register as register_paper_family_tools,
 )

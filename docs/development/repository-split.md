@@ -1,12 +1,12 @@
 # Where things went (December 2026)
 
-Noesis held three kinds of code: the evidence engine, 59 subject areas, and the
+Noesis held three kinds of code: the evidence engine, 62 subject areas, and the
 pipelines and infrastructure of an earlier version. The last two have their own
 repositories now. Nothing was thrown away.
 
 | What | Where |
 |---|---|
-| 56 subject areas: connectors, stores, MCP tools, tests | [noesis-packs](https://github.com/KrasForge/noesis-packs), same paths |
+| 59 subject areas: connectors, stores, MCP tools, tests | [noesis-packs](https://github.com/KrasForge/noesis-packs), same paths |
 | Airflow, dbt, Spark, Marquez, CDC, data quality, demos, the archived `legacy/` and `archive/` folders | [Metron](https://github.com/KrasForge/Metron), below `imported/` |
 | Kubernetes, Ansible, Terraform, Docker and monitoring files that no deployment uses | [Oikos](https://github.com/KrasForge/Oikos), below `imported/` |
 
@@ -16,7 +16,9 @@ there once. Commit `4f603a24` is the last one that has everything in one place.
 
 ## What stayed
 
-- Ownership, companies, competition and BaFin notices. The core uses them.
+- Ownership, companies and competition. The core uses them.
+- The check whether cited market evidence may be exported. Without the market area,
+  a warehouse that holds market tables refuses every report export.
 - The source lists (`config/source_packs/`), record schemas (`contracts/`) and
   bundle descriptions (`packs/`) of all areas.
 - `deploy/oci`, `deploy/systemd`, `deploy/bulk`, `deploy/analysis`: the running

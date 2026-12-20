@@ -9,6 +9,7 @@ from pathlib import Path
 import duckdb
 from jsonschema import Draft7Validator
 
+from src import areas
 from src.mcp_host.catalog import STATES, build_catalog
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -32,7 +33,7 @@ def test_catalog_is_generated_from_every_registered_fastmcp_server():
         server for server in catalog["servers"] if server["kind"] == "noesis"
     ]
 
-    assert len(project_servers) == 28  # 26 plus noesis-onchain (#2058) plus the noesis gateway
+    assert len(project_servers) == 27 + areas.has("market")  # 26 plus noesis-onchain (#2058) plus the noesis gateway
     assert catalog["conformance"] == {
         "passed": True,
         "errors": [],
@@ -70,13 +71,12 @@ def test_catalog_is_generated_from_every_registered_fastmcp_server():
         "read",
         ["knowledge:technical:read"],
     )
-    market_evidence_export = by_id[
-        "noesis-market.export_market_brief_evidence_bundle"
-    ]
-    assert (
-        market_evidence_export["mutability"],
-        market_evidence_export["required_scopes"],
-    ) == ("read", ["market:research:read"])
+    if areas.has("market"):
+        market_evidence_export = by_id["noesis-market.export_market_brief_evidence_bundle"]
+        assert (
+            market_evidence_export["mutability"],
+            market_evidence_export["required_scopes"],
+        ) == ("read", ["market:research:read"])
     imported_cards = by_id["noesis-knowledge-engine.import_modulo_flashcards"]
     assert (imported_cards["mutability"], imported_cards["required_scopes"]) == (
         "write",

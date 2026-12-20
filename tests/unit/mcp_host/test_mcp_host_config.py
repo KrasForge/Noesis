@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from src import areas
 from src.mcp_host.config import (
     DEFAULT_MCP_JSON,
     ServerSpec,
@@ -20,7 +21,7 @@ def test_real_mcp_json_yields_only_project_servers():
     assert DEFAULT_MCP_JSON.exists()
     names = {s.name for s in specs}
     # All 28 tools/*_mcp servers (26 plus noesis-onchain, #2058, plus the noesis gateway), and nothing npx-launched.
-    assert len(specs) == 28
+    assert len(specs) == 27 + areas.has("market")
     assert "noesis-onchain" in names
     assert "noesis-statistics" in names
     assert "noesis-kg" in names
