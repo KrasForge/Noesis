@@ -1,5 +1,6 @@
 """Bundle declaration, readiness, enablement and MCP entry points (P13)."""
 
+from types import SimpleNamespace
 
 import duckdb
 import pytest
@@ -20,6 +21,8 @@ def mcp_env(tmp_path, monkeypatch):
     env.acquire()
     supplier_profile(env)
     env.conn.close()
+    # The tools use the real clock, and the deadlines of the authored notices are in the past by now.
+    monkeypatch.setattr("src.kb.procurement_ranking.time", SimpleNamespace(time=lambda: env.clock / 1000))
     state = {"principal": "alice", "scopes": set(SCOPES)}
     monkeypatch.setattr(server, "_context", lambda: (state["principal"], state["scopes"]))
     monkeypatch.setattr(server, "_connection", lambda *, read_only: duckdb.connect(path, read_only=read_only))
