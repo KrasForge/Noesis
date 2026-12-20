@@ -331,7 +331,7 @@ def test_the_crs_source_goes_through_the_sdmx_connector_and_its_pinned_fixture_r
     with pytest.raises(ValueError):
         SDMXConnector("OECD").csv_url("DSD_CRS", "DEU")
     pack = h.manifest()
-    assert pack["version"] == "1.4.0"
+    assert tuple(map(int, pack["version"].split("."))) >= (1, 4, 0)  # the version that added this source
     result = SourcePackConformance(h.ROOT).offline(pack)
     (crs,) = [s for s in result["sources"] if s["source_id"] == h.CRS_SOURCE]
     assert crs["valid"] and crs["records"] == 3

@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: |
-          pip install pytest pytest-asyncio pytest-xdist pytest-timeout duckdb jsonschema Pillow PyMuPDF numpy pandas \
+          pip install pytest pytest-asyncio pytest-xdist pytest-timeout pint==0.25.2 duckdb jsonschema Pillow PyMuPDF numpy pandas \
             scikit-learn fastapi httpx uvicorn aiofiles psutil requests fastavro beautifulsoup4 lxml defusedxml \
             'fastmcp>=3.0,<4.0' pyyaml pyarrow huggingface_hub apscheduler
           cd Noesis && pip install ".[ingestion,bibliography,evaluation]" && pip uninstall -y noesis-evidence
