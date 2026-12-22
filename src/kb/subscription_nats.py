@@ -15,6 +15,8 @@ from typing import Any
 
 _SUBJECT = re.compile(r"[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*")
 
+STREAM_MAX_AGE_S = 30 * 24 * 3600
+
 
 class NatsTransport:
     """Callable like the webhook transport. One connection, on an event loop in a thread of its own,
@@ -47,8 +49,20 @@ class NatsTransport:
             # The outbox retries with backoff, so a dead server must fail here and not be waited for.
             self._client = await self._nats.connect(
                 self.url, connect_timeout=self.timeout, allow_reconnect=False, name="noesis-outbox")
+            await self._ensure_stream(self._client.jetstream(timeout=self.timeout))
         await self._client.jetstream(timeout=self.timeout).publish(
             self.subject, body, stream=self.stream, headers={"Nats-Msg-Id": message_id, "Content-Type": "application/json"})
+
+    async def _ensure_stream(self, jetstream: Any) -> None:
+        """Create the configured stream if the server has none of that name. An existing one is left as it is."""
+        if self.stream is None:
+            return
+        try:
+            await jetstream.stream_info(self.stream)
+        except Exception as exc:
+            if getattr(exc, "code", None) != 404:
+                raise
+            await jetstream.add_stream(name=self.stream, subjects=[self.subject], max_age=STREAM_MAX_AGE_S)
 
     def close(self) -> None:
         if self._client is not None:

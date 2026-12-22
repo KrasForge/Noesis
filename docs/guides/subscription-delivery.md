@@ -83,7 +83,9 @@ package `nats-py` (`pip install "noesis-evidence[nats]"`), which is imported onl
  "subject": "noesis.watches.changed", "stream": "NOESIS"}
 ```
 
-Create the stream first; Noesis does not. An event counts as delivered when the stream
+If the server has no stream of that name, Noesis creates it for this subject and keeps
+messages for 30 days; an existing stream is left as it is. Without `stream`, one that
+covers the subject must exist. An event counts as delivered when the stream
 has stored it. `Nats-Msg-Id` is the event ID, so the server drops a repeated send within
 its deduplication window. While NATS is down, events stay in the outbox with the usual
 backoff and attempt limit; use redrive after a long outage.

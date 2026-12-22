@@ -19,7 +19,7 @@ ENV = {"NOESIS_NATS_URL": "nats://nats.test:4222"}
 class FakeNats(types.ModuleType):
     def __init__(self):
         super().__init__("nats")
-        self.sent, self.connections, self.down = [], 0, False
+        self.sent, self.connections, self.down, self.streams = [], 0, False, {}
 
     async def connect(self, url, **options):
         if self.down:
@@ -33,6 +33,13 @@ class FakeNats(types.ModuleType):
 
             def jetstream(self, timeout):
                 return self
+
+            async def stream_info(self, name):
+                if name not in fake.streams:
+                    raise type("NotFoundError", (Exception,), {"code": 404})()
+
+            async def add_stream(self, name, subjects, max_age):
+                fake.streams[name] = subjects
 
             async def publish(self, subject, body, *, stream, headers):
                 fake.sent.append((subject, json.loads(body), stream, headers["Nats-Msg-Id"]))
@@ -70,7 +77,7 @@ def test_events_reach_the_stream_once_and_an_outage_only_delays_them(monkeypatch
     event(store, "two")
     assert worker.tick("w")["delivered"] == 2
     assert worker.tick("w")["attempted"] == 0
-    assert fake.connections == 1
+    assert fake.connections == 1 and fake.streams == {"NOESIS": ["noesis.watches.changed"]}
     for subject, payload, stream, message_id in fake.sent:
         assert (subject, stream) == ("noesis.watches.changed", "NOESIS")
         assert message_id == payload["event_id"]
