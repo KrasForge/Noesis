@@ -466,6 +466,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             "/redoc",
             "/openapi.json",
             "/health",
+            "/metrics",  # a scraper asks more often than a free caller may
             "/api/v1/news/articles",
             "/api/v1/events/clusters",
             "/api/v1/breaking_news",
@@ -546,6 +547,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 user = request.state.user
                 user_id = user.get("user_id", user.get("id", "anonymous"))
                 tier_name = user.get("tier", "free")
+            elif getattr(request.state, "api_key_service", False) is True:
+                # A key the operator declared for another service, verified by the API key middleware.
+                user_id = request.state.user_id
+                tier_name = "enterprise"
             else:
                 # Try to get from Authorization header
                 auth_header = request.headers.get("Authorization", "")

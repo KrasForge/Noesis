@@ -27,6 +27,7 @@ class ResolvedAPIKey:
     backend: str
     permissions: list[str] = field(default_factory=list)
     rate_limit: int | None = None
+    service: bool = False  # declared by the operator for another service
 
 
 def backend_name() -> str:
@@ -50,4 +51,4 @@ async def resolve_api_key(raw: str) -> ResolvedAPIKey | None:
     if record is None:
         return None
     return ResolvedAPIKey(key_id=record["key_id"], user_id=f"api-key:{record['name']}", backend="local",
-                          permissions=list(record.get("permissions") or []))
+                          permissions=list(record.get("permissions") or []), service=record.get("role") == "service")
