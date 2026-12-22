@@ -913,7 +913,7 @@ def test_initialize_app_orchestrates_setup(monkeypatch):
     application = appmod.initialize_app()
     assert isinstance(application, FastAPI)
     assert order == [
-        "create", "errors", "waf", "rate", "apikey", "rbac",
+        "create", "errors", "waf", "rate", "rbac", "apikey",
         "cors", "core", "optional", "versioned",
     ]
 
