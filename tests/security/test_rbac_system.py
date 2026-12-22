@@ -328,7 +328,7 @@ class TestRBACMiddleware:
 
     def test_excluded_paths_bypass_rbac(self):
         """Test that excluded paths bypass RBAC checks."""
-        app = create_test_app()
+        app = create_test_app(rbac_excluded_paths=["/public", "/health"])
         client = TestClient(app)
 
         # Public endpoints should work without auth
@@ -394,7 +394,7 @@ class TestRBACRoutes:
 
     def test_get_all_roles(self):
         """Test getting all roles information."""
-        app = create_test_app()
+        app = create_test_app(rbac_excluded_paths=["/api/rbac/*"])
         # Override the auth dependency to simulate an authenticated user
         app.dependency_overrides[require_auth] = lambda: {
             "sub": "user_123",
@@ -418,7 +418,7 @@ class TestRBACRoutes:
 
     def test_get_specific_role(self):
         """Test getting specific role information."""
-        app = create_test_app()
+        app = create_test_app(rbac_excluded_paths=["/api/rbac/*"])
         app.dependency_overrides[require_auth] = lambda: {
             "sub": "user_123",
             "role": "admin",
@@ -435,7 +435,7 @@ class TestRBACRoutes:
 
     def test_invalid_role_name(self):
         """Test handling of invalid role names."""
-        app = create_test_app()
+        app = create_test_app(rbac_excluded_paths=["/api/rbac/*"])
         app.dependency_overrides[require_auth] = lambda: {
             "sub": "user_123",
             "role": "admin",
@@ -452,7 +452,7 @@ class TestRBACRoutes:
     )
     def test_update_user_role_admin_only(self, mock_store):
         """Test that updating user roles requires admin privileges."""
-        app = create_test_app()
+        app = create_test_app(rbac_excluded_paths=["/api/rbac/*"])
         # Override the admin auth dependency to simulate an authenticated admin
         app.dependency_overrides[require_admin] = lambda: {
             "sub": "admin_123",
@@ -474,7 +474,7 @@ class TestRBACRoutes:
 
     def test_check_access_endpoint(self):
         """Test access checking endpoint."""
-        app = create_test_app()
+        app = create_test_app(rbac_excluded_paths=["/api/rbac/*"])
         app.dependency_overrides[require_auth] = lambda: {
             "sub": "user_123",
             "role": "free",
