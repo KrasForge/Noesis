@@ -39,3 +39,26 @@ def test_many_requests_at_once_get_their_own_answer():
     with ThreadPoolExecutor(6) as pool:
         answers = list(pool.map(keys.verify_api_key, [OLD, OTHER] * 6))
     assert [a and a["name"] for a in answers] == ["one", "two"] * 6
+
+
+def test_a_declared_key_is_limited_as_a_service_not_as_an_anonymous_visitor():
+    fastapi = pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from src.api.auth.api_key_middleware import APIKeyAuthMiddleware
+    from src.api.middleware.rate_limit_middleware import RateLimitMiddleware
+
+    keys.declare_api_keys({OLD: {"name": "praxis", "permissions": ["kb:read:*"]}})
+    person = keys.create_api_key("person", permissions=["kb:read:*"])["raw_key"]
+    app = fastapi.FastAPI()
+    app.add_api_route("/x", lambda: {})
+    app.add_middleware(RateLimitMiddleware)
+    app.add_middleware(APIKeyAuthMiddleware)      # added last, so it runs first, as in src/api/app.py
+    client = TestClient(app)
+
+    def statuses(key):
+        return {client.get("/x", headers={"Authorization": f"Bearer {key}"}).status_code for _ in range(25)}
+    assert statuses(OLD) == {200}
+    assert statuses(person) == {200, 429}
+    assert statuses("nn_" + "z" * 40) == {401}

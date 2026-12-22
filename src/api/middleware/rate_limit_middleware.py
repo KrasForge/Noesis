@@ -546,6 +546,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 user = request.state.user
                 user_id = user.get("user_id", user.get("id", "anonymous"))
                 tier_name = user.get("tier", "free")
+            elif getattr(request.state, "api_key_service", False) is True:
+                # A key the operator declared for another service, verified by the API key middleware.
+                user_id = request.state.user_id
+                tier_name = "enterprise"
             else:
                 # Try to get from Authorization header
                 auth_header = request.headers.get("Authorization", "")
