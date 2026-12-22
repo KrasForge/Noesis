@@ -53,6 +53,7 @@ def test_a_declared_key_is_limited_as_a_service_not_as_an_anonymous_visitor():
     person = keys.create_api_key("person", permissions=["kb:read:*"])["raw_key"]
     app = fastapi.FastAPI()
     app.add_api_route("/x", lambda: {})
+    app.add_api_route("/metrics", lambda: {})
     app.add_middleware(RateLimitMiddleware)
     app.add_middleware(APIKeyAuthMiddleware)      # added last, so it runs first, as in src/api/app.py
     client = TestClient(app)
@@ -62,3 +63,4 @@ def test_a_declared_key_is_limited_as_a_service_not_as_an_anonymous_visitor():
     assert statuses(OLD) == {200}
     assert statuses(person) == {200, 429}
     assert statuses("nn_" + "z" * 40) == {401}
+    assert {client.get("/metrics").status_code for _ in range(150)} == {200}

@@ -466,6 +466,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             "/redoc",
             "/openapi.json",
             "/health",
+            "/metrics",  # a scraper asks more often than a free caller may
             "/api/v1/news/articles",
             "/api/v1/events/clusters",
             "/api/v1/breaking_news",
