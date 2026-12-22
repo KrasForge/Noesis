@@ -61,7 +61,6 @@ def mcp_app() -> Any:
     mcp = importlib.import_module(MCP_SERVERS[chosen]).mcp
     toolsets.apply(mcp)
     # The listener is not on loopback, so this refuses to go on without tokens.
-    os.environ["NOESIS_MCP_TRANSPORT"] = "http"
     attach_auth(mcp, {**resolve_transport(), "host": "0.0.0.0"})  # noqa: S104 - only judges the need for tokens
     # Stateless: a client keeps working when the pod is replaced.
     from src.monitoring.spans import ServerSpans
@@ -175,6 +174,8 @@ def main() -> None:
 
     path = warehouse_path()
     assert path is not None
+    # The tools ask for this too: over HTTP they refuse a caller without a token of its own.
+    os.environ["NOESIS_MCP_TRANSPORT"] = "http"
     # Before anything imports or opens the warehouse.
     owner = share_warehouse(path)
     try:

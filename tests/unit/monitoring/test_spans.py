@@ -56,6 +56,9 @@ def test_a_request_through_the_apis_own_middleware_types(collected):
 def test_the_mcp_endpoint_continues_the_trace(collected, monkeypatch):
     pytest.importorskip("fastmcp")
     from src.api import cluster
+    from tools.noesis_mcp import server
+    monkeypatch.setattr(server.mcp, "auth", None)     # restored afterwards; other tests share the server
+    monkeypatch.setenv("NOESIS_MCP_TRANSPORT", "http")
     monkeypatch.setenv("NOESIS_SERVE_MCP", "gateway")
     monkeypatch.setenv("NOESIS_MCP_AUTH_TOKEN", "t" * 40)
     with TestClient(cluster.mcp_app()) as client:
