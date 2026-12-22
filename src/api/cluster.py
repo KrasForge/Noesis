@@ -9,6 +9,8 @@ process (or pod). Here they share one instance (``src/database/shared_warehouse.
   taken over for new connections without a restart; a new client CA needs one.
 * MCP callers also need a bearer token: ``NOESIS_MCP_AUTH_TOKENS_FILE`` (see ``src/mcp_host/transport.py``).
   ``NOESIS_SERVE_MCP`` is ``knowledge-engine`` (default) or ``gateway``.
+* ``NOESIS_API_KEYS_FILE``: optional JSON, ``{"nn_...": {"name": "praxis", "permissions": ["documents:ingest"]}}``.
+  These keys are active after the start; a key that was replaced under its name is revoked.
 * ``NOESIS_DELIVERY_CONFIG``: a JSON file with the ``subscription_delivery`` block of
   docs/guides/subscription-delivery.md. Its events are sent every ``NOESIS_DELIVERY_SECONDS`` (5).
 
@@ -123,6 +125,11 @@ def deliver(path: str, stop: threading.Event) -> None:
 async def serve() -> None:
     cert, key, client_ca = tls_files()
     from src.api.app import app as api
+
+    if declared := os.environ.get("NOESIS_API_KEYS_FILE"):
+        from src.api.auth.local_api_keys import declare_api_keys
+
+        declare_api_keys(json.loads(Path(declared).read_text(encoding="utf-8")))
 
     common: dict[str, Any] = {"host": "0.0.0.0", "server_header": False, "timeout_keep_alive": 30}  # noqa: S104
     plain = Server(uvicorn.Config(api, port=int(os.environ.get("NOESIS_HTTP_PORT", "8000")), **common))
