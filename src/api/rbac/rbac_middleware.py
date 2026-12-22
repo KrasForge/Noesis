@@ -6,6 +6,7 @@ across all API endpoints based on Issue #60 requirements.
 """
 
 import logging
+import os
 from typing import Any, Dict, Optional
 
 from fastapi import HTTPException, Request
@@ -16,6 +17,33 @@ from src.api.auth.jwt_auth import auth_handler
 from src.api.rbac.rbac_system import UserRole, rbac_manager
 
 logger = logging.getLogger(__name__)
+
+
+# Reachable without credentials. Everything else needs a login or an API key.
+PUBLIC_PATHS = (
+    "/",
+    "/health",
+    "/docs",
+    "/docs/oauth2-redirect",
+    "/openapi.json",
+    "/redoc",
+    "/metrics",  # for the monitoring; keep it on a private network
+    *(f"{prefix}/{action}" for prefix in ("/auth", "/api/v1/auth/auth") for action in ("login", "register", "refresh", "logout")),
+)
+
+
+def configured_public_paths() -> list:
+    """``NOESIS_PUBLIC_PATHS``: more public paths, separated by commas; ``/x/*`` covers a subtree."""
+    paths = [p.strip() for p in os.getenv("NOESIS_PUBLIC_PATHS", "").split(",") if p.strip()]
+    for path in paths:
+        if not path.startswith("/") or path == "/*":
+            raise ValueError(f"NOESIS_PUBLIC_PATHS: {path!r} is not an absolute path or would open everything")
+    return paths
+
+
+def is_ingest(method: str, path: str) -> bool:
+    """Document ingestion, which checks the key's ``documents:ingest`` permission itself."""
+    return method == "POST" and path.rstrip("/") in ("/documents/ingest", "/api/v1/documents/ingest")
 
 
 class EnhancedRBACMiddleware(BaseHTTPMiddleware):
@@ -30,15 +58,7 @@ class EnhancedRBACMiddleware(BaseHTTPMiddleware):
             excluded_paths: List of paths to exclude from RBAC checks
         """
         super().__init__(app)
-        self.excluded_paths = excluded_paths or [
-            "/",
-            "/health",
-            "/docs",
-            "/openapi.json",
-            "/redoc",
-            "/auth/login",
-            "/auth/register",
-        ]
+        self.excluded_paths = excluded_paths or [*PUBLIC_PATHS, *configured_public_paths()]
 
     async def dispatch(self, request: Request, call_next):
         """
@@ -71,6 +91,9 @@ class EnhancedRBACMiddleware(BaseHTTPMiddleware):
                         "error_code": "AUTH_REQUIRED",
                     },
                 )
+
+            if user_data.get("auth") == "api_key":
+                return await self._dispatch_api_key(request, call_next)
 
             # Get user role
             user_role = self._extract_user_role(user_data)
@@ -138,11 +161,28 @@ class EnhancedRBACMiddleware(BaseHTTPMiddleware):
             )
 
     def _is_excluded_path(self, path: str) -> bool:
-        """Check if path should be excluded from RBAC."""
+        """Whether a path is public. An entry means exactly that path; only one that ends in
+        ``/*`` covers everything below it. As a prefix, ``/`` would make every path public."""
+        path = path.rstrip("/") or "/"
         for excluded in self.excluded_paths:
-            if path.startswith(excluded):
+            if excluded.endswith("/*"):
+                if path == excluded[:-2] or path.startswith(excluded[:-1]):
+                    return True
+            elif path == (excluded.rstrip("/") or "/"):
                 return True
         return False
+
+    async def _dispatch_api_key(self, request: Request, call_next):
+        """An API key has no role. It gets the basic access of a free user, and the routes check
+        its own permissions (``src/api/auth/key_permissions.py``). It never passes admin checks."""
+        method, path = request.method, request.url.path
+        if not (is_ingest(method, path) or rbac_manager.has_access(UserRole.FREE, method, path)):
+            logger.warning("Access denied: API key %s, %s %s", request.state.api_key_id, method, path)
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Access denied. API keys cannot access this endpoint", "error_code": "ACCESS_DENIED"},
+            )
+        return await call_next(request)
 
     async def _get_user_from_request(
         self, request: Request
