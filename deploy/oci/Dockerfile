@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -29,6 +29,10 @@ COPY --chown=noesis:noesis contracts/ ./contracts/
 COPY --chown=noesis:noesis models/ ./models/
 COPY --chown=noesis:noesis packs/ ./packs/
 COPY --chown=noesis:noesis db/ ./db/
+
+# The subject areas, pinned to a commit. They are available but off until NOESIS_AREAS names them.
+ADD --chown=noesis:noesis https://github.com/KrasForge/noesis-packs.git#c67df132bbab673bca64c8eda0ae65f9f6d69622 /opt/noesis-packs
+ENV NOESIS_PACKS_DIR=/opt/noesis-packs
 
 USER noesis
 EXPOSE 8000
