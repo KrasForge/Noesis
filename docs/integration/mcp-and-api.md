@@ -141,6 +141,21 @@ is `contracts/schemas/jsonschema/noesis-mcp-catalog-v1.json`.
 Legacy `neuronews-*` server names and `NEURONEWS_*` environment variables are
 warning-emitting aliases. See [the deprecation policy](../reference/deprecations.md).
 
+### REST API: who may do what
+
+Every route needs a login (JWT) or an API key, except `/`, `/health`, `/metrics`, the API
+documentation and the login routes. `NOESIS_PUBLIC_PATHS` opens more, for example
+`/api/v1/kb/brief,/api/v1/kb/news/*`; an entry means exactly that path unless it ends in `/*`.
+
+- An API key gets the access of an ordinary user, within its own permissions (`kb:read:<domain>`,
+  `documents:ingest`). It never passes administration.
+- Deleting documents, installing packs and resetting limits need the role `admin`, and so does
+  ingesting with a login instead of a key.
+- Development mode (`NOESIS_DEV_MODE=true`) switches all of this off.
+
+Until December 2026 the role check exempted every path by mistake, so clients that never sent
+credentials now get 401: give them an API key.
+
 ### Remote access (Streamable HTTP + auth)
 
 stdio works when the consuming project can spawn the server process locally.
@@ -331,3 +346,21 @@ enforces a per-plane allowlist, respects the review gate, and records a
 replayable transcript. Agents can dispatch in-process (`build_local_caller`) or
 against the live MCP host (`live_caller`). See the analyst and investigator
 agents for end-to-end examples.
+
+## API and MCP in one process
+
+DuckDB lets one process write a warehouse, so a second process or pod for MCP cannot run
+beside the API. `python -m src.api.cluster` serves both from one shared instance: the API on
+port 8000, and the API plus MCP (`/mcp`) with mutual TLS on 8443. MCP callers also need a
+bearer token from `NOESIS_MCP_AUTH_TOKENS_FILE`. It can also drain the subscription outbox.
+The module's docstring lists the settings. Read tools run in a read-only transaction: they
+cannot write, and they see one consistent state while others write.
+
+## Traces
+
+The API and the MCP server of `src.api.cluster` continue a W3C `traceparent` header with one
+server span per request. A header that is not exactly one valid version 00 `traceparent` is
+ignored and a new trace starts. Spans go to `OTEL_EXPORTER_OTLP_ENDPOINT` (OTLP/HTTP with
+JSON) when it is set, under the service name `noesis` or `OTEL_SERVICE_NAME`. They hold the
+method, the route pattern and the status code, never a query or a path as it was sent. The
+public sources that Noesis reads get no trace.

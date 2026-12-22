@@ -21,7 +21,6 @@ class UserCreate(BaseModel):
     password: str
     first_name: str
     last_name: str
-    role: str = "user"
 
 
 class UserLogin(BaseModel):
@@ -44,6 +43,9 @@ class RefreshRequest(BaseModel):
 
     refresh_token: str
 
+
+# Nobody chooses their own role; an administrator changes it (rbac_routes).
+NEW_USER_ROLE = "user"
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -94,7 +96,7 @@ async def register(user: UserCreate, db: SnowflakeAnalyticsConnector = Depends(g
             hashed.decode(),
             user.first_name,
             user.last_name,
-            user.role,
+            NEW_USER_ROLE,
             datetime.now(timezone.utc),
         ],
     )
@@ -102,7 +104,7 @@ async def register(user: UserCreate, db: SnowflakeAnalyticsConnector = Depends(g
     user_id = result[0][0]
 
     # Generate tokens
-    token_data = {"sub": str(user_id), "email": user.email, "role": user.role}
+    token_data = {"sub": str(user_id), "email": user.email, "role": NEW_USER_ROLE}
 
     return TokenResponse(
         access_token=auth_handler.create_access_token(token_data),
