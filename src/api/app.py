@@ -818,8 +818,9 @@ def initialize_app():
     # Add middleware in proper order
     add_waf_middleware_if_available(app)
     add_rate_limiting_middleware_if_available(app)
-    add_api_key_middleware_if_available(app)
+    # The one added last runs first: the API key must be known when RBAC decides.
     add_rbac_middleware_if_available(app)
+    add_api_key_middleware_if_available(app)
     add_cors_middleware(app)
     
     # Include routers
@@ -837,6 +838,11 @@ def initialize_app():
             logging.getLogger(__name__).warning(
                 "Resource monitor could not be started", exc_info=True
             )
+
+    # Outermost, so that a refused request has its span too.
+    from src.monitoring.spans import ServerSpans, api_route, configure
+    configure("noesis")
+    app.add_middleware(ServerSpans, route=api_route, quiet=frozenset({"/health", "/metrics"}))
 
     # Start the MCP host runtime (best-effort): supervised sessions for the
     # repo's tools/*_mcp servers with health surfaced in /api/v1/ui/context.

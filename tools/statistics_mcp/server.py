@@ -16,6 +16,8 @@ Design constraints (same as the other tool servers):
   * The DuckDB warehouse is opened READ-ONLY.
   * Reads are summaries capped by the query module; the full observation table
     is never returned in one call.
+  * ``metron_series`` and ``check_metron_claim`` read the published tables of a
+    Metron lakehouse (``NOESIS_METRON_ROOT``) and never open the warehouse.
 
 See docs/architecture/EVIDENCE_DATASETS_PLAN.md.
 """
@@ -294,6 +296,86 @@ def stats() -> dict:
         }
     finally:
         con.close()
+
+
+def _metron():
+    from src.kb.metron import MetronError, MetronMount
+
+    mount = MetronMount.from_environment()
+    if mount is None:
+        raise MetronError("no Metron lakehouse is configured (NOESIS_METRON_ROOT)")
+    return mount
+
+
+@mcp.tool(
+    output_schema={
+        "type": "object",
+        "properties": {
+            "series": {"type": "array", "items": {"type": "object", "additionalProperties": True}},
+            "count": {"type": "integer"},
+            "truncated": {"type": "boolean"},
+        },
+        "additionalProperties": True,
+    },
+)
+def metron_series(query: Optional[str] = None) -> dict:
+    """List the series of Metron's macro_vintages table, for check_metron_claim.
+
+    Args:
+        query: case-insensitive substring of the title or series_id.
+    """
+    from src.kb.metron import MetronError, list_vintage_series
+
+    try:
+        return list_vintage_series(_metron(), query)
+    except MetronError as exc:
+        return {"series": [], "count": 0, "truncated": False, "note": str(exc)}
+
+
+@mcp.tool(
+    output_schema={
+        "type": "object",
+        "properties": {
+            "verdict": {"type": "string", "enum": ["supported", "contradicted", "unverifiable"]},
+            "n": {"type": "integer"},
+            "method": {"type": "string"},
+            "assumptions": {"type": "array", "items": {"type": "string"}},
+            "citation": {"type": ["object", "null"], "additionalProperties": True},
+        },
+        "additionalProperties": True,
+    },
+)
+def check_metron_claim(
+    series_id: str,
+    period: str,
+    direction: str,
+    value: Optional[str] = None,
+    as_of: Optional[str] = None,
+    tolerance: Optional[float] = None,
+    snapshot_id: Optional[str] = None,
+) -> dict:
+    """Check a quantitative claim against official statistics as they were known at a date.
+
+    Reads Metron's published macro_vintages table in place and cites its
+    snapshot and data digest. Nothing is stored.
+
+    Args:
+        series_id: a series from metron_series.
+        period: the period as the series writes it, e.g. '2024-03' or '2024-Q1'; for a movement also 'from..to'.
+        direction: exceeds, below or equals (with value); rose, fell or unchanged (against the period before).
+        value: the number as the claim writes it, in the unit of the series; '10.6' allows 10.55 to 10.65.
+        as_of: judge by what was published until this date or ISO time; omit for today.
+        tolerance: how far 'equals' may be off, or a movement may be to count as unchanged, in the unit of the series.
+        snapshot_id: repeat a check on the snapshot an earlier answer cites; omit for the current one.
+    """
+    from src.analytics.honesty import analytic_envelope
+    from src.kb.metron import MetronError, check_claim
+
+    try:
+        return check_claim(_metron(), series_id, period, direction, value, as_of, tolerance, snapshot_id)
+    except MetronError as exc:
+        return analytic_envelope(n=0, method="claim-vs-data check", assumptions=[str(exc)],
+                                 verdict="unverifiable", reason=str(exc), series_id=series_id, citation=None)
 
 
 if __name__ == "__main__":

@@ -471,13 +471,15 @@
       "pack": null,
       "reason": null,
       "state": "degraded",
-      "tool_count": 7,
+      "tool_count": 9,
       "tools": [
+        "noesis-statistics.check_metron_claim",
         "noesis-statistics.claim_vs_data",
         "noesis-statistics.data_check_ledger",
         "noesis-statistics.get_observations",
         "noesis-statistics.get_series",
         "noesis-statistics.list_series",
+        "noesis-statistics.metron_series",
         "noesis-statistics.series_explorer",
         "noesis-statistics.stats"
       ],
@@ -486,7 +488,7 @@
         "streamable-http"
       ],
       "version": "1",
-      "visible_tool_count": 7
+      "visible_tool_count": 9
     },
     {
       "aliases": [
@@ -1587,10 +1589,10 @@
     "servers": 31,
     "states": {
       "available": 99,
-      "degraded": 174,
+      "degraded": 176,
       "unauthorized": 688
     },
-    "tools": 961
+    "tools": 963
   },
   "tools": [
     {
@@ -8303,6 +8305,128 @@
     },
     {
       "cost_class": "low",
+      "description": "Check a quantitative claim against official statistics as they were known at a date.\n\nReads Metron's published macro_vintages table in place and cites its\nsnapshot and data digest. Nothing is stored.",
+      "id": "noesis-statistics.check_metron_claim",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "judge by what was published until this date or ISO time; omit for today."
+          },
+          "direction": {
+            "description": "exceeds, below or equals (with value); rose, fell or unchanged (against the period before).",
+            "type": "string"
+          },
+          "period": {
+            "description": "the period as the series writes it, e.g. '2024-03' or '2024-Q1'; for a movement also 'from..to'.",
+            "type": "string"
+          },
+          "series_id": {
+            "description": "a series from metron_series.",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "repeat a check on the snapshot an earlier answer cites; omit for the current one."
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "how far 'equals' may be off, or a movement may be to count as unchanged, in the unit of the series."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "the number as the claim writes it, in the unit of the series; '10.6' allows 10.55 to 10.65."
+          }
+        },
+        "required": [
+          "series_id",
+          "period",
+          "direction"
+        ],
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "check_metron_claim",
+      "output_schema": {
+        "additionalProperties": true,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "citation": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "verdict": {
+            "enum": [
+              "supported",
+              "contradicted",
+              "unverifiable"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "reason": "backend or data readiness is incomplete",
+      "required_data": [
+        "warehouse"
+      ],
+      "required_scopes": [
+        "knowledge:read"
+      ],
+      "server": "noesis-statistics",
+      "state": "degraded",
+      "version": "1"
+    },
+    {
+      "cost_class": "low",
       "description": "Recent claim-vs-data checks with verdicts and observed intervals.",
       "id": "noesis-statistics.claim_vs_data",
       "input_schema": {
@@ -8696,6 +8820,61 @@
                   ]
                 }
               },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "reason": "backend or data readiness is incomplete",
+      "required_data": [
+        "warehouse"
+      ],
+      "required_scopes": [
+        "knowledge:read"
+      ],
+      "server": "noesis-statistics",
+      "state": "degraded",
+      "version": "1"
+    },
+    {
+      "cost_class": "low",
+      "description": "List the series of Metron's macro_vintages table, for check_metron_claim.",
+      "id": "noesis-statistics.metron_series",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "case-insensitive substring of the title or series_id."
+          }
+        },
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "metron_series",
+      "output_schema": {
+        "additionalProperties": true,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "series": {
+            "items": {
+              "additionalProperties": true,
               "type": "object"
             },
             "type": "array"

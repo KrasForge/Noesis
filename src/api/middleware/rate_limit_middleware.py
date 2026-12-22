@@ -466,6 +466,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             "/redoc",
             "/openapi.json",
             "/health",
+            "/metrics",  # a scraper asks more often than a free caller may
             "/api/v1/news/articles",
             "/api/v1/events/clusters",
             "/api/v1/breaking_news",
@@ -542,10 +543,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         """Extract user ID and tier from request."""
         # Try to get user from JWT token
         try:
-            if hasattr(request.state, "user") and request.state.user:
-                user = request.state.user
-                user_id = user.get("user_id", user.get("id", "anonymous"))
+            user = getattr(request.state, "user", None)
+            if user and user.get("auth") != "api_key":  # a key is not a user; its limits follow below
+                user_id = user.get("user_id") or user.get("id") or user.get("sub") or "anonymous"
                 tier_name = user.get("tier", "free")
+            elif getattr(request.state, "api_key_service", False) is True:
+                # A key the operator declared for another service, verified by the API key middleware.
+                user_id = request.state.user_id
+                tier_name = "enterprise"
             else:
                 # Try to get from Authorization header
                 auth_header = request.headers.get("Authorization", "")

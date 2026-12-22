@@ -72,6 +72,7 @@ class APIKeyAuthMiddleware(BaseHTTPMiddleware):
                 request.state.user_id = key_details.user_id
                 request.state.api_key_permissions = key_details.permissions or []
                 request.state.api_key_rate_limit = key_details.rate_limit
+                request.state.api_key_service = getattr(key_details, "service", False)
 
                 # Usage tracking (the local store records usage during verification)
                 if getattr(key_details, "backend", "dynamodb") == "dynamodb":

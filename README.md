@@ -350,7 +350,7 @@ Each subsystem is also available as a specialist FastMCP server under
 | `noesis-pipeline` | Connectors, ingestion stages, documents, and pipeline analytics |
 | `noesis-arguments` | Claims, stances, frames, actors, and outlet clustering and scoring |
 | `noesis-kg` | Entities, relations, communities, centrality, and corrections |
-| `noesis-statistics` | Statistical series, claim-versus-data checks, and the data-check ledger |
+| `noesis-statistics` | Statistical series, claim-versus-data checks, the data-check ledger, and checks against [Metron](https://github.com/KrasForge/Metron) tables as known at a date |
 | `noesis-osint` | Corroboration, reliability, contradictions, dossiers, paths, timelines, and image provenance |
 | `noesis-sources` | Source profiles, trustworthiness, comparison, and outlet clusters |
 | `noesis-research` | Citation graph, venue credibility, and literature claims |
@@ -479,6 +479,7 @@ with a deprecation warning until Noesis 2.0 (not before 2027-09-01).
 ```text
 NOESIS_DB_PATH         data/local_warehouse.duckdb   # DuckDB warehouse
 S3_ENDPOINT_URL        http://localhost:9000          # MinIO, optional
+NOESIS_METRON_ROOT     (unset)                        # Metron lakehouse, read only, optional
 ```
 
 **Optional dependency profiles.** The base install needs only DuckDB and
