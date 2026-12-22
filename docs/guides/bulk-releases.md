@@ -124,6 +124,6 @@ URL on `falextracts.s3.amazonaws.com`, which is allowlisted).
 /srv/bulk/tmp/              scratch for downloads                  (not backed up)
 ```
 
-`deploy/bulk/noesis-bulk@.service` and `.timer` run a job weekly with low CPU/IO
+[`noesis-bulk@.service` and `.timer`](https://github.com/KrasForge/Oikos/blob/main/apps/noesis/host/bulk) in Oikos run a job weekly with low CPU/IO
 priority and a 4 GB memory cap; keys come from OpenBao through `bao-env` (exit
 75 = sealed). Exit code 2 counts as success because the next run resumes.
