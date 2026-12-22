@@ -839,6 +839,11 @@ def initialize_app():
                 "Resource monitor could not be started", exc_info=True
             )
 
+    # Outermost, so that a refused request has its span too.
+    from src.monitoring.spans import ServerSpans, api_route, configure
+    configure("noesis")
+    app.add_middleware(ServerSpans, route=api_route, quiet=frozenset({"/health", "/metrics"}))
+
     # Start the MCP host runtime (best-effort): supervised sessions for the
     # repo's tools/*_mcp servers with health surfaced in /api/v1/ui/context.
     # Connects are lazy and happen in a background thread, so API boot time

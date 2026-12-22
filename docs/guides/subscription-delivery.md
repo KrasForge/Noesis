@@ -72,3 +72,20 @@ a restart resumes pending events and expired leases. This delivery path sends
 events that have already been evaluated at committed watermarks. Automatic
 evaluation of every saved query on each new watermark and live external
 receiver acceptance remain separate integration work.
+
+### NATS JetStream
+
+A destination of kind `queue` publishes to a JetStream subject. It needs the optional
+package `nats-py` (`pip install "noesis-evidence[nats]"`), which is imported only then:
+
+```json
+{"kind": "queue", "ref": "suite", "url_env": "NOESIS_NATS_URL",
+ "subject": "noesis.watches.changed", "stream": "NOESIS"}
+```
+
+If the server has no stream of that name, Noesis creates it for this subject and keeps
+messages for 30 days; an existing stream is left as it is. Without `stream`, one that
+covers the subject must exist. An event counts as delivered when the stream
+has stored it. `Nats-Msg-Id` is the event ID, so the server drops a repeated send within
+its deduplication window. While NATS is down, events stay in the outbox with the usual
+backoff and attempt limit; use redrive after a long outage.

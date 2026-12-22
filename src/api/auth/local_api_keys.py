@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 import secrets
+import threading
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -23,6 +24,8 @@ _KEY_BYTES = 32  # 256-bit random key → 64-char hex string
 # Keys carry the "nn_" marker the API-key middleware recognizes in
 # ``Authorization: Bearer nn_...`` / ``X-API-Key`` / ``?api_key=``.
 KEY_MARKER = "nn_"
+# Each verification updates the key's usage; two at once would conflict and refuse a valid key.
+_USAGE_LOCK = threading.Lock()
 
 
 def _get_conn():
@@ -108,6 +111,38 @@ def create_api_key(
     }
 
 
+def declare_api_keys(keys: Dict[str, Dict[str, Any]]) -> None:
+    """Make exactly these keys the active ones of their names: ``{raw key: {name, permissions}}``.
+
+    For keys an operator generates and keeps in a secret store. A key that is already known only gets
+    its permissions updated; other keys of the same name are revoked, which is how one is rotated.
+    """
+    conn = _get_conn()
+    _ensure_table(conn)
+    now = datetime.now(timezone.utc).isoformat()
+    names = [str(entry.get("name") or "") for entry in keys.values()]
+    if not all(names) or len(set(names)) != len(names):
+        raise ValueError("every declared API key needs a name of its own")
+    for raw, entry in keys.items():
+        if not raw.startswith(KEY_MARKER) or len(raw) < 35:
+            raise ValueError(f"the API key {entry['name']!r} must be nn_ and at least 32 characters")
+        granted = json.dumps(sorted(str(p) for p in entry["permissions"]))
+        active = conn.execute(
+            "SELECT key_id, key_hash FROM local_api_keys WHERE name = ? AND status = 'active'", [entry["name"]]).fetchall()
+        known = next((key_id for key_id, key_hash in active if bcrypt.checkpw(raw.encode(), key_hash.encode())), None)
+        for key_id, _ in active:
+            if key_id != known:
+                conn.execute("UPDATE local_api_keys SET status = 'revoked' WHERE key_id = ?", [key_id])
+        if known is None:
+            conn.execute(
+                "INSERT INTO local_api_keys (key_id, key_hash, key_prefix, name, role, status, created_at, permissions) "
+                "VALUES (?, ?, ?, ?, 'service', 'active', ?, ?)",
+                [str(uuid.uuid4()), bcrypt.hashpw(raw.encode(), bcrypt.gensalt()).decode(), raw[:_KEY_PREFIX_LEN],
+                 entry["name"], now, granted])
+        else:
+            conn.execute("UPDATE local_api_keys SET permissions = ? WHERE key_id = ?", [granted, known])
+
+
 def verify_api_key(raw: str) -> Optional[Dict[str, Any]]:
     """
     Verify a raw API key against stored bcrypt hashes.
@@ -116,7 +151,9 @@ def verify_api_key(raw: str) -> Optional[Dict[str, Any]]:
     Only compares keys whose prefix matches (avoids comparing every key).
     """
     prefix = raw[:_KEY_PREFIX_LEN]
-    conn = _get_conn()
+    # A cursor of its own: verification runs in worker threads, and on one shared handle a thread
+    # could fetch the rows another one asked for.
+    conn = _get_conn().cursor()
     _ensure_table(conn)
 
     rows = conn.execute(
@@ -137,11 +174,12 @@ def verify_api_key(raw: str) -> Optional[Dict[str, Any]]:
                 continue
         if bcrypt.checkpw(raw.encode(), key_hash.encode()):
             # Update last_used_at and usage_count
-            conn.execute(
-                "UPDATE local_api_keys SET last_used_at = ?, usage_count = usage_count + 1 "
-                "WHERE key_id = ?",
-                [now.isoformat(), key_id],
-            )
+            with _USAGE_LOCK:
+                conn.execute(
+                    "UPDATE local_api_keys SET last_used_at = ?, usage_count = usage_count + 1 "
+                    "WHERE key_id = ?",
+                    [now.isoformat(), key_id],
+                )
             return {"key_id": key_id, "name": name, "role": role, "status": status,
                     "permissions": _permissions(permissions)}
     return None
