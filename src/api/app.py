@@ -818,8 +818,9 @@ def initialize_app():
     # Add middleware in proper order
     add_waf_middleware_if_available(app)
     add_rate_limiting_middleware_if_available(app)
-    add_api_key_middleware_if_available(app)
+    # The one added last runs first: the API key must be known when RBAC decides.
     add_rbac_middleware_if_available(app)
+    add_api_key_middleware_if_available(app)
     add_cors_middleware(app)
     
     # Include routers

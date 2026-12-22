@@ -355,6 +355,24 @@ class RBACManager:
             # Admin endpoints
             "GET /api/admin": {Permission.ACCESS_ADMIN_PANEL},
             "POST /api/admin/system": {Permission.MANAGE_SYSTEM},
+            # Changes that affect every user (the documents and packs routes exist twice)
+            **{
+                f"{method} {prefix}{path}": {permission}
+                for prefix in ("", "/api/v1")
+                for method, path, permission in (
+                    ("DELETE", "/documents/{id}", Permission.DELETE_ARTICLES),
+                    ("POST", "/documents/ingest", Permission.IMPORT_DATA),
+                    ("POST", "/packs/install", Permission.MANAGE_SYSTEM),
+                    ("POST", "/packs/publish", Permission.MANAGE_SYSTEM),
+                    ("POST", "/packs/templates/{name}/deploy", Permission.MANAGE_SYSTEM),
+                    ("DELETE", "/packs/{name}", Permission.MANAGE_SYSTEM),
+                )
+            },
+            "GET /api/api_limits/suspicious_activity": {Permission.MANAGE_SYSTEM},
+            "GET /api/api_limits/usage_statistics": {Permission.MANAGE_SYSTEM},
+            "POST /api/api_limits/reset": {Permission.MANAGE_SYSTEM},
+            "GET /api/keys/admin/metrics": {Permission.MANAGE_SYSTEM},
+            "POST /api/keys/admin/cleanup": {Permission.MANAGE_SYSTEM},
             # Data endpoints
             "GET /api/export": {Permission.EXPORT_DATA},
             "POST /api/import": {Permission.IMPORT_DATA},

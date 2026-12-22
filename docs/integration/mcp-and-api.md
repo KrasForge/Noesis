@@ -141,6 +141,21 @@ is `contracts/schemas/jsonschema/noesis-mcp-catalog-v1.json`.
 Legacy `neuronews-*` server names and `NEURONEWS_*` environment variables are
 warning-emitting aliases. See [the deprecation policy](../reference/deprecations.md).
 
+### REST API: who may do what
+
+Every route needs a login (JWT) or an API key, except `/`, `/health`, `/metrics`, the API
+documentation and the login routes. `NOESIS_PUBLIC_PATHS` opens more, for example
+`/api/v1/kb/brief,/api/v1/kb/news/*`; an entry means exactly that path unless it ends in `/*`.
+
+- An API key gets the access of an ordinary user, within its own permissions (`kb:read:<domain>`,
+  `documents:ingest`). It never passes administration.
+- Deleting documents, installing packs and resetting limits need the role `admin`, and so does
+  ingesting with a login instead of a key.
+- Development mode (`NOESIS_DEV_MODE=true`) switches all of this off.
+
+Until December 2026 the role check exempted every path by mistake, so clients that never sent
+credentials now get 401: give them an API key.
+
 ### Remote access (Streamable HTTP + auth)
 
 stdio works when the consuming project can spawn the server process locally.
