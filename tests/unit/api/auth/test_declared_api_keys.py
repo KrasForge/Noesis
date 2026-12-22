@@ -55,12 +55,6 @@ def test_a_declared_key_is_limited_as_a_service_not_as_an_anonymous_visitor():
     app.add_api_route("/x", lambda: {})
     app.add_api_route("/metrics", lambda: {})
     app.add_middleware(RateLimitMiddleware)
-
-    @app.middleware("http")
-    async def role_check(request, call_next):  # it runs in between and leaves this for an API key
-        request.state.user = {"sub": "api-key", "auth": "api_key"}
-        return await call_next(request)
-
     app.add_middleware(APIKeyAuthMiddleware)      # added last, so it runs first, as in src/api/app.py
     client = TestClient(app)
 
