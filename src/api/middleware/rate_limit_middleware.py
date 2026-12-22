@@ -543,14 +543,15 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         """Extract user ID and tier from request."""
         # Try to get user from JWT token
         try:
-            if hasattr(request.state, "user") and request.state.user:
+            if getattr(request.state, "api_key_service", False) is True:
+                # A key the operator declared for another service, verified by the API key middleware.
+                # Asked first: the role check describes such a caller in state.user too, without a tier.
+                user_id = request.state.user_id
+                tier_name = "enterprise"
+            elif hasattr(request.state, "user") and request.state.user:
                 user = request.state.user
                 user_id = user.get("user_id", user.get("id", "anonymous"))
                 tier_name = user.get("tier", "free")
-            elif getattr(request.state, "api_key_service", False) is True:
-                # A key the operator declared for another service, verified by the API key middleware.
-                user_id = request.state.user_id
-                tier_name = "enterprise"
             else:
                 # Try to get from Authorization header
                 auth_header = request.headers.get("Authorization", "")
