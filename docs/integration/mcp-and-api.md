@@ -295,6 +295,34 @@ The `verdict` is always three-valued (`supported` / `contradicted` /
 `unverifiable`) — a claim that resolves to no matching series is `unverifiable`,
 never a guess.
 
+### Against Metron's published tables
+
+`NOESIS_METRON_ROOT` names the lakehouse directory of a
+[Metron](https://github.com/KrasForge/Metron) installation. Then two more tools of
+`noesis-statistics` work, and `noesis-federation` has a source `metron` with all
+its tables. The Parquet files are read in place. The warehouse is not opened and
+nothing is written.
+
+`metron_series` lists the series of the table `macro_vintages`, and
+`check_metron_claim` checks a claim as of a date:
+
+```text
+check_metron_claim(series_id="RTD.M.S0.S.L_UNETO.F", period="2020-05",
+                   direction="equals", value="7.4", as_of="2020-08-01")
+-> verdict "supported": 7.4243 was published on 2020-07-15
+the same with as_of="2026-12-01"
+-> verdict "contradicted": the value is 7.7 since
+```
+
+- The caller chooses the series and gives the value in its unit. Digits count:
+  "7.4" allows 7.35 to 7.45. `exceeds`, `below` and movements allow nothing unless
+  `tolerance` says so.
+- Each answer cites the asset, the snapshot id and the digest of the data.
+  `snapshot_id` repeats a check on that snapshot. A file that is not the one Metron
+  audited is refused.
+- Everything in the lakehouse can be read by every caller with the federation
+  scope. Do not name a lakehouse with private tables.
+
 ## Agents
 
 An audited agent host (`src/agent/`) drives Noesis over two planes —

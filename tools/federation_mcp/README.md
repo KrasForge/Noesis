@@ -9,3 +9,8 @@ Every result retains its source-native score semantics, timestamp and
 provenance. Multi-source failures produce partial coverage rather than a false
 complete answer. Grant `knowledge:federation:read`; namespace-specific vector
 and graph reads additionally require `namespace:<name>:read`.
+
+With `NOESIS_METRON_ROOT` set, the source `metron` offers the published tables of
+that Metron lakehouse. Its `freshness` names the snapshot and data digest of each
+table. If the lakehouse cannot be read, the source is listed as `unavailable` with
+the reason.
