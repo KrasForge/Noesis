@@ -5,6 +5,8 @@ measurement runs in a process of its own, because other test modules replace par
 application with mocks.
 """
 
+import asyncio
+import hashlib
 import json
 import os
 import pathlib
@@ -14,7 +16,7 @@ import sys
 from unittest import mock
 
 import pytest
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 
 from src.api.rbac import rbac_middleware
@@ -109,6 +111,19 @@ def test_an_api_key_reads_and_ingests_but_never_administers():
     assert client.get("/documents").status_code == 200
     assert client.post("/documents/ingest").status_code == 200  # the route checks the key's permission
     assert client.delete("/documents/d1").status_code == 403
+
+
+@pytest.mark.parametrize(("state", "expected"), [
+    ({"user": {"sub": "u1", "role": "free"}}, "u1"),
+    ({"user": {"sub": "u2", "role": "free"}}, "u2"),  # users do not share one limit
+    ({"user": {"sub": "praxis", "auth": "api_key"}, "api_key_auth": True}, hashlib.md5(b"nn_k").hexdigest()[:12]),
+])
+def test_the_rate_limiter_tells_callers_apart(state, expected):
+    from src.api.middleware.rate_limit_middleware import RateLimitConfig, RateLimitMiddleware
+
+    limiter = RateLimitMiddleware(FastAPI(), RateLimitConfig())
+    request = Request({"type": "http", "method": "GET", "path": "/", "headers": [(b"authorization", b"Bearer nn_k")], "state": state})
+    assert asyncio.run(limiter._get_user_info(request))[0] == expected
 
 
 def test_configured_public_paths(monkeypatch):
