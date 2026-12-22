@@ -29,14 +29,17 @@ class SubscriptionDeliveryWorker:
         env = environ if environ is not None else os.environ
         configured = {}
         for item in destinations:
-            if not isinstance(item, Mapping) or item.get("kind") != "webhook":
-                raise SubscriptionError("invalid_destinations", "only configured webhook destinations are supported")
+            if not isinstance(item, Mapping) or item.get("kind") not in {"webhook", "queue"}:
+                raise SubscriptionError("invalid_destinations", "only configured webhook and queue destinations are supported")
             ref, url_env = item.get("ref"), item.get("url_env")
             if (not isinstance(ref, str) or not ref or
                 not isinstance(url_env, str) or not url_env.startswith("NOESIS_") or
                 not url_env.isidentifier()):
                 raise SubscriptionError("invalid_destinations", "destination reference and NOESIS_ URL environment name required")
-            key = ("webhook", ref)
+            kind = item["kind"]
+            if kind == "queue" and not isinstance(item.get("subject"), str):
+                raise SubscriptionError("invalid_destinations", "a queue destination requires a NATS subject")
+            key = (kind, ref)
             if key in configured:
                 raise SubscriptionError("invalid_destinations", "duplicate destination reference")
             if transports is not None:
@@ -46,8 +49,13 @@ class SubscriptionDeliveryWorker:
             else:
                 url = env.get(url_env)
                 if not url:
-                    raise SubscriptionError("destination_unavailable", "configured webhook URL environment value is unavailable")
-                configured[key] = webhook_transport(url, timeout=item.get("timeout_s", 10))
+                    raise SubscriptionError("destination_unavailable", "configured destination URL environment value is unavailable")
+                if kind == "queue":
+                    from src.kb.subscription_nats import NatsTransport
+                    configured[key] = NatsTransport(url, item["subject"], stream=item.get("stream"),
+                                                    timeout=item.get("timeout_s", 10))
+                else:
+                    configured[key] = webhook_transport(url, timeout=item.get("timeout_s", 10))
         self.transports = configured
         # The delivery store extends the outbox with lease columns, so it
         # requires the base subscription schema to exist first. An enabled

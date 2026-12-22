@@ -172,6 +172,12 @@ def run_server(mcp: Any) -> None:
         mcp.run()
         return
 
+    attach_auth(mcp, cfg)
+    mcp.run(transport="http", host=cfg["host"], port=cfg["port"])
+
+
+def attach_auth(mcp: Any, cfg: dict) -> None:
+    """Put the configured bearer tokens in front of a server that will speak HTTP, or refuse."""
     tokens = None
     if cfg["token"]:
         tokens = {cfg["token"]: {"client_id": "noesis-operator", "scopes": []}}
@@ -195,5 +201,3 @@ def run_server(mcp: Any) -> None:
         # FastMCP reads server auth from its `auth` attribute (constructor
         # arg); the servers construct `mcp` at import, so attach before run.
         mcp.auth = verifier
-
-    mcp.run(transport="http", host=cfg["host"], port=cfg["port"])

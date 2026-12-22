@@ -303,3 +303,12 @@ enforces a per-plane allowlist, respects the review gate, and records a
 replayable transcript. Agents can dispatch in-process (`build_local_caller`) or
 against the live MCP host (`live_caller`). See the analyst and investigator
 agents for end-to-end examples.
+
+## API and MCP in one process
+
+DuckDB lets one process write a warehouse, so a second process or pod for MCP cannot run
+beside the API. `python -m src.api.cluster` serves both from one shared instance: the API on
+port 8000, and the API plus MCP (`/mcp`) with mutual TLS on 8443. MCP callers also need a
+bearer token from `NOESIS_MCP_AUTH_TOKENS_FILE`. It can also drain the subscription outbox.
+The module's docstring lists the settings. Read tools run in a read-only transaction: they
+cannot write, and they see one consistent state while others write.
