@@ -542,9 +542,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         """Extract user ID and tier from request."""
         # Try to get user from JWT token
         try:
-            if hasattr(request.state, "user") and request.state.user:
-                user = request.state.user
-                user_id = user.get("user_id", user.get("id", "anonymous"))
+            user = getattr(request.state, "user", None)
+            if user and user.get("auth") != "api_key":  # a key is not a user; its limits follow below
+                user_id = user.get("user_id") or user.get("id") or user.get("sub") or "anonymous"
                 tier_name = user.get("tier", "free")
             else:
                 # Try to get from Authorization header
