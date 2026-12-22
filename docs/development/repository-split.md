@@ -22,7 +22,7 @@ there once. Commit `4f603a24` is the last one that has everything in one place.
   a warehouse that holds market tables refuses every report export.
 - The source lists (`config/source_packs/`), record schemas (`contracts/`) and
   bundle descriptions (`packs/`) of all areas.
-- `deploy/oci`, `deploy/analysis`: the image builds.
+- `deploy/oci`, `deploy/analysis`: the image builds. No other deployment files are left.
 - `db/`, `migrations/`, `configs/`, `jobs/rag`, `docker/vector`: the optional
   PostgreSQL search.
 

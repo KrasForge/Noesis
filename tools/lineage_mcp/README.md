@@ -34,14 +34,13 @@ timeouts, never hangs).
 
 ## Bring up Marquez (required for live data)
 
-The server queries a running Marquez. Start it from the repo root with the
-committed override (which fixes three host-specific snags — see the override
-file's header):
+The server queries a running Marquez. Its Compose files are in
+[Oikos](https://github.com/KrasForge/Oikos/tree/main/legacy); from an Oikos checkout:
 
 ```bash
 docker network create neuronews-network 2>/dev/null || true
-docker compose -f docker-compose.lineage.yml \
-    -f tools/lineage_mcp/marquez-local.compose.yml up -d marquez marquez-db
+docker compose -f legacy/metron-pipelines/compose/docker-compose.lineage.yml \
+    -f legacy/noesis-neuronews/marquez-local.compose.yml up -d marquez marquez-db
 # wait for the API:
 curl -s http://localhost:5000/api/v1/namespaces
 ```

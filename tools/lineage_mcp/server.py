@@ -60,7 +60,7 @@ def _get(path: str, params: Optional[dict] = None) -> Any:
 def _unreachable(exc: Exception) -> dict:
     return {
         "error": f"Marquez unreachable at {MARQUEZ_URL}: {exc}",
-        "hint": "start it: docker compose -f docker-compose.lineage.yml up -d marquez marquez-db",
+        "hint": "start Marquez first; see tools/lineage_mcp/README.md",
     }
 
 
