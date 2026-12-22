@@ -11,6 +11,7 @@ process (or pod). Here they share one instance (``src/database/shared_warehouse.
   ``NOESIS_SERVE_MCP`` is ``knowledge-engine`` (default) or ``gateway``.
 * ``NOESIS_API_KEYS_FILE``: optional JSON, ``{"nn_...": {"name": "praxis", "permissions": ["documents:ingest"]}}``.
   These keys are active after the start; a key that was replaced under its name is revoked.
+* ``OTEL_EXPORTER_OTLP_ENDPOINT``: where spans go (OTLP/HTTP). A caller's ``traceparent`` is continued.
 * ``NOESIS_DELIVERY_CONFIG``: a JSON file with the ``subscription_delivery`` block of
   docs/guides/subscription-delivery.md. Its events are sent every ``NOESIS_DELIVERY_SECONDS`` (5).
 
@@ -60,10 +61,11 @@ def mcp_app() -> Any:
     mcp = importlib.import_module(MCP_SERVERS[chosen]).mcp
     toolsets.apply(mcp)
     # The listener is not on loopback, so this refuses to go on without tokens.
-    os.environ["NOESIS_MCP_TRANSPORT"] = "http"
     attach_auth(mcp, {**resolve_transport(), "host": "0.0.0.0"})  # noqa: S104 - only judges the need for tokens
     # Stateless: a client keeps working when the pod is replaced.
-    return mcp.http_app(path="/mcp", stateless_http=True)
+    from src.monitoring.spans import ServerSpans
+
+    return ServerSpans(mcp.http_app(path="/mcp", stateless_http=True), lambda scope: "/mcp")
 
 
 def by_path(api: Any, mcp: Any) -> Any:
@@ -172,6 +174,8 @@ def main() -> None:
 
     path = warehouse_path()
     assert path is not None
+    # The tools ask for this too: over HTTP they refuse a caller without a token of its own.
+    os.environ["NOESIS_MCP_TRANSPORT"] = "http"
     # Before anything imports or opens the warehouse.
     owner = share_warehouse(path)
     try:
