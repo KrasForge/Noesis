@@ -36,6 +36,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from src.ingestion.housing_sources import PLAN_STAGES, plan_key, reporting_area
+from src.kb.area_monitor import AreaMonitor, Event, Snapshot
 from src.kb.housing import (
     READ_SCOPE,
     HousingError,
@@ -56,14 +57,15 @@ MESSAGES = {
 _STAGE_ORDER = {stage: index for index, stage in enumerate(PLAN_STAGES)}
 
 
-class HousingMonitor:
-    def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
-        from src.kb.subscriptions import SubscriptionStore
+class HousingMonitor(AreaMonitor):
+    KIND = "housing-monitor"
+    TITLE = "a housing monitor"
+    ERROR = HousingError
+    READ_SCOPE = READ_SCOPE
+    authorize = staticmethod(authorize)
 
-        self.conn = conn
-        self.store = HousingStore(conn, initialize=initialize, now=now)
-        self.now = self.store.now
-        self.subscriptions = SubscriptionStore(conn, initialize=initialize)
+    def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
+        super().__init__(conn, HousingStore(conn, initialize=initialize, now=now), initialize=initialize)
 
     def create(
         self,
@@ -128,18 +130,6 @@ class HousingMonitor:
             "refresh": "the geospatial-berlin source-pack schedule and the maintenance orchestrator "
             "commit the watermarks this monitor evaluates; no new scheduler",
         }
-
-    def _subscription(
-        self, subscription_id: str, principal_id: str, scopes: set[str]
-    ) -> dict[str, Any]:
-        subscription = self.subscriptions.inspect(
-            subscription_id, principal_id=principal_id, scopes=scopes
-        )
-        if subscription["query"].get("kind") != "housing-monitor":
-            raise HousingError(
-                "monitor_not_found", "subscription is not a housing monitor"
-            )
-        return subscription
 
     # ------------------------------------------------------------------ selection
 
@@ -263,7 +253,7 @@ class HousingMonitor:
             **dict(record["source_revision"]),
         }
 
-    def snapshot(self, subscription: Mapping[str, Any]) -> dict[str, Any]:
+    def snapshot(self, subscription: Mapping[str, Any], scopes: set[str]) -> Snapshot:
         namespace = subscription["namespace"]
         matches = self._matches(subscription)
         items = []
@@ -378,62 +368,21 @@ class HousingMonitor:
                     "source_revision": self._source(record),
                 }
             )
-        return {
-            "items": sorted(items, key=lambda i: i["id"]),
-            "coverage": {"complete": True},
-        }
-
-    def run(
-        self,
-        subscription_id: str,
-        watermark: int | None = None,
-        *,
-        principal_id: str,
-        scopes: Iterable[str],
-    ) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        namespace = subscription["namespace"]
-        authorize(namespace, scopes, READ_SCOPE)
-        if watermark is None:
-            row = self.conn.execute(
-                "SELECT max(watermark) FROM knowledge_subscription_watermarks WHERE namespace=?",
-                [namespace],
-            ).fetchone()
-            if row is None or row[0] is None:
-                raise HousingError(
-                    "watermark_uncommitted",
-                    "no committed watermark yet; source-pack runs and the "
-                    "maintenance orchestrator commit them",
-                )
-            watermark = int(row[0])
-        snapshot = self.snapshot(subscription)
         # The pointer to the neighbouring (previous) publication is context, not part of the item: an older
         # publication acquired late changes the pointer but not the record, and must not read as a correction.
-        previous = {item["id"]: item.pop("previous") for item in snapshot["items"]}
-        evaluated = self.subscriptions.evaluate(
-            subscription_id,
-            watermark,
-            snapshot,
-            principal_id=principal_id,
-            scopes=scopes,
-            observed_at_ms=self.now(),
+        previous = {item["id"]: item.pop("previous") for item in items}
+        return Snapshot(
+            {
+                "items": sorted(items, key=lambda i: i["id"]),
+                "coverage": {"complete": True},
+            },
+            context=previous,
         )
-        notifications = []
-        for event_id in evaluated.get("event_ids", []):
-            row = self.conn.execute(
-                "SELECT event_type, object_key, before_json, after_json FROM knowledge_subscription_events "
-                "WHERE event_id=?",
-                [event_id],
-            ).fetchone()
-            notifications.extend(self._classify(event_id, *row, previous=previous))
-        return {
-            "subscription_id": subscription_id,
-            "status": evaluated["status"],
-            "watermark": watermark,
-            "notifications": notifications,
-            "delivery": subscription["delivery"],
-        }
+
+    def notices(
+        self, event: Event, subscription: Mapping[str, Any], scopes: set[str], context: Any
+    ) -> list[dict[str, Any]]:
+        return self._classify(*event, previous=context)
 
     @staticmethod
     def _classify(
@@ -483,18 +432,3 @@ class HousingMonitor:
                 "note": "reports what was published and where; nothing is concluded about the change",
             }
         ]
-
-    def poll(
-        self,
-        subscription_id: str,
-        *,
-        principal_id: str,
-        scopes: Iterable[str],
-        cursor: str = "",
-    ) -> dict:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        authorize(subscription["namespace"], scopes, READ_SCOPE)
-        return self.subscriptions.poll(
-            subscription_id, principal_id=principal_id, scopes=scopes, cursor=cursor
-        )

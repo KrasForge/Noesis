@@ -31,6 +31,7 @@ from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from src.ingestion.legislation_sources import LIVE_VERIFICATION
+from src.kb.area_monitor import AreaMonitor, Event, Snapshot
 from src.kb.legislation import READ_SCOPE, WRITE_SCOPE, LegislationError, LegislationStore, authorize
 
 CONTRACT = "noesis-legislation-notification-v1"
@@ -69,14 +70,16 @@ def _summary(record: Mapping[str, Any]) -> dict[str, Any]:
     return {"date": fields.get("date"), "title": fields.get("title")}
 
 
-class LegislationMonitor:
-    def __init__(self, conn: Any, *, now: Callable[[], int] | None = None, initialize: bool = True) -> None:
-        from src.kb.subscriptions import SubscriptionStore
+class LegislationMonitor(AreaMonitor):
+    KIND = "legislation-monitor"
+    TITLE = "a legislation monitor"
+    ERROR = LegislationError
+    READ_SCOPE = READ_SCOPE
+    WITHHELD = "withheld_unverified_live_revisions"
+    authorize = staticmethod(authorize)
 
-        self.conn = conn
-        self.store = LegislationStore(conn, initialize=initialize, now=now)
-        self.now = self.store.now
-        self.subscriptions = SubscriptionStore(conn, initialize=initialize)
+    def __init__(self, conn: Any, *, now: Callable[[], int] | None = None, initialize: bool = True) -> None:
+        super().__init__(conn, LegislationStore(conn, initialize=initialize, now=now), initialize=initialize)
 
     def create(self, namespace: str, request_key: str, *, watch: str, key: str, principal_id: str,
                scopes: Iterable[str], delivery: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -98,12 +101,6 @@ class LegislationMonitor:
         return {**created, "refresh": "the official-political-records source-pack schedule and the maintenance "
                                       "orchestrator commit the watermarks this monitor evaluates; no new scheduler"}
 
-    def _subscription(self, subscription_id: str, principal_id: str, scopes: set[str]) -> dict[str, Any]:
-        subscription = self.subscriptions.inspect(subscription_id, principal_id=principal_id, scopes=scopes)
-        if subscription["query"].get("kind") != "legislation-monitor":
-            raise LegislationError("monitor_not_found", "subscription is not a legislation monitor")
-        return subscription
-
     def _bills(self, namespace: str, query: Mapping[str, Any], scopes: set[str]) -> list[str]:
         if query["watch"] == "bill":
             return [query["key"]]
@@ -114,7 +111,7 @@ class LegislationMonitor:
         return sorted({a["bill_key"] for a in (member or {}).get("appearances", [])
                        if a["role"] in {"sponsor", "cosponsor"} and a["bill_key"]})
 
-    def snapshot(self, subscription: Mapping[str, Any], scopes: set[str]) -> tuple[dict[str, Any], int]:
+    def snapshot(self, subscription: Mapping[str, Any], scopes: set[str]) -> Snapshot:
         namespace = subscription["namespace"]
         items, withheld = [], 0
         for bill_key in self._bills(namespace, subscription["query"], scopes):
@@ -131,32 +128,12 @@ class LegislationMonitor:
                     "native_revision": row["native_revision"], "evidence_origin": row["evidence_origin"],
                     "linked": row["bill_key"] is not None, "summary": _summary(row["record"] or {}),
                 })
-        return {"items": items, "coverage": {"complete": True}}, withheld
+        return Snapshot({"items": items, "coverage": {"complete": True}}, withheld)
 
-    def run(self, subscription_id: str, watermark: int | None = None, *, principal_id: str,
-            scopes: Iterable[str]) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        namespace = subscription["namespace"]
-        authorize(namespace, scopes, READ_SCOPE)
-        if watermark is None:
-            row = self.conn.execute("SELECT max(watermark) FROM knowledge_subscription_watermarks WHERE namespace=?",
-                                    [namespace]).fetchone()
-            if row is None or row[0] is None:
-                raise LegislationError("watermark_uncommitted", "no committed watermark yet; source-pack runs and "
-                                                                "the maintenance orchestrator commit them")
-            watermark = int(row[0])
-        result, withheld = self.snapshot(subscription, scopes)
-        evaluated = self.subscriptions.evaluate(subscription_id, watermark, result, principal_id=principal_id,
-                                                scopes=scopes, observed_at_ms=self.now())
-        notifications = []
-        for event_id in evaluated.get("event_ids", []):
-            row = self.conn.execute("SELECT event_type, object_key, before_json, after_json FROM "
-                                    "knowledge_subscription_events WHERE event_id=?", [event_id]).fetchone()
-            notifications.extend(self._classify(event_id, *row))
-        return {"subscription_id": subscription_id, "status": evaluated["status"], "watermark": watermark,
-                "notifications": notifications, "withheld_unverified_live_revisions": withheld,
-                "delivery": subscription["delivery"]}
+    def notices(
+        self, event: Event, subscription: Mapping[str, Any], scopes: set[str], context: Any
+    ) -> list[dict[str, Any]]:
+        return self._classify(*event)
 
     @staticmethod
     def _classify(event_id: str, event_type: str, key: str, before: str | None, after: str | None
@@ -215,13 +192,6 @@ class LegislationMonitor:
         if kind == "uk-debate-reference" and old is None:
             return [note("debate_referenced", f"{label}: {summary.get('title')} on {summary.get('date')}.")]
         return [note("revised" if old else "recorded", f"{label}: revision {new['revision_no']} recorded.")]
-
-    def poll(self, subscription_id: str, *, principal_id: str, scopes: Iterable[str], cursor: str = ""
-             ) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        authorize(subscription["namespace"], scopes, READ_SCOPE)
-        return self.subscriptions.poll(subscription_id, principal_id=principal_id, scopes=scopes, cursor=cursor)
 
     def refresh(self, source: Mapping[str, Any], *, run_id: str, principal_id: str, scopes: Iterable[str],
                 transport: Callable[..., Mapping[str, Any]] | None = None, secret: str | None = None

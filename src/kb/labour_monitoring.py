@@ -29,6 +29,7 @@ from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from src.ingestion.labour_sources import CONCEPTS, unverified
+from src.kb.area_monitor import AreaMonitor, Event, Snapshot
 from src.kb.labour_statistics import (
     READ_SCOPE,
     WRITE_SCOPE,
@@ -76,14 +77,17 @@ def change_kinds(changes: Mapping[str, Any]) -> list[str]:
     return kinds
 
 
-class LabourMonitor:
-    def __init__(self, conn: Any, *, now: Callable[[], int] | None = None, initialize: bool = True) -> None:
-        from src.kb.subscriptions import SubscriptionStore
+class LabourMonitor(AreaMonitor):
+    KIND = "labour-monitor"
+    TITLE = "a labour monitor"
+    ERROR = LabourError
+    READ_SCOPE = READ_SCOPE
+    WITHHELD = "withheld_unverified_live_items"
+    NOTE = "notices report published record changes; nothing is nowcast or forecast"
+    authorize = staticmethod(authorize)
 
-        self.conn = conn
-        self.store = LabourStore(conn, initialize=initialize, now=now)
-        self.now = self.store.now
-        self.subscriptions = SubscriptionStore(conn, initialize=initialize)
+    def __init__(self, conn: Any, *, now: Callable[[], int] | None = None, initialize: bool = True) -> None:
+        super().__init__(conn, LabourStore(conn, initialize=initialize, now=now), initialize=initialize)
         if initialize:
             conn.execute(_DDL)
 
@@ -118,12 +122,6 @@ class LabourMonitor:
         )
         return {**created, "refresh": "the economic-statistics-and-filings source-pack schedule (or refresh()) "
                 "acquires releases and commits the watermarks this monitor evaluates; no new scheduler"}
-
-    def _subscription(self, subscription_id: str, principal_id: str, scopes: set[str]) -> dict[str, Any]:
-        subscription = self.subscriptions.inspect(subscription_id, principal_id=principal_id, scopes=scopes)
-        if subscription["query"].get("kind") != "labour-monitor":
-            raise LabourError("monitor_not_found", "subscription is not a labour monitor")
-        return subscription
 
     def watched_series(self, namespace: str, wanted: Mapping[str, Any]) -> list[str]:
         if wanted.get("series_id"):
@@ -168,11 +166,16 @@ class LabourMonitor:
             previous = vintage
         return items
 
-    def snapshot(self, subscription: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
+    def snapshot(self, subscription: Mapping[str, Any], scopes: set[str]) -> Snapshot:
         namespace, wanted = subscription["namespace"], subscription["query"]["filter"]
         items = [i for s in self.watched_series(namespace, wanted) for i in self._items(namespace, s)]
         kept = [i for i in items if notifiable(i["source_revision"])]
-        return {"items": kept, "coverage": {"complete": True}}, len(items) - len(kept)
+        return Snapshot({"items": kept, "coverage": {"complete": True}}, len(items) - len(kept))
+
+    def notices(
+        self, event: Event, subscription: Mapping[str, Any], scopes: set[str], context: Any
+    ) -> list[dict[str, Any]]:
+        return self._classify(event.event_id, event.event_type, event.key, event.after)
 
     def default_watermark(self, namespace: str) -> tuple[int, dict[str, Any]]:
         latest = self.store.latest_release_ms(namespace)
@@ -189,28 +192,10 @@ class LabourMonitor:
         highest = int(rows[-1][0]) if rows else 0
         return max(latest, highest + 1), {"labour_generation": generation, "observed_at": iso_from_ms(latest)}
 
-    def run(self, subscription_id: str, watermark: int | None = None, *, principal_id: str,
-            scopes: Iterable[str]) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        namespace = subscription["namespace"]
-        authorize(namespace, scopes, READ_SCOPE)
-        if watermark is None:
-            watermark, detail = self.default_watermark(namespace)
-            self.subscriptions.commit_watermark(namespace, watermark, kind="ingestion", detail=detail)
-        result, withheld = self.snapshot(subscription)
-        evaluated = self.subscriptions.evaluate(subscription_id, int(watermark), result, principal_id=principal_id,
-                                                scopes=scopes, observed_at_ms=self.now())
-        notifications = []
-        for event_id in evaluated.get("event_ids", []):
-            row = self.conn.execute(
-                "SELECT event_type, object_key, after_json FROM knowledge_subscription_events WHERE event_id=?",
-                [event_id]).fetchone()
-            notifications.extend(self._classify(event_id, *row))
-        return {"subscription_id": subscription_id, "status": evaluated["status"], "watermark": int(watermark),
-                "notifications": notifications, "withheld_unverified_live_items": withheld,
-                "delivery": subscription["delivery"],
-                "note": "notices report published record changes; nothing is nowcast or forecast"}
+    def current_watermark(self, namespace: str) -> int:
+        watermark, detail = self.default_watermark(namespace)
+        self.subscriptions.commit_watermark(namespace, watermark, kind="ingestion", detail=detail)
+        return watermark
 
     @staticmethod
     def _classify(event_id: str, event_type: str, key: str, after: str | None) -> list[dict[str, Any]]:
@@ -233,12 +218,6 @@ class LabourMonitor:
             "detail": item["detail"],
             "source_revision": revision,
         }]
-
-    def poll(self, subscription_id: str, *, principal_id: str, scopes: Iterable[str], cursor: str = "") -> dict:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        authorize(subscription["namespace"], scopes, READ_SCOPE)
-        return self.subscriptions.poll(subscription_id, principal_id=principal_id, scopes=scopes, cursor=cursor)
 
     # ------------------------------------------------------------------ bounded refresh
 

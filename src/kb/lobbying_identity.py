@@ -28,6 +28,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
+from src.kb.area_review import SharedMatches
 from src.kb.lobbying import (
     READ_SCOPE,
     LobbyingError,
@@ -76,7 +77,9 @@ def issuers(scheme: str, left: Mapping[str, Any], right: Mapping[str, Any]) -> s
     return "same" if a == b == implied else "different"
 
 
-class LobbyingIdentity:
+class LobbyingIdentity(SharedMatches):
+    PREFIX = "lobbying:"
+
     def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
         from src.kb.ownership_identity import OwnershipIdentityService
 
@@ -235,29 +238,6 @@ class LobbyingIdentity:
             ),
             "candidates": self.candidates(namespace, scopes=scopes),
         }
-
-    def _offer(
-        self,
-        namespace,
-        subject,
-        right_key,
-        right_entity,
-        basis,
-        evidence,
-        principal_id,
-        scopes,
-    ):
-        return self.service.offer(
-            namespace,
-            left_key=subject["record_key"],
-            right_key=right_key,
-            left_entity=subject["entity_id"],
-            right_entity=right_entity,
-            basis=basis,
-            evidence=[evidence],
-            principal_id=principal_id,
-            scopes=scopes,
-        )
 
     def _ownership(
         self, namespace, ownership_namespace, subjects, principal_id, scopes
@@ -549,23 +529,6 @@ class LobbyingIdentity:
         )
 
     # ------------------------------------------------------------------ reads
-
-    def candidates(
-        self,
-        namespace: str,
-        *,
-        scopes: Iterable[str],
-        record_key: str | None = None,
-    ) -> list[dict[str, Any]]:
-        rows = [
-            c
-            for c in self.service.candidates(
-                namespace, scopes=scopes, record_key=record_key
-            )
-            if c["left_key"].startswith("lobbying:")
-            or c["right_key"].startswith("lobbying:")
-        ]
-        return [self.view(c) for c in rows]
 
     @staticmethod
     def view(candidate: Mapping[str, Any]) -> dict[str, Any]:

@@ -37,6 +37,7 @@ from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from src.ingestion.election_sources import slug
+from src.kb.area_review import SharedMatches
 from src.kb.elections import (
     CERTIFIED_CLASS,
     READ_SCOPE,
@@ -77,7 +78,9 @@ def poll_record_key(series_id: str) -> str:
     return f"elections:poll-series:{series_id}"
 
 
-class ElectionIdentity:
+class ElectionIdentity(SharedMatches):
+    PREFIX = "elections:"
+
     def __init__(
         self,
         conn: Any,
@@ -272,29 +275,6 @@ class ElectionIdentity:
             "candidates": self.candidates(namespace, scopes=scopes),
         }
 
-    def _offer(
-        self,
-        namespace,
-        subject,
-        right_key,
-        right_entity,
-        basis,
-        evidence,
-        principal_id,
-        scopes,
-    ):
-        return self.service.offer(
-            namespace,
-            left_key=subject["record_key"],
-            right_key=right_key,
-            left_entity=subject["entity_id"],
-            right_entity=right_entity,
-            basis=basis,
-            evidence=[evidence],
-            principal_id=principal_id,
-            scopes=scopes,
-        )
-
     def _political(self, namespace, parties, jurisdictions, principal_id, scopes):
         """A label the Political pack's scoped alias table resolves to exactly one party in its jurisdiction."""
         if not jurisdictions or not table_exists(self.conn, "political_aliases"):
@@ -374,19 +354,6 @@ class ElectionIdentity:
         return offered
 
     # ------------------------------------------------------------------ reads
-
-    def candidates(
-        self, namespace: str, *, scopes: Iterable[str], record_key: str | None = None
-    ) -> list[dict[str, Any]]:
-        rows = [
-            c
-            for c in self.service.candidates(
-                namespace, scopes=scopes, record_key=record_key
-            )
-            if c["left_key"].startswith("elections:")
-            or c["right_key"].startswith("elections:")
-        ]
-        return [self.view(c) for c in rows]
 
     @staticmethod
     def view(candidate: Mapping[str, Any]) -> dict[str, Any]:
