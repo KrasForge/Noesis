@@ -3106,6 +3106,10 @@ def read_workflow_stage(
     )
 
 
+# Installing, running and scheduling source packs, and nothing else that needs the operator.
+SOURCE_PACK_SCOPE = "knowledge:source-packs:manage"
+
+
 @mcp.tool()
 def validate_source_pack(manifest: dict[str, Any]) -> dict:
     """Validate and content-address a deployable source-pack manifest."""
@@ -3128,6 +3132,7 @@ def install_source_pack(manifest: dict[str, Any], enable: bool = False) -> dict:
             manifest, principal_id=_context()[0], enable=enable
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3196,6 +3201,7 @@ def set_source_pack_enabled(pack_id: str, enabled: bool) -> dict:
             pack_id, enabled, principal_id=_context()[0]
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3242,6 +3248,7 @@ def accept_source_pack_license(
             redistribution=redistribution,
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3287,18 +3294,18 @@ def run_source_pack_execution(
         finally:
             _SOURCE_PACK_CANCELLATIONS.pop(preflight["run_id"], None)
 
-    return _safe(operation, write=True)
+    return _safe(operation, write=True, required_scope=SOURCE_PACK_SCOPE)
 
 
 @mcp.tool()
 def cancel_source_pack_run(run_id: str) -> dict:
     """Cooperatively cancel an in-process source-pack run."""
-    if "operator" not in _context()[1]:
+    if not {"operator", SOURCE_PACK_SCOPE} & _context()[1]:
         return {
             "ok": False,
             "error": {
                 "code": "unauthorized",
-                "message": "operator scope is required",
+                "message": f"{SOURCE_PACK_SCOPE} scope is required",
             },
         }
     event = _SOURCE_PACK_CANCELLATIONS.get(run_id)
@@ -3346,6 +3353,7 @@ def retry_source_pack_quarantine(quarantine_ids: list[str]) -> dict:
             quarantine_ids, principal_id=_context()[0]
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3359,6 +3367,7 @@ def set_source_pack_schedule(
             pack_id, schedule, principal_id=_context()[0], enabled=enabled
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 

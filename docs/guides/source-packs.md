@@ -76,7 +76,8 @@ inventory import.
 ## Execution runtime
 
 Installed packs can be executed incrementally or as bounded backfills. Before
-the first run, an operator records acceptance of each source's current terms
+the first run, an operator or a caller with `knowledge:source-packs:manage`
+records acceptance of each source's current terms
 with `accept_source_pack_license`. Redistribution requires a separate explicit
 acceptance receipt. `preflight_source_pack_run` then verifies the immutable
 manifest, required credentials, public HTTPS resolution, terms receipt, and
