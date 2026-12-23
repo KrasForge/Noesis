@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "weather"
+title = "Weather"
+tier = "B"
+status = "active"
+
+[python]
+id = "weather"

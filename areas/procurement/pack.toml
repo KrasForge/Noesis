@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "procurement"
+title = "Procurement"
+tier = "A"
+status = "active"
+
+[python]
+id = "procurement"

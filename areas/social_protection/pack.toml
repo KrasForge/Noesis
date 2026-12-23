@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "social_protection"
+title = "Social protection"
+tier = "B"
+status = "active"
+
+[python]
+id = "social-protection"

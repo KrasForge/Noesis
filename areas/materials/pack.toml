@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "materials"
+title = "Materials"
+tier = "B"
+status = "active"
+
+[python]
+id = "materials"

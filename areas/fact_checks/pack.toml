@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "fact_checks"
+title = "Fact checks"
+tier = "B"
+status = "active"
+
+[python]
+id = "fact-checks"

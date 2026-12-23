@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "ai_models"
+title = "AI models"
+tier = "B"
+status = "active"
+
+[python]
+id = "ai-models"

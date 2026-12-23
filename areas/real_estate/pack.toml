@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "real_estate"
+title = "Real estate"
+tier = "B"
+status = "active"
+
+[python]
+id = "real-estate"
