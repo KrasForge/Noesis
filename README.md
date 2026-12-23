@@ -33,6 +33,7 @@ cloud account, API key, or model download to start.
 - [Configuration](#configuration)
 - [Argument-mining models](#argument-mining-models)
 - [Contributing](#contributing)
+- [The evidence engine (v2.1)](#the-evidence-engine-v21)
 - [Status and history](#status-and-history)
 - [Documentation](#documentation)
 
@@ -550,6 +551,11 @@ In short:
   [extending Noesis](docs/guides/extending-noesis.md).
 
 ---
+
+## The evidence engine (v2.1)
+
+`src/noesis` is a small engine of its own with 13 MCP tools: `noesis engine --help`. It runs beside everything described
+above. [How it works, what was measured and what is open](docs/architecture/engine-v2.1.md).
 
 ## Status and history
 
