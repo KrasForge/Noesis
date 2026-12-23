@@ -2,7 +2,7 @@
 identity review, citation links to Science and Funding records and subscription monitors.
 
 Acquisition runs through the shared source-pack tools (pack ``primary-scientific-evidence``: sources
-``ipeds-institution-statistics``, ``eter-institution-statistics``, ``unesco-uis-education-indicators``,
+``ipeds-institution-statistics``, ``unesco-uis-education-indicators``,
 ``oecd-eag-education-indicators`` and ``eurostat-rd-statistics``). Every value is cited with its source, definition,
 unit, reference period, release vintage and as-of time; values of different sources stay side by side.
 

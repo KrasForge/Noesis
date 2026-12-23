@@ -53,7 +53,7 @@ def test_the_audit_records_contracts_terms_minimisation_and_the_gated_source():
 
 def test_the_pack_declares_every_source_bounded_minimised_and_replaying_its_pinned_output():
     manifest = h.manifest()
-    assert manifest["pack_id"] == "osint-platform-transparency" and manifest["version"] == "1.0.0"
+    assert manifest["pack_id"] == "osint-platform-transparency" and manifest["version"] == "1.1.0"
     ours = {s["source_id"]: s for s in manifest["sources"]}
     assert set(ours) == set(h.SOURCES)
     for source_id, item in ours.items():

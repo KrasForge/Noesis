@@ -12,6 +12,7 @@ records exactly as the provider published them:
   every member's position keyed by bioguide ID as published;
 * ``senate-lis-vote-xml`` - Senate roll-call vote XML from senate.gov (LIS
   member ids as published; congress.gov publishes no Senate votes);
+* ``us-house-clerk-vote-xml`` - House roll-call vote XML from the Clerk of the House (bioguide member ids);
 * ``govinfo-bills-package-json`` - GovInfo BILLS package summaries: version
   code, issue date and a content hash of the official text, which is
   referenced, never stored or re-summarised;
@@ -74,6 +75,7 @@ FORMATS: dict[str, dict[str, Any]] = {
     "congress-gov-house-vote-json": {"provider": "congress-gov", "jurisdiction": "US", "unit": "votes",
                                      "keyed": True},
     "senate-lis-vote-xml": {"provider": "senate-lis", "jurisdiction": "US", "unit": "votes", "keyed": False},
+    "us-house-clerk-vote-xml": {"provider": "us-house-clerk", "jurisdiction": "US", "unit": "votes", "keyed": False},
     "govinfo-bills-package-json": {"provider": "govinfo", "jurisdiction": "US", "unit": "packages", "keyed": True},
     "govinfo-billstatus-xml": {"provider": "govinfo", "jurisdiction": "US", "unit": "bills", "keyed": False},
     "uk-bills-json": {"provider": "uk-bills", "jurisdiction": "GB", "unit": "bills", "keyed": False},
@@ -129,6 +131,21 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "access_decision": "unverified-live",
         "reason": "congress.gov publishes no Senate roll calls; fixture-verified parser for the documented XML "
         "shape; element names and the URL pattern must be verified",
+    },
+    "us-house-clerk": {
+        "publisher": "Office of the Clerk, U.S. House of Representatives (roll-call vote XML)",
+        "endpoints": ["https://clerk.house.gov/evs/{year}/roll{roll:03d}.xml"],
+        "formats": ["us-house-clerk-vote-xml"],
+        "authentication": "none",
+        "rate_limits": "undocumented; one request per declared vote",
+        "pagination": "none (one file per vote)",
+        "identifiers": ["congress + session + roll-call number", "bioguide member id",
+                        "the measure the vote names (type and number)"],
+        "revisions": "a changed file is a new document revision",
+        "licence": "US government work, public domain",
+        "attribution": US_ATTRIBUTION,
+        "access_decision": "verified-live",
+        "reason": "the published vote files name the members by bioguide id",
     },
     "govinfo": {
         "publisher": "US Government Publishing Office (GovInfo API and bulk data)",
@@ -215,7 +232,9 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
 LIVE_VERIFICATION = {
     provider: {
         "status": contract["access_decision"],
-        "note": "no dated live run from this runtime; offline fixtures only",
+        "note": "read live; the dated result is in docs/live-status.md of noesis-packs"
+        if contract["access_decision"] == "verified-live"
+        else "no dated live run from this runtime; offline fixtures only",
     }
     for provider, contract in PROVIDER_CONTRACTS.items()
 }
@@ -567,7 +586,7 @@ def parse_clerk_vote(raw: bytes, unit: Mapping[str, Any]) -> list[dict[str, Any]
     bill_key = us_bill_key(congress, match[1].replace(" ", "").lower(), match[2]) if match else None
     totals = [{child.tag: _clean(child.text) for child in node} for node in meta.findall("vote-totals/totals-by-party")]
     return [_record(
-        "senate-lis-vote-xml", "us-roll-call", f"us-roll-call:{congress}-house-{session}-{roll}", bill_key=bill_key,
+        "us-house-clerk-vote-xml", "us-roll-call", f"us-roll-call:{congress}-house-{session}-{roll}", bill_key=bill_key,
         link={"basis": "source-reference", "field": "legis-num"} if bill_key else {"basis": "none"},
         native_revision=hashlib.sha256(raw).hexdigest()[:16],
         title=f"House roll call {roll} ({congress}th Congress, session {session}): {_x(meta, 'vote-question') or ''}",
@@ -905,9 +924,10 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict
         return {"vote": (base, {"format": "json"}), "members": (f"{base}/members", {"format": "json", "limit": 500})}
     if fmt == "senate-lis-vote-xml":
         congress, session, roll = int(unit["congress"]), int(unit["session"]), int(unit["roll"])
-        if unit.get("chamber") == "house":  # clerk.house.gov/evs/{year}/roll{number}.xml
-            return {"vote": (f"/{1786 + 2 * congress + session}/roll{roll:03d}.xml", {})}
         return {"vote": (f"/vote{congress}{session}/vote_{congress}_{session}_{roll:05d}.xml", {})}
+    if fmt == "us-house-clerk-vote-xml":
+        congress, session, roll = int(unit["congress"]), int(unit["session"]), int(unit["roll"])
+        return {"vote": (f"/{1786 + 2 * congress + session}/roll{roll:03d}.xml", {})}
     if fmt == "govinfo-bills-package-json":
         package = str(unit["id"])
         if not _PACKAGE.fullmatch(package):
@@ -935,8 +955,8 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict
 _PARSERS: dict[str, Callable[..., list[dict[str, Any]]]] = {
     "congress-gov-bill-json": lambda r, u: parse_congress_bill(r),
     "congress-gov-house-vote-json": lambda r, u: parse_house_vote(r),
-    "senate-lis-vote-xml": lambda r, u: parse_clerk_vote(r["vote"], u) if u.get("chamber") == "house"
-    else parse_senate_vote(r),
+    "senate-lis-vote-xml": lambda r, u: parse_senate_vote(r),
+    "us-house-clerk-vote-xml": lambda r, u: parse_clerk_vote(r["vote"], u),
     "govinfo-bills-package-json": lambda r, u: parse_govinfo_package(r),
     "govinfo-billstatus-xml": lambda r, u: parse_billstatus(r),
     "uk-bills-json": lambda r, u: parse_uk_bill(r),

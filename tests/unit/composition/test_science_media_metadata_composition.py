@@ -98,7 +98,7 @@ def test_the_features_are_off_by_default_and_the_bundle_validates():
     pack = json.loads((ROOT / "packs/science/pack.json").read_text())
     assert pack["schema_versions"]["media-metadata-record"] == "1.0.0"
     assert {e["tool"] for e in pack["query_examples"]} >= {"resolve_media_identifier", "search_media_titles"}
-    assert {"pack_id": "primary-scientific-evidence", "version": "1.2.0", "range": "^1.2.0"} in plan["source_packs"]
+    assert {"pack_id": "primary-scientific-evidence", "version": "1.3.0", "range": "^1.2.0"} in plan["source_packs"]
 
 
 def test_selecting_the_features_binds_their_providers_one_per_capability():

@@ -50,8 +50,8 @@ def test_every_source_has_a_recorded_contract_and_bounded_coverage():
 
 def test_the_scientific_pack_declares_pinned_fixtures_that_replay_offline():
     manifest = h.manifest()
-    # 1.2.0 adds the education-statistics sources (#2227); every earlier source is kept verbatim.
-    assert manifest["version"] == "1.2.0" and manifest["domains"] == ["scientific"]
+    # 1.2.0 adds the education-statistics sources (#2227); every earlier source is kept verbatim. 1.3.0 drops ETER.
+    assert manifest["version"] == "1.3.0" and manifest["domains"] == ["scientific"]
     ours = {s["source_id"]: s for s in manifest["sources"] if s["connector"] == "education-statistics"}
     assert set(ours) == set(h.SOURCES.values())
     result = SourcePackConformance(h.ROOT).offline(manifest)

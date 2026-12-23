@@ -93,7 +93,7 @@ def test_each_feature_binds_the_provider_independently_and_legislation_links_are
         assert plan["features"]["legal"] == [feature]
         assert {"legal.treaties", "platform.subscriptions"} <= bound(plan), feature
         assert "legal.sanctions" not in bound(plan)  # sanctions links degrade when absent
-    assert {"pack_id": "legal-research", "version": "1.5.0", "range": "^1.1.0"} in \
+    assert {"pack_id": "legal-research", "version": "1.6.0", "range": "^1.1.0"} in \
         legal_plan(["treaties-untc"])["source_packs"]
     everything = legal_plan([*FEATURES, "sanctions", "courts"])
     assert sorted(everything["features"]["legal"]) == sorted([*FEATURES, "courts", "sanctions"])

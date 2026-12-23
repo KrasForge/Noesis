@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -50,7 +51,7 @@ def _vote(position="Yea", roll=7):
     ).encode()
 
 
-UNIT = {"congress": 119, "session": 1, "roll": 7, "chamber": "house"}
+UNIT = {"congress": 119, "session": 1, "roll": 7}
 
 
 def test_house_roll_call_names_the_bill_the_day_and_the_members_id():
@@ -99,7 +100,7 @@ REPORT = "S.23.01.22\nOwn funds\nTotal Group SCR \n18\x1b895 \n \nRatio \n331% \
     ("Total Group SCR", "18895", "EUR million"), ("Ratio", "331", "%"),
     ("Twice", None, "EUR million"), ("Empty", None, "EUR million"), ("Absent", None, "EUR million")])
 def test_labelled_report_row_is_read_only_when_it_has_one_number(label, value, unit):
-    figure = {"template": "S.23.01.22", "row": label, "row_label": label, "column": "Total", "label": label,
+    figure = {"template": "S.23.01.22", "row": "R0680", "row_label": label, "column": "C0010", "label": label,
               "unit": "EUR million", "currency": "EUR"}
     cell = quote_cell(REPORT, figure, {"decimal": "."})
     assert (cell["value"], cell["unit"]) == (value, unit)
@@ -157,13 +158,33 @@ def test_day_first_dates():
     assert parse_day_first("2099-02-03") is None
 
 
-def test_live_check_does_not_count_a_removed_item_as_working():
+def _live_check():
     path = Path(__file__).resolve().parents[3] / "scripts/live_check.py"
     if not path.exists():
         pytest.skip("the merged checkout has no pack scripts")
     spec = importlib.util.spec_from_file_location("live_check", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def test_live_check_does_not_count_refused_rows_as_working():
+    module = _live_check()
+    rows = [{"rejection": {"code": "invalid_date", "reason": "unparseable date"}}, {"record": {"kind": "event"}}]
+    source = {"source_id": "s", "auth": {"kind": "none"}, "operations": ["documents"],
+              "budgets": {"max_pages": 1, "max_results": 10}}
+
+    def run(records):
+        page = SimpleNamespace(records=records, next_cursor=None, receipt={})
+        factory = SimpleNamespace(compile=lambda *_a, **_k: SimpleNamespace(fetch_page=lambda *_a, **_k: page))
+        return module.check(source, {}, None, factory, lambda _conn: SimpleNamespace(project_page=lambda **_k: None))
+
+    assert run(rows) == (1, "ok")
+    assert run(rows[:1]) == (0, "every record was refused: unparseable date")
+
+
+def test_live_check_does_not_count_a_removed_item_as_working():
+    module = _live_check()
     assert module._gone({"record": {"kind": "removal"}}) and module._gone({"state": "removed_by_source"})
     assert not module._gone({"record": {"kind": "enforcement_action", "removed_by_source": False}})
 
@@ -182,3 +203,20 @@ def test_water_map_service_is_asked_once_per_water_body_and_cycle():
     for body in ({"error": {"code": 400}}, {"features": [], "exceededTransferLimit": True}):
         with pytest.raises(WaterFormatError):
             wise_map_rows(body)
+
+
+def test_minor_planet_center_ids_are_sent_as_a_body():
+    from src.ingestion.astronomy_sources import _mpc_query
+
+    asked = []
+    ask = _mpc_query(lambda **request: asked.append(request) or {"status": 200, "content": b"{}"})
+    ask(url="https://data.minorplanetcenter.net/api/query-identifier?ids=99942&ids=2099+AB", params={}, timeout=5)
+    assert asked == [{"url": "https://data.minorplanetcenter.net/api/query-identifier", "params": {}, "timeout": 5,
+                      "json_body": {"ids": ["99942", "2099 AB"]}}]
+
+
+@pytest.mark.parametrize("text", ["20990928", "2099-09-28", "28.09.2099"])
+def test_catastrophe_dates_are_read_as_the_publisher_writes_them(text):
+    from src.domains.market.insurance import iso_day
+
+    assert iso_day(text) == "2099-09-28"

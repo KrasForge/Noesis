@@ -35,13 +35,13 @@ def test_audit_decisions_are_machine_readable_and_every_source_is_unverified_liv
     sources = [s for s in h.manifest()["sources"] if s["connector"] == "competition"]
     assert {s["source_id"] for s in sources} == set(h.SOURCES)
     assert all(s["competition"]["live_verification"] == "unverified-live" for s in sources)
-    assert h.manifest()["version"] == "1.2.0"  # 1.1.0 added competition; 1.2.0 the SEC holdings source (#2883)
+    assert h.manifest()["version"] == "1.3.0"  # 1.2.0 the SEC holdings source (#2883); 1.3.0 keeps the EC and the CMA
 
 
 def test_pinned_fixtures_replay_deterministically():
     result = SourcePackConformance(h.ROOT).offline(json.loads(h.PACK.read_text()))
     competition = [s for s in result["sources"] if s["connector"] == "competition"]
-    assert len(competition) == 5 and all(s["valid"] for s in competition)
+    assert len(competition) == 2 and all(s["valid"] for s in competition)
 
 
 def test_ec_cases_keyed_by_case_number_with_stages_parties_and_linked_documents():

@@ -327,7 +327,7 @@ def iso_day(value: Any) -> str | None:
     text = str(value if value is not None else "").strip()
     if text.casefold() in MISSING:
         return None
-    for pattern in ("%Y-%m-%d", "%d.%m.%Y", "%m/%d/%Y", "%d/%m/%Y"):
+    for pattern in ("%Y-%m-%d", "%d.%m.%Y", "%m/%d/%Y", "%d/%m/%Y", "%Y%m%d"):
         try:
             return datetime.strptime(text[:10], pattern).date().isoformat()
         except ValueError:

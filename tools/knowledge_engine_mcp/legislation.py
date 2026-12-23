@@ -1,8 +1,8 @@
 """Political legislation feature entry points: US and UK bill dossiers as of a date, votes, sponsors, review, links.
 
 Acquisition runs through the shared source-pack tools (pack
-``official-political-records`` 1.3.0: ``us-congress-gov-bills``,
-``us-congress-gov-house-votes``, ``us-senate-roll-calls``, ``us-govinfo-bills``,
+``official-political-records`` 1.5.0: ``us-congress-gov-bills``,
+``us-congress-gov-house-votes``, ``us-house-roll-calls``, ``us-govinfo-bills``,
 ``us-govinfo-billstatus``, ``uk-parliament-bills``, ``uk-commons-divisions``,
 ``uk-lords-divisions``, ``uk-hansard-debates``). Bills are dossiers in the
 existing legislative dossier store. Every answer cites the committed document

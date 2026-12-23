@@ -60,10 +60,10 @@ def test_every_source_has_an_access_decision_merged_into_the_clinical_contracts(
 
 def test_sources_are_entries_of_the_existing_pack_with_pinned_fixtures_that_replay():
     pack = next(p for p in load_source_packs(ROOT / "config/source_packs") if p["pack_id"] == "clinical-evidence")
-    assert pack["version"] == "0.1.4"  # 0.1.3 health capacity (#2215), 0.1.4 medical devices (#2654)
+    assert pack["version"] == "0.1.5"  # 0.1.4 medical devices (#2654), 0.1.5 without the withdrawn sources
     added = [s for s in pack["sources"] if s["mapping"]["target_schema"] == MEDICINES_SCHEMA]
     assert {s["source_id"] for s in added} == {"medicines-ema-epar", "medicines-drugsfda-submissions",
-                                               "medicines-dailymed-spl", "medicines-fda-dsc"}
+                                               "medicines-dailymed-spl"}
     drugs = next(s for s in added if s["source_id"] == "medicines-drugsfda-submissions")
     assert drugs["connector"] == "openfda" and drugs["auth"]["secret_ref"] == "NOESIS_OPENFDA_API_KEY"
     result = SourcePackConformance(ROOT).offline(pack)

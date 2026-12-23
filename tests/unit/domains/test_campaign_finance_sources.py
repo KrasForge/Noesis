@@ -49,7 +49,7 @@ def test_the_audit_records_contracts_the_reuse_restriction_and_the_minimisation_
 
 def test_the_pack_declares_every_source_bounded_minimised_and_replaying_its_pinned_output():
     manifest = h.manifest()
-    assert manifest["version"] == "1.4.0"
+    assert manifest["version"] == "1.5.0"
     ours = {s["source_id"]: s for s in manifest["sources"] if s["connector"] == "campaign-finance"}
     assert set(ours) == set(h.SOURCES)
     for source_id, item in ours.items():

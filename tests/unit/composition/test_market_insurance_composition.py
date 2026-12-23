@@ -94,7 +94,7 @@ def test_the_feature_is_off_by_default_and_the_bundle_resolves_unchanged():
 def test_selecting_the_feature_binds_its_providers_and_exposes_its_tools():
     plan = plan_for([("market", ["insurance"])])
     assert plan["features"]["market"] == ["insurance"] and bound(plan, "market") == FEATURE_PROVIDERS
-    assert {"pack_id": "insurance-supervisory-and-catastrophe-losses", "version": "1.0.0",
+    assert {"pack_id": "insurance-supervisory-and-catastrophe-losses", "version": "1.1.0",
             "range": "^1.0.0"} in plan["source_packs"]
     view = CompositionView(plan, provider_descriptors(), adapt_all().values())
     assert {"noesis-market.insurance_insurer_as_of", "noesis-market.insurance_event_estimates"} <= set(view.tools)

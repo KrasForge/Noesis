@@ -2,7 +2,7 @@
 
 Registered through :mod:`tools.knowledge_engine_mcp.legal` (the Legal pack's
 tools); acquisition runs through the shared source-pack tools with the
-``legal-research`` 1.5.0 enforcement sources (``sec-enforcement-releases``,
+``legal-research`` 1.6.0 enforcement sources (``sec-enforcement-releases``,
 ``fca-final-notices``, ``epa-echo-enforcement-cases``,
 ``edpb-art60-final-decisions``). Coverage is four optional Legal features
 (``enforcement-sec``, ``enforcement-fca``, ``enforcement-epa``,

@@ -85,7 +85,7 @@ def test_selecting_the_features_binds_their_providers_and_consumed_ones():
     assert "legal.justice-statistics" not in bound(courts)
     stats = legal_plan(["justice-statistics"])
     assert {"legal.justice-statistics", "geospatial.core"} <= bound(stats)
-    assert {"pack_id": "legal-research", "version": "1.5.0", "range": "^1.1.0"} in stats["source_packs"]
+    assert {"pack_id": "legal-research", "version": "1.6.0", "range": "^1.1.0"} in stats["source_packs"]
     both = legal_plan(["courts", "justice-statistics", "sanctions", "federal-statutes"])
     assert sorted(both["features"]["legal"]) == ["courts", "federal-statutes", "justice-statistics", "sanctions"]
 

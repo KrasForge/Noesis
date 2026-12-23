@@ -2,7 +2,7 @@
 
 Acquisition of official results runs through the shared source-pack tools
 (pack ``official-political-records``: ``de-bundeswahlleiterin-btw-results``,
-``de-berlin-agh-results``, ``gb-electoral-commission-ge-results``,
+``de-berlin-agh-results``, ``uk-parliament-ge-results``,
 ``us-mit-election-lab-countypres``); poll releases are imported per publisher.
 Every answer cites the release or poll release behind each figure; preliminary
 and certified results stay separate vintages; a poll is never a result. No
