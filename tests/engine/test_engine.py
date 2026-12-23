@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
+import sys
 from dataclasses import replace
+from pathlib import Path
 
 import duckdb
 import pytest
 from support import CLAIM, REPORTS, REVIEW, SURVEY, article, publish, two_reports, world
 
+from noesis import cli
 from noesis.control import Control
 from noesis.errors import NoesisError
 from noesis.federation import cold
@@ -17,6 +21,7 @@ from noesis.kb.store import Document, Warehouse
 from noesis.kb.text import sentences
 from noesis.origins import canonical
 from noesis.packs import LOCK, lock
+from noesis.schemas import problems
 from noesis.verifier import statement
 
 
@@ -24,6 +29,9 @@ def refused(code, call, *args, **more):
     with pytest.raises(NoesisError) as error:
         call(*args, **more)
     assert error.value.code == code, error.value
+
+
+# Text and statements
 
 
 def test_sentences_have_exact_offsets():
@@ -59,6 +67,9 @@ def test_addresses():
     assert same == {"paper.example/a"}
     assert canonical.url("https://paper.example/a?id=2") != canonical.url("https://paper.example/a?id=3")
     assert canonical.organisation("ACME Corp.") == canonical.organisation("Acme")
+
+
+# Warehouse
 
 
 def test_the_same_document_again_changes_nothing(service):
@@ -109,6 +120,9 @@ def test_a_paraphrase_can_be_handed_in_and_is_marked(service):
     assert service.verify_claim("Beta belongs to Acme since 2024")["ledger"]["undecided"]
     answer = service.verify_claim("Beta belongs to Acme since 2024", evidence=given, caller="modulo")
     assert answer["citations"][0]["judged_by"] == "caller:modulo" and answer["effective_origins"] == 1
+
+
+# Packs (INV-06)
 
 
 def test_a_broken_pack_is_set_aside_alone(service, tmp_path):
@@ -163,6 +177,9 @@ def test_a_pack_cannot_reach_out_of_its_directory(service, tmp_path):
     assert "out of the packs" in states["linked"]["problem"] and "both in" in states["demo"]["problem"]
 
 
+# Tables
+
+
 def test_query(service):
     found = service.query_area_tables("demo", "survey", ["share"], [{"column": "region", "op": "eq", "value": "north"}], ["-share"], 1)
     assert (found["rows"], found["total"], found["truncated"]) == ([[43.2]], 2, True)
@@ -207,6 +224,9 @@ def test_freezing_keeps_every_row_and_happens_once(tmp_path):
     refused("already_frozen", cold.export, tmp_path / "a.duckdb", "old", ["full_one"], tmp_path / "cold")
     refused("export_failed", cold.export, tmp_path / "a.duckdb", "other", ["missing"], tmp_path / "cold")
     assert [path.name for path in (tmp_path / "cold").iterdir()] == ["old"]
+
+
+# Matching, reviews, monitors (NOESIS-208)
 
 
 def test_matches_become_reviews(service, tmp_path):
@@ -273,3 +293,53 @@ def test_events_are_never_changed(tmp_path):
     with pytest.raises(sqlite3.IntegrityError), control.write() as db:
         db.execute("DELETE FROM review_events")
     control.close()
+
+
+# Command line
+
+
+def command(tmp_path, *args):
+    return cli.main(["--home", str(tmp_path / "home"), *args])
+
+
+def test_command_line(tmp_path, capsys, monkeypatch):
+    world(tmp_path).close()
+    for name, place in (("PACKS_ROOT", "packs"), ("METRON_ROOT", "metron"), ("COLD_ROOT", "cold")):
+        monkeypatch.setenv(f"NOESIS_{name}", str(tmp_path / place))
+    monkeypatch.setenv("NOESIS_AREAS", "all")
+    assert command(tmp_path, "init") == 0
+    for number, text in enumerate(REPORTS, 1):
+        (tmp_path / f"{number}.txt").write_text(text)
+        assert command(tmp_path, "ingest", str(tmp_path / f"{number}.txt"), "--publisher", f"Paper {number}") == 0
+    capsys.readouterr()
+    assert command(tmp_path, "verify", CLAIM) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["verdict"] == "SUPPORTED" and problems("noesis.answer-v1", answer) == []
+    file = tmp_path / "bundle.json"
+    assert command(tmp_path, "export", CLAIM, "--output", str(file)) == 0
+    # Another machine: no databases, no packs, only the file and the package.
+    source = str(Path(cli.__file__).parents[1])
+    done = subprocess.run([sys.executable, "-m", "noesis", "verify-bundle", str(file)], cwd=tmp_path / "packs", capture_output=True,
+                          text=True, env={"PYTHONPATH": source}, check=False)
+    assert done.returncode == 0 and json.loads(done.stdout)["verdict"] == "SUPPORTED"
+    file.write_text(file.read_text().replace("Acme", "Akme"))
+    assert command(tmp_path, "verify-bundle", str(file)) == 1
+    assert command(tmp_path, "validate-packs") == 0 and command(tmp_path, "doctor") == 0
+    (tmp_path / "packs/areas/demo/pack.toml").write_text("=")
+    assert command(tmp_path, "validate-packs") == command(tmp_path, "doctor") == cli.NOT_IN_ORDER
+
+
+def test_ingest_waits_in_the_queue_while_a_server_runs(tmp_path):
+    made = world(tmp_path)
+    two_reports(made)
+    (tmp_path / "new.txt").write_text("The registry says it too. Acme acquired Beta in 2024.")
+    source = str(Path(cli.__file__).parents[1])
+    done = subprocess.run([sys.executable, "-m", "noesis", "--home", str(tmp_path / "home"), "ingest", str(tmp_path / "new.txt"),
+                           "--publisher", "Registry"], capture_output=True, text=True, env={"PYTHONPATH": source}, check=False)
+    assert json.loads(done.stdout)["status"] == "queued", done.stderr
+    made.control.enqueue({"text": "", "source_key": "broken"})
+    made.control.enqueue({"nonsense": 1})
+    assert made.tick()["ingested"] == 1
+    assert made.verify_claim(CLAIM)["effective_origins"] == 3
+    assert [row["status"] for row in made.control.rows("SELECT status FROM ingest_queue ORDER BY sequence")] == ["done", "failed", "failed"]
+    made.close()

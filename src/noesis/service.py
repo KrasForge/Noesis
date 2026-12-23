@@ -1,4 +1,5 @@
-"""What Noesis can do, in one place."""
+"""What Noesis can do, once, for the MCP server and the command line. Each public method up to ``list_monitor_alerts`` is
+one of the 13 tools."""
 
 from __future__ import annotations
 
