@@ -334,8 +334,8 @@ Most agent hosts need only the **`noesis` gateway**. `noesis serve` exposes it
 at `http://127.0.0.1:8100/mcp` and refuses to start over HTTP without
 `NOESIS_MCP_AUTH_TOKEN` or `NOESIS_MCP_AUTH_TOKENS_FILE`. It provides a small everyday tool set:
 `domains`, `add`, `search`, `ask`, `brief`, `documents`, `claims`,
-`inspect_source`, `coverage`, `watch`, `inbox`, `explore`, `research`, and
-`export`.
+`inspect_source`, `coverage`, `watch`, `inbox`, `explore`, `research`,
+`projects`, `reviews`, `citations`, and `export`.
 
 Each subsystem is also available as a specialist FastMCP server under
 `tools/*_mcp/`, declared in [`.mcp.json`](.mcp.json):

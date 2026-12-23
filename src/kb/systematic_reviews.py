@@ -100,6 +100,21 @@ class SystematicReviewStore:
         self._authorize(state, principal_id, scopes)
         return state
 
+    def protocols(self, namespace, *, principal_id, scopes, limit=50, offset=0):
+        """The protocols the caller takes part in. The others are not mentioned."""
+        found = []
+        for (protocol_id,) in self.conn.execute(
+            "SELECT protocol_id FROM systematic_review_protocols WHERE namespace=? ORDER BY protocol_id", [namespace]).fetchall():
+            try:
+                state = self.inspect(namespace, protocol_id, principal_id=principal_id, scopes=scopes)
+            except ReviewError as exc:
+                if exc.code != "unauthorized":
+                    raise
+                continue
+            found.append({"protocol_id": protocol_id, "revision": state["revision"], "question": state["content"]["question"]})
+        start = max(int(offset), 0)
+        return {"protocols": found[start:start + min(max(int(limit), 1), 100)], "total": len(found)}
+
     def _abort(self, exc):
         import duckdb
         self.conn.execute("ROLLBACK")

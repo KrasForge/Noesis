@@ -270,7 +270,7 @@ async def _inspect_server(
 
 
 def _mutability(name: str) -> str:
-    if name in {"add", "watch", "inbox", "explore", "research"}:
+    if name in {"add", "watch", "inbox", "explore", "research", "projects", "reviews", "citations"}:
         # The default gateway deliberately exposes compact mixed-action tools.
         # Classify the whole tool conservatively when any supported action mutates.
         return "write"

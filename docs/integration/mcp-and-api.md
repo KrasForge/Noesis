@@ -11,7 +11,7 @@ remain available for advanced workflows.
 The default agent-facing server is `tools/noesis_mcp/server.py`. It exposes a
 small daily-driver surface: `domains`, `add`, `search`, `ask`, `brief`,
 `documents`, `claims`, `inspect_source`, `coverage`, `watch`, `inbox`,
-`explore`, `research`, and `export`. Start it with:
+`explore`, `research`, `projects`, `reviews`, `citations`, and `export`. Start it with:
 
 ```bash
 NOESIS_MCP_AUTH_TOKEN=<32+ random characters> noesis serve
@@ -29,7 +29,7 @@ python tools/statistics_mcp/server.py     # one server, stdio transport
 
 | Server | Module | What it exposes |
 |---|---|---|
-| `noesis` | `tools/noesis_mcp` | Default curated gateway: add/search/ask/brief/source inspection/watches/inbox/exploration/research/export |
+| `noesis` | `tools/noesis_mcp` | Default curated gateway: add/search/ask/brief/source inspection/watches/inbox/exploration/research/projects/reviews/citations/export |
 | `noesis-pipeline` | `tools/pipeline_mcp` | Documents, articles, trending, clusters, sentiment; figures, corrections, geo, speaker balance |
 | `noesis-arguments` | `tools/argument_mcp` | Claims, stances, frames, positions, outlet scoring/clustering |
 | `noesis-kg` | `tools/kg_mcp` | Knowledge-graph entities, relations, communities, centrality |
