@@ -28,6 +28,7 @@ Every shape documented here is unverified against the live services; see
 from __future__ import annotations
 
 import hashlib
+import html
 import io
 import json
 import re
@@ -748,7 +749,7 @@ def parse_bgbl_feed(raw: bytes) -> list[dict[str, Any]]:
             )
         candidate = " ".join(texts.get(k, "") for k in ("link", "guid", "id"))
         match = re.search(
-            r"eli/bund/bgbl-([12])/(\d{4})/(\d+)", candidate
+            r"eli/bund/bgbl-([12])/(\d{4})/(\d+)(?![\da-z])", candidate
         ) or re.search(r"/bgbl/([12])/(\d{4})/(\d+)(?:/|$)", candidate)
         if not match:
             continue
@@ -879,40 +880,10 @@ def _instruction(
 _POINT = re.compile(r"^(?:(\d+[a-z]?)\.|([a-z]{1,2})\))\s+")
 
 
-def parse_bgbl_act(
-    raw: bytes, *, key: str, statutes: Sequence[Mapping[str, Any]], source_url: str
-) -> dict[str, Any]:
-    """One promulgated act: citation, dates, entry-into-force text, amending instructions and statements."""
-    root = _xml(raw)
-    if _local(root.tag) != "akomaNtoso":
-        raise FormatError(
-            "schema_drift", "expected an Akoma Ntoso (LegalDocML.de) promulgation"
-        )
-    body = _find(root, "body")
-    if body is None:
-        raise FormatError("empty_source", "promulgation has no body")
-    works = [v for _, v in _frbr(root, "FRBRWork", "FRBRthis") if v]
-    stated_key = next(
-        (bgbl_key_from_eli(w) for w in works if bgbl_key_from_eli(w)), None
-    )
-    if stated_key and stated_key != key:
-        raise FormatError(
-            "source_identity", f"promulgation states {stated_key}, not {key}"
-        )
-    dates = _frbr(root, "FRBRWork", "FRBRdate") + _frbr(
-        root, "FRBRExpression", "FRBRdate"
-    )
-    promulgated = next(
-        (_iso(v) for n, v in dates if n and "verkuendung" in n.casefold()), None
-    )
-    title_node = _find(root, "docTitle")
-    title = _text("".join(title_node.itertext())) if title_node is not None else None
-    preface = _find(root, "preface")
-    preface_text = _text(" ".join(preface.itertext())) if preface is not None else ""
-    signed = re.search(r"Vom\s+(\d{1,2}\.\s*[A-Za-zä]+\s*\d{4})", preface_text)
-    from src.kb.legal_citations import _stated_date
-
-    norms = _akn_blocks(body)
+def _act_norms(
+    norms: Sequence[Mapping[str, Any]], statutes: Sequence[Mapping[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], set[str]]:
+    """Sections, amending instructions, entry-into-force text and touched statutes of an act's articles."""
     sections: list[dict[str, Any]] = []
     amendments: list[dict[str, Any]] = []
     entry_into_force = []
@@ -1009,6 +980,43 @@ def parse_bgbl_act(
                     },
                 }
             )
+    return sections, amendments, entry_into_force, touched
+
+
+def parse_bgbl_act(
+    raw: bytes, *, key: str, statutes: Sequence[Mapping[str, Any]], source_url: str
+) -> dict[str, Any]:
+    """One promulgated act: citation, dates, entry-into-force text, amending instructions and statements."""
+    root = _xml(raw)
+    if _local(root.tag) != "akomaNtoso":
+        raise FormatError(
+            "schema_drift", "expected an Akoma Ntoso (LegalDocML.de) promulgation"
+        )
+    body = _find(root, "body")
+    if body is None:
+        raise FormatError("empty_source", "promulgation has no body")
+    works = [v for _, v in _frbr(root, "FRBRWork", "FRBRthis") if v]
+    stated_key = next(
+        (bgbl_key_from_eli(w) for w in works if bgbl_key_from_eli(w)), None
+    )
+    if stated_key and stated_key != key:
+        raise FormatError(
+            "source_identity", f"promulgation states {stated_key}, not {key}"
+        )
+    dates = _frbr(root, "FRBRWork", "FRBRdate") + _frbr(
+        root, "FRBRExpression", "FRBRdate"
+    )
+    promulgated = next(
+        (_iso(v) for n, v in dates if n and "verkuendung" in n.casefold()), None
+    )
+    title_node = _find(root, "docTitle")
+    title = _text("".join(title_node.itertext())) if title_node is not None else None
+    preface = _find(root, "preface")
+    preface_text = _text(" ".join(preface.itertext())) if preface is not None else ""
+    signed = re.search(r"Vom\s+(\d{1,2}\.\s*[A-Za-zä]+\s*\d{4})", preface_text)
+    from src.kb.legal_citations import _stated_date
+
+    sections, amendments, entry_into_force, touched = _act_norms(_akn_blocks(body), statutes)
     notes = [n for n in root.iter() if _local(n.tag) == "authorialNote"]
     for index, note in enumerate(notes):
         text = _text(" ".join(note.itertext()))
@@ -1044,6 +1052,90 @@ def parse_bgbl_act(
         native={"xml_sha256": hashlib.sha256(raw).hexdigest()},
         published_at=promulgated,
     )
+
+
+_PDF_ITEM = re.compile(r"^(?:\(\d+[a-z]?\)|\d+\.|[a-z]{1,2}\))\s")
+_PDF_FOOTER = re.compile(r"^(?:Herausgeber:|Seite \d+ von \d+|Bundesgesetzblatt Jahrgang )")
+_PDF_END = re.compile(r"^(?:Das vorstehende Gesetz wird hiermit|Der Bundesrat hat zugestimmt)")
+
+
+def bgbl_page(raw: bytes, *, key: str) -> dict[str, Any]:
+    """What the promulgation page states: title, dates, department and the address of the official PDF."""
+    page = raw.decode("utf-8", errors="replace")
+    title = re.search(r'(?s)<h1 id="introH">(.*?)</h1>', page)
+    citation = re.search(r"BGBl\.\s+(\d{4})\s+(I{1,2})\s+Nr\.\s+(\d+)\s+vom", page)
+    pdf = re.search(r'href="(https://www\.recht\.bund\.de/bgbl/[^"]+/regelungstext\.pdf[^"]*)"', page)
+    if not title or not citation or not pdf:
+        raise FormatError("schema_drift", "promulgation page lacks its title, citation or PDF")
+    stated = bgbl_key(str(len(citation.group(2))), citation.group(1), number=citation.group(3))
+    if stated != key:
+        raise FormatError("source_identity", f"promulgation page states {stated}, not {key}")
+
+    def value(label: str) -> str | None:
+        found = re.search(rf"(?s)<strong>{label}:</strong>\s*<span>(.*?)</span>", page)
+        return _text(html.unescape(re.sub(r"<[^>]+>", " ", found.group(1)))) or None if found else None
+
+    def day(label: str) -> str | None:
+        found = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4})", value(label) or "")
+        return f"{found.group(3)}-{found.group(2)}-{found.group(1)}" if found else None
+
+    return {"title": _text(html.unescape(re.sub(r"<[^>]+>", " ", title.group(1)))),
+            "promulgation_date": day("Veröffentlichungsdatum"), "ausfertigung_date": day("Ausfertigungsdatum"),
+            "pdf": html.unescape(pdf.group(1))}
+
+
+def _pdf_norms(text: str) -> list[dict[str, Any]]:
+    """The articles (or, without articles, the sections) of a promulgation's text, in their printed order."""
+    lines = [" ".join(line.split()) for line in text.replace("\u00ad\n", "").splitlines()]
+    lines = [line for line in lines if line and not _PDF_FOOTER.match(line)]
+    end = next((i for i, line in enumerate(lines) if _PDF_END.match(line)), len(lines))
+    lines = lines[:end]
+    for unit in ("Artikel", "§"):
+        starts = [i for i, line in enumerate(lines) if line == f"{unit} 1"]
+        if not starts:
+            continue
+        # A table of contents names every article once before the text does.
+        first = starts[1] if "Inhaltsübersicht" in lines[: starts[0]] and len(starts) > 1 else starts[0]
+        heads, depth = [first], 0
+        for i in range(first, len(lines)):
+            if depth <= 0 and lines[i] == f"{unit} {len(heads) + 1}":
+                heads.append(i)
+            depth += lines[i].count("„") - lines[i].count("“")
+        norms = []
+        for n, start in enumerate(heads):
+            body = lines[start + 1 : heads[n + 1] if n + 1 < len(heads) else len(lines)]
+            heading = body.pop(0) if body and not _PDF_ITEM.match(body[0]) else ""
+            norms.append({"enbez": lines[start], "heading": heading, "paragraphs": _pdf_paragraphs(body)})
+        return norms
+    return [{"enbez": "Text", "heading": "", "paragraphs": _pdf_paragraphs(lines)}]
+
+
+def _pdf_paragraphs(lines: Sequence[str]) -> list[str]:
+    paragraphs: list[str] = []
+    depth = 0
+    for line in lines:
+        if paragraphs and (depth > 0 or not _PDF_ITEM.match(line)):
+            paragraphs[-1] += " " + line
+        else:
+            paragraphs.append(line)
+        depth = max(0, depth + line.count("„") - line.count("“"))
+    return paragraphs
+
+
+def parse_bgbl_pdf(
+    text: str, *, page: Mapping[str, Any], key: str, statutes: Sequence[Mapping[str, Any]], source_url: str,
+    raw: bytes,
+) -> dict[str, Any]:
+    """One promulgated act from the gazette's page and the text of its official PDF."""
+    if not _text(text):
+        raise FormatError("empty_source", "promulgation PDF has no text")
+    sections, amendments, entry_into_force, touched = _act_norms(_pdf_norms(text), statutes)
+    fields = {"bgbl_key": key, "bgbl_citation": bgbl_citation(key), "eli": f"eli/bund/{key.replace('nr-', '')}",
+              "promulgation_date": page["promulgation_date"], "ausfertigung_date": page["ausfertigung_date"],
+              "entry_into_force": entry_into_force, "amendments": amendments, "touched_statutes": sorted(touched)}
+    return _record(BGBL_PROVIDER, key, page["title"], source_url=source_url, kind="amendment-act", fields=fields,
+                   sections=sections, native={"pdf_sha256": hashlib.sha256(raw).hexdigest()},
+                   published_at=page["promulgation_date"])
 
 
 def bgbl_citation(key: str) -> str:

@@ -1630,8 +1630,8 @@
         "event_windows": [
           {
             "product_code": "QBJ",
-            "received_from": "20261001",
-            "received_to": "20261001"
+            "received_from": "20180402",
+            "received_to": "20180402"
           }
         ]
       }
@@ -1976,8 +1976,67 @@
     "legal": {
       "selection": {
         "index": {
-          "path": "/rss/feeds/rss_bgbl-1.xml"
-        }
+          "path": "/rss/feeds/rss_bgbl-1.xml?nn=211452"
+        },
+        "document_path": "/bgbl/{part}/{year}/{number}/VO.html",
+        "statutes": [
+          {
+            "names": [
+              "Änderung des Bürgerlichen Gesetzbuchs"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Handelsgesetzbuchs"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Gesetzes betreffend die Gesellschaften mit beschränkter Haftung"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Aktiengesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Wertpapierhandelsgesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Kreditwesengesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Verwaltungsverfahrensgesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Grundgesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung der Zivilprozessordnung"
+            ]
+          },
+          {
+            "names": [
+              "Änderung der Insolvenzordnung"
+            ]
+          },
+          {
+            "names": [
+              "Änderung der Verwaltungsgerichtsordnung"
+            ]
+          }
+        ],
+        "document_format": "pdf"
       }
     }
   },
@@ -3689,7 +3748,7 @@
       "selection": {
         "basic_udi_dis": [
           {
-            "basic_udi_di": "697892097HP100Q6",
+            "basic_udi_di": "697504445SVFORCEPQU",
             "api": "public-search"
           }
         ]
@@ -4887,6 +4946,23 @@
               ]
             }
           ]
+        }
+      ]
+    }
+  },
+  "unoosa-registration-documents": {
+    "endpoint": "https://documents.un.org/",
+    "astronomy_registration": {
+      "years": [
+        "2023"
+      ],
+      "documents": [
+        {
+          "label": "ST/SG/SER.E/1170",
+          "url": "https://documents.un.org/doc/undoc/gen/v24/010/04/pdf/v2401004.pdf",
+          "symbol": "ST/SG/SER.E/1170",
+          "published_on": "2024-02-14",
+          "registrant": "Austria"
         }
       ]
     }

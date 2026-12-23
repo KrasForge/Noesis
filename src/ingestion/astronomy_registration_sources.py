@@ -177,10 +177,21 @@ def _sha(raw: bytes) -> str:
 
 
 def _text(raw: bytes) -> str:
+    if raw.startswith(b"%PDF"):
+        return _pdf_text(raw)
     try:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise RegistrationFormatError("schema_drift", "document is not UTF-8 text") from exc
+
+
+def _pdf_text(raw: bytes) -> str:
+    try:
+        import pymupdf
+    except ModuleNotFoundError as exc:
+        raise RegistrationFormatError("schema_drift", "reading a PDF registration document needs PyMuPDF") from exc
+    with pymupdf.open(stream=raw, filetype="pdf") as document:
+        return "\n".join(page.get_text() for page in document)
 
 
 def _json(raw: bytes) -> Any:
@@ -338,6 +349,57 @@ def _reference(text: str) -> dict[str, Any]:
     return ref
 
 
+# The labels of the UN registration information form (General Assembly resolution 62/101), as printed.
+_FORM_LABELS = {
+    "committee on space research international designator": "cospar",
+    "name of the space object": "name",
+    "national designator/registration number": "national_designator",
+    "state of registry": "state",
+    "other launching states": None,
+    "date and territory or location of launch": "launch",
+    "basic orbital parameters": None,
+    "nodal period": "nodal_period",
+    "inclination": "inclination",
+    "apogee": "apogee",
+    "perigee": "perigee",
+    "general function of the space object": "function",
+    "additional voluntary information for use in the register of objects launched into outer space": None,
+    "space object owner or operator": "operator",
+    "website": None,
+    "launch vehicle": None,
+}
+
+
+def _form_values(lines: Sequence[str]) -> dict[str, Any]:
+    """The labelled values of the printed form; labels may run over several lines."""
+    lines = [" ".join(line.split()) for line in lines]
+    lines = [line for line in lines if line]
+    start = next((i for i, line in enumerate(lines) if line.casefold().startswith("committee on space research")), None)
+    if start is None:
+        raise RegistrationFormatError("schema_drift", "the document has no registration information form")
+    if sum(line.casefold().startswith("committee on space research") for line in lines) > 1:
+        raise RegistrationFormatError("schema_drift", "the document registers more than one object")
+    values: dict[str, list[str]] = {}
+    body, key, i = [], None, start
+    while i < len(lines) and not lines[i].startswith("____") and not lines[i].startswith("* "):
+        size = next((n for n in (3, 2, 1) if " ".join(lines[i : i + n]).casefold() in _FORM_LABELS), 0)
+        if size:
+            key = _FORM_LABELS[" ".join(lines[i : i + size]).casefold()]
+        elif key:
+            values[key] = [" ".join([*values.get(key, []), lines[i]])]
+        body.extend(lines[i : i + max(size, 1)])
+        i += max(size, 1)
+    launch = re.match(r"^(\d{1,2}) ([A-Z][a-z]+) (\d{4})\b[^;]*(?:;\s*(.+))?$", (values.pop("launch", None) or [""])[0])
+    if launch:
+        values["launch_date"] = [f"{launch.group(3)} {launch.group(2)[:3]} {launch.group(1)}"]
+        if launch.group(4):
+            values["launch_site"] = [launch.group(4)]
+    stated = re.fullmatch(r"(.+?) \((operator|owner)\)", (values.pop("operator", None) or [""])[0])
+    if stated:  # the form's line names an owner or an operator; the role is kept only when it is stated
+        values[stated.group(2)] = [stated.group(1)]
+    return {"values": values, "lines": body}
+
+
 def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> _Result:
     text = _text(raw)
     language = document.get("language") or "en"
@@ -347,6 +409,7 @@ def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: M
     symbol, date = document.get("symbol"), document.get("published_on")
     result = _Result()
     lines = text.splitlines()
+    form = _form_values(lines) if raw.startswith(b"%PDF") else None
     if len(lines) > MAX_ROWS:
         raise RegistrationFormatError("input_limit", "document exceeds the line limit")
     stated_symbol = next((line.strip() for line in lines[:5] if line.strip().startswith(("ST/SG/", "A/AC.105/"))), None)
@@ -364,7 +427,9 @@ def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: M
                 current["lines"].append(line.rstrip())
         else:
             header.append(line.strip())
-    head = _labelled(header, labels)
+    if form:
+        paragraphs = [{"number": "annex", "lines": form["lines"]}]
+    head = {} if form else _labelled(header, labels)
     instruments = [_reference(v) for v in head.get("instrument", [])]
     registrant = document.get("registrant")
     registrant_kind = document.get("registrant_kind")
@@ -373,7 +438,7 @@ def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: M
         body = [re.sub(r"^\d+\.\s+", "", paragraph["lines"][0].strip())] + [
             line.strip() for line in paragraph["lines"][1:]
         ]
-        values = _labelled(body, labels)
+        values = form["values"] if form else _labelled(body, labels)
 
         def one(key: str) -> str | None:
             return (values.get(key) or [None])[0]
