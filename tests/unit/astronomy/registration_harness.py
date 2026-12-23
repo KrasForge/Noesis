@@ -31,6 +31,7 @@ from src.ingestion.astronomy_registration_sources import (
 from src.ingestion.source_packs import _digest, validate_source_pack
 from src.kb.astronomy_registration import RegistrationProjector
 from tests.unit.astronomy.harness import PACK, PRINCIPAL, ROOT, ms
+from tests.unit.former_sources import with_former
 
 FIXTURES = ROOT / "tests/fixtures/astronomy_registration"
 SOURCE_IDS = {
@@ -77,7 +78,7 @@ PRODUCTION_BODIES = {
 
 
 def production(key: str) -> dict:
-    manifest = validate_source_pack(json.loads(PACK.read_text()))
+    manifest = validate_source_pack(with_former(json.loads(PACK.read_text())))
     return copy.deepcopy(next(s for s in manifest["sources"] if s["source_id"] == SOURCE_IDS[key]))
 
 

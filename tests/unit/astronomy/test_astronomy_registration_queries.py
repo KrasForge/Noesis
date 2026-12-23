@@ -88,7 +88,8 @@ def test_missing_registration_is_none_on_record_with_the_sources_consulted(conn)
     assert rocket["registration"]["un_registration"]["state"] == NO_UN_REGISTRATION
     assert "not a statement" in rocket["registration"]["un_registration"]["note"]
     consulted = {s["provider"] for s in rocket["registration"]["un_registration"]["sources_consulted"]}
-    assert consulted == {"unoosa-index", "unoosa-registration-documents", "esa-discos", "aerospace-reentry"}
+    assert consulted == {"unoosa-index", "unoosa-registration-documents", "esa-discos", "aerospace-reentry",
+                         "gcat"}
     nothing = ask(conn, "2099-999Z", "2099-07-10")
     assert nothing["status"] == "none_on_record" and "none on record" in nothing["statement"]
     early = ask(conn, "2099-001A", "2099-01-01")

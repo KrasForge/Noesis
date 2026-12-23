@@ -42,7 +42,7 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Callable, Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 from urllib.parse import urlsplit
@@ -289,6 +289,13 @@ def plan(provider: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "unbounded_selection",
                 "DWD selections pin resolution (10_minutes|hourly) and period",
             )
+        newest = selection.get("newest_hours")
+        if newest is not None and not (
+            isinstance(newest, int) and 1 <= newest <= 24 * 366
+        ):
+            raise ProviderError(
+                "unbounded_selection", "newest_hours is 1 to 8784 whole hours"
+            )
         group = selection.get("parameter", "air_temperature")
         if group not in {"air_temperature", "precipitation"} or (
             group == "precipitation" and resolution != "hourly"
@@ -406,6 +413,10 @@ def plan(provider: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
                     },
                 }
             )
+        if newest is not None:
+            for step in steps:
+                if step["parse"] != "dwd_station":
+                    step["context"] = {**step["context"], "newest_hours": newest}
     elif provider == "dwd-mosmix":
         stations = _bounded(selection.get("stations"), "stations", 5, _MOSMIX_ID)
         elements = [str(e) for e in selection.get("elements") or []]
@@ -420,7 +431,8 @@ def plan(provider: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
                     "parse": "mosmix_catalogue",
                     "params": {},
                     "context": {"stations": stations},
-                    "url": "https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/mosmix_stationskatalog.cfg",
+                    "url": "https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/mosmix_stationskatalog.cfg"
+                    + ("?view=nasPublication" if selection["catalogue"] == "publication" else ""),
                 }
             )
         for station in stations:
@@ -1659,6 +1671,22 @@ PARSERS: dict[str, Callable[..., tuple[list[dict[str, Any]], dict[str, Any]]]] =
 }
 
 
+def _newest_observations(
+    records: list[dict[str, Any]], hours: int
+) -> tuple[list[dict[str, Any]], int]:
+    """The observations of the last ``hours`` before the newest one in the file, and how many are older."""
+
+    def instant(record: Mapping[str, Any]) -> datetime:
+        return datetime.fromisoformat(str(record["observed_at"]).replace("Z", "+00:00"))
+
+    times = [instant(r) for r in records if r.get("observed_at")]
+    if not times:
+        return records, 0
+    start = max(times) - timedelta(hours=hours)
+    kept = [r for r in records if not r.get("observed_at") or instant(r) > start]
+    return kept, len(records) - len(kept)
+
+
 def parse_step(
     step: Mapping[str, Any], content: bytes, carry: Mapping[str, Any] | None
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
@@ -1674,7 +1702,11 @@ def parse_step(
             content, context, url=step["url"], carry=carry
         )
         return records, notes, {}
+    hours = context.pop("newest_hours", None)
     records, notes = PARSERS[step["parse"]](content, context, url=step["url"])
+    if hours is not None:
+        records, left_out = _newest_observations(records, int(hours))
+        notes = {**notes, "newest_hours": int(hours), "older_observations_left_out": left_out}
     validated = []
     for record in records:
         if record.get("contract") == wr.CONTRACT:

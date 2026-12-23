@@ -38,8 +38,7 @@ def test_pack_files_validate_and_reference_the_source_pack():
     assert validate_manifest(pack) == []
     source_pack = validate_source_pack(json.loads((ROOT / pack["source_pack"]).read_text()))
     assert source_pack["pack_id"] == "chemicals-substances"
-    assert {s["substances"]["provider"] for s in source_pack["sources"]} == {"pubchem", "echa-clp", "echa-reach",
-                                                                             "comptox"}
+    assert {s["substances"]["provider"] for s in source_pack["sources"]} == {"pubchem", "comptox"}
     assert validate_composition_manifest(adapt_all()["chemicals"]) == []
 
 
@@ -70,7 +69,7 @@ def test_the_bundle_resolves_to_its_provider_plus_shared_providers():
     assert result.ok, result.failure
     bound = {b["provider"] for b in result.plan["bindings"] if "chemicals" in b["consumers"]}
     assert bound == BOUND
-    assert {"pack_id": "chemicals-substances", "version": "1.0.0", "range": "^1.0.0"} in result.plan["source_packs"]
+    assert {"pack_id": "chemicals-substances", "version": "1.1.0", "range": "^1.0.0"} in result.plan["source_packs"]
 
 
 def test_disabling_chemicals_is_a_selection_change_that_keeps_legal_and_products():

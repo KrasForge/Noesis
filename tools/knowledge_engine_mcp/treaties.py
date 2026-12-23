@@ -2,8 +2,7 @@
 
 Registered through :mod:`tools.knowledge_engine_mcp.legal` (the Legal pack's
 tools); acquisition runs through the shared source-pack tools (pack
-``legal-research`` 1.5.0: ``untc-treaty-status``, ``eu-cellar-agreements``,
-``coe-treaty-office``). UN Treaty Collection, EU agreement and Council of
+``legal-research`` 1.6.0: ``untc-treaty-status``, ``eu-cellar-agreements``). UN Treaty Collection, EU agreement and Council of
 Europe coverage are the optional ``treaties-untc``, ``treaties-eu`` and
 ``treaties-coe`` features of the ``legal.treaties`` provider.
 

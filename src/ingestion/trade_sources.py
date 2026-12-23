@@ -360,9 +360,9 @@ def comtrade_period(value: Any, freq: str) -> str:
 
 
 def comext_period(value: Any) -> tuple[str, str]:
-    """(normalised period, frequency) of a Comext time code (``2099M01`` -> ``2099-01``, monthly)."""
+    """(normalised period, frequency) of a Comext time code (``2099M01`` or ``2099-01``, monthly)."""
     raw = str(value).strip()
-    match = re.fullmatch(r"(\d{4})M(\d{2})", raw)
+    match = re.fullmatch(r"(\d{4})(?:M|-)(\d{2})", raw)
     if match:
         return f"{match.group(1)}-{match.group(2)}", "monthly"
     if re.fullmatch(r"\d{4}", raw):
@@ -951,7 +951,7 @@ class TradeFlowsAdapter:
             raise SourcePackError("parameter_forbidden", "trade runs fetch the declared documents only")
 
     def _headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json, text/csv, application/zip"}
+        headers = {"Accept": "application/json, text/csv, application/zip, */*;q=0.1"}
         if self.declared["format"] == "comtrade-json":
             if not self.secret:
                 raise SourcePackError("authentication_failed", "UN Comtrade requires its subscription key")

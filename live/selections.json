@@ -68,48 +68,30 @@
   },
   "ilostat-labour-indicators": {
     "labour_statistics": {
-      "documents": {
-        "params": {
-          "startPeriod": "2015",
-          "endPeriod": null
-        }
-      }
-    }
-  },
-  "oecd-labour-statistics": {
-    "labour_statistics": {
-      "documents": {
-        "params": {
-          "startPeriod": "2024-01",
-          "endPeriod": null
-        }
-      }
-    }
-  },
-  "eurostat-lfs-labour": {
-    "labour_statistics": {
       "documents": [
         {
+          "label": "ILOSTAT unemployment rate by sex and age, nationally reported (DEU, USA)",
           "params": {
             "startPeriod": "2015",
             "endPeriod": null
           }
         },
         {
-          "key": "A.TOTAL.T.Y15-74.PC.DE+DE30",
+          "label": "ILOSTAT unemployment rate by sex and age, ILO modelled estimates (DEU, USA)",
           "params": {
             "startPeriod": "2015",
             "endPeriod": null
           }
         },
         {
+          "label": "ILOSTAT employment by sex and economic activity (ISIC Rev.4 C, DEU)",
           "params": {
             "startPeriod": "2015",
             "endPeriod": null
           }
         },
         {
-          "key": "A.THS_PER.T.Y15-64.EMP.OC2.DE",
+          "label": "ILOSTAT employment by sex and occupation (ISCO-08 major group 2, DEU)",
           "params": {
             "startPeriod": "2015",
             "endPeriod": null
@@ -118,46 +100,86 @@
       ]
     }
   },
+  "oecd-labour-statistics": {
+    "labour_statistics": {
+      "documents": [
+        {
+          "label": "OECD monthly harmonised unemployment rates, SA and NSA (DEU, USA)",
+          "params": {
+            "startPeriod": "2024-01",
+            "endPeriod": null
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-lfs-labour": {
+    "labour_statistics": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2015"
+          },
+          "denominator": {
+            "stated_in": "Eurostat metadata of the dataset"
+          }
+        },
+        {
+          "key": "A.TOTAL.T.Y15-74.PC.DE+DE30",
+          "params": {
+            "startPeriod": "2015"
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2015"
+          }
+        },
+        {
+          "key": "A.THS_PER.T.Y15-64.EMP.OC2.DE",
+          "params": {
+            "startPeriod": "2015"
+          }
+        }
+      ]
+    }
+  },
   "berlin-boris-bodenrichtwerte": {
     "endpoint": "https://gdi.berlin.de/services/wfs/brw2026",
-    "budgets": {
-      "max_pages": 20
-    },
     "wfs": {
       "type_names": "brw2026:brw2026_vector",
       "sort_by": "brwid",
       "page_size": 100
     },
     "geospatial": {
-      "title_property": "brwid"
+      "title_property": "brwid",
+      "attribution": "Geoportal Berlin / Gutachterausschuss für Grundstückswerte in Berlin (BORIS Bodenrichtwerte) (dl-de/zero-2-0)"
     },
     "housing": {
       "attributes": {
         "zone_id": "brwid",
-        "land_value": "brw",
         "valuation_date": "stichtag",
         "use": "nutzung",
         "zone_name": null
       },
       "qualifiers": {
-        "floor_area_ratio": "gfz",
-        "development_state": null,
         "contribution_state": "beitragszustand",
-        "municipality": "bezirk"
+        "municipality": "bezirk",
+        "development_state": null
       }
     }
   },
   "berlin-bebauungsplaene": {
+    "budgets": {
+      "max_pages": 40
+    },
     "wfs": {
       "type_names": "bplan:b_bp_fs",
       "sort_by": "planid",
       "page_size": 100
     },
-    "budgets": {
-      "max_pages": 40
-    },
     "geospatial": {
-      "title_property": "planname"
+      "attribution": "Geoportal Berlin / Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin (Bebauungspläne) (dl-de/zero-2-0)"
     },
     "housing": {
       "attributes": {
@@ -166,11 +188,5226 @@
       "stages": {
         "In Kraft getreten": "festgesetzt"
       },
-      "stage_dates": {
-        "aufstellungsbeschluss": "afs_beschl",
-        "festgesetzt": "festsg_am"
-      },
       "reference_attributes": null
+    }
+  },
+  "gii-federal-statutes": {
+    "legal": {
+      "selection": {
+        "statutes": [
+          {
+            "jurabk": "BGB",
+            "gii_path": "bgb"
+          },
+          {
+            "jurabk": "HGB",
+            "gii_path": "hgb"
+          },
+          {
+            "jurabk": "GmbHG",
+            "gii_path": "gmbhg"
+          },
+          {
+            "jurabk": "AktG",
+            "gii_path": "aktg"
+          },
+          {
+            "jurabk": "WpHG",
+            "gii_path": "wphg"
+          },
+          {
+            "jurabk": "KWG",
+            "gii_path": "kredwg",
+            "stated_as": "KredWG"
+          },
+          {
+            "jurabk": "VwVfG",
+            "gii_path": "vwvfg"
+          },
+          {
+            "jurabk": "GG",
+            "gii_path": "gg"
+          },
+          {
+            "jurabk": "ZPO",
+            "gii_path": "zpo"
+          },
+          {
+            "jurabk": "InsO",
+            "gii_path": "inso"
+          },
+          {
+            "jurabk": "VwGO",
+            "gii_path": "vwgo"
+          }
+        ]
+      }
+    }
+  },
+  "rii-federal-decisions": {
+    "legal": {
+      "selection": {
+        "index": null,
+        "decisions": [
+          "KORE621282026",
+          "KVRE467392601",
+          "WBRE202600694",
+          "KSRE133451215",
+          "STRE202650195",
+          "KARE600072771"
+        ]
+      }
+    }
+  },
+  "cellar-gdpr-deu": {
+    "legal": {
+      "selection": {
+        "celex": [
+          "02016R0679-20160504"
+        ],
+        "text": {
+          "formats": [
+            "xhtml"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
+  },
+  "cellar-gdpr-eng": {
+    "legal": {
+      "selection": {
+        "celex": [
+          "02016R0679-20160504"
+        ],
+        "text": {
+          "formats": [
+            "xhtml"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
+  },
+  "cellar-c362-14-deu": {
+    "legal": {
+      "selection": {
+        "text": {
+          "formats": [
+            "xhtml"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
+  },
+  "cellar-product-safety-acts-eng": {
+    "legal": {
+      "selection": {
+        "text": {
+          "formats": [
+            "xhtml",
+            "html"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 3
+        },
+        "page_size": 500
+      }
+    },
+    "budgets": {
+      "max_results": 500,
+      "max_pages": 10
+    }
+  },
+  "ncbi-gene-lifesci": {
+    "life_sciences": {
+      "release": {
+        "label": "2026-12-23",
+        "published_on": "2026-12-23"
+      },
+      "documents": [
+        {
+          "gene_ids": [
+            "7157",
+            "672",
+            "1956"
+          ]
+        }
+      ]
+    }
+  },
+  "ncbi-taxonomy-lifesci": {
+    "life_sciences": {
+      "release": {
+        "label": "2026-12-23",
+        "published_on": "2026-12-23"
+      },
+      "documents": [
+        {
+          "tax_ids": [
+            "9606",
+            "9605",
+            "9604",
+            "10090"
+          ]
+        }
+      ]
+    }
+  },
+  "rcsb-pdb-lifesci-structures": {
+    "life_sciences": {
+      "release": {
+        "label": "2026-12-23",
+        "published_on": "2026-12-23"
+      },
+      "documents": [
+        {
+          "label": "4HHB",
+          "pdb_id": "4HHB"
+        },
+        {
+          "label": "1TUP",
+          "pdb_id": "1TUP"
+        },
+        {
+          "pdb_ids": [
+            "1HHB"
+          ]
+        }
+      ]
+    }
+  },
+  "chembl-lifesci-bioactivity": {
+    "life_sciences": {
+      "release": {
+        "label": "CHEMBL_37",
+        "published_on": "2026-05-01"
+      },
+      "documents": [
+        {
+          "label": "Epidermal growth factor receptor",
+          "kind": "target",
+          "target_ids": [
+            "CHEMBL203"
+          ]
+        },
+        {
+          "label": "Erlotinib and gefitinib",
+          "kind": "molecules",
+          "molecule_ids": [
+            "CHEMBL553",
+            "CHEMBL939"
+          ]
+        }
+      ]
+    }
+  },
+  "zbmath-open": {
+    "zbmath": {
+      "document_ids": [
+        "7000000",
+        "6054092"
+      ]
+    }
+  },
+  "eurostat-silc-income-poverty": {
+    "income_distribution": {
+      "documents": [
+        {
+          "key": "A.MED_EI.PC.B_60.T.TOTAL.DE",
+          "params": {
+            "startPeriod": "2020"
+          },
+          "indicator": {
+            "measure": "B_60"
+          },
+          "income_reference": {
+            "basis": "EU-SILC: the income reference period is the calendar year before the survey year, except Ireland (12 months before the interview); ESMS ilc_esms"
+          },
+          "definition": {
+            "methodology_notes": [
+              "Equivalence scale: modified OECD (1.0 first adult, 0.5 other persons aged 14+, 0.3 children under 14)",
+              "Breaks in series are flagged b (ESMS)"
+            ]
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2020"
+          },
+          "income_reference": {
+            "basis": "EU-SILC: the income reference period is the calendar year before the survey year, except Ireland (12 months before the interview); ESMS ilc_esms"
+          }
+        },
+        {
+          "key": "A.MED_EI.A1.B_60.EUR.DE",
+          "params": {
+            "startPeriod": "2020"
+          },
+          "indicator": {
+            "measure": "B_60",
+            "label": "At-risk-of-poverty threshold (60 % of median equivalised income), one adult"
+          },
+          "dimensions": {
+            "coverage": [
+              "hhcomp",
+              "unit"
+            ]
+          },
+          "income_reference": {
+            "basis": "EU-SILC: the income reference period is the calendar year before the survey year, except Ireland (12 months before the interview); ESMS ilc_esms"
+          }
+        }
+      ]
+    }
+  },
+  "oecd-idd-income-distribution": {
+    "income_distribution": {
+      "documents": [
+        {
+          "key": "DEU.A.INC_DISP_GINI+PR_INC_DISP..._T.METH2012.D_CUR._Z+PL_50",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "underlying_survey": "national source as listed in the IDD metadata; recorded as a note only, never matched to EU-SILC values",
+          "release": {
+            "published_on": "2026-12-18",
+            "label": "OECD data valid from 2026-12-18"
+          }
+        }
+      ]
+    }
+  },
+  "pip-country-estimates": {
+    "income_distribution": {
+      "documents": [
+        {
+          "label": "PIP country estimates, Germany, $2.15 line, 2017 PPP (release 20260922_2017_01_02_PROD)",
+          "params": {
+            "release_version": "20260922_2017_01_02_PROD",
+            "year": "2022"
+          },
+          "definition": {
+            "methodology_notes": [
+              "Line-up (interpolated and extrapolated) reference-year estimates are labelled by estimation_type (PIP methodology handbook)"
+            ]
+          },
+          "version_parameter": "version"
+        },
+        {
+          "label": "PIP country estimates, Germany, $3.00 line, 2021 PPP (release 20260922_2021_01_02_PROD)",
+          "params": {
+            "povline": "3",
+            "release_version": "20260922_2021_01_02_PROD",
+            "year": "2022"
+          },
+          "poverty_line": {
+            "amount": "3"
+          },
+          "definition": {
+            "methodology_notes": [
+              "Line-up (interpolated and extrapolated) reference-year estimates are labelled by estimation_type (PIP methodology handbook)"
+            ]
+          },
+          "version_parameter": "version"
+        }
+      ]
+    }
+  },
+  "pip-regional-aggregates": {
+    "income_distribution": {
+      "documents": [
+        {
+          "label": "PIP regional aggregate, Europe and Central Asia, $2.15 line, 2017 PPP (release 20260922_2017_01_02_PROD)",
+          "params": {
+            "country": "ECS",
+            "release_version": "20260922_2017_01_02_PROD",
+            "year": "2022",
+            "group_by": "wb"
+          },
+          "version_parameter": "version"
+        }
+      ]
+    }
+  },
+  "unesco-uis-education-indicators": {
+    "education_statistics": {
+      "documents": [
+        {
+          "label": "UIS tertiary enrolment ratio and expenditure, DEU, FRA and USA, 2019-2024",
+          "start": "2019",
+          "end": "2024",
+          "version": "20261207-ffe9f8e4",
+          "release": {
+            "label": "UIS data release 20261207-ffe9f8e4",
+            "published_on": "2026-12-08"
+          }
+        }
+      ]
+    }
+  },
+  "ipeds-institution-statistics": {
+    "education_statistics": {
+      "documents": [
+        {
+          "label": "IPEDS HD2023 institutional characteristics (directory)",
+          "file": "HD2023",
+          "member": "hd2023.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "release": {
+            "label": "IPEDS HD2023 data file, dated by the server's file date",
+            "published_on": "2025-09-21"
+          }
+        },
+        {
+          "label": "IPEDS EF2023A fall enrollment, all students total",
+          "file": "EF2023A",
+          "member": "ef2023a.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "variables": {
+            "EFTOTLT": {
+              "definition": "Total fall enrollment, all students (IPEDS data dictionary)"
+            }
+          },
+          "release": {
+            "label": "IPEDS EF2023A data file, dated by the server's file date",
+            "published_on": "2024-12-06"
+          }
+        },
+        {
+          "label": "IPEDS C2023_A completions, bachelor's degrees",
+          "file": "C2023_A",
+          "member": "c2023_a.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "filters": {
+            "AWLEVEL": "5"
+          },
+          "variables": {
+            "CTOTALT": {
+              "definition": "Bachelor's degrees conferred, all programs, first major"
+            }
+          },
+          "release": {
+            "label": "IPEDS C2023_A data file, dated by the server's file date",
+            "published_on": "2024-12-06"
+          }
+        },
+        {
+          "label": "IPEDS S2023_IS instructional staff",
+          "file": "S2023_IS",
+          "member": "s2023_is.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "variables": {
+            "HRTOTLT": {
+              "label": "Grand total instructional staff",
+              "concept": "staff",
+              "unit": {
+                "unit": "persons"
+              }
+            },
+            "SISTOTL": null
+          },
+          "release": {
+            "label": "IPEDS S2023_IS data file, dated by the server's file date",
+            "published_on": "2024-12-06"
+          }
+        },
+        {
+          "label": "IPEDS F2223_F1A finance (GASB), total revenues",
+          "file": "F2223_F1A",
+          "member": "f2223_f1a.csv",
+          "survey_year": "2023",
+          "period": "FY2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "suppression_codes": {
+            "-2": "suppressed by the publisher (declared code)"
+          },
+          "release": {
+            "label": "IPEDS F2223_F1A data file",
+            "published_on": "2024-12-06"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-rd-statistics": {
+    "education_statistics": {
+      "documents": [
+        {
+          "label": "Eurostat rd_e_gerdtot: GERD in the higher education sector, DE and FR, 2020-2025",
+          "key": "A.HES.MIO_EUR.DE+FR",
+          "params": {
+            "startPeriod": "2020",
+            "endPeriod": null
+          },
+          "variables": {
+            "GERD_HES": {
+              "definition": "Intramural R&D expenditure by sector of performance (Frascati Manual)"
+            }
+          }
+        },
+        {
+          "label": "Eurostat rd_p_perssci: R&D personnel in the higher education sector, DE and FR, from 2020",
+          "key": "A.HES.TOTAL.T.TOTAL.FTE.DE+FR",
+          "params": {
+            "startPeriod": "2020",
+            "endPeriod": null
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-esspros": {
+    "social_protection": {
+      "documents": [
+        {
+          "label": "ESSPROS total expenditure, all schemes, Germany and France (spr_exp_type)",
+          "flow": "spr_exp_type",
+          "dataset": "spr_exp_type",
+          "key": "A.TOTAL.MIO_EUR+PC_GDP.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "measure": {
+            "code": "TOTAL"
+          },
+          "key_fields": {
+            "scheme_type": {
+              "codes": {
+                "TOTAL": "Total expenditure, all schemes",
+                "TOTALNOREROUTE": null
+              }
+            }
+          },
+          "manual_edition": "ESSPROS manual and user guidelines (edition not recorded)",
+          "definition": {
+            "source_text": "ESSPROS core system: total expenditure on social protection, all schemes"
+          },
+          "references": [
+            {},
+            {
+              "locator": "ESSPROS manual and user guidelines"
+            }
+          ]
+        },
+        {
+          "key": "A.SPR.OLD+SICK.MIO_EUR.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "key_fields": {
+            "cash_or_kind": {
+              "fixed": {
+                "code": "TOTAL",
+                "label": "Cash and in kind benefits"
+              },
+              "dimension": null,
+              "codes": null
+            }
+          },
+          "manual_edition": "ESSPROS manual and user guidelines (edition not recorded)",
+          "scope_notes": [
+            {
+              "statement": "ESSPROS functions and SOCX branches overlap but differ in scope: SOCX counts active labour-market programmes and excludes some transfers ESSPROS includes; the publishers' reconciliation is cited, the figures are never merged",
+              "cites": [
+                {
+                  "note": "SOCX manual and ESSPROS reconciliation"
+                }
+              ]
+            }
+          ],
+          "definition": {
+            "source_text": "ESSPROS core system: social protection benefits by function (spfunc)"
+          },
+          "references": [
+            {},
+            {
+              "locator": "ESSPROS manual and user guidelines"
+            }
+          ]
+        },
+        {
+          "label": "ESSPROS old age pension beneficiaries, Germany and France (spr_pns_ben)",
+          "key": "A.TOTAL.TOTAL.OLD_TOT.T.PER.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "key_fields": {
+            "sex": {
+              "dimension": "sex",
+              "codes": {
+                "T": "Total"
+              },
+              "fixed": null
+            },
+            "function": {
+              "dimension": "spdepb",
+              "codes": {
+                "OLD_TOT": "Total old age pensions",
+                "TOTAL": null
+              }
+            },
+            "unit": {
+              "codes": {
+                "PER": "Person",
+                "NR": null
+              }
+            }
+          },
+          "manual_edition": "ESSPROS manual and user guidelines (edition not recorded)",
+          "definition": {
+            "source_text": "ESSPROS pension beneficiaries module: beneficiaries of at least one pension, counted once"
+          },
+          "references": [
+            {},
+            {
+              "locator": "ESSPROS manual and user guidelines"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ilo-social-protection-coverage": {
+    "social_protection": {
+      "documents": [
+        {
+          "label": "ILOSTAT SDG 1.3.1 social protection coverage, total and pensions, both sexes, Germany and France",
+          "key": "DEU+FRA.A..SEX_T.SOC_CONTIG_TOTAL+SOC_CONTIG_PENSION",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "key_fields": {
+            "function": {
+              "dimension": "SOC",
+              "codes": {
+                "SOC_CONTIG_PENSION": "Persons above retirement age receiving a pension",
+                "SOC_CONTIG_OLD": null
+              }
+            }
+          },
+          "population": {
+            "SOC_CONTIG_TOTAL": {
+              "source": "ILO, SDG indicator 1.3.1"
+            },
+            "SOC_CONTIG_PENSION": {
+              "label": "persons above statutory pensionable age",
+              "source": "ILO, SDG indicator 1.3.1"
+            },
+            "SOC_CONTIG_OLD": null
+          },
+          "release": {
+            "published_on": "2026-12-23",
+            "label": "ILOSTAT SDG 1.3.1 as served on 2026-12-23",
+            "edition": "ILOSTAT, as served"
+          },
+          "definition": {
+            "source_text": "SDG indicator 1.3.1: proportion of the population covered by social protection floors/systems, by contingency"
+          }
+        }
+      ]
+    }
+  },
+  "oecd-socx": {
+    "social_protection": {
+      "documents": [
+        {
+          "key": "DEU+FRA.A.SOCX.PT_B1GQ.ES10._T.TP_ALL+TP11.",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "methodology": "SOCX manual (OECD Social Expenditure Database methodology)",
+          "release": {
+            "published_on": "2026-12-03",
+            "label": "OECD data valid from 2026-12-03"
+          },
+          "scope_notes": [
+            {
+              "statement": "ESSPROS functions and SOCX branches overlap but differ in scope: SOCX counts active labour-market programmes and excludes some transfers ESSPROS includes; the publishers' reconciliation is cited, the figures are never merged",
+              "cites": [
+                {
+                  "note": "SOCX manual and ESSPROS reconciliation"
+                }
+              ]
+            }
+          ],
+          "definition": {
+            "source_text": "OECD SOCX: public social expenditure by policy area, gross, % of GDP",
+            "methodology_notes": [
+              "The most recent years are OECD estimates or projections from national budget data and keep that status",
+              "Net social expenditure is a separate OECD series, not in first coverage"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "ecb-distributional-wealth-accounts": {
+    "budgets": {
+      "timeout_ms": 60000
+    },
+    "wealth": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "ECB Distributional Wealth Accounts: share of household net wealth of the top 10%, Germany and France",
+          "key": "Q.DE+FR.S14._Z._Z.NWA.T10.PT.S.N",
+          "params": {
+            "startPeriod": "2020-Q1"
+          },
+          "dimension_columns": [
+            "FREQ",
+            "REF_AREA",
+            "REF_SECTOR",
+            "ACCOUNT_ENTRY",
+            "STO",
+            "INSTR_ASSET",
+            "DWA_GRP",
+            "UNIT_MEASURE",
+            "VALUATION",
+            "TRANSFORMATION"
+          ],
+          "key_fields": {
+            "indicator": {
+              "codes": {
+                "PT": {
+                  "label": "Share of total household net wealth"
+                },
+                "EUR_MD": null
+              }
+            },
+            "wealth_concept": {
+              "codes": {
+                "NWA": "Net wealth"
+              }
+            },
+            "group": {
+              "codes": {
+                "T10": "Top 10% based on net wealth concept",
+                "D10": null,
+                "B50": null,
+                "_Z": null
+              }
+            },
+            "unit": {
+              "codes": {
+                "PT": "percent of total",
+                "EUR_MD": null
+              }
+            }
+          },
+          "method_notes": {
+            "model-based-dwa": "Distributional Wealth Accounts: experimental statistics combining the HFCS with quarterly financial and non-financial accounts"
+          },
+          "scope_notes": [
+            {
+              "statement": "DWA household net wealth (HFCS distributions aligned to household-sector national accounts, per household) and WID net personal wealth (distributional national accounts, per equal-split adult) differ in wealth concept and unit of analysis; their top shares are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "DWA methodological note"
+                }
+              ]
+            }
+          ],
+          "definition": {
+            "source_text": "Net wealth of households, share of top 10 percent, as titled by the ECB"
+          },
+          "release": null
+        }
+      ]
+    }
+  },
+  "fed-distributional-financial-accounts": {
+    "wealth": {
+      "documents": [
+        {
+          "start_period": "2020-Q1",
+          "key_fields": {
+            "wealth_concept": {
+              "codes": {
+                "Net worth": "Household net worth"
+              }
+            },
+            "unit": {
+              "fixed": {
+                "label": "percent of the aggregate"
+              }
+            }
+          },
+          "method_notes": {
+            "model-based-dfa": "Distributional Financial Accounts methodology"
+          },
+          "release": {
+            "published_on": "2026-12-18",
+            "label": "DFA file of 2026-12-18"
+          },
+          "definition": {
+            "source_text": "DFA net worth held by each wealth percentile group as a share of the aggregate"
+          }
+        }
+      ]
+    }
+  },
+  "oqmd-ti-al-oxides": {
+    "materials": {
+      "release": {
+        "label": "2026-12-23"
+      }
+    }
+  },
+  "nist-webbook-titanium-oxide": {
+    "materials": {
+      "documents": [
+        {
+          "params": {
+            "ID": "C13463677"
+          }
+        }
+      ]
+    }
+  },
+  "usgs-earthquakes": {
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "FDSN events M4.5+ Eastern Mediterranean, 2026-08",
+          "format": "usgs-fdsn-geojson",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2026-08-01&endtime=2026-08-31&minlatitude=34&maxlatitude=43&minlongitude=19&maxlongitude=45&minmagnitude=4.5&orderby=time&limit=200&includedeleted=true"
+        },
+        {
+          "label": "Event detail and PAGER for us6000jllz",
+          "format": "usgs-detail-geojson",
+          "requested_id": "us6000jllz",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000jllz&format=geojson"
+        }
+      ]
+    }
+  },
+  "emsc-earthquakes": {
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "EMSC events M4.5+ Eastern Mediterranean, 2026-08",
+          "url": "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&start=2026-08-01&end=2026-08-31&minlat=34&maxlat=43&minlon=19&maxlon=45&minmag=4.5&limit=200"
+        }
+      ]
+    }
+  },
+  "gdacs-events": {
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "GDACS episodes 2026-08-01..2026-09-30",
+          "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&fromdate=2026-08-01&todate=2026-09-30"
+        }
+      ]
+    }
+  },
+  "nhc-advisories": {
+    "endpoint": "https://www.nhc.noaa.gov/archive/2022/al09/",
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "AL092022 forecast/advisory 11",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.fstadv.011.shtml"
+        },
+        {
+          "label": "AL092022 forecast/advisory 12",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.fstadv.012.shtml",
+          "cone_url": null
+        },
+        {
+          "label": "AL092022 intermediate public advisory 12A",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.public_a.012.shtml"
+        },
+        {
+          "label": "AL092022 forecast/advisory 13",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.fstadv.013.shtml"
+        }
+      ]
+    }
+  },
+  "nws-gridpoint-forecast": {
+    "weather": {
+      "selection": {
+        "points": [
+          {
+            "grid": {
+              "y": "101"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pypi-json": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "requests",
+            "versions": [
+              "2.32.3"
+            ]
+          },
+          {
+            "name": "idna",
+            "versions": [
+              "3.10"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "npm-registry": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "is-odd"
+          },
+          {
+            "name": "left-pad"
+          }
+        ]
+      }
+    }
+  },
+  "crates-io": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "itoa",
+            "versions": [
+              "1.0.11"
+            ]
+          },
+          {
+            "name": "ryu",
+            "versions": [
+              "1.0.18"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "maven-central": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "com.google.code.gson:gson",
+            "versions": [
+              "2.11.0"
+            ]
+          },
+          {
+            "name": "org.slf4j:slf4j-api",
+            "versions": [
+              "2.0.16"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "deps-dev-npm": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "is-odd",
+            "versions": [
+              "3.0.1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "spdx-license-list": {
+    "oss": {
+      "selection": {
+        "list_versions": [
+          "3.25.0"
+        ]
+      }
+    }
+  },
+  "software-heritage": {
+    "oss": {
+      "selection": {
+        "origins": [
+          "https://github.com/psf/requests"
+        ]
+      }
+    }
+  },
+  "ripestat-routing": {
+    "internet_infrastructure": {
+      "selection": {
+        "asn": "AS3333",
+        "prefix": "193.0.0.0/21"
+      }
+    }
+  },
+  "peeringdb-network": {
+    "internet_infrastructure": {
+      "selection": {
+        "asn": "AS3333",
+        "facilities": []
+      }
+    }
+  },
+  "rdap-registrations": {
+    "internet_infrastructure": {
+      "selection": {
+        "asn": "AS3333",
+        "prefix": "193.0.0.0/21",
+        "domain": "wikipedia.org"
+      }
+    }
+  },
+  "crtsh-certificates": {
+    "internet_infrastructure": {
+      "selection": {
+        "domain": "ripe.net"
+      }
+    }
+  },
+  "huggingface-hub": {
+    "ai_models": {
+      "selection": {
+        "repositories": [
+          {
+            "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+            "kind": "model",
+            "revisions": []
+          }
+        ]
+      }
+    }
+  },
+  "openml": {
+    "ai_models": {
+      "selection": {
+        "datasets": [
+          61
+        ],
+        "tasks": [
+          {
+            "id": 59
+          }
+        ]
+      }
+    }
+  },
+  "openfootball-en1": {
+    "endpoint": "https://raw.githubusercontent.com/openfootball/football.json/f27dcbef681db2c3195f9def62316ce497278781/2025-26/en.1.json",
+    "sports": {
+      "release": {
+        "commit": "f27dcbef681db2c3195f9def62316ce497278781",
+        "committed_at": "2026-05-26T08:25:18Z"
+      }
+    }
+  },
+  "statsbomb-open-data": {
+    "endpoint": "https://raw.githubusercontent.com/statsbomb/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/data",
+    "sports": {
+      "files": [
+        "competitions.json",
+        "matches/43/106.json",
+        "lineups/3869685.json"
+      ],
+      "release": {
+        "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+        "committed_at": "2026-09-07T16:27:15Z"
+      }
+    }
+  },
+  "eurostat-sts": {
+    "business_statistics": {
+      "documents": [
+        {
+          "key": "M.PRD.B-D+C.SCA+NSA.I21.DE",
+          "params": {
+            "startPeriod": "2025-01",
+            "endPeriod": "2026-10"
+          },
+          "indicator": {
+            "codes": {
+              "PRD": {
+                "concept": "production_index",
+                "label": "Production (volume) in industry"
+              },
+              "PROD": null
+            }
+          },
+          "definition": {
+            "source_text": "Volume index of production: the monthly evolution of value added at factor cost at constant prices, as an index of the base year (STS methodology)",
+            "methodology_notes": [
+              "Seasonally and calendar adjusted (SCA) and unadjusted (NSA) series are separate series (ESMS 3.4)",
+              "A new index base year is published under a new unit code (I21 = 2021=100); earlier base years are not re-based"
+            ]
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EU) 2019/2152 on European business statistics"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "eurostat-tourism-occupancy": {
+    "tourism_statistics": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2025-01",
+            "endPeriod": "2026-10"
+          },
+          "definition": {
+            "source_text": "Nights spent: each night a guest actually spends (sleeps or stays) or is registered to stay in a tourist accommodation establishment (Eurostat tourism methodology)",
+            "methodology_notes": [
+              "Monthly data are first published provisional (p) and revised in later releases (ESMS 3.4)",
+              "Each country observes the regulation's minimum establishment size or a lower national threshold"
+            ],
+            "coverage_thresholds": {
+              "DE": "establishments with 10 or more bed places (the national threshold Germany applies)"
+            }
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EU) No 692/2011 concerning European statistics on tourism"
+            }
+          ]
+        },
+        {
+          "params": {
+            "startPeriod": "2025-01",
+            "endPeriod": "2026-10"
+          },
+          "definition": {
+            "source_text": "Arrivals: guests who arrive and check in at a tourist accommodation establishment (Eurostat tourism methodology)",
+            "methodology_notes": [
+              "Monthly data are first published provisional (p) and revised in later releases (ESMS 3.4)",
+              "Each country observes the regulation's minimum establishment size or a lower national threshold"
+            ],
+            "coverage_thresholds": {
+              "DE": "establishments with 10 or more bed places (the national threshold Germany applies)"
+            }
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EU) No 692/2011 concerning European statistics on tourism"
+            }
+          ]
+        },
+        {
+          "params": {
+            "startPeriod": "2020"
+          },
+          "definition": {
+            "source_text": "Nights spent: each night a guest actually spends (sleeps or stays) or is registered to stay in a tourist accommodation establishment (Eurostat tourism methodology)",
+            "methodology_notes": [
+              "Monthly data are first published provisional (p) and revised in later releases (ESMS 3.4)",
+              "Each country observes the regulation's minimum establishment size or a lower national threshold"
+            ],
+            "coverage_thresholds": {
+              "DE": "establishments with 10 or more bed places (the national threshold Germany applies)"
+            }
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EU) No 692/2011 concerning European statistics on tourism"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "eurostat-tourism-capacity": {
+    "tourism_statistics": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2020"
+          },
+          "capacity_reference": {
+            "stated": "capacity as on 31 July of the reference year, as Eurostat states for tour_cap_nuts2"
+          },
+          "definition": {
+            "source_text": "Capacity: number of establishments, bedrooms and bed places of tourist accommodation establishments on the reference date Eurostat states",
+            "methodology_notes": [
+              "Capacity refers to the reference date of the year Eurostat states"
+            ],
+            "coverage_thresholds": {
+              "DE": "establishments with 10 or more bed places (the national threshold Germany applies)"
+            }
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EU) No 692/2011 concerning European statistics on tourism"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "eurostat-agri-crops-prices": {
+    "agrifood": {
+      "selection": [
+        {
+          "key": "A.C1110.AR_THS_HA+HPRD_HUMD_EU_THS_T+YLD_HUMD_EU_T_HA.FR+DE",
+          "measures": {
+            "AR_THS_HA": {
+              "kind": "area_harvested",
+              "label": "Area (cultivation/harvested/production)",
+              "unit": "Thousand hectares"
+            },
+            "HPRD_HUMD_EU_THS_T": {
+              "kind": "production",
+              "label": "Harvested production in EU standard humidity",
+              "unit": "Thousand tonnes"
+            },
+            "YLD_HUMD_EU_T_HA": {
+              "kind": "yield",
+              "label": "Yield in EU standard humidity",
+              "unit": "Tonnes per hectare"
+            },
+            "AR": null,
+            "PR_HU_EU": null,
+            "YI_HU_EU": null
+          }
+        },
+        {
+          "key": "A.EUR.01110000.FR",
+          "measure": {
+            "unit": "EUR per 100 kg"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-waste": {
+    "waste": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2018"
+          },
+          "definition": {
+            "source_text": "Waste generated as reported under the Waste Statistics Regulation, by EWC-Stat category, hazardousness and NACE Rev.2 activity or households"
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EC) No 2150/2002 on waste statistics"
+            },
+            {
+              "locator": "Packaging waste by waste management operations"
+            },
+            {
+              "locator": "Waste electrical and electronic equipment"
+            }
+          ]
+        },
+        {
+          "params": {
+            "startPeriod": "2018"
+          },
+          "operation": {
+            "labels": {
+              "DSP_L": "Disposal - landfill and other"
+            }
+          },
+          "definition": {
+            "source_text": "Waste treated in the reporting country by treatment operation (wst_oper) as reported under the Waste Statistics Regulation"
+          },
+          "references": [
+            {},
+            {
+              "locator": "Regulation (EC) No 2150/2002 on waste statistics"
+            },
+            {
+              "locator": "Packaging waste by waste management operations"
+            },
+            {
+              "locator": "Waste electrical and electronic equipment"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "eurostat-circular-economy": {
+    "waste": {
+      "documents": [
+        {
+          "key": "A.RCY.PC.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "unit": {
+            "labels": {
+              "PC": "Percentage",
+              "RT": null
+            }
+          }
+        },
+        {
+          "key": "A.PC.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "unit": {
+            "labels": {
+              "PC": "Percentage",
+              "RT": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-business-demography": {
+    "business_statistics": {
+      "documents": [
+        {
+          "key": "A.V11910+V11920+V11930.TOTAL.B-S_X_K642.DE",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "classification": {
+            "labels": {
+              "B-S_X_K642": "Industry, construction and services except activities of holding companies",
+              "B-S_X_O_S94": null
+            }
+          },
+          "definition": {
+            "source_text": "Eurostat-OECD business demography: active enterprises, enterprise births and enterprise deaths (all enterprises, employer and non-employer)",
+            "methodology_notes": [
+              "A death is confirmed only after two years without reactivation; the latest years' deaths are provisional and revised in later releases (Eurostat-OECD manual)",
+              "Enterprises, not establishments, are the statistical unit"
+            ]
+          },
+          "references": [
+            {},
+            {
+              "locator": "Eurostat-OECD Manual on Business Demography Statistics"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "eurostat-causes-of-death-tuberculosis": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "Eurostat hlth_cd_aro tuberculosis deaths of residents, Germany",
+          "key": "A.NR.T.TOTAL.A15-A19_B90.TOT_RESID.DE",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "indicator": {
+            "label": "Causes of death, deaths by country of residence, absolute numbers"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-health-care-resources": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "Eurostat hlth_rs_bds1: available hospital beds per 100 000 inhabitants",
+          "key": "A.P_HTHAB.HBEDT.TOTAL.DE+FR+EU27_2020",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "case_definitions": null,
+          "denominator": null
+        },
+        {
+          "label": "Eurostat hlth_sha11_hf: health expenditure by financing scheme",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "case_definitions": null
+        }
+      ]
+    }
+  },
+  "clinical-devices-openfda-510k": {
+    "medical_devices": {
+      "selection": {
+        "k_numbers": [
+          {
+            "k_number": "K240902"
+          },
+          {
+            "k_number": "K200876"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-pma": {
+    "medical_devices": {
+      "selection": {
+        "pma_numbers": [
+          {
+            "pma_number": "P200022"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-classification": {
+    "medical_devices": {
+      "selection": {
+        "product_codes": [
+          {
+            "product_code": "QBJ"
+          },
+          {
+            "product_code": "OZP"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-recalls": {
+    "medical_devices": {
+      "selection": {
+        "recall_numbers": [
+          {
+            "recall_number": "Z-0318-2026"
+          },
+          {
+            "recall_number": "Z-0770-2026"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-maude": {
+    "medical_devices": {
+      "selection": {
+        "event_windows": [
+          {
+            "product_code": "QBJ",
+            "received_from": "20180402",
+            "received_to": "20180402"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-accessgudid": {
+    "medical_devices": {
+      "selection": {
+        "device_identifiers": [
+          {
+            "di": "08717648200274"
+          }
+        ]
+      }
+    }
+  },
+  "openfda-products": {
+    "clinical": {
+      "products": [
+        {
+          "generic_name": "semaglutide"
+        }
+      ]
+    }
+  },
+  "medicines-drugsfda-submissions": {
+    "clinical": {
+      "products": [
+        {
+          "generic_name": "semaglutide"
+        }
+      ],
+      "search_field": "active-ingredient"
+    }
+  },
+  "medicines-dailymed-spl": {
+    "medicines": {
+      "set_ids": [
+        "adec4fd2-6858-4c99-91d4-531f5f2a2d79"
+      ]
+    }
+  },
+  "ctgov-question-search": {
+    "clinical": {
+      "query": {
+        "intr": "semaglutide"
+      }
+    }
+  },
+  "euctr-trials": {
+    "clinical": {
+      "eudract_numbers": [
+        "2019-004594-44"
+      ]
+    }
+  },
+  "who-gho-tuberculosis": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "GHO incidence of tuberculosis, Germany",
+          "indicator": "MDG_0000000020"
+        },
+        {
+          "label": "GHO tuberculosis, new and relapse cases, Germany",
+          "indicator": "TB_tot_newrel",
+          "unit": "cases",
+          "denominator": null
+        }
+      ]
+    }
+  },
+  "uk-cma-cases": {
+    "competition": {
+      "selection": {
+        "cases": [
+          {
+            "slug": "firstcash-slash-ramsdens-merger-inquiry"
+          }
+        ]
+      }
+    }
+  },
+  "ctis-trials": {
+    "clinical": {
+      "ct_numbers": [
+        "2022-501559-99-00"
+      ]
+    }
+  },
+  "medicines-ema-epar": {
+    "medicines": {
+      "products": [
+        {
+          "product_number": "EMEA/H/C/004174",
+          "product_information_path": "/en/documents/product-information/ozempic-epar-product-information_en.pdf"
+        }
+      ]
+    }
+  },
+  "faa-airworthiness-directives": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "document_number": "2026-25783",
+          "label": "Airworthiness directive, Airbus Helicopters"
+        },
+        {
+          "document_number": "2026-25320",
+          "label": "Airworthiness directive, Airbus SAS Airplanes"
+        },
+        {
+          "document_number": "2026-25157",
+          "label": "Airworthiness directive, Bell Textron Canada Limited Helicopters"
+        }
+      ]
+    }
+  },
+  "easa-airworthiness-directives": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "ad_number": "2026-0245"
+        },
+        {
+          "ad_number": "2023-0194R2"
+        }
+      ]
+    }
+  },
+  "csb-investigations": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "investigation": "shell-polymers-furnace-explosion-and-fire"
+        },
+        {
+          "investigation": "dow-louisiana-operations-explosions"
+        }
+      ]
+    }
+  },
+  "nhtsa-complaints": {
+    "engineering_safety": {
+      "max_complaints": 500,
+      "selection": [
+        {
+          "make": "HYUNDAI",
+          "model": "IONIQ 6",
+          "model_year": "2024"
+        }
+      ]
+    }
+  },
+  "nhtsa-odi-investigations": {
+    "engineering_safety": {
+      "vehicles": [
+        {
+          "make": "TESLA",
+          "model": "MODEL 3"
+        },
+        {
+          "make": "FORD",
+          "model": "EXPLORER"
+        }
+      ],
+      "documents": [
+        {
+          "url": "https://static.nhtsa.gov/odi/ffdd/inv/FLAT_INV.zip",
+          "vintage": "2026-12-22"
+        }
+      ]
+    }
+  },
+  "cpsc-recalls": {
+    "product_safety": {
+      "selection": [
+        {
+          "recall_number": "27093",
+          "label": "Fidlock hermetic dry bags"
+        },
+        {
+          "manufacturer": "Fidlock",
+          "recall_date_start": "2026-01-01",
+          "recall_date_end": "2026-12-01",
+          "label": "Fidlock, 2026"
+        }
+      ]
+    }
+  },
+  "off-food-products": {
+    "food_composition": {
+      "coverage_decision": "two products followed by their barcodes",
+      "selection": [
+        {
+          "gtin": "3017620422003",
+          "label": "Nutella"
+        },
+        {
+          "gtin": "5449000000996",
+          "label": "Coca-Cola"
+        }
+      ]
+    }
+  },
+  "icecat-displays": {
+    "product": {
+      "selection": [
+        {
+          "brand": "HP",
+          "product_code": "9VF99AA",
+          "label": "HP 24 inch display"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-ps": {
+    "astronomy": {
+      "documents": [
+        {
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20pl_name%2Chostname%2Cdefault_flag%2Cpl_refname%2Cdisc_refname%2Cdiscoverymethod%2Cdisc_year%2Cdisc_facility%2Cpl_controv_flag%2Crowupdate%2Ctic_id%2Cgaia_dr3_id%20as%20gaia_id%2Cpl_orbper%2Cpl_orbpererr1%2Cpl_orbpererr2%2Cpl_rade%2Cpl_radj%2Cpl_bmasse%2Cpl_orbsmax%20from%20ps%20where%20hostname%20in%20%28%27TRAPPIST-1%27%2C%27TOI-700%27%2C%27Kepler-22%27%29&format=csv"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-pscomppars": {
+    "astronomy": {
+      "documents": [
+        {
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20pl_name%2Chostname%2Ctic_id%2Cgaia_dr3_id%20as%20gaia_id%2Cpl_orbper%2Cpl_rade%2Cpl_radj%2Cpl_bmasse%2Cpl_orbsmax%2Cst_teff%2Cst_rad%2Cst_mass%20from%20pscomppars%20where%20hostname%20in%20%28%27TRAPPIST-1%27%2C%27TOI-700%27%2C%27Kepler-22%27%29&format=csv"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-koi": {
+    "astronomy": {
+      "documents": [
+        {
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20kepoi_name%2Ckepid%2Ckepler_name%2Ckoi_disposition%2Ckoi_pdisposition%2Ckoi_period%20from%20cumulative%20where%20kepid%20in%20%2810593626%29&format=csv"
+        }
+      ]
+    }
+  },
+  "uk-hansard-debates": {
+    "legislation": {
+      "selection": {
+        "debates": [
+          {
+            "ext_id": "E95C40FF-960E-46C4-94F1-EBB33D7D8621",
+            "bill_id": null
+          }
+        ]
+      }
+    }
+  },
+  "us-govinfo-billstatus": {
+    "legislation": {
+      "selection": {
+        "bills": [
+          {
+            "congress": 119,
+            "number": 1
+          }
+        ]
+      }
+    }
+  },
+  "police-uk-street-crime": {
+    "courts_justice": {
+      "selection": {
+        "areas": [
+          {
+            "force": "metropolitan",
+            "neighbourhood": "E05009317",
+            "label": "Bethnal Green East",
+            "poly": "51.5260,-0.0620:51.5310,-0.0620:51.5310,-0.0520:51.5260,-0.0520",
+            "month": "2026-10"
+          }
+        ]
+      }
+    }
+  },
+  "untc-treaty-status": {
+    "budgets": {
+      "max_results": 2000
+    },
+    "treaties": {
+      "selection": {
+        "treaties": [
+          {
+            "mtdsg_no": "XXVII-7-d",
+            "file": "/doc/Publication/MTDSG/Volume%20II/Chapter%20XXVII/XXVII-7-d.en.xml"
+          }
+        ]
+      },
+      "live_verification": "verified-live"
+    }
+  },
+  "eu-cellar-agreements": {
+    "treaties": {
+      "selection": {
+        "agreements": [
+          {
+            "celex": "22016A1019(01)"
+          }
+        ]
+      }
+    }
+  },
+  "bgbl-federal-promulgations": {
+    "legal": {
+      "selection": {
+        "index": {
+          "path": "/rss/feeds/rss_bgbl-1.xml?nn=211452"
+        },
+        "document_path": "/bgbl/{part}/{year}/{number}/VO.html",
+        "statutes": [
+          {
+            "names": [
+              "Änderung des Bürgerlichen Gesetzbuchs"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Handelsgesetzbuchs"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Gesetzes betreffend die Gesellschaften mit beschränkter Haftung"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Aktiengesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Wertpapierhandelsgesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Kreditwesengesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Verwaltungsverfahrensgesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung des Grundgesetzes"
+            ]
+          },
+          {
+            "names": [
+              "Änderung der Zivilprozessordnung"
+            ]
+          },
+          {
+            "names": [
+              "Änderung der Insolvenzordnung"
+            ]
+          },
+          {
+            "names": [
+              "Änderung der Verwaltungsgerichtsordnung"
+            ]
+          }
+        ],
+        "document_format": "pdf"
+      }
+    }
+  },
+  "us-senate-lda": {
+    "endpoint": "https://lda.gov/api/v1/filings/?client_name=microsoft&filing_period=first_quarter&filing_year=2026"
+  },
+  "uk-fts-ocds": {
+    "procurement": {
+      "params": {
+        "stages": "tender",
+        "updatedFrom": "2026-12-21T00:00:00"
+      }
+    }
+  },
+  "uk-contracts-finder-ocds": {
+    "procurement": {
+      "params": {
+        "publishedFrom": "2026-12-15"
+      }
+    }
+  },
+  "ted-notices": {
+    "procurement": {
+      "query": "classification-cpv IN (72000000 55520000 48000000) AND buyer-country=DEU AND publication-date>=20261201 AND notice-type IN (cn-standard cn-social pin-only can-standard can-social can-modif) AND BT-04-notice=*"
+    }
+  },
+  "infrastructure-gppd-deu": {
+    "endpoint": "https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv",
+    "infrastructure": {
+      "selection": {
+        "git_ref": "master"
+      }
+    }
+  },
+  "musicbrainz-media": {
+    "media_metadata": {
+      "coverage_decision": "the band Kraftwerk",
+      "selection": [
+        {
+          "entity": "artist",
+          "mbid": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
+          "label": "Kraftwerk"
+        }
+      ]
+    }
+  },
+  "dnb-gnd-media": {
+    "media_metadata": {
+      "coverage_decision": "Goethe's authority record",
+      "selection": [
+        {
+          "gnd": "118540238",
+          "label": "Goethe, Johann Wolfgang von"
+        }
+      ]
+    }
+  },
+  "loc-lcnaf-media": {
+    "media_metadata": {
+      "coverage_decision": "Goethe's authority record",
+      "selection": [
+        {
+          "lcnaf": "n79003362",
+          "label": "Goethe, Johann Wolfgang von"
+        }
+      ]
+    }
+  },
+  "wikidata-media": {
+    "media_metadata": {
+      "coverage_decision": "Goethe and his Faust, first part",
+      "selection": [
+        {
+          "qid": "Q5879",
+          "label": "Johann Wolfgang von Goethe"
+        },
+        {
+          "qid": "Q29478",
+          "label": "Faust, Part One"
+        }
+      ]
+    }
+  },
+  "kaikki-wiktextract": {
+    "linguistics": {
+      "words": {
+        "dsb": [
+          "dom",
+          "rěka"
+        ],
+        "qnv": null,
+        "qsv": null,
+        "en": null
+      },
+      "documents": [
+        {
+          "label": "kaikki-dsb",
+          "language_code": "dsb",
+          "extract_date": "2026-10-30",
+          "dump_date": "2026-10-01",
+          "url": "https://kaikki.org/dictionary/Lower%20Sorbian/kaikki.org-dictionary-LowerSorbian.jsonl"
+        }
+      ]
+    }
+  },
+  "glottolog-cldf": {
+    "linguistics": {
+      "roots": [
+        "sorb1249"
+      ],
+      "attribution": "Hammarström, Forkel, Haspelmath & Bank. Glottolog. MPI EVA. CC BY 4.0",
+      "documents": [
+        {
+          "release": "v5.4",
+          "release_date": "2026-11-10",
+          "languages_url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv",
+          "values_url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/values.csv"
+        }
+      ]
+    },
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_results": 2000,
+      "max_bytes": 40000000,
+      "max_pages": 5
+    }
+  },
+  "sil-iso639-3": {
+    "linguistics": {
+      "codes": [
+        "dsb",
+        "hsb",
+        "wen",
+        "deu"
+      ],
+      "documents": [
+        {
+          "table_date": "2026-10-15"
+        },
+        {
+          "table_date": "2026-10-15"
+        },
+        {
+          "table_date": "2026-10-15"
+        }
+      ]
+    }
+  },
+  "dwd-berlin-alexanderplatz": {
+    "environment": {
+      "selection": {
+        "station": "00433"
+      }
+    }
+  },
+  "pegelonline-stations-levels": {
+    "water": {
+      "coverage_decision": "two gauges, one 2-hour window each",
+      "selection": [
+        {
+          "uuid": "70272185-b2b3-4178-96b8-43bea330dcae",
+          "number": "501060",
+          "start": "2026-12-20T00:00:00+01:00",
+          "end": "2026-12-20T02:00:00+01:00",
+          "label": "Dresden on the Elbe"
+        },
+        {
+          "uuid": "09e15cf6-f155-4b76-b92f-6c260839121c",
+          "number": "582730",
+          "start": "2026-12-20T00:00:00+01:00",
+          "end": "2026-12-20T02:00:00+01:00",
+          "label": "Berlin-Mühlendamm, Spree"
+        }
+      ]
+    }
+  },
+  "usgs-water-data": {
+    "water": {
+      "coverage_decision": "one monitoring location, one week of daily values",
+      "selection": [
+        {
+          "kind": "monitoring_location",
+          "id": "USGS-01646500",
+          "label": "Potomac River near Washington, DC"
+        },
+        {
+          "kind": "daily",
+          "monitoring_location_id": "USGS-01646500",
+          "parameter_code": "00060",
+          "statistic_id": "00003",
+          "time": "2026-12-10/2026-12-16",
+          "limit": 100,
+          "label": "daily mean discharge, one week"
+        }
+      ]
+    }
+  },
+  "unhcr-refugee-data-finder": {
+    "demographics": {
+      "documents": [
+        {
+          "label": "UNHCR population data: Syrians in Germany, 2020-2025",
+          "url": "https://api.unhcr.org/population/v1/population/?cf_type=ISO&coa=DEU&coo=SYR&limit=100&yearFrom=2020&yearTo=2025",
+          "published_on": "2026-06-12",
+          "coverage_notes": [
+            "Government estimates and UNHCR estimates are combined as UNHCR states per country",
+            "Figures are year-end stocks; they are not flows and never combined with application counts"
+          ]
+        }
+      ]
+    }
+  },
+  "berlin-wohnlagen": {
+    "endpoint": "https://gdi.berlin.de/services/wfs/wohnlagenadr2024",
+    "wfs": {
+      "type_names": "wohnlagenadr2024:wohnlagenadr2024",
+      "sort_by": "schluessel"
+    },
+    "geospatial": {
+      "title_property": "strasse",
+      "geometry_types": [
+        "Point"
+      ],
+      "attribution": "Geoportal Berlin / Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin (Wohnlagenkarte zum Mietspiegel) (dl-de/zero-2-0)"
+    },
+    "housing": {
+      "edition": {
+        "edition_id": "berliner-mietspiegel-2024",
+        "edition": "Berliner Mietspiegel 2024",
+        "valid_from": "2024-05-30"
+      }
+    }
+  },
+  "gleif-lei": {
+    "lei": {
+      "leis": [
+        "529900D6BF99LW9R2E68",
+        "W38RGI023J3WT1HWRP32",
+        "529900K9B0N5BT694847"
+      ]
+    }
+  },
+  "gleif-level2": {
+    "lei": {
+      "leis": [
+        "529900D6BF99LW9R2E68",
+        "W38RGI023J3WT1HWRP32",
+        "529900K9B0N5BT694847"
+      ]
+    }
+  },
+  "eurostat-comext-trade-flows": {
+    "trade_flows": {
+      "documents": [
+        {
+          "filters": {
+            "product": [
+              "85414300"
+            ],
+            "time": [
+              "2026-08",
+              "2026-09"
+            ]
+          },
+          "label": "Comext DS-045409: Germany reports trade with France, CN8 85414300, 2026M08-2026M09"
+        },
+        {
+          "filters": {
+            "product": [
+              "85414300"
+            ],
+            "time": [
+              "2026-08",
+              "2026-09"
+            ]
+          },
+          "label": "Comext DS-045409 mirror: France reports trade with Germany, CN8 85414300, 2026M08-2026M09"
+        }
+      ]
+    }
+  },
+  "pubchem-compounds": {
+    "substances": {
+      "selection": [
+        {
+          "cid": 6623,
+          "cas": "80-05-7",
+          "ec": "201-245-8",
+          "inchikey": "IISBACLAFKSPIT-UHFFFAOYSA-N",
+          "label": "bisphenol A",
+          "dates_type": "creation"
+        },
+        {
+          "cid": 8343,
+          "cas": "117-81-7",
+          "ec": "204-211-0",
+          "inchikey": "BJQHLKABXJIVAM-UHFFFAOYSA-N",
+          "label": "DEHP",
+          "dates_type": "creation"
+        },
+        {
+          "cid": 702,
+          "cas": "64-17-5",
+          "ec": "200-578-6",
+          "inchikey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+          "label": "ethanol",
+          "dates_type": "creation"
+        },
+        {
+          "cid": 5988,
+          "cas": "57-50-1",
+          "ec": "200-334-9",
+          "inchikey": "CZMRCDWAGMRECN-UGDNZRGBSA-N",
+          "label": "sucrose",
+          "dates_type": "creation"
+        }
+      ]
+    }
+  },
+  "hmlr-price-paid-data": {
+    "real_estate": {
+      "documents": [
+        {
+          "label": "PPD monthly change file, Westminster and City",
+          "postcode_districts": [
+            "SW1A",
+            "SW1P",
+            "EC1A"
+          ]
+        }
+      ]
+    }
+  },
+  "hmlr-uk-hpi": {
+    "real_estate": {
+      "documents": [
+        {
+          "label": "UK HPI full file 2026-10",
+          "path": "/market-trend-data/house-price-index-data/UK-HPI-full-file-2026-10.csv",
+          "release": "2026-10",
+          "published_on": "2026-12-16",
+          "since": "2025-01"
+        }
+      ]
+    }
+  },
+  "eurostat-house-price-index": {
+    "real_estate": {
+      "documents": [
+        {
+          "since": "2023-Q1"
+        }
+      ]
+    }
+  },
+  "dvf-geolocalisees": {
+    "real_estate": {
+      "documents": [
+        {
+          "label": "DVF géolocalisées, Paris 4e, 2025",
+          "path": "/geo-dvf/latest/csv/2025/communes/75/75104.csv",
+          "release": "2026-05",
+          "published_on": "2026-05-18",
+          "year": "2025"
+        }
+      ]
+    }
+  },
+  "uk-ec-donations": {
+    "campaign_finance": {
+      "selection": {
+        "regulated_entities": [
+          {
+            "id": "90",
+            "from": "2026-07-01",
+            "to": "2026-09-30",
+            "entity_type": "pp"
+          }
+        ]
+      }
+    }
+  },
+  "uk-ec-spending": {
+    "budgets": {
+      "timeout_ms": 120000,
+      "max_bytes": 80000000
+    },
+    "campaign_finance": {
+      "selection": {
+        "regulated_entities": [
+          {
+            "id": "90",
+            "from": "2024-05-01",
+            "to": "2024-05-31",
+            "complete_export": true
+          }
+        ]
+      }
+    }
+  },
+  "noaa-ncei-billion-dollar-disasters": {
+    "insurance": {
+      "unit": "million USD",
+      "columns": {
+        "publication_date": null
+      }
+    }
+  },
+  "bafin-warnings-measures": {
+    "bafin": {
+      "title_entity_patterns": [
+        "^(?P<entity>[^:]+?)\\s*:\\s*B[Aa][Ff]in\\b"
+      ],
+      "documents": [
+        {
+          "url": "https://www.bafin.de/DE/service/rss/_function/RSS_Warnmeldungen.xml"
+        },
+        {
+          "url": "https://www.bafin.de/DE/service/rss/_function/RSS_Massnahmen.xml"
+        }
+      ]
+    }
+  },
+  "oecd-cts-rates": {
+    "tax_transparency": {
+      "documents": [
+        {
+          "columns": {
+            "indicator": "MEASURE",
+            "jurisdiction": "REF_AREA",
+            "obs_value": "OBS_VALUE",
+            "period": "TIME_PERIOD",
+            "status": "OBS_STATUS",
+            "unit": "UNIT_MEASURE",
+            "unit_mult": "UNIT_MULT"
+          },
+          "dataset": "DSD_TAX_CIT@DF_CIT",
+          "definition": {
+            "source_text": "Statutory corporate income tax rate, combined, as the OECD publishes it"
+          },
+          "indicators": {
+            "CIT": {
+              "concept": "statutory_cit_rate",
+              "label": "Combined corporate income tax rate"
+            }
+          },
+          "jurisdiction_scheme": "iso3166-alpha3",
+          "jurisdictions": {
+            "DEU": "Germany",
+            "IRL": "Ireland",
+            "NLD": "Netherlands"
+          },
+          "label": "OECD statutory corporate income tax rates: Germany, Netherlands, Ireland, from 2022",
+          "period": {
+            "start": "2022",
+            "end": "2026"
+          },
+          "references": [
+            {
+              "identifier": "https://www.oecd.org/en/data/datasets/corporate-tax-statistics-database.html",
+              "kind": "dataset-page"
+            }
+          ],
+          "release": {
+            "edition": "dataflow DSD_TAX_CIT@DF_CIT version 2.0",
+            "label": "OECD data valid from 2026-07-20 (dataflow DSD_TAX_CIT@DF_CIT 2.0)",
+            "published_on": "2026-07-20"
+          },
+          "units": {
+            "PT_INC_TAX": "percentage of taxable income"
+          },
+          "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_TAX_CIT@DF_CIT,2.0/DEU+NLD+IRL.A.CIT.ST.....?endPeriod=2026&format=csvfilewithlabels&startPeriod=2022"
+        }
+      ]
+    }
+  },
+  "vbb-gtfs": {
+    "endpoint": "https://www.vbb.de/gtfs",
+    "transit": {
+      "route_ids": [
+        "17512_400"
+      ],
+      "max_stop_times": 60000
+    }
+  },
+  "fao-fishstat-capture": {
+    "budgets": {
+      "max_bytes": 20000000
+    },
+    "fisheries": {
+      "selection": [
+        {
+          "dataset_file": "2026.1.0",
+          "archive": true,
+          "release": "2026.1.0",
+          "release_date": "2026-03-30",
+          "years": [
+            2023,
+            2024
+          ]
+        }
+      ]
+    }
+  },
+  "usgs-mineral-commodity-summaries": {
+    "budgets": {
+      "max_bytes": 20000000
+    },
+    "extractives": {
+      "documents": [
+        {
+          "columns": {
+            "notes": "Notes"
+          },
+          "commodity": {
+            "definition": {
+              "text": "Copper: mine production and reserves, copper content"
+            }
+          },
+          "countries": {
+            "Australia": {
+              "m49": null
+            },
+            "Chile": {
+              "m49": null
+            },
+            "Peru": {
+              "m49": null
+            },
+            "United States": {
+              "m49": null
+            },
+            "Canada": {
+              "iso2": "CA"
+            },
+            "China": {
+              "iso2": "CN"
+            },
+            "Congo (Kinshasa)": {
+              "iso2": "CD"
+            },
+            "Germany": {
+              "iso2": "DE"
+            },
+            "India": {
+              "iso2": "IN"
+            },
+            "Indonesia": {
+              "iso2": "ID"
+            },
+            "Japan": {
+              "iso2": "JP"
+            },
+            "Kazakhstan": {
+              "iso2": "KZ"
+            },
+            "Korea, Republic of": {
+              "iso2": "KR"
+            },
+            "Mexico": {
+              "iso2": "MX"
+            },
+            "Poland": {
+              "iso2": "PL"
+            },
+            "Russia": {
+              "iso2": "RU"
+            },
+            "Zambia": {
+              "iso2": "ZM"
+            },
+            "Argentina": {
+              "iso2": "AR"
+            },
+            "Brazil": {
+              "iso2": "BR"
+            },
+            "Mali": {
+              "iso2": "ML"
+            },
+            "Portugal": {
+              "iso2": "PT"
+            },
+            "Zimbabwe": {
+              "iso2": "ZW"
+            },
+            "Other countries": {
+              "aggregate": true
+            },
+            "World total": {
+              "aggregate": true
+            },
+            "World total (rounded)": null
+          },
+          "label": "USGS MCS 2026 data release: Copper world mine production and reserves",
+          "release": {
+            "label": "Mineral Commodity Summaries 2026 data release",
+            "published_on": "2026-02-06",
+            "version": "MCS2026"
+          },
+          "table": "MCS2026 World Mine and Refinery Production and Reserves: Copper",
+          "url": "https://www.sciencebase.gov/catalog/file/get/69837e43b66b01367d7ec7c7?name=MCS2026_Commodities_Data.csv",
+          "value_columns": [
+            {
+              "column": "Value",
+              "unit": "thousand metric tons, copper content",
+              "year": "2024",
+              "where": {
+                "Commodity": "Copper",
+                "Section": "World Mine and Refinery Production and Reserves",
+                "Statistics": "Production",
+                "Statistics_detail": "Mine production",
+                "Unit": "thousand metric tons",
+                "Year": "2024"
+              }
+            },
+            {
+              "column": "Value",
+              "unit": "thousand metric tons, copper content",
+              "year": "2025",
+              "where": {
+                "Commodity": "Copper",
+                "Section": "World Mine and Refinery Production and Reserves",
+                "Statistics": "Production",
+                "Statistics_detail": "Mine production",
+                "Unit": "thousand metric tons",
+                "Year": "2025"
+              }
+            },
+            {
+              "column": "Value",
+              "unit": "thousand metric tons, copper content",
+              "year": "2025",
+              "where": {
+                "Commodity": "Copper",
+                "Section": "World Mine and Refinery Production and Reserves",
+                "Statistics": "Reserves",
+                "Statistics_detail": "Reserves",
+                "Unit": "thousand metric tons",
+                "Year": "2025"
+              },
+              "reference": null
+            }
+          ],
+          "encoding": "cp1252"
+        },
+        {
+          "columns": {
+            "notes": "Notes"
+          },
+          "commodity": {
+            "definition": {
+              "text": "Lithium: mine production and reserves, lithium content"
+            }
+          },
+          "countries": {
+            "Australia": {
+              "m49": null
+            },
+            "Chile": {
+              "m49": null
+            },
+            "Peru": {
+              "m49": null
+            },
+            "United States": {
+              "m49": null
+            },
+            "Canada": {
+              "iso2": "CA"
+            },
+            "China": {
+              "iso2": "CN"
+            },
+            "Congo (Kinshasa)": {
+              "iso2": "CD"
+            },
+            "Germany": {
+              "iso2": "DE"
+            },
+            "India": {
+              "iso2": "IN"
+            },
+            "Indonesia": {
+              "iso2": "ID"
+            },
+            "Japan": {
+              "iso2": "JP"
+            },
+            "Kazakhstan": {
+              "iso2": "KZ"
+            },
+            "Korea, Republic of": {
+              "iso2": "KR"
+            },
+            "Mexico": {
+              "iso2": "MX"
+            },
+            "Poland": {
+              "iso2": "PL"
+            },
+            "Russia": {
+              "iso2": "RU"
+            },
+            "Zambia": {
+              "iso2": "ZM"
+            },
+            "Argentina": {
+              "iso2": "AR"
+            },
+            "Brazil": {
+              "iso2": "BR"
+            },
+            "Mali": {
+              "iso2": "ML"
+            },
+            "Portugal": {
+              "iso2": "PT"
+            },
+            "Zimbabwe": {
+              "iso2": "ZW"
+            },
+            "Other countries": {
+              "aggregate": true
+            },
+            "World total": {
+              "aggregate": true
+            },
+            "World total (rounded)": null
+          },
+          "label": "USGS MCS 2026 data release: Lithium world mine production and reserves",
+          "release": {
+            "label": "Mineral Commodity Summaries 2026 data release",
+            "published_on": "2026-02-06",
+            "version": "MCS2026"
+          },
+          "table": "MCS2026 World Mine Production and Reserves: Lithium",
+          "url": "https://www.sciencebase.gov/catalog/file/get/69837e43b66b01367d7ec7c7?f=__disk__d3%2Fac%2F84%2Fd3ac8466552946c5e8caa2c2c6338d9e1aff655d",
+          "value_columns": [
+            {
+              "column": "Value",
+              "year": "2024",
+              "where": {
+                "Commodity": "Lithium",
+                "Section": "World Mine Production and Reserves",
+                "Statistics": "Production",
+                "Statistics_detail": "Mine production",
+                "Unit": "metric tons",
+                "Year": "2024"
+              }
+            },
+            {
+              "column": "Value",
+              "year": "2025",
+              "where": {
+                "Commodity": "Lithium",
+                "Section": "World Mine Production and Reserves",
+                "Statistics": "Production",
+                "Statistics_detail": "Mine production",
+                "Unit": "metric tons",
+                "Year": "2025"
+              }
+            },
+            {
+              "column": "Value",
+              "year": "2025",
+              "where": {
+                "Commodity": "Lithium",
+                "Section": "World Mine Production and Reserves",
+                "Statistics": "Reserves",
+                "Statistics_detail": "Reserves",
+                "Unit": "metric tons",
+                "Year": "2025"
+              },
+              "reference": null
+            }
+          ],
+          "encoding": "cp1252"
+        }
+      ]
+    }
+  },
+  "oecd-crs-development-finance": {
+    "endpoint": "https://sdmx.oecd.org/dcd-public/rest/data",
+    "development_finance": {
+      "documents": [
+        {
+          "label": "CRS disbursements, Germany to Kenya, water supply and sanitation (sector 140), current and constant prices",
+          "flow": "OECD.DCD.FSD,DSD_CRS@DF_CRS,1.8",
+          "key": "DEU.KEN.140.100._T._T.D.V+Q._T..",
+          "params": {
+            "startPeriod": "2022",
+            "endPeriod": "2024"
+          },
+          "release": {
+            "label": "OECD CRS data valid from 2026-12-18 (dataflow 1.8)",
+            "published_on": "2026-12-18"
+          }
+        }
+      ]
+    }
+  },
+  "news-fact-checks-datacommons": {
+    "budgets": {
+      "timeout_ms": 120000,
+      "max_bytes": 250000000
+    },
+    "fact_checks": {
+      "selection": {
+        "releases": [
+          {
+            "publishers": [
+              "factcheck.org",
+              "verafiles.org",
+              "srilanka.factcrescendo.com"
+            ],
+            "from": "2026-12-01",
+            "to": "2027-11-30"
+          }
+        ]
+      }
+    }
+  },
+  "oecd-health-statistics": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "OECD Health Statistics: hospital beds, Germany and France",
+          "dataflow": "OECD.ELS.HD,DSD_HEALTH_REAC_HOSP@DF_BEDS_FUNC,1.1",
+          "key": "DEU+FRA.HB.10P3HB._Z._Z._T._T._Z._Z",
+          "params": {
+            "startPeriod": "2020"
+          },
+          "capacity_domain": "beds",
+          "condition_label": "Hospital beds",
+          "measure_dimension": "MEASURE",
+          "measure_labels": {
+            "HB": "Hospital beds"
+          },
+          "units": {
+            "10P3HB": "per 1000 population"
+          },
+          "kind": "observation",
+          "frequency": "A",
+          "published_on": "2026-11-16"
+        }
+      ]
+    }
+  },
+  "oecd-municipal-waste": {
+    "waste": {
+      "documents": [
+        {
+          "label": "OECD household waste (DEU and FRA)",
+          "key": "DEU+FRA.A.HOUSEHOLD.T",
+          "params": {
+            "startPeriod": "2020"
+          },
+          "indicator": {
+            "codes": {
+              "HOUSEHOLD": {
+                "concept": "municipal_waste_generated",
+                "label": "Waste from households"
+              },
+              "MW_GEN": null
+            }
+          },
+          "release": {
+            "published_on": "2026-11-13",
+            "label": "OECD data valid from 2026-11-13 (dataflow 1.0)"
+          },
+          "definition": {
+            "source_text": "Waste from households, as the OECD publishes it",
+            "scope": "waste from households",
+            "methodology_notes": []
+          },
+          "references": [
+            {
+              "kind": "methodology",
+              "scheme": "oecd-data-explorer",
+              "identifier": "municipal-waste",
+              "url": "https://www.oecd.org/en/data/datasets/municipal-waste.html",
+              "relation": "documented_in"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "agri-food-portal-cereal-prices": {
+    "endpoint": "https://api.tech.ec.europa.eu/agrifood/api",
+    "agrifood": {
+      "selection": [
+        {
+          "beginDate": "01/11/2026",
+          "endDate": "14/12/2026"
+        },
+        {
+          "beginDate": "01/11/2026",
+          "endDate": "14/12/2026"
+        }
+      ]
+    }
+  },
+  "eurostat-maritime-transport": {
+    "logistics": {
+      "documents": [
+        {
+          "dataset": "mar_mg_aa_pwhd",
+          "filters": {
+            "direct": "TOTAL",
+            "rep_mar": [
+              "DE_1DEHAM",
+              "DE_1DEBRV",
+              "DE_1DEWVN"
+            ],
+            "time": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "unit": "THS_T"
+          },
+          "label": "Eurostat mar_mg_aa_pwhd: gross weight of goods handled in main German ports",
+          "series": {
+            "concept": "goods_handled",
+            "definition": {
+              "reference": "https://ec.europa.eu/eurostat/cache/metadata/en/mar_esms.htm",
+              "text": "Gross weight of goods handled in main ports (Directive 2009/42/EC)"
+            },
+            "frequency": "annual",
+            "geography": {
+              "dimension": "rep_mar",
+              "kind": "port",
+              "scheme": "eurostat-port"
+            },
+            "measure_label": "Gross weight of goods handled (inwards and outwards)",
+            "unit": "thousand tonnes"
+          }
+        },
+        {
+          "dataset": "mar_mg_aa_cwh",
+          "filters": {
+            "rep_mar": [
+              "DE",
+              "NL"
+            ],
+            "time": [
+              "2023",
+              "2024",
+              "2025"
+            ],
+            "unit": "THS_T"
+          },
+          "label": "Eurostat mar_mg_aa_cwh: gross weight of goods handled in all ports, Germany and the Netherlands",
+          "series": {
+            "concept": "goods_handled",
+            "definition": {
+              "reference": "https://ec.europa.eu/eurostat/cache/metadata/en/mar_esms.htm",
+              "text": "Gross weight of goods handled in all ports of the reporting country"
+            },
+            "frequency": "annual",
+            "geography": {
+              "dimension": "rep_mar",
+              "kind": "country",
+              "scheme": "eurostat-geo"
+            },
+            "measure_label": "Gross weight of goods handled in all ports",
+            "unit": "thousand tonnes"
+          }
+        }
+      ]
+    }
+  },
+  "research-entities-ror": {
+    "budgets": {
+      "max_bytes": 60000000
+    },
+    "research_entities": {
+      "selection": {
+        "releases": [
+          {
+            "label": "v2.17",
+            "published_on": "2026-12-14",
+            "path": "/records/25205091/files/v2.17-2026-12-14-ror-data.zip",
+            "member": "v2.17-2026-12-14-ror-data.json"
+          }
+        ],
+        "ror_ids": [
+          "05hkkdn48",
+          "01hcx6992",
+          "03v4gjf40",
+          "01hhn8329"
+        ]
+      }
+    }
+  },
+  "research-entities-cordis": {
+    "budgets": {
+      "max_bytes": 80000000
+    },
+    "research_entities": {
+      "selection": {
+        "programmes": [
+          {
+            "project_ids": [
+              "101069359"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "oecd-cts-cbcr": {
+    "tax_transparency": {
+      "documents": [
+        {
+          "columns": {
+            "confidentiality": null
+          },
+          "counterparts": {
+            "WXD": "Rest of the world",
+            "DOM": null,
+            "FOR": null,
+            "_T": null
+          },
+          "definition": {
+            "notes": [],
+            "source_text": "Anonymised and aggregated country-by-country reporting statistics of multinational enterprise groups, as the OECD compiles them"
+          },
+          "indicators": {
+            "EMPLOYEES": {
+              "concept": "employees",
+              "label": "Employees"
+            },
+            "TAX_ACCRUED": {
+              "concept": "income_tax_accrued",
+              "label": "Income tax accrued - current year"
+            },
+            "PROFIT": {
+              "concept": "profit_before_income_tax",
+              "label": "Profit (loss) before income tax"
+            },
+            "EMP": null,
+            "ITA": null,
+            "PBT": null
+          },
+          "label": "OECD country-by-country reporting: employees and profit, Germany and the Netherlands, 2022-2023",
+          "period": {
+            "start": "2022",
+            "end": "2023"
+          },
+          "release": {
+            "edition": "dataflow DSD_CBCR@DF_CBCRI version 1.1",
+            "label": "OECD data valid from 2026-07-21",
+            "published_on": "2026-07-21"
+          },
+          "url": "https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_CBCR@DF_CBCRI,1.1/DEU+NLD.WXD.A.EMPLOYEES+PROFIT+TAX_ACCRUED.PS+USD._Z.TOTAL._T..?endPeriod=2023&format=csvfilewithlabels&startPeriod=2022"
+        }
+      ]
+    }
+  },
+  "wits-classification-concordances": {
+    "budgets": {
+      "max_results": 20000
+    },
+    "trade_flows": {
+      "documents": [
+        {
+          "member": "JobID-104_Concordance_H6_to_H5.CSV",
+          "release": {
+            "label": "WITS concordance file of 2024-01-18",
+            "published_on": "2024-01-18"
+          }
+        },
+        {
+          "member": "JobID-108_Concordance_H6_to_S4.CSV",
+          "release": {
+            "label": "WITS concordance file of 2024-01-18",
+            "published_on": "2024-01-18"
+          },
+          "encoding": "cp1252"
+        }
+      ]
+    }
+  },
+  "infrastructure-eia-gas-pipelines-gulf": {
+    "endpoint": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query",
+    "infrastructure": {
+      "selection": {
+        "service_url": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query"
+      }
+    }
+  },
+  "infrastructure-eia-power-plants-socal": {
+    "endpoint": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/Power_Plants_in_the_US/FeatureServer/0/query",
+    "infrastructure": {
+      "selection": {
+        "service_url": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/Power_Plants_in_the_US/FeatureServer/0/query"
+      }
+    }
+  },
+  "epoch-ai": {
+    "ai_models": {
+      "selection": {
+        "models": [
+          "DeepSeek-R1",
+          "Claude 3.7 Sonnet",
+          "GPT-4.5"
+        ]
+      }
+    }
+  },
+  "research-entities-datacite": {
+    "research_entities": {
+      "selection": {
+        "dois": [
+          "10.5281/zenodo.6347574",
+          "10.5061/dryad.8515"
+        ]
+      }
+    }
+  },
+  "uniprot-lifesci-proteins": {
+    "life_sciences": {
+      "release": {
+        "label": "2026_04",
+        "published_on": "2026-11-04"
+      },
+      "documents": [
+        {
+          "label": "Human p53 and EGFR",
+          "accessions": [
+            "P04637",
+            "P00533"
+          ]
+        }
+      ]
+    }
+  },
+  "wals-cldf": {
+    "linguistics": {
+      "glottocodes": [
+        "stan1295",
+        "stan1293"
+      ],
+      "attribution": "Dryer & Haspelmath (eds.) WALS Online. Zenodo. CC BY 4.0"
+    }
+  },
+  "dnb-catalogue-media": {
+    "media_metadata": {
+      "coverage_decision": "one book by ISBN",
+      "selection": [
+        {
+          "isbn": "9783518188064",
+          "label": "Suhrkamp paperback"
+        }
+      ]
+    }
+  },
+  "openlibrary-media": {
+    "media_metadata": {
+      "coverage_decision": "one work, one edition by id and by ISBN, and its author",
+      "selection": [
+        {
+          "olid": "OL45804W",
+          "label": "Fantastic Mr Fox"
+        },
+        {
+          "olid": "OL7353617M",
+          "label": "edition"
+        },
+        {
+          "isbn": "9780140328721",
+          "label": "the edition by ISBN"
+        },
+        {
+          "olid": "OL34184A",
+          "label": "Roald Dahl"
+        }
+      ]
+    }
+  },
+  "who-gho-health-capacity": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "GHO WHS6_102 (beds)",
+          "definition_locator": "https://www.who.int/data/gho/indicator-metadata-registry (indicator WHS6_102)",
+          "case_definitions": null
+        },
+        {
+          "label": "GHO HWF_0001 (workforce)",
+          "definition_locator": "https://www.who.int/data/gho/indicator-metadata-registry (indicator HWF_0001)",
+          "case_definitions": null,
+          "denominator": null
+        },
+        {
+          "label": "GHO GHED_CHEGDP_SHA2011 (expenditure)",
+          "definition_locator": "https://www.who.int/data/gho/indicator-metadata-registry (indicator GHED_CHEGDP_SHA2011)",
+          "case_definitions": null
+        }
+      ]
+    }
+  },
+  "fca-final-notices": {
+    "enforcement": {
+      "selection": {
+        "notices": [
+          {
+            "slug": "citigroup-global-markets-limited-2024"
+          }
+        ]
+      }
+    }
+  },
+  "bls-ppi-deep-sea-freight": {
+    "logistics": {
+      "documents": [
+        {
+          "release": {
+            "label": "PPI release of 2024-09-14 (declared by the operator)"
+          },
+          "series": {
+            "base": "December 2003=100"
+          }
+        }
+      ]
+    }
+  },
+  "bafin-managers-transactions": {
+    "bafin": {
+      "encoding": "utf-8",
+      "columns": {
+        "aggregate_price": "Durchschnittspreis",
+        "notification_date": "Mitteilungsdatum",
+        "publication_date": "Datum der Aktivierung",
+        "source_id": null,
+        "issuer_lei": null,
+        "person_kind": null,
+        "closely_associated": null,
+        "price": null,
+        "volume": null,
+        "currency": null,
+        "amendment": null,
+        "correction_of": null
+      },
+      "documents": [
+        {
+          "label": "Managers' transactions: SAP SE",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0007164600&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0007164600"
+          ]
+        },
+        {
+          "label": "Managers' transactions: Siemens Aktiengesellschaft",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0007236101&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0007236101"
+          ]
+        },
+        {
+          "label": "Managers' transactions: Allianz SE",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0008404005&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0008404005"
+          ]
+        },
+        {
+          "label": "Managers' transactions: BASF SE",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE000BASF111&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE000BASF111"
+          ]
+        },
+        {
+          "label": "Managers' transactions: Deutsche Telekom AG",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0005557508&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0005557508"
+          ]
+        }
+      ]
+    }
+  },
+  "bafin-voting-rights": {
+    "bafin": {
+      "encoding": "utf-8",
+      "window": {
+        "from": "2020-01-01"
+      },
+      "columns": {
+        "seat": "Sitz oder Ort",
+        "s33": "§§ 33, 34 WpHG Gesamt",
+        "s38": "§ 38 WpHG Instrumente",
+        "s39": "§ 39 WpHG Summe",
+        "publication_date": "Veröffentlichung nach § 40 Abs. 1 WpHG",
+        "source_id": null,
+        "issuer_isin": null,
+        "issuer_lei": null,
+        "notifier_kind": null,
+        "thresholds": null,
+        "s38_1_1": null,
+        "s38_1_2": null,
+        "previous_s39": null,
+        "event_date": null,
+        "notification_date": null,
+        "correction_of": null,
+        "correction_date": null,
+        "withdrawn": null,
+        "chain": null,
+        "reason": null
+      },
+      "documents": [
+        {
+          "label": "Voting rights: complete list",
+          "url": "https://portal.mvp.bafin.de/database/AnteileInfo/aktiengesellschaft.do?d-3611442-e=1&cmd=zeigeGesamtExport&6578706f7274=1",
+          "listing": "current"
+        }
+      ],
+      "column_names": [
+        "Emittent",
+        "Sitz des Emittenten",
+        "Land des Emittenten",
+        "Meldepflichtiger",
+        "Sitz oder Ort",
+        "Land",
+        "§§ 33, 34 WpHG Gesamt",
+        "§ 38 WpHG Instrumente",
+        "§ 39 WpHG Summe",
+        "Veröffentlichung nach § 40 Abs. 1 WpHG"
+      ]
+    }
+  },
+  "bundesanzeiger-net-short-positions": {
+    "bafin": {
+      "encoding": "utf-8",
+      "delimiter": ",",
+      "issuers": [
+        {
+          "isin": "DE000A2YN900",
+          "name": "TeamViewer SE"
+        },
+        {
+          "isin": "DE0005190003",
+          "name": "Bayerische Motoren Werke Aktiengesellschaft"
+        },
+        {
+          "isin": "DE0006969603",
+          "name": "PUMA SE"
+        },
+        {
+          "isin": "DE000A1PHFF7",
+          "name": "HUGO BOSS AG"
+        },
+        {
+          "isin": "DE000TUAG505",
+          "name": "TUI AG"
+        }
+      ],
+      "session_page": "https://www.bundesanzeiger.de/pub/de/nlp?0"
+    }
+  },
+  "bafin-company-database": {
+    "bafin": {
+      "encoding": "utf-8",
+      "bafin_ids": [
+        "10100003",
+        "10100005",
+        "10145827"
+      ],
+      "columns": {
+        "bafin_id": "BAFIN-ID",
+        "name": "NAME",
+        "place": "ORT",
+        "country": "LAND",
+        "entity_type": "GATTUNG",
+        "licence": "ERLAUBNISSE/ZULASSUNG/TÄTIGKEITEN",
+        "licence_start": "ERTEILUNGSDATUM",
+        "licence_end": "ENDE AM",
+        "licence_status": null
+      },
+      "documents": [
+        {
+          "label": "Company database: Deutsche Bank",
+          "url": "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&institutId=10100003&institutName=&sucheButtonInstitut=Suche&d-4012550-e=1",
+          "listing": "partial"
+        },
+        {
+          "label": "Company database: Commerzbank",
+          "url": "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&institutId=10100005&institutName=&sucheButtonInstitut=Suche&d-4012550-e=1",
+          "listing": "partial"
+        },
+        {
+          "label": "Company database: N26 Bank",
+          "url": "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&institutId=10145827&institutName=&sucheButtonInstitut=Suche&d-4012550-e=1",
+          "listing": "partial"
+        }
+      ]
+    }
+  },
+  "rki-tuberkulose-meldedaten": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "RKI Influenzafälle in Deutschland, release 2026-12-17",
+          "repository": "robert-koch-institut/Influenzafaelle_in_Deutschland",
+          "tag": "2026-12-17",
+          "path": "IfSG_Influenzafaelle.tsv",
+          "delimiter": "\t",
+          "published_on": "2026-12-17",
+          "aggregated_by_reporting_period": true,
+          "condition": {
+            "code": "Influenza",
+            "label": "Influenza"
+          },
+          "indicator": {
+            "code": "Fallzahl",
+            "label": "Anzahl der Fälle",
+            "definition_locator": "https://github.com/robert-koch-institut/Influenzafaelle_in_Deutschland#readme"
+          },
+          "columns": {
+            "reference_date": "Meldewoche",
+            "geography": "Region_Id",
+            "figure": "Fallzahl",
+            "reporting_date": null,
+            "reference_known": null
+          },
+          "geography": {
+            "level": "land",
+            "code_list_version": "2026-12-17"
+          },
+          "interval": "week",
+          "case_definitions": null,
+          "delay_note": null,
+          "citations": null
+        }
+      ]
+    }
+  },
+  "clinical-devices-eudamed-actors": {
+    "medical_devices": {
+      "selection": {
+        "actors": [
+          {
+            "srn": "IT-MF-000010174",
+            "api": "public-search"
+          },
+          {
+            "srn": "DE-MF-000006413",
+            "api": "public-search"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-eudamed-certificates": {
+    "medical_devices": {
+      "selection": {
+        "certificates": [
+          {
+            "certificate_number": "Z-25-052-S-IX-E",
+            "notified_body": "0633",
+            "api": "public-search"
+          }
+        ]
+      }
+    }
+  },
+  "eu-ets-berlin": {
+    "environment": {
+      "selection": {
+        "export_url": "https://climate.ec.europa.eu/document/download/53018483-62b3-499e-9ab9-b4a831cc44f4_en?filename=verified_emissions_2025_en.xlsx",
+        "installations": [
+          "DE_1181",
+          "DE_1211",
+          "DE_1711",
+          "DE_1765"
+        ],
+        "released_at": null
+      }
+    }
+  },
+  "uba-berlin": {
+    "endpoint": "https://luftdaten.umweltbundesamt.de/api/air-data/v4",
+    "environment": {
+      "selection": {
+        "service": "luftdaten"
+      }
+    }
+  },
+  "bgs-world-mineral-statistics": {
+    "budgets": {
+      "max_pages": 5
+    },
+    "endpoint": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics",
+    "extractives": {
+      "documents": [
+        {
+          "columns": {
+            "commodity": "bgs_commodity_trans",
+            "country": "country_trans",
+            "note": "concat_figure_notes_text",
+            "quantity": "quantity",
+            "statistic": "bgs_statistic_type_trans",
+            "unit": "units",
+            "year": "year"
+          },
+          "commodity": {
+            "code": "copper",
+            "definition": {
+              "reference": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+              "text": "Mine production of copper"
+            },
+            "label": "Copper"
+          },
+          "commodity_as_published": "copper, mine",
+          "countries": {
+            "Chile": {
+              "iso2": "CL",
+              "m49": "152"
+            }
+          },
+          "label": "BGS World Mineral Statistics: copper mine production, Chile",
+          "statistics": {
+            "Production": "production"
+          },
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=CL&bgs_commodity_trans=copper,%20mine",
+          "features": true,
+          "release": {
+            "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
+            "published_on": "2026-05-20",
+            "version": "page 2026-05-20"
+          }
+        },
+        {
+          "columns": {
+            "commodity": "bgs_commodity_trans",
+            "country": "country_trans",
+            "note": "concat_figure_notes_text",
+            "quantity": "quantity",
+            "statistic": "bgs_statistic_type_trans",
+            "unit": "units",
+            "year": "year"
+          },
+          "commodity": {
+            "code": "copper",
+            "definition": {
+              "reference": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+              "text": "Mine production of copper"
+            },
+            "label": "Copper"
+          },
+          "commodity_as_published": "copper, mine",
+          "countries": {
+            "Germany": {
+              "iso2": "DE",
+              "m49": "276"
+            }
+          },
+          "label": "BGS World Mineral Statistics: copper mine production, Germany",
+          "statistics": {
+            "Production": "production"
+          },
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_trans=Germany&bgs_commodity_trans=copper,%20mine",
+          "features": true,
+          "release": {
+            "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
+            "published_on": "2026-05-20",
+            "version": "page 2026-05-20"
+          }
+        },
+        {
+          "columns": {
+            "commodity": "bgs_commodity_trans",
+            "country": "country_trans",
+            "note": "concat_figure_notes_text",
+            "quantity": "quantity",
+            "statistic": "bgs_statistic_type_trans",
+            "unit": "units",
+            "year": "year"
+          },
+          "commodity": {
+            "code": "copper",
+            "definition": {
+              "reference": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+              "text": "Mine production of copper"
+            },
+            "label": "Copper"
+          },
+          "commodity_as_published": "copper, mine",
+          "countries": {
+            "Peru": {
+              "iso2": "PE",
+              "m49": "604"
+            }
+          },
+          "label": "BGS World Mineral Statistics: copper mine production, Peru",
+          "statistics": {
+            "Production": "production"
+          },
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=PE&bgs_commodity_trans=copper,%20mine",
+          "features": true,
+          "release": {
+            "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
+            "published_on": "2026-05-20",
+            "version": "page 2026-05-20"
+          }
+        }
+      ]
+    }
+  },
+  "iccat-vessel-lists": {
+    "budgets": {
+      "max_bytes": 10000000
+    },
+    "fisheries": {
+      "coverage_decision": "flags GHA, EU-IRL and SEN of the export of active vessels; ICCAT publishes its IUU list as a document only",
+      "selection": [
+        {
+          "list": "authorised-vessels",
+          "publication": "active-export",
+          "flags": [
+            "GHA",
+            "EU-IRL",
+            "SEN"
+          ],
+          "label": "ICCAT Record of Vessels: Ghana, Ireland and Senegal"
+        }
+      ]
+    }
+  },
+  "wcpfc-vessel-lists": {
+    "fisheries": {
+      "coverage_decision": "flag Spain on the register; the WCPFC's IUU entries are in the combined list",
+      "selection": [
+        {
+          "list": "authorised-vessels",
+          "publication": "browse-table",
+          "flag_id": "66",
+          "flags": [
+            "Spain"
+          ],
+          "label": "WCPFC Record of Fishing Vessels: Spain"
+        }
+      ]
+    }
+  },
+  "iotc-vessel-lists": {
+    "fisheries": {
+      "coverage_decision": "the IUU list whole; the register of authorised vessels is an interactive service only",
+      "selection": [
+        {
+          "list": "iuu-vessels",
+          "publication": "list-pdf",
+          "path": "/sites/default/files/documents/compliance/vessel_lists/IUU%20lists/IOTC_IUU_Vessels_List_20260515%28E%2BF%29.pdf",
+          "label": "IOTC IUU Vessel List of 15 May 2026"
+        }
+      ]
+    }
+  },
+  "combined-iuu-vessel-list": {
+    "budgets": {
+      "max_pages": 5
+    },
+    "fisheries": {
+      "coverage_decision": "three named vessels, one page each",
+      "selection": [
+        {
+          "list": "iuu-vessels",
+          "publication": "vessel-page",
+          "vessel": "f37ba14a-2da6-4abe-888f-c2553ae4668f",
+          "label": "ABDI BABA 1"
+        },
+        {
+          "list": "iuu-vessels",
+          "publication": "vessel-page",
+          "vessel": "430d1639-2965-42a6-b232-cc74f5271a59",
+          "label": "ABISHAK PUTHA 3"
+        },
+        {
+          "list": "iuu-vessels",
+          "publication": "vessel-page",
+          "vessel": "de465d79-024d-4a11-a279-1696eba6ea40",
+          "label": "ABUNDANT 1"
+        }
+      ]
+    }
+  },
+  "safety-gate-alerts": {
+    "product_safety": {
+      "selection": [
+        {
+          "alert_number": "SR/02417/25",
+          "notification_id": 10095000,
+          "label": "Fancy dress costume (chromium VI)"
+        }
+      ]
+    }
+  },
+  "clinical-devices-eudamed-devices": {
+    "medical_devices": {
+      "selection": {
+        "basic_udi_dis": [
+          {
+            "basic_udi_di": "697504445SVFORCEPQU",
+            "api": "public-search"
+          }
+        ]
+      }
+    }
+  },
+  "jarvis-dft-3d-snapshot": {
+    "endpoint": "https://ndownloader.figshare.com",
+    "materials": {
+      "release": {
+        "label": "jdft_3d-4-26-2020",
+        "released_on": "2020-04-26"
+      },
+      "documents": [
+        {
+          "path": "/files/22471022"
+        }
+      ],
+      "storage_hosts": [
+        "44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com"
+      ]
+    },
+    "budgets": {
+      "max_bytes": 20000000,
+      "timeout_ms": 60000
+    }
+  },
+  "unctadstat-maritime-series": {
+    "logistics": {
+      "documents": [
+        {
+          "archive": "7z",
+          "dataset": "US.PLSCI",
+          "label": "UNCTADstat port liner shipping connectivity index, Hamburg, Bremerhaven and Rotterdam",
+          "encoding": "utf-8-sig",
+          "url": "https://unctadstat-api.unctad.org/bulkdownload/US.PLSCI/US_PLSCI",
+          "columns": {
+            "figure": "Index (average Q1 2023 = 100)",
+            "footnote": "Index (average Q1 2023 = 100) Footnote",
+            "geography": "Port",
+            "geography_label": "Port Label",
+            "period": "Quarter",
+            "unlocode": "Port"
+          },
+          "row_filter": {
+            "Port": [
+              "DEHAM",
+              "DEBRV",
+              "NLRTM"
+            ]
+          },
+          "release": {
+            "label": "UNCTADstat US.PLSCI, file written 2026-08-28",
+            "published_on": "2026-08-28"
+          },
+          "series": {
+            "concept": "port_liner_shipping_connectivity",
+            "definition": {
+              "reference": "https://unctadstat.unctad.org/datacentre/reportInfo/US.PLSCI",
+              "text": "Index (average Q1 2023 = 100)"
+            },
+            "frequency": "quarterly",
+            "geography": {
+              "kind": "port",
+              "scheme": "unctad-port"
+            },
+            "measure_label": "Port liner shipping connectivity index",
+            "unit": "index"
+          }
+        },
+        {
+          "archive": "7z",
+          "dataset": "US.ContPortThroughput",
+          "label": "UNCTADstat container port throughput, Germany and the Netherlands",
+          "encoding": "utf-8-sig",
+          "url": "https://unctadstat-api.unctad.org/bulkdownload/US.ContPortThroughput/US_ContPortThroughput",
+          "columns": {
+            "geography": "Economy",
+            "geography_label": "Economy Label",
+            "period": "Year",
+            "figure": "TEU (Twenty foot Equivalent Unit)",
+            "footnote": "TEU (Twenty foot Equivalent Unit) Footnote"
+          },
+          "row_filter": {
+            "Economy": [
+              "276",
+              "528"
+            ]
+          },
+          "release": {
+            "label": "UNCTADstat US.ContPortThroughput, file written 2026-04-14",
+            "published_on": "2026-04-14"
+          },
+          "series": {
+            "concept": "container_port_throughput",
+            "definition": {
+              "reference": "https://unctadstat.unctad.org/datacentre/reportInfo/US.ContPortThroughput",
+              "text": "TEU (Twenty foot Equivalent Unit)"
+            },
+            "frequency": "annual",
+            "geography": {
+              "kind": "country",
+              "scheme": "m49"
+            },
+            "measure_label": "Container port throughput",
+            "unit": "TEU"
+          }
+        },
+        {
+          "archive": "7z",
+          "dataset": "US.MerchantFleet",
+          "label": "UNCTADstat merchant fleet by flag of registration, total fleet, Germany and the Netherlands",
+          "encoding": "utf-8-sig",
+          "url": "https://unctadstat-api.unctad.org/bulkdownload/US.MerchantFleet/US_MerchantFleet",
+          "columns": {
+            "geography": "Economy",
+            "geography_label": "Economy Label",
+            "period": "Year",
+            "figure": "Thousands of dead weight tons",
+            "footnote": "Thousands of dead weight tons Footnote"
+          },
+          "row_filter": {
+            "Economy": [
+              "276",
+              "528"
+            ],
+            "ShipType Label": "Total fleet"
+          },
+          "release": {
+            "label": "UNCTADstat US.MerchantFleet, file written 2026-11-23",
+            "published_on": "2026-11-23"
+          },
+          "series": {
+            "concept": "merchant_fleet_by_flag",
+            "definition": {
+              "reference": "https://unctadstat.unctad.org/datacentre/reportInfo/US.MerchantFleet",
+              "text": "Thousands of dead weight tons"
+            },
+            "frequency": "annual",
+            "geography": {
+              "kind": "country",
+              "scheme": "m49"
+            },
+            "measure_label": "Merchant fleet by flag of registration (total fleet)",
+            "unit": "thousand dwt"
+          }
+        }
+      ]
+    }
+  },
+  "epa-echo-enforcement-cases": {
+    "enforcement": {
+      "selection": {
+        "cases": [
+          {
+            "case_number": "01-2020-0001",
+            "service": "report"
+          }
+        ]
+      }
+    }
+  },
+  "infrastructure-entsog-de-points": {
+    "infrastructure": {
+      "selection": {
+        "point_keys": [
+          "ITP-00096",
+          "ITP-00247",
+          "ITP-00538"
+        ],
+        "from": "2026-12-01",
+        "to": "2026-12-02"
+      }
+    }
+  },
+  "ris-federal-statute-versions": {},
+  "eurostat-crime-iccs": {
+    "courts_justice": {
+      "selection": {
+        "datasets": [
+          {
+            "esms": null
+          }
+        ]
+      }
+    }
+  },
+  "effis-burnt-areas": {
+    "endpoint": "https://api.effis.emergency.copernicus.eu/rest/2/burntareas/current/",
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "EFFIS burnt areas, Greece, the ten largest",
+          "service": "rest",
+          "url": "https://api.effis.emergency.copernicus.eu/rest/2/burntareas/current/?country=EL&limit=10&ordering=-area_ha"
+        }
+      ]
+    }
+  },
+  "reliefweb-disasters-sdn": {
+    "endpoint": "https://reliefweb.int/disasters/rss.xml",
+    "humanitarian": {
+      "selection": {
+        "feed": "rss",
+        "search": "(C220)",
+        "country_names": {
+          "Sudan": "SDN"
+        }
+      },
+      "live_verification": null
+    }
+  },
+  "reliefweb-reports-sdn": {
+    "endpoint": "https://reliefweb.int/updates/rss.xml",
+    "humanitarian": {
+      "selection": {
+        "feed": "rss",
+        "search": "(PC220)_(F10)",
+        "country_names": {
+          "Sudan": "SDN"
+        },
+        "limit": 20,
+        "disaster_ids": null,
+        "date_from": null,
+        "date_to": null
+      },
+      "live_verification": null
+    }
+  },
+  "ucdp-ged-sdn": {
+    "endpoint": "https://ucdp.uu.se/downloads",
+    "humanitarian": {
+      "selection": {
+        "file": "ged/ged261-csv.zip",
+        "version": "26.1",
+        "release": {
+          "version": "26.1",
+          "published_on": "2026-06-08"
+        },
+        "start_date": "2025-10-01",
+        "end_date": "2025-10-31"
+      },
+      "live_verification": null
+    },
+    "budgets": {
+      "max_bytes": 60000000,
+      "timeout_ms": 90000,
+      "max_results": 2000
+    }
+  },
+  "ucdp-candidate-sdn": {
+    "endpoint": "https://ucdp.uu.se/downloads",
+    "humanitarian": {
+      "selection": {
+        "file": "candidateged/GEDEvent_v26_0_11.csv",
+        "version": "26.0.11",
+        "release": {
+          "version": "26.0.11",
+          "published_on": "2026-12-21"
+        },
+        "start_date": "2026-11-01",
+        "end_date": "2026-11-30"
+      },
+      "live_verification": null
+    },
+    "budgets": {
+      "max_bytes": 10000000,
+      "timeout_ms": 90000,
+      "max_results": 2000
+    }
+  },
+  "eiti-summary-data": {
+    "extractives": {
+      "documents": [
+        {
+          "country": "DE",
+          "service": "linked-revenues",
+          "fiscal_period": {
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          "label": "EITI summary data: Germany, fiscal year 2021",
+          "release": {
+            "label": "Germany 2021 summary data, as changed on 2024-12-18",
+            "published_on": "2023-12-15",
+            "version": "2024-12-18"
+          },
+          "url": "https://eiti.org/api/v2.0/summary_data/DE2021"
+        }
+      ],
+      "live_verification": null
+    }
+  },
+  "phmsa-hazardous-liquid-incidents": {
+    "engineering_safety": {
+      "encoding": "latin-1",
+      "documents": [
+        {
+          "url": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/data_statistics/pipeline/accident_hazardous_liquid_jan2010_present.zip",
+          "vintage": "2026-12-23"
+        }
+      ]
+    },
+    "budgets": {
+      "max_bytes": 30000000,
+      "timeout_ms": 60000,
+      "max_results": 3000
+    }
+  },
+  "news-fact-checks-ifcn": {
+    "endpoint": "https://ifcn-cop-prod-server-8q9x7.ondigitalocean.app",
+    "fact_checks": {
+      "selection": {
+        "listings": [
+          {
+            "service": "organization-list"
+          }
+        ]
+      },
+      "live_verification": "verified-live"
+    }
+  },
+  "icecat-washing-machines": {
+    "product": {
+      "category": {
+        "provider_category_id": "1331"
+      },
+      "selection": [
+        {
+          "brand": "LG",
+          "product_code": "F4WV709P1E",
+          "label": "LG F4WV709P1E, 9 kg"
+        },
+        {
+          "brand": "Samsung",
+          "product_code": "WW90CGC04DAEEU",
+          "label": "Samsung WW90CGC04DAEEU, 9 kg"
+        }
+      ]
+    }
+  },
+  "icecat-refrigerating-appliances": {
+    "product": {
+      "category": {
+        "provider_category_id": "1873"
+      },
+      "selection": [
+        {
+          "brand": "LG",
+          "product_code": "GBB72PZVGN",
+          "label": "LG GBB72PZVGN, 384 l"
+        },
+        {
+          "gtin": "8806090561467",
+          "label": "Samsung RB34T632ESA/EF by GTIN"
+        }
+      ]
+    }
+  },
+  "dwd-mosmix-l": {
+    "weather": {
+      "selection": {
+        "catalogue": "publication"
+      }
+    }
+  },
+  "loc-catalogue-media": {
+    "endpoint": "https://id.loc.gov",
+    "media_metadata": {
+      "coverage_decision": "one catalogue record by its Library of Congress instance number",
+      "selection": [
+        {
+          "instance": "12618072",
+          "label": "The knitter's handy book of patterns (LCCN 2001059208)",
+          "lccn": null
+        }
+      ]
+    }
+  },
+  "dwd-10min-air-temperature": {
+    "weather": {
+      "selection": {
+        "newest_hours": 72
+      }
+    }
+  },
+  "dwd-hourly-precipitation": {
+    "weather": {
+      "selection": {
+        "newest_hours": 336
+      }
+    }
+  },
+  "dwd-hourly-air-temperature": {
+    "weather": {
+      "selection": {
+        "newest_hours": 336
+      }
+    }
+  },
+  "us-census-cbp": {
+    "endpoint": "https://www2.census.gov/programs-surveys/cbp/datasets/",
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_bytes": 40000000
+    },
+    "business_statistics": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "County Business Patterns 2023: California, all industries and manufacturing",
+          "year": "2023",
+          "naics_variable": "NAICS2017",
+          "naics_codes": [
+            "00",
+            "31-33"
+          ],
+          "naics_labels": {
+            "00": "Total for all sectors",
+            "31-33": "Manufacturing"
+          },
+          "geography": {
+            "for": "state:06",
+            "scheme": "us-fips-state",
+            "code": "06",
+            "label": "California"
+          },
+          "variables": [
+            "ESTAB",
+            "EMP",
+            "PAYANN"
+          ],
+          "size_class": {
+            "variable": "EMPSZES",
+            "code": "001",
+            "label": "All establishments"
+          },
+          "release": {
+            "published_on": "2025-06-26",
+            "label": "CBP 2023 state file"
+          },
+          "statistical_unit": "establishment",
+          "definition": {
+            "source_text": "County Business Patterns: establishments with paid employees, employment in the pay period including March 12, and annual payroll in thousands of dollars",
+            "scope": "excludes self-employed persons, employees of private households, most government employees and most agricultural production",
+            "methodology_notes": [
+              "Establishments (single physical locations), not enterprises, are the statistical unit",
+              "Employment and payroll are protected by noise infusion, with a noise flag per value"
+            ]
+          },
+          "references": [
+            {
+              "kind": "methodology",
+              "scheme": "census-cbp",
+              "identifier": "https://www.census.gov/programs-surveys/cbp/technical-documentation/methodology.html",
+              "url": "https://www.census.gov/programs-surveys/cbp/technical-documentation/methodology.html",
+              "relation": "documented_in"
+            },
+            {
+              "kind": "terms",
+              "scheme": "census-data-api",
+              "identifier": "https://www.census.gov/data/developers/about/terms-of-service.html",
+              "url": "https://www.census.gov/data/developers/about/terms-of-service.html",
+              "relation": "governed_by"
+            }
+          ],
+          "file": "/programs-surveys/cbp/datasets/2023/cbp23st.zip"
+        }
+      ]
+    }
+  },
+  "celestrak-satcat": {
+    "endpoint": "https://celestrak.org/satcat/records.php",
+    "astronomy": {
+      "documents": [
+        {
+          "label": "CelesTrak SATCAT: objects of the last 30 days",
+          "url": "https://celestrak.org/satcat/records.php?GROUP=last-30-days&FORMAT=CSV"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-removed": {
+    "endpoint": "https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html",
+    "astronomy": {
+      "hosts": [],
+      "documents": [
+        {
+          "label": "Targets excluded from the archive",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html",
+          "page": "excluded-targets"
+        }
+      ]
+    }
+  },
+  "us-mit-election-lab-countypres": {
+    "endpoint": "https://raw.githubusercontent.com/MEDSL/county-returns/master/countypres_2000-2016.csv",
+    "budgets": {
+      "max_bytes": 10000000
+    },
+    "elections": {
+      "selection": {
+        "years": [
+          "2016"
+        ]
+      },
+      "published_on": "2020-04-16"
+    }
+  },
+  "unoosa-online-index": {
+    "astronomy_registration": {
+      "years": [
+        "2026",
+        "2025",
+        "2024"
+      ],
+      "documents": [
+        {
+          "label": "UN index of space objects: newest objects of Germany",
+          "url": "https://www.unoosa.org/oosa/osoindex/waxs-search.json?criteria=%7B%22filters%22%3A%20%5B%7B%22fieldName%22%3A%20%22en%23object.launch.stateOrganization_s%22%2C%20%22value%22%3A%20%22Germany%22%7D%5D%2C%20%22startAt%22%3A%200%2C%20%22sortings%22%3A%20%5B%7B%22fieldName%22%3A%20%22object.launch.dateOfLaunch_s1%22%2C%20%22dir%22%3A%20%22desc%22%7D%5D%7D",
+          "service": "search",
+          "listing": "partial"
+        },
+        {
+          "label": "UN index of space objects: newest objects of Austria",
+          "url": "https://www.unoosa.org/oosa/osoindex/waxs-search.json?criteria=%7B%22filters%22%3A%20%5B%7B%22fieldName%22%3A%20%22en%23object.launch.stateOrganization_s%22%2C%20%22value%22%3A%20%22Austria%22%7D%5D%2C%20%22startAt%22%3A%200%2C%20%22sortings%22%3A%20%5B%7B%22fieldName%22%3A%20%22object.launch.dateOfLaunch_s1%22%2C%20%22dir%22%3A%20%22desc%22%7D%5D%7D",
+          "service": "search",
+          "listing": "partial"
+        },
+        {
+          "label": "UN index of space objects: newest objects of France",
+          "url": "https://www.unoosa.org/oosa/osoindex/waxs-search.json?criteria=%7B%22filters%22%3A%20%5B%7B%22fieldName%22%3A%20%22en%23object.launch.stateOrganization_s%22%2C%20%22value%22%3A%20%22France%22%7D%5D%2C%20%22startAt%22%3A%200%2C%20%22sortings%22%3A%20%5B%7B%22fieldName%22%3A%20%22object.launch.dateOfLaunch_s1%22%2C%20%22dir%22%3A%20%22desc%22%7D%5D%7D",
+          "service": "search",
+          "listing": "partial"
+        }
+      ]
+    }
+  },
+  "statistik-bb-bautaetigkeit": {
+    "endpoint": "https://download.statistik-berlin-brandenburg.de",
+    "housing": {
+      "documents": [
+        {
+          "label": "Baugenehmigungen in Berlin 2025 nach Bezirken",
+          "url": "https://download.statistik-berlin-brandenburg.de/ed9a874d0061a3d6/216cedf253ee/SB_F02-01-00_2025j01_BE.xlsx",
+          "number_format": "plain",
+          "units": {
+            "floor_area_permitted": "100 m²"
+          },
+          "workbook": {
+            "sheet": "Baugen. Tab. 6 und 7",
+            "title": "6 Baugenehmigungen im Wohn- und Nichtwohnbau",
+            "year": "2025",
+            "values": {
+              "Wohnungen": {
+                "position": 3,
+                "heading": "insgesamt",
+                "unit": "Anzahl"
+              },
+              "Wohnflaeche": {
+                "position": 4,
+                "heading": "Wohnfläche",
+                "unit": "100 m²"
+              }
+            }
+          }
+        },
+        {
+          "label": "Baufertigstellungen in Berlin 2025 nach Bezirken",
+          "url": "https://download.statistik-berlin-brandenburg.de/12d1e92c6b29295b/318253661eed/SB_F02-02-00_2025j01_BE.xlsx",
+          "number_format": "plain",
+          "units": {
+            "floor_area_completed": "100 m²"
+          },
+          "workbook": {
+            "sheet": "Baufert. Tab. 12 u. 13",
+            "title": "12 Baufertigstellungen im Wohn- und Nichtwohnbau",
+            "year": "2025",
+            "values": {
+              "Wohnungen": {
+                "position": 3,
+                "heading": "insgesamt",
+                "unit": "Anzahl"
+              },
+              "Wohnflaeche": {
+                "position": 4,
+                "heading": "Wohnfläche",
+                "unit": "100 m²"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oecd-eag-education-indicators": {
+    "education_statistics": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "OECD Education at a Glance: expenditure on tertiary institutions as % of GDP",
+          "key": "EXP.DEU+FRA+USA.ISCED11_5T8._T.INST_EDU.DIR_EXP._Z.PT_B1GQ",
+          "params": {
+            "startPeriod": "2015",
+            "endPeriod": "2025"
+          },
+          "indicator": "EXP",
+          "note_attributes": [],
+          "variables": {
+            "EXP": {
+              "label": "Expenditure on tertiary educational institutions as a percentage of GDP",
+              "concept": "education_expenditure",
+              "unit": {
+                "unit": "percent_of_gdp"
+              },
+              "definition": "Direct expenditure for educational institutions from all sources, as a percentage of GDP"
+            },
+            "EXP_INST_GDP": null
+          },
+          "release": {
+            "label": "OECD dataflow DF_UOE_INDIC_FIN_GDP, version 1.0",
+            "published_on": "2023-11-14"
+          }
+        }
+      ]
+    }
+  },
+  "berlin-mietspiegel": {
+    "endpoint": "https://mietspiegel.berlin.de",
+    "housing": {
+      "documents": [
+        {
+          "label": "Berliner Mietspiegel 2026: Mietspiegeltabelle",
+          "url": "https://mietspiegel.berlin.de/wp-content/uploads/2026/05/mietspiegeltabelle2026.pdf",
+          "edition_id": "berliner-mietspiegel-2026",
+          "edition": "Berliner Mietspiegel 2026",
+          "published_on": "2026-05-28",
+          "qualifying_date": "2025-09-01",
+          "qualifying_date_semantics": "Stichtag der ortsüblichen Vergleichsmieten",
+          "valid_from": "2026-05-28",
+          "publication_url": "https://mietspiegel.berlin.de/wp-content/uploads/2026/05/mietspiegel2026.pdf",
+          "page": "Mietspiegeltabelle, eine Seite",
+          "extraction": "text of the published PDF table",
+          "references": [
+            {
+              "scheme": "berlin-amtsblatt",
+              "identifier": "ABl. vom 28.05.2026",
+              "relation": "published_in",
+              "locator": "Bekanntmachung"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "inspire-cp-france": {
+    "wfs": {
+      "type_names": "CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle",
+      "srs_name": "urn:ogc:def:crs:EPSG::2154",
+      "sort_by": "idu",
+      "id_property": "idu",
+      "bbox": [
+        1050000.0,
+        6840000.0,
+        1050500.0,
+        6840500.0
+      ],
+      "property_names": [
+        "idu",
+        "code_insee",
+        "section",
+        "numero",
+        "contenance",
+        "geom"
+      ]
+    },
+    "geospatial": {
+      "title_property": "idu",
+      "attribution": "IGN - DGFiP, Parcellaire Express (PCI) (Licence Ouverte 2.0)"
+    },
+    "real_estate": {
+      "attributes": {
+        "local_id": "idu",
+        "national_reference": "idu",
+        "label": "numero",
+        "area_m2": "contenance",
+        "municipality_code": "code_insee",
+        "section": "section",
+        "namespace": null,
+        "valid_from": null
+      },
+      "inspire_namespace": "not-published"
+    }
+  },
+  "bundeshaushalt-open-data": {
+    "endpoint": "https://www.bundeshaushalt.de/internalapi/budgetData",
+    "public_finance": {
+      "documents": [
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2026&quota=target&account=expenses&unit=single&id=1101",
+          "label": "Bundeshaushalt 2026, Soll, Kapitel 1101 Leistungen nach dem Zweiten und Dritten Buch Sozialgesetzbuch",
+          "unit": "EUR"
+        },
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2025&quota=actual&account=expenses&unit=single&id=1101",
+          "label": "Bundeshaushalt 2025, Ist, Kapitel 1101 Leistungen nach dem Zweiten und Dritten Buch Sozialgesetzbuch",
+          "unit": "EUR",
+          "amounts": {
+            "Ist": {
+              "kind": "outturn"
+            },
+            "Soll": null
+          }
+        },
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2026&quota=target&account=expenses&unit=single&id=1102",
+          "label": "Bundeshaushalt 2026, Soll, Kapitel 1102 Rentenversicherung und Grundsicherung im Alter",
+          "unit": "EUR",
+          "amounts": {
+            "Soll": {
+              "kind": "plan",
+              "plan_key": "haushaltsplan"
+            },
+            "Ist": null
+          }
+        },
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2025&quota=actual&account=expenses&unit=single&id=1102",
+          "label": "Bundeshaushalt 2025, Ist, Kapitel 1102 Rentenversicherung und Grundsicherung im Alter",
+          "unit": "EUR"
+        }
+      ]
+    }
+  },
+  "berlin-haushalt": {
+    "endpoint": "https://raw.githubusercontent.com/berlin/haushaltsdaten/3c9e3fd91b416f676ae45d7d7171ff6f3d556f7b/doppelhaushalt_2026_2027.csv",
+    "budgets": {
+      "max_results": 2000,
+      "max_bytes": 60000000
+    },
+    "public_finance": {
+      "documents": [
+        {
+          "url": "https://raw.githubusercontent.com/berlin/haushaltsdaten/3c9e3fd91b416f676ae45d7d7171ff6f3d556f7b/doppelhaushalt_2026_2027.csv",
+          "label": "Berliner Doppelhaushalt 2026/2027, Soll 2026, Hauptverwaltung, Einzelplan 10 Bildung, Jugend und Familie",
+          "published_on": "2026-03-10",
+          "rows": {
+            "Bereich": "30",
+            "Einzelplan": "10",
+            "Jahr": "2026"
+          },
+          "amounts": {
+            "Ist": null
+          }
+        }
+      ]
+    }
+  },
+  "eiopa-insurance-statistics": {
+    "insurance": {
+      "format": "eiopa-statistics-csv",
+      "dataset": "Solo annual: premiums, claims and expenses",
+      "countries": [
+        "GERMANY",
+        "FRANCE",
+        "ITALY",
+        "NETHERLANDS",
+        "IRELAND"
+      ],
+      "indicators": {
+        "R0200": {
+          "indicator": "net_written_premiums",
+          "definition": "Premiums written, net (item R0200), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "R0300": {
+          "indicator": "net_earned_premiums",
+          "definition": "Premiums earned, net (item R0300), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "R0400": {
+          "indicator": "net_claims_incurred",
+          "definition": "Claims incurred, net (item R0400), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "R0110": {
+          "indicator": "gross_direct_written_premiums",
+          "definition": "Premiums written, gross direct business (item R0110), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "Gross written premiums": null,
+        "Gross claims incurred": null,
+        "SCR ratio": null
+      },
+      "columns": {
+        "country": "Reporting country",
+        "line_of_business": "Business type",
+        "indicator": "Item code",
+        "unit": null
+      },
+      "documents": [
+        {
+          "label": "EIOPA insurance statistics: solo annual premiums, claims and expenses",
+          "url": "https://www.eiopa.europa.eu/assets/insurance-statistics/SA_Premiums_Claims_Expenses.csv",
+          "release": "2026-09",
+          "release_date": "2026-09-24"
+        }
+      ],
+      "unit": "EUR million",
+      "encoding": "utf-8",
+      "sheet": null
+    }
+  },
+  "faostat-qcl-pp-fbs": {
+    "endpoint": "https://bulks-faostat.fao.org/production",
+    "budgets": {
+      "timeout_ms": 110000,
+      "max_bytes": 120000000
+    },
+    "agrifood": {
+      "live_verification": "verified-live",
+      "selection": [
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ]
+        },
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ]
+        },
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ]
+        },
+        {
+          "years": [
+            2021,
+            2022,
+            2023
+          ]
+        },
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ],
+          "label": "Germany soya beans"
+        }
+      ]
+    }
+  },
+  "infrastructure-eia-lng-terminals-gulf": {
+    "endpoint": "https://www.eia.gov/maps/map_data/Lng_ImportExportTerminals_US_EIA.zip",
+    "infrastructure": {
+      "access_decision": "acquire",
+      "live_verification": "verified-live",
+      "selection": {
+        "file": "https://www.eia.gov/maps/map_data/Lng_ImportExportTerminals_US_EIA.zip"
+      }
+    }
+  },
+  "unece-unlocode-ports": {
+    "budgets": {
+      "max_pages": 2
+    },
+    "endpoint": "https://opensource.unicc.org/api/v4/projects/64",
+    "logistics": {
+      "documents": [
+        {
+          "countries": [
+            "DE"
+          ],
+          "encoding": "utf-8",
+          "label": "UN/LOCODE release 2025-1, port entries of Germany",
+          "release": {
+            "label": "UN/LOCODE 2025-1",
+            "published_on": "2026-03-22",
+            "version": "2025-1"
+          },
+          "url": "https://opensource.unicc.org/api/v4/projects/64/repository/files/locodes%2FDE.csv/raw?ref=2025-1"
+        },
+        {
+          "countries": [
+            "NL"
+          ],
+          "encoding": "utf-8",
+          "label": "UN/LOCODE release 2025-1, port entries of the Netherlands",
+          "release": {
+            "label": "UN/LOCODE 2025-1",
+            "published_on": "2026-03-22",
+            "version": "2025-1"
+          },
+          "url": "https://opensource.unicc.org/api/v4/projects/64/repository/files/locodes%2FNL.csv/raw?ref=2025-1"
+        }
+      ],
+      "live_verification": "verified-live"
+    }
+  },
+  "ecb-hfcs-statistical-tables": {
+    "wealth": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "ECB HFCS Statistical Tables, wave 2023: household net wealth in Germany, Spain, France and Italy",
+          "pdf_path": "home/pdf/research/hfcn/HFCS_Statistical_Tables_Wave_2023_October_2026.pdf",
+          "tables": [
+            {
+              "anchor": "Table A3 Net wealth medians - breakdowns",
+              "pages": [
+                6
+              ],
+              "period": "2023",
+              "column_dimension": "country",
+              "columns": [
+                "EA",
+                "BE",
+                "CZ",
+                "DE",
+                "EE",
+                "IE",
+                "GR",
+                "ES",
+                "FR",
+                "HR",
+                "IT",
+                "CY",
+                "LV",
+                "LT",
+                "LU",
+                "HU",
+                "MT",
+                "NL",
+                "AT",
+                "PT",
+                "SI",
+                "SK",
+                "FI"
+              ],
+              "read_columns": [
+                "DE",
+                "ES",
+                "FR",
+                "IT"
+              ],
+              "rows": [
+                {
+                  "label": "Total population All",
+                  "dims": {
+                    "statistic": "median",
+                    "group": "all",
+                    "unit": "EUR-thousands"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null
+            },
+            {
+              "anchor": "Table A4 Net wealth, means - breakdowns",
+              "pages": [
+                8
+              ],
+              "period": "2023",
+              "column_dimension": "country",
+              "columns": [
+                "EA",
+                "BE",
+                "CZ",
+                "DE",
+                "EE",
+                "IE",
+                "GR",
+                "ES",
+                "FR",
+                "HR",
+                "IT",
+                "CY",
+                "LV",
+                "LT",
+                "LU",
+                "HU",
+                "MT",
+                "NL",
+                "AT",
+                "PT",
+                "SI",
+                "SK",
+                "FI"
+              ],
+              "read_columns": [
+                "DE",
+                "ES",
+                "FR",
+                "IT"
+              ],
+              "rows": [
+                {
+                  "label": "Total population All",
+                  "dims": {
+                    "statistic": "mean",
+                    "group": "all",
+                    "unit": "EUR-thousands"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null
+            },
+            {
+              "anchor": "Table J4 Net wealth inequality indicators",
+              "pages": [
+                60
+              ],
+              "period": "2023",
+              "column_dimension": "country",
+              "columns": [
+                "EA",
+                "BE",
+                "CZ",
+                "DE",
+                "EE",
+                "IE",
+                "GR",
+                "ES",
+                "FR",
+                "HR",
+                "IT",
+                "CY",
+                "LV",
+                "LT",
+                "LU",
+                "HU",
+                "MT",
+                "NL",
+                "AT",
+                "PT",
+                "SI",
+                "SK",
+                "FI"
+              ],
+              "read_columns": [
+                "DE",
+                "ES",
+                "FR",
+                "IT"
+              ],
+              "rows": [
+                {
+                  "label": "Top 10% share",
+                  "dims": {
+                    "statistic": "share",
+                    "group": "top10",
+                    "unit": "percent"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null
+            }
+          ],
+          "key_fields": {
+            "wealth_concept": {
+              "fixed": {
+                "label": "Household net wealth: real and financial assets minus liabilities (HFCS definition"
+              }
+            }
+          },
+          "method_notes": {
+            "survey-hfcs": "HFCS methodological report for the 2023 wave"
+          },
+          "release": {
+            "published_on": "2026-10-15",
+            "label": "HFCS Statistical Tables, wave 2023 (wave 5), October 2026",
+            "edition": "October 2026"
+          },
+          "definition": {
+            "source_text": "HFCS household net wealth as printed in tables A3, A4 and J4",
+            "methodology_notes": [
+              "Survey reference years differ by country within a wave",
+              "Standard errors printed below a row are not read"
+            ]
+          },
+          "scope_notes": [
+            {
+              "statement": "HFCS net wealth is survey-based and per household; WID net personal wealth combines tax, survey, rich-list and national accounts data per equal-split adult (distributional national accounts); they differ in wealth concept, unit of analysis and coverage of the top, and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "HFCS methodological report for the wave"
+                }
+              ]
+            },
+            {
+              "statement": "DWA start from HFCS distributions and align them to household-sector national accounts and quarterly balances; HFCS tables report the survey's own weighted estimates per wave; their levels and top shares differ by construction and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "HFCS methodological report for the wave"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "bundesbank-phf-aggregates": {
+    "wealth": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "Deutsche Bundesbank, Monthly Report April 2023: indicators of net wealth distribution in Germany (PHF)",
+          "tables": [
+            {
+              "anchor": "Indicators of net wealth distribution",
+              "columns": [
+                "2010",
+                "2014",
+                "2017",
+                "2021"
+              ],
+              "rows": [
+                {
+                  "label": "Share of total net wealth held by wealthiest 10%",
+                  "dims": {
+                    "statistic": "share",
+                    "group": "top10",
+                    "unit": "percent"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null,
+              "markers": null
+            }
+          ],
+          "key_fields": {
+            "wealth_concept": {
+              "fixed": {
+                "label": "Household net wealth (PHF definition"
+              }
+            }
+          },
+          "method_notes": {
+            "survey-phf": "PHF methodology as described in the same article"
+          },
+          "release": {
+            "published_on": "2023-04-24",
+            "label": "Deutsche Bundesbank, Monthly Report, April 2023"
+          },
+          "definition": {
+            "source_text": "PHF household net wealth as printed in the Monthly Report table 'Indicators of net wealth distribution'",
+            "methodology_notes": [
+              "The column printed 2010-11 is recorded under its first year"
+            ]
+          },
+          "scope_notes": [
+            {
+              "statement": "The PHF is Germany's contribution to the HFCS; the Bundesbank's national tables and the ECB's HFCS statistical tables can differ in data version, survey-year labelling and conventions, and are shown side by side, never reconciled",
+              "cites": [
+                {
+                  "note": "PHF documentation"
+                }
+              ]
+            },
+            {
+              "statement": "PHF net wealth is survey-based and per household; WID net personal wealth is per equal-split adult from distributional national accounts; they differ in wealth concept, unit of analysis and coverage of the top, and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "PHF documentation"
+                }
+              ]
+            },
+            {
+              "statement": "DWA align HFCS (including PHF) distributions to national accounts; PHF tables report the survey's own weighted estimates; they differ by construction and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "PHF documentation"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "unoosa-registration-documents": {
+    "endpoint": "https://documents.un.org/",
+    "astronomy_registration": {
+      "years": [
+        "2023"
+      ],
+      "documents": [
+        {
+          "label": "ST/SG/SER.E/1170",
+          "url": "https://documents.un.org/doc/undoc/gen/v24/010/04/pdf/v2401004.pdf",
+          "symbol": "ST/SG/SER.E/1170",
+          "published_on": "2024-02-14",
+          "registrant": "Austria"
+        }
+      ]
+    }
+  },
+  "ntsb-investigations": {
+    "endpoint": "https://data.ntsb.gov/carol-main-public/api/Query",
+    "engineering_safety": {
+      "selection": [
+        {
+          "ntsb_number": "DCA23FA149",
+          "mkey": "106680"
+        },
+        {
+          "ntsb_number": "ERA23LA361",
+          "mkey": "193000"
+        },
+        {
+          "recommendation_number": "A-24-015"
+        }
+      ]
+    }
+  },
+  "eutax-offshore-wealth": {
+    "endpoint": "https://atlas-offshore-world.org",
+    "tax_transparency": {
+      "documents": [
+        {
+          "columns": {
+            "indicator": "indicator",
+            "obs_value": "value"
+          },
+          "definition": {
+            "source_text": "Country level estimates of the total amount of financial wealth held abroad",
+            "notes": [
+              "The Atlas states the baseline values in billions of US dollars"
+            ]
+          },
+          "indicators": {
+            "total": {
+              "concept": "offshore_financial_wealth",
+              "label": "Offshore financial wealth",
+              "unit": {
+                "code": "USD",
+                "label": "US dollars",
+                "multiplier": "9"
+              }
+            },
+            "OFW_GDP": null,
+            "OFW_USD": null
+          },
+          "jurisdictions": {
+            "FRA": "France"
+          },
+          "label": "EU Tax Observatory, Atlas of the Offshore World: offshore financial wealth, Germany, France and the Netherlands",
+          "method": {
+            "label": "Atlas of the Offshore World estimate",
+            "description": "Estimates derived from the fact that globally reported financial liabilities exceed reported assets, as described by the Atlas",
+            "reference": "https://atlas-offshore-world.org/"
+          },
+          "period": {
+            "start": "2019",
+            "end": "2023"
+          },
+          "references": [
+            {
+              "identifier": "https://atlas-offshore-world.org/"
+            }
+          ],
+          "release": {
+            "edition": "Atlas of the Offshore World, data to 2023",
+            "label": "Atlas of the Offshore World, data file of 1 December 2026",
+            "published_on": "2026-12-01"
+          },
+          "url": "https://atlas-offshore-world.org/data/dataset-offshore-financial.csv",
+          "rows": "declared-only",
+          "value_columns": null
+        }
+      ],
+      "live_verification": "verified-live"
+    }
+  },
+  "eutax-billionaire-etr": {
+    "endpoint": "https://taxobservatory.world",
+    "tax_transparency": {
+      "documents": [
+        {
+          "columns": {
+            "jurisdiction": "jurisdiction",
+            "period": "period",
+            "indicator": "indicator",
+            "obs_value": "value"
+          },
+          "definition": {
+            "source_text": "Estimates of effective tax rates by pre-tax income groups and for billionaires; all taxes paid at all levels of government, as a percent of pre-tax income (figure 4.1)",
+            "notes": [
+              "Country figures only; no individual is named",
+              "The reference years are those stated under figure 4.1 of the report",
+              "The Dutch value is an extrapolation without a stated year and is not read",
+              "National income excludes unrealized capital gains but includes the retained earnings of companies"
+            ]
+          },
+          "indicators": {
+            "BETR_I": {
+              "label": "Effective tax rate of billionaires, all taxes, as a share of pre-tax income",
+              "unit": {
+                "code": "SHARE_INCOME",
+                "label": "share of pre-tax income (1 is 100 percent)"
+              }
+            },
+            "BETR_W": null
+          },
+          "jurisdictions": {
+            "USA": "United States",
+            "NLD": null
+          },
+          "label": "EU Tax Observatory, Global Tax Evasion Report 2024, figure 4.1: billionaires' effective tax rates in the United States and France",
+          "method": {
+            "label": "Global Tax Evasion Report 2024, figure 4.1",
+            "description": "Estimates of the national studies cited under the figure, expressed on a harmonized definition of pre-tax income",
+            "reference": "https://www.taxobservatory.eu/publication/global-tax-evasion-report-2024/"
+          },
+          "period": {
+            "start": "2016",
+            "end": "2018"
+          },
+          "references": [
+            {
+              "identifier": "https://www.taxobservatory.eu/publication/global-tax-evasion-report-2024/"
+            }
+          ],
+          "release": {
+            "edition": "Global Tax Evasion Report 2024",
+            "label": "Global Tax Evasion Report 2024, figure data as published on 1 January 2024",
+            "published_on": "2024-01-01"
+          },
+          "url": "https://taxobservatory.world/www-site/uploads/2023/10/figures-online.zip",
+          "workbook": {
+            "member": "4-progressivity.xlsx",
+            "sheet": "datafig4.1",
+            "row": "Billionaires",
+            "indicator": "BETR_I",
+            "heading_row": "Bozio et al. (2020)",
+            "cells": [
+              {
+                "heading": "Piketty, Saez, Zucman (2018) updated 2020",
+                "jurisdiction": "USA",
+                "period": "2018"
+              },
+              {
+                "heading": "Bozio et al. (2020)",
+                "jurisdiction": "FRA",
+                "period": "2016"
+              }
+            ]
+          },
+          "value_columns": null
+        }
+      ],
+      "live_verification": "verified-live"
+    }
+  },
+  "dsa-sor-dumps": {
+    "endpoint": "https://transparency.dsa.ec.europa.eu",
+    "platform_transparency": {
+      "selection": {
+        "units": [
+          {
+            "platform": "zivecz",
+            "date": "2026-12-18",
+            "variant": "light",
+            "file_id": "270917"
+          },
+          {
+            "platform": "zivecz",
+            "date": "2026-12-19",
+            "variant": "light",
+            "file_id": "271320"
+          },
+          {
+            "platform": "zivecz",
+            "date": "2026-12-20",
+            "variant": "light",
+            "file_id": "271721"
+          },
+          {
+            "platform": "zivecz",
+            "date": "2026-12-21",
+            "variant": "light",
+            "file_id": "272124"
+          }
+        ]
+      },
+      "coverage_decision": null
+    }
+  },
+  "naic-market-share-reports": {
+    "insurance": {
+      "documents": [
+        {
+          "label": "NAIC 2025 P&C market share",
+          "url": "https://content.naic.org/sites/default/files/research-actuarial-property-casualty-market-share.pdf",
+          "title": "Property and Casualty Insurance Industry: 2025 Top 25 Groups and Companies by Countrywide Premium",
+          "period": "2025",
+          "reference_id": "naic-market-share-pc-2025"
+        }
+      ]
+    }
+  },
+  "florida-oir-catastrophe-claims": {
+    "endpoint": "https://floir.gov/",
+    "insurance": {
+      "window": {
+        "to": "2026-12-31"
+      },
+      "events": [
+        "Hurricane Ian",
+        "Hurricane Nicole",
+        "Hurricane Helene",
+        "Hurricane Milton"
+      ],
+      "documents": [
+        {
+          "url": "https://floir.gov/tools-and-data/catastrophe-reporting"
+        }
+      ]
+    }
+  },
+  "rasff-notifications": {
+    "endpoint": "https://webgate.ec.europa.eu/rasff-window/backend/public/consumer/rss",
+    "product_safety": {
+      "live_verification": "verified-live",
+      "selection": [
+        {
+          "consumer_feed": "5007",
+          "label": "Notices for consumers in Germany",
+          "notification_reference": null
+        }
+      ]
+    }
+  },
+  "infrastructure-gem-gas-pipelines-de": {
+    "endpoint": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
+    "infrastructure": {
+      "access_decision": "acquire the Europe Gas Tracker release (CC BY 4.0) from its mirror on Zenodo",
+      "live_verification": "verified-live",
+      "selection": {
+        "file_url": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
+        "release": {
+          "label": "Europe Gas Tracker, May 2024 release (Zenodo mirror of 2025-08-18)",
+          "released_on": "2025-08-18"
+        },
+        "max_rows": 400,
+        "sheet": "Gas pipelines - data"
+      }
+    }
+  },
+  "infrastructure-gem-coal-plants-de": {
+    "endpoint": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/Integrated/2026-04/gipt-data-2026-03-27.csv",
+    "infrastructure": {
+      "access_decision": "acquire Global Energy Monitor's own Global Integrated Power Tracker data file",
+      "live_verification": "verified-live",
+      "selection": {
+        "file_url": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/Integrated/2026-04/gipt-data-2026-03-27.csv",
+        "release": {
+          "label": "Global Integrated Power Tracker, map data of 2026-03-27",
+          "released_on": "2026-03-27"
+        },
+        "max_rows": 400
+      }
+    },
+    "budgets": {
+      "max_bytes": 120000000,
+      "timeout_ms": 110000
+    }
+  },
+  "bfu-reports": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "table": "Tabelle_CA_A2",
+          "year": "2022",
+          "report_id": null
+        }
+      ]
+    }
+  },
+  "eu-financial-transparency-system": {
+    "budgets": {
+      "timeout_ms": 110000,
+      "max_bytes": 120000000
+    },
+    "public_finance": {
+      "documents": [
+        {
+          "url": "https://ec.europa.eu/budget/financial-transparency-system/download/2025_FTS_dataset_en.csv",
+          "label": "EU commitments of 2025 to beneficiaries in Berlin under Erasmus+",
+          "filters": {
+            "City": "BERLIN",
+            "Programme name": "2.2.32 - Erasmus+"
+          }
+        }
+      ]
+    }
+  },
+  "edpb-art60-final-decisions": {
+    "enforcement": {
+      "selection": {
+        "entries": [
+          {
+            "register_page": "0",
+            "slug": null
+          },
+          {
+            "register_page": "1",
+            "slug": null
+          }
+        ]
+      },
+      "live_verification": "verified-live"
+    }
+  },
+  "eea-wise-wfd-status": {
+    "endpoint": "https://water.discomap.eea.europa.eu",
+    "water": {
+      "live_verification": "verified-live",
+      "selection": [
+        {
+          "eu_codes": [
+            "DERW_DEBE_582_1",
+            "DERW_DEBE_58292_2",
+            "DERW_DEBE_5838_1"
+          ],
+          "cycles": [
+            "2022"
+          ],
+          "map_layer": 2,
+          "label": "Stadtspree 1, Wuhle Oberlauf and Teltowkanal 1, lines of 2022"
+        },
+        {
+          "eu_codes": [
+            "DERW_DEBE_582_1",
+            "DERW_DEBE_58292_2",
+            "DERW_DEBE_5838_1"
+          ],
+          "map_layer": 2,
+          "label": "status in the 2016 and 2022 reporting cycles"
+        }
+      ]
+    }
+  },
+  "ec-competition-cases": {
+    "endpoint": "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com",
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_bytes": 10000000
+    },
+    "competition": {
+      "selection": {
+        "cases": [
+          {
+            "case_number": "AT.40099",
+            "open_data": true
+          },
+          {
+            "case_number": "AT.39398",
+            "open_data": true
+          }
+        ]
+      },
+      "live_verification": "verified-live"
+    }
+  },
+  "statistik-bb-bezirke": {
+    "endpoint": "https://download.statistik-berlin-brandenburg.de/",
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_bytes": 10000000
+    },
+    "demographics": {
+      "documents": [
+        {
+          "label": "Einwohnerregisterstatistik Berlin 30. Juni 2026 (A I 5 – hj 1/26), Tabelle 3",
+          "url": "https://download.statistik-berlin-brandenburg.de/7cb89e083c1ea02d/648ce09754b6/SB_A01-05-00_2026h01_BE.xlsx",
+          "table": "SB_A01-05-00_2026h01_BE",
+          "frequency": "annual",
+          "geography_level": {
+            "scheme": "berlin-bezirk",
+            "level": "bezirk",
+            "code_list_version": "Berliner Bezirke (Gebietsreform 2001)"
+          },
+          "columns": {
+            "sheet": "T3 T4",
+            "period": "Stichtag",
+            "geography": "Bezirk",
+            "geography_label": "Bezirksname",
+            "total": "Berlin",
+            "geographies": {
+              "Mitte": "01",
+              "Friedrichshain-Kreuzberg": "02",
+              "Pankow": "03",
+              "Charlottenburg-Wilmersdorf": "04",
+              "Spandau": "05",
+              "Steglitz-Zehlendorf": "06",
+              "Tempelhof-Schöneberg": "07",
+              "Neukölln": "08",
+              "Treptow-Köpenick": "09",
+              "Marzahn-Hellersdorf": "10",
+              "Lichtenberg": "11",
+              "Reinickendorf": "12"
+            },
+            "values": {
+              "insgesamt": "residents",
+              "Ausländer": "foreign_residents"
+            }
+          },
+          "definitions": {
+            "residents": {
+              "concept": "population_stock",
+              "measure": "stock",
+              "procedure": "none",
+              "reference": {
+                "kind": "date",
+                "label": "30 June and 31 December"
+              },
+              "population_base": "register",
+              "breakdown": "none",
+              "source_text": "Einwohnerinnen und Einwohner in Berlin nach Bezirken, insgesamt"
+            },
+            "foreign_residents": {
+              "concept": "population_stock",
+              "measure": "stock",
+              "procedure": "none",
+              "reference": {
+                "kind": "date",
+                "label": "30 June and 31 December"
+              },
+              "population_base": "register",
+              "breakdown": "citizenship",
+              "source_text": "Einwohnerinnen und Einwohner in Berlin nach Bezirken, Ausländer"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "inspire-cp-nordrhein-westfalen": {
+    "endpoint": "https://ogc-api.nrw.de/lika/v1/collections/flurstueck/items",
+    "wfs": {
+      "type_names": "flurstueck",
+      "srs_name": "OGC:CRS84",
+      "sort_by": "server order",
+      "id_property": "",
+      "bbox": [
+        6.95,
+        50.93,
+        6.953,
+        50.932
+      ],
+      "property_names": [
+        "flurstid",
+        "flaeche",
+        "flstnrzae"
+      ],
+      "protocol": "ogc-api-features"
+    },
+    "geospatial": {
+      "title_property": "flstnrzae",
+      "precision": {
+        "basis": "the response declares no positional accuracy"
+      },
+      "live_verification": "verified-live"
+    },
+    "real_estate": {
+      "attributes": {
+        "local_id": "flurstid",
+        "national_reference": "@id",
+        "label": "flstnrzae",
+        "area_m2": "flaeche",
+        "namespace": null,
+        "valid_from": null
+      },
+      "live_verification": "verified-live",
+      "inspire_namespace": "not-published"
     }
   }
 }

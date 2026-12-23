@@ -43,7 +43,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from src.ingestion.source_packs import SourcePackError
 
@@ -447,7 +447,47 @@ def _amount_kinds(document: Mapping[str, Any]) -> dict[str, tuple[str, str]]:
     return out
 
 
+def _budget_data(raw: bytes, document: Mapping[str, Any]) -> dict[str, Any]:
+    """One chapter's titles as the federal budget site states them (``service: budget-data``)."""
+    try:
+        data = json.loads(raw, parse_float=Decimal, parse_int=Decimal)
+        meta, detail, children = data["meta"], data["detail"], data["children"]
+        year, chapter = str(meta["year"]), str(detail["id"])
+    except (ValueError, KeyError, TypeError) as exc:
+        raise PublicFinanceFormatError("schema_drift", "the answer states no budget chapter") from exc
+    query = dict(parse_qsl(urlsplit(str(document["url"])).query))
+    asked = (query.get("year"), query.get("quota"), query.get("account"), query.get("id"))
+    if (year, meta.get("quota"), meta.get("account"), chapter) != asked or meta.get("entity") != "Chapter":
+        raise PublicFinanceFormatError("schema_drift", "the answer is not the declared year, account and chapter")
+    side = {"expenses": "expenditure", "income": "revenue"}.get(str(meta["account"]))
+    kinds = _amount_kinds(document)
+    column = {"target": "soll", "actual": "ist"}.get(str(meta["quota"]))
+    if side is None or set(kinds) != {column} or meta.get("unit") != "single":
+        raise PublicFinanceFormatError("schema_drift", "the declared amount is not the one the answer states")
+    kind, plan_key = kinds[column]
+    figures = []
+    for number, row in enumerate(children, start=1):
+        place = re.fullmatch(r"(\d{4}) (\d{3}) (\d{2}) - (\d{3})", str(row.get("budgetNumber") or ""))
+        if not place or place[1] != chapter or not isinstance(row.get("value"), Decimal):
+            raise PublicFinanceFormatError("schema_drift", f"title {number} states no budget number or amount")
+        title = f"{place[2]} {place[3]}"
+        text = format(row["value"], "f")
+        figures.append(_figure(
+            scheme="de-bund-haushalt",
+            codes={"einzelplan": chapter[:2], "kapitel": chapter, "titel": title},
+            labels={"kapitel": str(detail.get("label") or "").removeprefix(chapter),
+                    "titel": str(row.get("label") or "").removeprefix(f"{chapter} {title}")},
+            side=side, fiscal_year=year, kind=kind, plan_key=plan_key, amount_text=text,
+            amount=row["value"].normalize() if row["value"] % 1 else row["value"].to_integral_value(),
+            unit="EUR", locator={"row": number, "column": "value"}))
+    if not figures:
+        raise PublicFinanceFormatError("schema_drift", "the chapter states no titles")
+    return {"published_on": _day(meta.get("modifyDate")), "published_at": None, "figures": figures, "unit": "EUR"}
+
+
 def parse_bundeshaushalt(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
+    if document.get("service") == "budget-data":
+        return _budget_data(raw, document)
     comments, rows = _csv(raw)
     header = list(rows[0]) if rows else []
     _require(rows, header, ("Einzelplan", "Kapitel", "Titel"))
@@ -530,6 +570,12 @@ def parse_berlin(
 ) -> dict[str, Any]:
     comments, rows = _csv(raw)
     header = list(rows[0]) if rows else []
+    if document.get("rows"):
+        # The published file closes with an unlabelled sum; the declared part of the budget is read, nothing else.
+        chosen = {str(k): str(v) for k, v in dict(document["rows"]).items()}
+        if set(chosen) - set(header):
+            raise PublicFinanceFormatError("schema_drift", "the declared selection names an unknown column")
+        rows = [row for row in rows if all(row[k] == v for k, v in chosen.items())]
     _require(
         rows,
         header,
@@ -596,6 +642,12 @@ def parse_berlin(
     }
 
 
+def parse_day_first(value: Any) -> str | None:
+    """``dd/mm/yyyy`` as an ISO day."""
+    match = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", str(value or "").strip())
+    return _day(f"{match[3]}-{match[2]}-{match[1]}") if match else None
+
+
 _FTS_REQUIRED = (
     "Year",
     "Name of beneficiary",
@@ -611,8 +663,41 @@ _FTS_KINDS = {
 }
 
 
+_FTS_CONTRACTED = "Beneficiary’s contracted amount (EUR)"
+
+
+def _fts_beneficiary_rows(rows: list[dict[str, str]], document: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The export's layout since 2021 (one row per commitment and beneficiary) under the earlier column names.
+
+    ``filters`` in the document keeps the rows whose named columns state exactly the declared texts. A row whose
+    amount the Commission does not disclose keeps its text and no amount."""
+    wanted = {str(k): str(v) for k, v in dict(document.get("filters") or {}).items()}
+    if set(wanted) - set(rows[0]):
+        raise PublicFinanceFormatError("schema_drift", "a row selection names a column the export lacks")
+    kept = []
+    for number, row in enumerate(rows, start=2):
+        if any((row.get(k) or "").strip() != v for k, v in wanted.items()):
+            continue
+        stated = {k: "" if (v or "").strip() in {"-", "N/A - Not applicable"} else v for k, v in row.items()}
+        line = " - ".join(p for p in (stated.get("Budget line number"), stated.get("Budget line name")) if p)
+        kept.append({
+            **stated, "_row": number, "Amount": stated[_FTS_CONTRACTED], "Budget line name and number": line,
+            "Country": stated.get("Beneficiary country"), "Commitment position key": stated.get("Reference (Budget)"),
+            "Grant reference": stated.get("Reference of the Legal Commitment (LC)"),
+            "Funding type": stated.get("Type of contract*"),
+        })
+    return kept
+
+
 def parse_fts(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     comments, rows = _csv(raw)
+    published = None
+    by_beneficiary = bool(rows) and _FTS_CONTRACTED in rows[0]
+    if by_beneficiary:
+        published = parse_day_first(rows[0].get("Publication Date"))
+        rows = _fts_beneficiary_rows(rows, document)
+        if not rows:
+            raise PublicFinanceFormatError("schema_drift", "no row of the export matches the declared selection")
     header = list(rows[0]) if rows else []
     _require(rows, header, _FTS_REQUIRED)
     declared_kind = document.get("amount_kind")
@@ -678,7 +763,8 @@ def parse_fts(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
             "unit": currency,
         }
         # Rows without a position key are told apart by everything they state; exact repeats by their occurrence.
-        identity = body["position_key"] or _digest(
+        # In the layout since 2021 the beneficiaries of one commitment share its position key.
+        identity = (None if by_beneficiary else body["position_key"]) or _digest(
             {k: v for k, v in body.items() if k not in {"amount", "amount_text"}}
         )
         # A commitment and a payment of one position are two records (the kind is part of their key); only an
@@ -687,10 +773,10 @@ def parse_fts(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
             occurrences.get((identity, kind), 0) + 1
         )
         body["payment_key"] = identity + (f"#{occurrence}" if occurrence > 1 else "")
-        body["locator"] = {"row": number}
+        body["locator"] = {"row": row.get("_row") or number}
         payments.append(body)
     return {
-        "published_on": _day(_comment(comments, "Published", "Stand") or ""),
+        "published_on": published or _day(_comment(comments, "Published", "Stand") or ""),
         "published_at": None,
         "payments": payments,
     }
@@ -987,7 +1073,7 @@ class PublicFinanceAdapter:
             url=url,
             params={},
             headers={
-                "Accept": "text/csv, application/json, text/plain, application/octet-stream"
+                "Accept": "text/csv, application/json, text/plain, application/octet-stream, */*;q=0.1"
             },
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )

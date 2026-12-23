@@ -817,6 +817,31 @@ ECHO_LAWS = {"CAA": "Clean Air Act", "CWA": "Clean Water Act", "RCRA": "Resource
              "EPCRA": "Emergency Planning and Community Right-to-Know Act"}
 
 
+_ECHO_CASE_TYPES = {"AFR": "Administrative - Formal", "JDC": "Judicial"}
+
+
+def _echo_report(results: Mapping[str, Any]) -> dict[str, Any]:
+    """ECHO's case report service under the field names of its former case service."""
+    case = results["CaseInformation"]
+    if not isinstance(case, Mapping):
+        raise EnforcementFormatError("schema_drift", "ECHO response has no case information")
+    events = {str(m.get("Event")): m.get("ActualDate") for m in results.get("CaseMilestones") or []}
+    settled = [c.get("SettlementEnteredDate") for c in results.get("EnforcementConclusions") or []]
+    violations = case.get("Violations")
+    return {
+        "CaseNumber": case.get("CaseNumber"), "CaseName": case.get("CaseName"),
+        "CaseCategoryDesc": _ECHO_CASE_TYPES.get(str(case.get("CaseType")), case.get("CaseType")),
+        "CaseStatusDesc": case.get("CaseStatus"), "EnforcementOutcome": case.get("EnforcementOutcome"),
+        "ViolationDescription": violations if isinstance(violations, str) else None,
+        "FiledDate": events.get("Complaint Filed/Proposed Order"), "SettlementDate": next((s for s in settled if s), None),
+        "Laws": results.get("LawsAndSections") or [], "Defendants": results.get("Defendants") or [],
+        "Facilities": [{"RegistryID": f.get("FRSNumber"), "FacilityName": f.get("FacilityName"),
+                        "State": f.get("FacilityState")} for f in results.get("Facilities") or []],
+        "Penalties": {"FedPenalty": case.get("TotalFederalPenalty"), "StateLocalPenalty": case.get("TotalStatePenalty"),
+                      "SEPCost": case.get("TotalSEPCost"), "CostRecovery": case.get("TotalCostRecovery"),
+                      "ComplianceActionCost": case.get("TotalComplianceActionCost")}}
+
+
 def parse_echo_case(responses: Mapping[str, bytes], unit: Mapping[str, Any], *, persons: bool = False
                     ) -> list[dict[str, Any]]:
     from src.kb.enforcement_records import action_key
@@ -826,6 +851,8 @@ def parse_echo_case(responses: Mapping[str, bytes], unit: Mapping[str, Any], *, 
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise EnforcementFormatError("schema_drift", "ECHO response is not valid UTF-8 JSON") from exc
     results = payload.get("Results") if isinstance(payload, Mapping) else None
+    if isinstance(results, Mapping) and "CaseInformation" in results:
+        results = _echo_report(results)
     if not isinstance(results, Mapping) or not results.get("CaseNumber"):
         raise EnforcementFormatError("schema_drift", "ECHO response has no Results.CaseNumber")
     number = str(results["CaseNumber"]).strip()
@@ -897,6 +924,7 @@ def parse_echo_case(responses: Mapping[str, bytes], unit: Mapping[str, Any], *, 
 
 
 EDPB_SITE = "https://www.edpb.europa.eu"
+EDPB_REGISTER = "/registers/register-of-final-one-stop-shop-decisions_en"
 
 
 def _sa(text: Any) -> dict[str, Any] | None:
@@ -909,10 +937,71 @@ def _sa(text: Any) -> dict[str, Any] | None:
             "code": f"eu-dpa-{country.lower()}" if country else None}
 
 
+_EDPB_ID = re.compile(r"EDPBI:([A-Z]{2}):OSS:D:\d{4}:\d+")
+
+
+def parse_edpb_register(raw: bytes) -> list[dict[str, Any]]:
+    """One page of the register of final One-Stop-Shop decisions: every entry with its own register number."""
+    from src.kb.enforcement_records import action_key
+
+    def text(markup: str) -> str | None:
+        return _clean(re.sub(r"<[^>]+>", " ", markup))
+
+    def after(row: str, name: str, tag: str) -> str:
+        match = re.search(rf'(?s)<{tag}\b[^>]*class="[^"]*__{name}\b[^"]*"[^>]*>(.*?)</{tag}>', row)
+        return match[1] if match else ""
+
+    rows = re.split(r'<div\s+class="foss-decision-teaser">', raw.decode("utf-8", "replace"))[1:]
+    if not rows:
+        raise EnforcementFormatError("schema_drift", "the register page lists no decision")
+    records: list[dict[str, Any]] = []
+    provider = "edpb-art60"
+    for row in rows:
+        row = re.sub(r"(?s)<svg.*?</svg>", "", row)
+        number = text(after(row, "id", "div")) or ""
+        stated = _EDPB_ID.fullmatch(number)
+        day = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})T', row)
+        if not stated or not day:
+            raise EnforcementFormatError("schema_drift", "a register entry lacks its number or date")
+        country, authority = stated[1], f"eu-dpa-{stated[1].lower()}"
+        action, url = action_key(authority, number), f"{EDPB_SITE}{EDPB_REGISTER}"
+        legal, outcome = text(after(row, "main-legel-ref-value", "dd")), text(after(row, "outcome-value", "dd"))
+        concerned = [c.upper() for c in re.findall(r"icon-flag-([a-z]{2})\b", after(row, "concerned-sa-value", "dd"))]
+        records += [
+            _authority_record(authority, provider, name=f"Lead supervisory authority {country}", jurisdiction=country,
+                              url=url),
+            {"contract": RECORD_CONTRACT, "kind": "enforcement_action", "record_key": action,
+             "source": _source(provider, number, url, revision=hashlib.sha256(row.encode()).hexdigest()[:16]),
+             "authority": authority, "action_number": number, "action_type": "art60_final_decision",
+             "action_type_as_published": "Final One-Stop-Shop decision", "title": f"Final decision {number}",
+             "status_as_published": "Final decision", "source_status": "published", "initiated_on": None,
+             "decided_on": day[1], "published_on": None,
+             "legal_bases": (_references(legal, context="gdpr") or [legal]) if legal else [],
+             "charges_as_published": [], "outcome_as_published": outcome,
+             "settlement": {"settled_as_published": None, "admission_as_published": None},
+             "related_identifiers": [{"scheme": "edpb-register", "value": number,
+                                      "type_as_published": "Register number"}],
+             "court_cases": [], "related_references": [], "natural_person_respondents": 0,
+             "lead_authority": {"name_as_published": country, "country": country, "code": authority},
+             "concerned_authorities": [{"name_as_published": c, "country": c, "code": f"eu-dpa-{c.lower()}"}
+                                       for c in dict.fromkeys(concerned)],
+             "corrective_measures_as_published": [outcome] if outcome else [], "action_url": url},
+        ]
+        for link in dict.fromkeys(re.findall(r'href="(/system/files/[^"]+\.pdf)"', row)):
+            records.append(_child("enforcement_decision", action, authority, number, provider, url, [link],
+                                  document_type_as_published="Final decision", title=link.rsplit("/", 1)[1],
+                                  document_date=day[1], url=_absolute(EDPB_SITE, link), content_sha256=None,
+                                  language=None, amended_on=None, correction_as_published=None,
+                                  source_status="published"))
+    return list({r["record_key"]: r for r in records}.values())
+
+
 def parse_edpb_entry(responses: Mapping[str, bytes], unit: Mapping[str, Any], *, persons: bool = False
                      ) -> list[dict[str, Any]]:
     from src.kb.enforcement_records import action_key
 
+    if "register_page" in unit:
+        return parse_edpb_register(responses["entry"])
     raw = responses["entry"]
     page = _page(raw)
     pairs = page.pairs
@@ -980,6 +1069,8 @@ def _units(fmt: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
         if fmt == "sec-release-html" and not _SEC_PATH.fullmatch(str(unit.get("path") or "")):
             raise SourcePackError("invalid_manifest", "SEC units name a litigation-release or administrative-"
                                                       "proceeding page path")
+        if fmt == "edpb-art60-html" and re.fullmatch(r"\d{1,3}", str(unit.get("register_page", ""))):
+            continue
         if fmt in {"fca-final-notice-text", "edpb-art60-html"} and not _SLUG.fullmatch(str(unit.get("slug") or "")):
             raise SourcePackError("invalid_manifest", "FCA and EDPB units name a page slug")
         if fmt == "echo-case-json" and not _ECHO_CASE.fullmatch(str(unit.get("case_number") or "")):
@@ -994,7 +1085,10 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict
     if fmt == "fca-final-notice-text":
         return {"notice": (f"/publication/final-notices/{unit['slug']}.pdf", {})}
     if fmt == "echo-case-json":
-        return {"case": ("/echo/case_rest_services.get_case_info", {"output": "JSON", "p_id": unit["case_number"]})}
+        service = "get_case_report" if unit.get("service") == "report" else "get_case_info"
+        return {"case": (f"/echo/case_rest_services.{service}", {"output": "JSON", "p_id": unit["case_number"]})}
+    if fmt == "edpb-art60-html" and "register_page" in unit:
+        return {"entry": (EDPB_REGISTER, {"page": int(unit["register_page"])})}
     if fmt == "edpb-art60-html":
         return {"entry": (f"/art-60-final-decisions/{unit['slug']}_en", {})}
     raise SourcePackError("invalid_manifest", f"unknown enforcement format {fmt!r}")
@@ -1178,6 +1272,8 @@ class EnforcementAdapter:
             raw, receipt, content_type = self._get(path, params)
             requests.append({"name": name, **receipt})
             if receipt["status"] in {404, 410}:
+                if "register_page" in unit:
+                    raise SourcePackError("source_unavailable", "the register page is not served at its address")
                 removed = removal_marker(self.format, unit, receipt["status"], receipt["path"])
                 break
             responses[name], types[name] = raw, content_type

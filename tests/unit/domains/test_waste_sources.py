@@ -52,7 +52,7 @@ def test_every_provider_has_the_audited_contract_caps_coverage_and_an_unverified
 
 def test_the_pinned_fixtures_are_current_and_replay_offline_through_the_real_adapter():
     manifest = h.manifest()
-    assert manifest["pack_id"] == "climate-environment-waste" and manifest["version"] == "1.0.0"
+    assert manifest["pack_id"] == "climate-environment-waste" and manifest["version"] == "1.1.0"
     assert {s["source_id"] for s in manifest["sources"]} == set(h.SOURCES)
     assert {s["source_id"] for s in manifest["sources"]} >= {"eurostat-waste", "eurostat-circular-economy",
                                                              "eea-industry-waste-transfers", "oecd-municipal-waste"}

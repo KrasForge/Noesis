@@ -29,6 +29,7 @@ from src.ingestion.source_packs import SourcePackStore, validate_source_pack
 from src.kb.environment_store import EnvironmentEvidenceStore
 from src.kb.geospatial import GeospatialStore
 from tests.unit.environment import fixture_builder
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 NS = "environment"
@@ -52,11 +53,12 @@ def ms(iso):
 
 
 def pack_manifest():
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def selections():
-    return {s["environment"]["provider"]: s["environment"]["selection"] for s in json.loads(PACK.read_text())["sources"]}
+    return {s["environment"]["provider"]: s["environment"]["selection"]
+            for s in with_former(json.loads(PACK.read_text()))["sources"]}
 
 
 class FixtureWeb:

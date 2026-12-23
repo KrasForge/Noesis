@@ -30,6 +30,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from src.ingestion.lobbying_sources import PROVIDER_CONTRACTS
+from src.kb.area_monitor import AreaMonitor, Event, Snapshot
 from src.kb.lobbying import (
     READ_SCOPE,
     LobbyingError,
@@ -56,14 +57,16 @@ def notifiable(revision: Mapping[str, Any]) -> bool:
     )
 
 
-class LobbyingMonitor:
-    def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
-        from src.kb.subscriptions import SubscriptionStore
+class LobbyingMonitor(AreaMonitor):
+    KIND = "lobbying-monitor"
+    TITLE = "a lobbying monitor"
+    ERROR = LobbyingError
+    READ_SCOPE = READ_SCOPE
+    WITHHELD = "withheld_unverified_live_revisions"
+    authorize = staticmethod(authorize)
 
-        self.conn = conn
-        self.store = LobbyingStore(conn, initialize=initialize, now=now)
-        self.now = self.store.now
-        self.subscriptions = SubscriptionStore(conn, initialize=initialize)
+    def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
+        super().__init__(conn, LobbyingStore(conn, initialize=initialize, now=now), initialize=initialize)
 
     def create(
         self,
@@ -117,18 +120,6 @@ class LobbyingMonitor:
             "refresh": "the official-political-records source-pack schedule and the maintenance "
             "orchestrator commit the watermarks this monitor evaluates; no new scheduler",
         }
-
-    def _subscription(
-        self, subscription_id: str, principal_id: str, scopes: set[str]
-    ) -> dict[str, Any]:
-        subscription = self.subscriptions.inspect(
-            subscription_id, principal_id=principal_id, scopes=scopes
-        )
-        if subscription["query"].get("kind") != "lobbying-monitor":
-            raise LobbyingError(
-                "monitor_not_found", "subscription is not a lobbying monitor"
-            )
-        return subscription
 
     def _latest_notifiable(
         self, namespace: str, entry_id: str
@@ -253,66 +244,19 @@ class LobbyingMonitor:
 
     def snapshot(
         self, subscription: Mapping[str, Any], scopes: set[str]
-    ) -> tuple[dict[str, Any], int]:
+    ) -> Snapshot:
         items, withheld = [], 0
         for entry_id in self._entries(subscription, scopes):
             item, held = self._item(subscription["namespace"], entry_id)
             withheld += held
             if item:
                 items.append(item)
-        return {"items": items, "coverage": {"complete": True}}, withheld
+        return Snapshot({"items": items, "coverage": {"complete": True}}, withheld)
 
-    def run(
-        self,
-        subscription_id: str,
-        watermark: int | None = None,
-        *,
-        principal_id: str,
-        scopes: Iterable[str],
-    ) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        namespace = subscription["namespace"]
-        authorize(namespace, scopes, READ_SCOPE)
-        if watermark is None:
-            row = self.conn.execute(
-                "SELECT max(watermark) FROM knowledge_subscription_watermarks WHERE namespace=?",
-                [namespace],
-            ).fetchone()
-            if row is None or row[0] is None:
-                raise LobbyingError(
-                    "watermark_uncommitted",
-                    "no committed watermark yet; source-pack runs and the "
-                    "maintenance orchestrator commit them",
-                )
-            watermark = int(row[0])
-        result, withheld = self.snapshot(subscription, scopes)
-        evaluated = self.subscriptions.evaluate(
-            subscription_id,
-            watermark,
-            result,
-            principal_id=principal_id,
-            scopes=scopes,
-            observed_at_ms=self.now(),
-        )
-        notifications = []
-        for event_id in evaluated.get("event_ids", []):
-            row = self.conn.execute(
-                "SELECT event_type, object_key, before_json, after_json FROM "
-                "knowledge_subscription_events WHERE event_id=?",
-                [event_id],
-            ).fetchone()
-            notifications.extend(
-                self._classify(event_id, *row, watch=subscription["query"]["watch"])
-            )
-        return {
-            "subscription_id": subscription_id,
-            "status": evaluated["status"],
-            "watermark": watermark,
-            "notifications": notifications,
-            "withheld_unverified_live_revisions": withheld,
-            "delivery": subscription["delivery"],
-        }
+    def notices(
+        self, event: Event, subscription: Mapping[str, Any], scopes: set[str], context: Any
+    ) -> list[dict[str, Any]]:
+        return self._classify(*event, watch=subscription["query"]["watch"])
 
     @staticmethod
     def _classify(
@@ -429,18 +373,3 @@ class LobbyingMonitor:
                 )
             )
         return notes
-
-    def poll(
-        self,
-        subscription_id: str,
-        *,
-        principal_id: str,
-        scopes: Iterable[str],
-        cursor: str = "",
-    ) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        authorize(subscription["namespace"], scopes, READ_SCOPE)
-        return self.subscriptions.poll(
-            subscription_id, principal_id=principal_id, scopes=scopes, cursor=cursor
-        )

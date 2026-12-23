@@ -13,6 +13,7 @@ import duckdb
 from src.ingestion.education_sources import EducationStatisticsAdapter, fixture_transport
 from src.ingestion.source_packs import validate_source_pack
 from src.kb.education_statistics import EducationProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/education"
@@ -50,7 +51,8 @@ def connection():
 
 
 def manifest() -> dict[str, Any]:
-    return validate_source_pack(json.loads((ROOT / "config/source_packs/scientific.json").read_text()))
+    return validate_source_pack(
+        with_former(json.loads((ROOT / "config/source_packs/scientific.json").read_text())))
 
 
 def source(name: str, *, revision: bool = False) -> dict[str, Any]:

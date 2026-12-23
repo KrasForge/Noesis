@@ -727,6 +727,7 @@ def selection_entries(source: Mapping[str, Any]) -> tuple[str, list[dict[str, An
                 or (catalogue == "dnb" and keys == {"isbn"} and _isbn_key(entry["isbn"]) is not None)
         else:
             ok = (host == "id.loc.gov" and keys == {"lcnaf"} and normalize_identifier("lcnaf", entry["lcnaf"])["valid"]) \
+                or (host == "id.loc.gov" and keys == {"instance"} and re.fullmatch(r"\d{1,12}", str(entry["instance"])) is not None) \
                 or (host == "lccn.loc.gov" and keys == {"lccn"} and normalize_identifier("lccn", entry["lccn"])["valid"])
         if not ok:
             raise SourcePackError("invalid_mapping", f"{provider} selector {entry!r} is not an audited identifier "
@@ -757,6 +758,8 @@ def request_for(provider: str, source: Mapping[str, Any], entry: Mapping[str, An
                   else f"num={re.sub(r'[^0-9X]', '', str(entry['isbn']).upper())}")
         return path, {"version": "1.1", "operation": "searchRetrieve", "query": clause,
                       "recordSchema": "MARC21-xml", "maximumRecords": "5"}
+    if "instance" in entry:
+        return f"/resources/instances/{entry['instance']}.marcxml.xml", {}
     if "lcnaf" in entry:
         return f"/authorities/names/{quote(str(entry['lcnaf']).replace(' ', ''))}.marcxml.xml", {}
     return f"/{quote(str(entry['lccn']).replace(' ', ''))}/marcxml", {}
@@ -819,7 +822,7 @@ class MediaMetadataAdapter:
         parts = urlsplit(self.source["endpoint"])
         base = f"{parts.scheme}://{parts.netloc}{path}"
         agent = USER_AGENT if not self._contact else USER_AGENT[:-1] + f"; {self._contact})"
-        headers = {"Accept": "application/json, application/xml", "User-Agent": agent}
+        headers = {"Accept": "application/json, application/xml, */*;q=0.1", "User-Agent": agent}
         self._pace()
         response = self.transport(url=base, params=dict(query), headers=headers,
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)

@@ -51,7 +51,7 @@ RECORD_SCHEMA = "noesis-environment-record-v1"
 FIXTURE_SECRET = "fixture-credential-not-a-real-key"
 PROVIDER_HOSTS = {
     "openaq": {"api.openaq.org"},
-    "uba": {"www.umweltbundesamt.de"},
+    "uba": {"www.umweltbundesamt.de", "luftdaten.umweltbundesamt.de"},
     "entsoe": {"web-api.tp.entsoe.eu"},
     "smard": {"www.smard.de"},
     "eea-industry": {"discodata.eea.europa.eu"},
@@ -399,7 +399,8 @@ def plan(provider, selection):
                                      "limit": str(int(selection.get("limit", 100))), "page": "1"},
                           "context": {"sensor": str(int(sensor))}})
     elif provider == "uba":
-        base = "https://www.umweltbundesamt.de/api/air_data/v3"
+        base = {"luftdaten": "https://luftdaten.umweltbundesamt.de/api/air-data/v4"}.get(
+            str(selection.get("service")), "https://www.umweltbundesamt.de/api/air_data/v3")
         if selection.get("data_status") not in {"provisional", "validated"}:
             raise ProviderError("unbounded_selection", "UBA selections declare data_status provisional or validated")
         stations = _bounded_list(selection.get("stations"), "stations", 10)
@@ -409,7 +410,7 @@ def plan(provider, selection):
         steps.append({"parse": "uba_stations", "url": base + "/stations/json",
                       "params": {"use": "airquality", "lang": "en", "date_from": window["date_from"],
                                  "date_to": window["date_to"]}, "context": {"stations": stations}})
-        steps.append({"parse": "uba_components", "url": base + "/components/json", "params": {"lang": "en", "index": "id"}})
+        steps.append({"parse": "uba_components", "url": base + "/components/json", "params": {"lang": "en"} if selection.get("service") else {"lang": "en", "index": "id"}})
         for station in stations:
             for component in components:
                 steps.append({"parse": "uba_measures", "url": base + "/measures/json",
@@ -1004,7 +1005,37 @@ def parse_eea_industry(content, context, carry, *, url):
     return records, {**carry, "eea_truncated": len(rows) >= int(dict(context.get("params") or {}).get("nrOfHits") or 10**9)}
 
 
+def _parse_ets_workbook(content, context, carry, *, url):
+    """The Commission's verified-emissions workbook as the export the reader below knows."""
+    from src.ingestion import xlsx_rows
+
+    year, wanted, header, kept = context["year"], set(context["installations"]), None, []
+    try:
+        for row in xlsx_rows.iter_rows(xlsx_rows.open_workbook(content), "data"):
+            if header is None:
+                header = [str(c).strip() for c in row] if "REGISTRY_CODE" in row else None
+                continue
+            item = dict(zip(header, row, strict=False))
+            if f"{item.get('REGISTRY_CODE')}_{item.get('INSTALLATION_IDENTIFIER')}" in wanted:
+                kept.append(item)
+    except xlsx_rows.WorkbookError as exc:
+        raise ProviderError("schema_drift", f"ETS workbook: {exc}") from exc
+    if header is None or "IDENTIFIER_IN_REG" not in header:
+        raise ProviderError("schema_drift", "ETS workbook columns changed")
+    names = [h for h in header if h] + ["ACCOUNT_HOLDER_NAME", f"COMPLIANCE_CODE_{year}"]
+    out = io.StringIO()
+    writer = csv.DictWriter(out, names, delimiter=";", extrasaction="ignore")
+    writer.writeheader()
+    for item in kept:
+        blank = {k: ("" if str(v).strip().casefold() in {"n/a", "excluded", "not applicable"} else v)
+                 for k, v in item.items()}
+        writer.writerow({**blank, "ACCOUNT_HOLDER_NAME": item["IDENTIFIER_IN_REG"], f"COMPLIANCE_CODE_{year}": ""})
+    return parse_eu_ets(out.getvalue().encode(), context, carry, url=url)
+
+
 def parse_eu_ets(content, context, carry, *, url):
+    if content[:2] == b"PK":
+        return _parse_ets_workbook(content, context, carry, url=url)
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError as exc:

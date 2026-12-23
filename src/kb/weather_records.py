@@ -674,7 +674,12 @@ def _area(value: Any, index: int) -> dict[str, Any]:
         codes.append(
             {
                 "scheme": code["scheme"],
-                "value": _text(str(code.get("value") or ""), "code.value", limit=40),
+                "value": _text(
+                    str(code.get("value") or ""),
+                    "code.value",
+                    # DWD states the excluded part of an area as a polygon, not as a code.
+                    limit=200_000 if code["scheme"] == "EXCLUDE_POLYGON" else 40,
+                ),
             }
         )
     polygons = [

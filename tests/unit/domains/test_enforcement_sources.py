@@ -40,7 +40,7 @@ def test_audit_decisions_are_machine_readable_and_every_source_is_unverified_liv
     assert {s["source_id"] for s in sources} == set(h.SOURCES)
     assert all(s["enforcement"]["live_verification"] == "unverified-live" for s in sources)
     assert all(s["auth"] == {"kind": "none"} for s in sources)
-    assert h.manifest()["version"] == "1.5.0"
+    assert h.manifest()["version"] == "1.6.0"
 
 
 def test_pinned_fixtures_replay_deterministically():

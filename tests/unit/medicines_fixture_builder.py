@@ -400,6 +400,8 @@ def build(*, write: bool = True) -> dict[str, Any]:
         # Replay the fixture as stored (sorted keys), which is what conformance serves.
         stored = json.loads(fixture_text(authored[source["source_id"]]))
         source["fixture"]["expected_output_hash"] = _digest(replay_native_fixture(compiled, stored))
+    # The FDA removed the communication pages, so the pack no longer lists them; the fixture serves the reader's tests.
+    manifest["sources"] = [s for s in manifest["sources"] if s["source_id"] != "medicines-fda-dsc"]
     if write:
         MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     return manifest

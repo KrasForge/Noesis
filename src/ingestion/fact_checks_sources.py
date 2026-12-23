@@ -53,7 +53,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from src.ingestion.source_packs import SourcePackError
 
@@ -597,21 +597,48 @@ def ifcn_status(text: Any, data_status: Any = None) -> str:
     return "other"
 
 
+IFCN_SITE = "https://ifcncodeofprinciples.poynter.org"
+
+
+def _ifcn_service_items(raw: bytes) -> list[dict[str, Any]]:
+    """The list the signatories page loads, reduced to what that page shows: no owners, no assessors."""
+    payload = _json(raw)
+    rows = payload.get("organizations") if isinstance(payload, Mapping) else None
+    if not isinstance(rows, list) or not rows:
+        raise FactCheckFormatError("schema_drift", "the signatory list holds no organisations")
+    items = []
+    for row in rows:
+        owner = row.get("organization_owner") if isinstance(row.get("organization_owner"), Mapping) else {}
+        website = _clean(owner.get("website"))
+        if website and "://" not in website:
+            website = "https://" + website
+        items.append({"website": website, "data_status": "expired" if row.get("expired") else None,
+                      "text": {"name": _clean(row.get("name")), "status": _clean(row.get("signatory_status"))},
+                      "dates": {"verified": row.get("signatory_status_approval_date")}
+                      if row.get("signatory_status_approval_date") else {},
+                      "profile": f"/profile/{quote(str(row['slug']))}" if row.get("slug") else None})
+    return items
+
+
 def parse_ifcn(raw: bytes, unit: Mapping[str, Any], scope_key: str, endpoint: str) -> list[dict[str, Any]]:
     fmt = "ifcn-signatories-html"
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise FactCheckFormatError("schema_drift", "listing is not UTF-8 HTML") from exc
-    parser = _SignatoryParser()
-    parser.feed(text)
-    if not parser.items:
+    if unit.get("service") == "organization-list":
+        found, endpoint = _ifcn_service_items(raw), IFCN_SITE
+    else:
+        parser = _SignatoryParser()
+        parser.feed(text)
+        found = parser.items
+    if not found:
         raise FactCheckFormatError("schema_drift", "listing carries no signatory blocks")
-    if len(parser.items) > MAX_SIGNATORIES:
+    if len(found) > MAX_SIGNATORIES:
         raise FactCheckFormatError("input_limit", "listing holds more signatories than the declared bound")
     base = endpoint.rstrip("/")
     out: dict[str, dict[str, Any]] = {}
-    for item in parser.items:
+    for item in found:
         site = domain(item.get("website"))
         name = item["text"].get("name")
         if not site or not name:
@@ -692,6 +719,8 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> tuple[str, dict[str, Any]
         return "/v1alpha1/claims:search", params
     if fmt == "datacommons-claimreview-feed-jsonld":
         return f"/datacommons-feeds/claimreview/{unit['release']}/data.json", {}
+    if unit.get("service") == "organization-list":
+        return "/api/organization/signatories", {}
     return "/signatories", {}
 
 

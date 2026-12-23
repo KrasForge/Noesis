@@ -71,6 +71,8 @@ PROVIDER_HOSTS = {
     "dvf": ("files.data.gouv.fr",),
     "eurostat-hpi": ("ec.europa.eu",),
 }
+# The release files of files.data.gouv.fr are served from the publisher's own bucket.
+STORAGE_HOSTS = {"dvf": ("geo-dvf.s3.sbg.io.cloud.ovh.net",)}
 MAX_ROWS = 200_000
 MAX_GEOS = 10
 EUROSTAT_ATTRIBUTION = "Source: Eurostat (reuse authorised, Commission Decision 2011/833/EU)."
@@ -608,12 +610,15 @@ def parcel_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
         raise SourcePackError("invalid_manifest", f"parcel sources declare kind parcels and a provider in "
                                                   f"{PARCEL_PROVIDERS}")
     attributes = dict(declared.get("attributes") or {})
-    if not {"local_id", "namespace", "national_reference"} <= set(attributes):
+    needed = {"local_id", "national_reference"} | (set() if declared.get("inspire_namespace") == "not-published"
+                                                  else {"namespace"})
+    if not needed <= set(attributes):
         raise SourcePackError("invalid_manifest", "parcel sources name the localId, namespace and "
                                                   "nationalCadastralReference attributes")
     if not wfs.get("bbox") or not wfs.get("property_names"):
         raise SourcePackError("unbounded_source", "parcel sources pin a bbox and the requested properties")
-    if set(attributes.values()) - set(wfs["property_names"]):
+    # "@id" is the feature's own identifier: some registers state the cadastral reference there.
+    if set(attributes.values()) - set(wfs["property_names"]) - {"@id"}:
         raise SourcePackError("invalid_manifest", "every parcel attribute is a requested property")
     if {n.casefold() for n in wfs["property_names"]} & PARTY_COLUMNS:
         raise SourcePackError("invalid_manifest", "owner or rights-holder properties are never requested")
@@ -655,16 +660,14 @@ class RealEstateAdapter:
 
     def __init__(self, source: Mapping[str, Any], *, transport: Callable[..., Mapping[str, Any]] | None = None,
                  secret: str | None = None) -> None:
-        from src.ingestion.source_pack_runtime import HTTPSPageAdapter
-
         del secret  # every selected source is open; no credential is sent
         self.source = json.loads(json.dumps(source))
         self.declared = declaration(self.source)
         self.provider = self.declared["provider"]
         if transport is None:
-            from functools import partial
+            from src.ingestion.signed_downloads import transport as follow
 
-            transport = partial(HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"]))
+            transport = follow(STORAGE_HOSTS.get(self.provider, ()), int(source["budgets"]["max_bytes"]))
         self.transport = transport
         self.definition = {
             "contract": ADAPTER_CONTRACT, "source_id": source["source_id"], "connector": source["connector"],
@@ -689,7 +692,7 @@ class RealEstateAdapter:
     def _get(self, path: str, query: Mapping[str, str]) -> tuple[bytes, dict[str, Any], str, str]:
         base = self.source["endpoint"].rstrip("/") + path
         url = base + ("?" + urlencode(sorted(query.items())) if query else "")
-        response = self.transport(url=base, params=dict(query), headers={"Accept": "text/csv, application/json"},
+        response = self.transport(url=base, params=dict(query), headers={"Accept": "text/csv, application/json, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         host = (urlsplit(self.source["endpoint"]).hostname or "").casefold()
         if (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold() != host:

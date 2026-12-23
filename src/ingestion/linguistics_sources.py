@@ -1380,7 +1380,7 @@ class LinguisticsAdapter:
             url=url,
             params={},
             headers={
-                "Accept": "application/json, text/csv, text/plain",
+                "Accept": "application/json, text/csv, text/plain, */*;q=0.1",
                 "User-Agent": "Noesis/0.1 (https://github.com/Ikey168/Noesis)",
             },
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,

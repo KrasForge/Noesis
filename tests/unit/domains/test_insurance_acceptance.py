@@ -139,8 +139,8 @@ def test_production_sources_replay_offline_through_the_runtime():
     assert {s["source_id"]: s["status"] for s in receipt["sources"]} == {
         s["source_id"]: "complete" for s in manifest["sources"]}
     store = InsuranceStore(conn)
-    # The production scope excludes every authored row; only NAIC's metadata-only reference is stored.
-    assert {v["record"]["kind"] for v in store.visible(h.NS)} == {"publication_reference"}
+    # The production scope excludes every authored row; the Munich Re figures and NAIC's reference are stored.
+    assert {v["record"]["kind"] for v in store.visible(h.NS)} == {"publication_reference", "insurer_report"}
     receipts = {r["provider"]: r["receipt"] for r in store.receipts(h.NS)}
     assert receipts["eiopa-insurance-statistics"]["counts"]["out_of_scope"] == 3
     assert receipts["naic-public"]["access_decision"] == "metadata-only"

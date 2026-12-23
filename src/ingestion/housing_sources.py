@@ -92,6 +92,12 @@ UNITS: dict[str, dict[str, str | None]] = {
     "dwellings": {"kind": "count", "currency": None, "area": None, "period": None},
     "buildings": {"kind": "count", "currency": None, "area": None, "period": None},
     "m²": {"kind": "area", "currency": None, "area": "m**2", "period": None},
+    "100 m²": {
+        "kind": "area",
+        "currency": None,
+        "area": "100 * m**2",
+        "period": None,
+    },
     "1000 m²": {
         "kind": "area",
         "currency": None,
@@ -591,7 +597,7 @@ def parse_rent_index(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, An
             "invalid_declaration",
             "a rent-index layout names cell key, dimensions and ranges",
         )
-    rows = _csv(raw)
+    rows = _rent_table_pdf(raw, layout) if raw[:5] == b"%PDF-" else _csv(raw)
     _check_columns(rows, {layout["cell_key"], *dimensions, *ranges.values()})
     unit = check_unit(document.get("unit"))
     number_format = str(document.get("number_format") or "de")
@@ -641,6 +647,101 @@ def parse_rent_index(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, An
     }
 
 
+def _rent_table_pdf(raw: bytes, layout: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Berlin's one-page rent table: numbered lines of year built, floor area and three amounts, in reading order."""
+    try:
+        import pymupdf
+    except ImportError as exc:
+        raise HousingFormatError("schema_drift", "reading the rent table needs PyMuPDF") from exc
+    try:
+        with pymupdf.open(stream=raw, filetype="pdf") as document:
+            lines = [" ".join(line.split()) for page in document for line in page.get_text().splitlines()]
+    except (RuntimeError, ValueError) as exc:
+        raise HousingFormatError("schema_drift", "the rent table is not a readable PDF") from exc
+    lines = [line for line in lines if line]
+    heads = ["Zeile", "Bezugsfertigkeit", "Wohnfläche", "untere Spanne", "Mittelwert", "obere Spanne"]
+    # Three tables on one page, their lines numbered through; the page names the residential categories in order.
+    categories = [line.removesuffix(" Wohnlage") for line in lines if line.endswith(" Wohnlage")]
+    if lines[: len(heads)] != heads or categories != ["Einfache", "Mittlere", "Gute"]:
+        raise HousingFormatError("schema_drift", "the rent table does not have its known headings")
+    names = {column: name for name, column in dict(layout["dimensions"]).items()}
+    rows, built, at, table = [], None, len(heads), 0
+    while at < len(lines):
+        if lines[at : at + len(heads)] == heads:
+            built, at, table = None, at + len(heads), table + 1
+        if lines[at] != str(len(rows) + 1):
+            break
+        words, amounts = [], []
+        at += 1
+        while at < len(lines) and len(amounts) < 3:
+            amount = re.fullmatch(r"(\d{1,2},\d{2}) €", lines[at])
+            if amount:
+                amounts.append(amount.group(1))
+            elif amounts:
+                raise HousingFormatError("schema_drift", f"line {len(rows) + 1} does not state three amounts")
+            else:
+                words.append(lines[at])
+            at += 1
+        text = " ".join(words)
+        area = re.search(r"(?:ab \d+ m²|(?:\d+ m² )?bis unter \d+ m²|alle Wohnflächen)$", text)
+        if not area or len(amounts) != 3:
+            raise HousingFormatError("schema_drift", f"line {len(rows) + 1} states no floor area or amounts")
+        built = text[: area.start()].strip() or built
+        if built is None:
+            raise HousingFormatError("schema_drift", "the first line of a table states no year built")
+        rows.append({layout["cell_key"]: str(len(rows) + 1), names["wohnlage"]: categories[table], names["baualter"]: built, names["wohnflaeche"]: area.group(0),
+                     **dict(zip((layout["lower"], layout["middle"], layout["upper"]), amounts, strict=True))})
+    if table != 2 or any("€" in line for line in lines[at:]):
+        raise HousingFormatError("schema_drift", "the rent table was not read to its end")
+    return rows
+
+
+_BERLIN_DISTRICTS = (
+    "Mitte", "Friedrichshain-Kreuzberg", "Pankow", "Charlottenburg-Wilmersdorf", "Spandau", "Steglitz-Zehlendorf",
+    "Tempelhof-Schöneberg", "Neukölln", "Treptow-Köpenick", "Marzahn-Hellersdorf", "Lichtenberg", "Reinickendorf",
+)  # in the order of their official numbers 01 to 12
+
+
+def _district_sheet(raw: bytes, document: Mapping[str, Any]) -> list[dict[str, str]]:
+    """The first district table of one sheet of a statistical report, as rows of the declared columns.
+
+    ``workbook`` names the sheet, the words its title starts with, the reference year, and per value column its
+    position, heading and unit, all of which must be found in the sheet as declared."""
+    from src.ingestion.xlsx_rows import WorkbookError, open_workbook
+    from src.ingestion.xlsx_rows import rows as sheet_rows
+
+    book, layout = dict(document["workbook"]), dict(document["columns"])
+    try:
+        table = sheet_rows(open_workbook(raw), str(book["sheet"]))
+    except WorkbookError as exc:
+        raise HousingFormatError("schema_drift", str(exc)) from exc
+
+    def words(value: str) -> str:
+        return " ".join(re.sub(r"-[ ]*\n\s*", "", value).split())
+
+    start = next((i for i, row in enumerate(table) if row and row[0].strip() == _BERLIN_DISTRICTS[0]), None)
+    if start is None or not words(table[0][0]).startswith(str(book["title"])):
+        raise HousingFormatError("schema_drift", "the sheet does not hold the declared district table")
+    output = []
+    for number, name in enumerate((*_BERLIN_DISTRICTS, "Berlin"), start=1):
+        row = table[start + number - 1] if start + number - 1 < len(table) else [""]
+        if row[0].strip() != name:
+            raise HousingFormatError("schema_drift", f"the district table has no row {name!r} at its place")
+        record = {layout["geography"]: "00" if name == "Berlin" else f"{number:02d}", layout["period"]: str(book["year"])}
+        if layout.get("geography_label"):
+            record[layout["geography_label"]] = name
+        for column, place in dict(book["values"]).items():
+            at = int(place["position"])
+            heading = {words(line[at]) for line in table[1:start] if at < len(line) and line[at].strip()}
+            if {str(place["heading"]), str(place["unit"])} - heading:
+                raise HousingFormatError("schema_drift", f"column {at} is not headed {place['heading']!r}")
+            text = row[at].strip()
+            # A workbook stores binary fractions; the table publishes at most one decimal.
+            record[column] = f"{float(text):.1f}".removesuffix(".0") if re.fullmatch(r"\d+(\.\d+)?", text) else text
+        output.append(record)
+    return output
+
+
 def parse_building_statistics(
     raw: bytes, *, document: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -658,7 +759,7 @@ def parse_building_statistics(
             "invalid_declaration",
             "a building-statistics layout names statistic, geography, period and measures",
         )
-    rows = _csv(raw)
+    rows = _district_sheet(raw, document) if document.get("workbook") else _csv(raw)
     declared = {layout["geography"], layout["period"], *values}
     if layout.get("geography_label"):
         declared.add(layout["geography_label"])
@@ -938,7 +1039,7 @@ class HousingAdapter:
             )
 
     def _headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json, text/csv, text/plain"}
+        headers = {"Accept": "application/json, text/csv, text/plain, */*;q=0.1"}
         if self.declared["format"] == "destatis-genesis-ffcsv":
             if not self.secret:
                 raise SourcePackError(

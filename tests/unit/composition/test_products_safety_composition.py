@@ -157,7 +157,7 @@ def test_the_bundle_resolves_with_the_feature_off_by_default():
     ]
     assert {
         "pack_id": "products-displays",
-        "version": "1.3.0",  # the bundle pins 1.3.0 (food sources, #2216) inside its ^1.0.0 range
+        "version": "1.4.0",  # the bundle pins 1.4.0 (food sources #2216; no Ciqual, no BMEcat) inside its ^1.0.0 range
         "range": "^1.0.0",
     } in plan["source_packs"]
 
@@ -178,7 +178,7 @@ def test_selecting_the_feature_binds_one_authority_per_store_and_every_requireme
     assert len({b["capability"] for b in bindings}) == len(
         bindings
     )  # one provider per capability
-    assert {"pack_id": "legal-research", "version": "1.5.0", "range": "^1.1.0"} in plan[
+    assert {"pack_id": "legal-research", "version": "1.6.0", "range": "^1.1.0"} in plan[
         "source_packs"
     ]
     stores = [

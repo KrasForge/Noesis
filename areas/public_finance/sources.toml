@@ -1,0 +1,51 @@
+# item: B9 is the surplus or, below zero, the deficit; GD is the debt.
+pack_api = "v1"
+area = "public_finance"
+title = "Public finances"
+
+[[tables]]
+id = "eurostat_public_debt"
+title = "Deficit and debt of governments, yearly (Eurostat gov_10dd_edpt1)"
+version = 1
+key = ["country", "item", "unit", "year"]
+
+[tables.source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/gov_10dd_edpt1/A.PC_GDP+MIO_EUR.S13.B9+GD.?format=SDMX-CSV&startPeriod=2010"
+format = "csv"
+
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "item"
+type = "text"
+required = true
+[[tables.columns]]
+name = "unit"
+type = "text"
+required = true
+[[tables.columns]]
+name = "year"
+type = "date"
+required = true
+[[tables.columns]]
+name = "value"
+type = "number"
+unit = "as in unit: percent of GDP or million EUR"
+[[tables.columns]]
+name = "flag"
+type = "text"
+
+[tables.checks]
+event_time = "year"
+min_rows = 1500
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table"

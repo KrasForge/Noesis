@@ -1,0 +1,75 @@
+# Each month replaces the one before; older ones are in the history: `metron path german_procurement_notices --as-of
+# 2026-12-01`.
+pack_api = "v1"
+area = "procurement"
+title = "Public procurement"
+
+[[tables]]
+id = "german_procurement_notices"
+title = "Public procurement notices in Germany, last full month (oeffentlichevergabe.de)"
+version = 1
+key = ["notice_id", "notice_version"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://oeffentlichevergabe.de/api/notice-exports?pubMonth={month}&format=csv.zip"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "notice_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "notice_version"
+type = "text"
+required = true
+[[tables.columns]]
+name = "published_on"
+type = "date"
+required = true
+[[tables.columns]]
+name = "notice_kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "form"
+type = "text"
+[[tables.columns]]
+name = "procedure_id"
+type = "text"
+[[tables.columns]]
+name = "legal_basis"
+type = "text"
+[[tables.columns]]
+name = "title"
+type = "text"
+may_contain = ["random_text"]
+[[tables.columns]]
+name = "nature"
+type = "text"
+[[tables.columns]]
+name = "estimated_value"
+type = "number"
+unit = "as in currency"
+[[tables.columns]]
+name = "currency"
+type = "text"
+[[tables.columns]]
+name = "buyers"
+type = "text"
+may_contain = ["personal_data"]
+
+[tables.checks]
+event_time = "published_on"
+min_rows = 5000
+max_shrink_ratio = 0.7   # another month has other notices
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "Beschaffungsamt des BMI, Datenservice Öffentlicher Einkauf"
+licence = "CC0 1.0"
+licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+dataset = "https://oeffentlichevergabe.de/ui/de/opendata"

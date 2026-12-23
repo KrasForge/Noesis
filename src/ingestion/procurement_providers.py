@@ -192,7 +192,7 @@ EFORMS_MAPPING = {
     "notice-type": "stage (pin-* -> prior-information, cn-* -> contract-notice, can-* -> award/cancellation, can-modif -> modification)",
     "BT-701-notice": "references[kind=related] notice UUID (retained)",
     "BT-757-notice": "notice_version",
-    "BT-04-procedure": "procedure_id (cross-stage key)",
+    "BT-04-notice": "procedure_id (cross-stage key)",
     "BT-758-notice": "stage=corrigendum; changes.changes_notice_id",
     "BT-140-notice": "changes.reason (code retained)",
     "BT-141(a)-notice": "changes.description (language-tagged)",
@@ -413,8 +413,10 @@ def _per_item(field, count, name):
         _drift(f"{name} must be keyed by language")
     rows = [{} for _ in range(count)]
     for lang, texts in field.items():
-        if not isinstance(texts, list) or len(texts) != count:
-            _drift(f"{name}[{lang}] is not aligned with its lots/results")
+        if not isinstance(texts, list):
+            _drift(f"{name}[{lang}] is not a list")
+        if len(texts) != count:
+            continue  # the service leaves out empty places, so the lot or result of a text is unknown
         for index, text in enumerate(texts):
             rows[index][_LANG.get(lang, lang)] = text
     return rows
@@ -436,6 +438,9 @@ def _aligned(notice, key, count, *, required=False):
         if required:
             _drift(f"{key} is missing")
         return [None] * count
+    if isinstance(values, list) and values and len(values) != count and not required \
+            and all(isinstance(v, str) for v in values):
+        return [None] * count  # the service leaves out empty places, so which lot or result a value is for is unknown
     if not isinstance(values, list) or len(values) != count:
         _drift(f"{key} is not aligned with BT-137-Lot / BT-13713-LotResult")
     return values
@@ -464,10 +469,10 @@ def parse_ted_notice(notice, *, index=0):
         _drift("TED notice must be an object")
     pointer = ""  # JSON pointers are relative to the notice object, so page position never changes a record
     number = notice.get("publication-number")
-    procedure_id = notice.get("BT-04-procedure")
+    procedure_id = notice.get("BT-04-notice") or notice.get("BT-04-procedure")
     notice_type = notice.get("notice-type")
     if not number or not procedure_id or not notice_type:
-        _drift("TED notice lacks publication-number, BT-04-procedure or notice-type")
+        _drift("TED notice lacks publication-number, BT-04-notice or notice-type")
     url = f"https://ted.europa.eu/en/notice/-/detail/{number}"
     titles = _languages(notice.get("notice-title"))
     language, title = _pick(titles)
@@ -545,7 +550,7 @@ def parse_ted_notice(notice, *, index=0):
                                     "native": lot_cpv[position]}] if lot_cpv[position] else []}
         if lot_cpv[position] and not cpv_code(lot_cpv[position]):
             _drift("unparseable lot CPV code")
-        if lot_values[position] is not None:
+        if lot_values[position] is not None and lot_currency[position]:
             lot["estimated_value"] = value(decimal_text(lot_values[position]), lot_currency[position], "estimated", vat="excluded",
                                            native="BT-27-Lot (eForms: excluding VAT)",
                                            locator={"json_pointer": f"{pointer}/BT-27-Lot/{position}", "field": "BT-27-Lot"})
@@ -571,13 +576,19 @@ def parse_ted_notice(notice, *, index=0):
                                                      locator={"json_pointer": f"{pointer}/BT-67(a)-Procedure/{position}",
                                                               "field": "BT-67(a)-Procedure", **({"quote": text[:400]} if text else {})},
                                                      index=position), **({"language": tag} if tag else {})})
-    kinds = _aligned(notice, "BT-747-Lot", count)
-    descriptions = notice.get("BT-750-Lot") or {}
-    for position, lot_id in enumerate(lots):
+    # The search service lists every criterion of a notice in one row. With one lot they are that lot's; with several,
+    # the service does not say which lot a criterion is for, and neither does the record.
+    kinds, descriptions, criterion_lots = notice.get("BT-747-Lot"), notice.get("BT-750-Lot") or {}, lots
+    if isinstance(kinds, list) and kinds and all(isinstance(kind, str) for kind in kinds):
+        kinds, descriptions = [kinds], {lang: [rows] for lang, rows in descriptions.items()}
+        criterion_lots = lots if count == 1 else [None]
+    else:
+        kinds = _aligned(notice, "BT-747-Lot", count)
+    for position, lot_id in enumerate(criterion_lots):
         lot_kinds = kinds[position] or []
         per_language = {}
         for lang, rows in descriptions.items():
-            if not isinstance(rows, list) or len(rows) != count or not isinstance(rows[position], list) \
+            if not isinstance(rows, list) or len(rows) != len(criterion_lots) or not isinstance(rows[position], list) \
                     or len(rows[position]) != len(lot_kinds):
                 _drift("BT-750-Lot is not aligned with BT-747-Lot")
             per_language[_LANG.get(lang, lang)] = rows[position]
@@ -587,7 +598,8 @@ def parse_ted_notice(notice, *, index=0):
             if not text:
                 _drift("selection criterion without description")
             requirements.append(_criterion(
-                "ted", f"{lot_id}:criterion:{number_ + 1}", category, text, lot_ids=[lot_id], language=tag,
+                "ted", f"{lot_id or 'notice'}:criterion:{number_ + 1}", category, text,
+                lot_ids=[lot_id] if lot_id else [], language=tag,
                 locator={"json_pointer": f"{pointer}/BT-750-Lot/{tag}/{position}/{number_}", "field": "BT-750-Lot",
                          "language": tag, "quote": text[:400]}))
     fields["requirements"] = requirements
@@ -601,7 +613,8 @@ def parse_ted_notice(notice, *, index=0):
 def _ted_awards(notice, url, pointer):
     results = notice.get("BT-13713-LotResult") or []
     count = len(results)
-    statuses = _aligned(notice, "BT-142-LotResult", count, required=True)
+    # Old-form award notices and flattened answers state no result status per lot; it then stays unstated.
+    statuses = _aligned(notice, "BT-142-LotResult", count)
     amounts = _aligned(notice, "BT-720-Tender", count)
     currencies = _aligned(notice, "BT-720-Tender-Currency", count)
     winners = _per_item(notice.get("winner-name"), count, "winner-name")
@@ -621,7 +634,9 @@ def _ted_awards(notice, url, pointer):
             **({"awarded_value": value(decimal_text(amounts[position]), currencies[position], "awarded", vat="excluded",
                                        native="BT-720-Tender (eForms: excluding VAT)",
                                        locator={"json_pointer": f"{pointer}/BT-720-Tender/{position}", "field": "BT-720-Tender"})}
-               if amounts[position] is not None else {}),
+               # Some buyers enter -1 where the notice asks for an amount they do not state.
+               if amounts[position] is not None and currencies[position]
+               and not str(amounts[position]).startswith("-") else {}),
             "locator": {"json_pointer": f"{pointer}/BT-13713-LotResult/{position}", "field": "BT-13713-LotResult"},
         })
     if not awards:
@@ -776,7 +791,7 @@ def parse_ocds_release(release, provider, *, index=0):
     for position, criterion in enumerate((tender.get("selectionCriteria") or {}).get("criteria") or []):
         text = criterion.get("description")
         if not text:
-            _drift("selection criterion without description")
+            continue  # UK buyers may mark a criterion with only its type; there is no requirement text to record
         applies = [str(x) for x in criterion.get("relatedLots") or criterion.get("appliesTo") or [] if str(x) in lot_ids] or None
         requirements.append(_criterion(provider, f"criterion:{position + 1}", _OCDS_CRITERION.get(criterion.get("type"), "other"),
                                        text, lot_ids=applies, language=language,

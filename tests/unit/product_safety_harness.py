@@ -22,6 +22,7 @@ from src.ingestion.product_sources import fixture_transport
 from src.ingestion.source_pack_runtime import SourcePackRuntime
 from src.ingestion.source_packs import SourcePackStore, validate_source_pack
 from src.kb.product_safety import ProductSafetyStore
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "config/source_packs/products.json"
@@ -71,7 +72,7 @@ PUBLIC_DNS = lambda _host: ["8.8.8.8"]  # noqa: E731 - resolver stub
 
 
 def manifest(path: Path = PACK) -> dict:
-    return validate_source_pack(json.loads(path.read_text()))
+    return validate_source_pack(with_former(json.loads(path.read_text())))
 
 
 def source(source_id: str, value: dict | None = None) -> dict:

@@ -1,0 +1,40 @@
+# Every law on gesetze-im-internet.de.
+pack_api = "v1"
+area = "federal_statutes"
+title = "German federal law"
+
+[[tables]]
+id = "german_federal_laws"
+title = "German federal laws and regulations in force, with the address of their text"
+version = 1
+key = ["law"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://www.gesetze-im-internet.de/gii-toc.xml"
+format = "csv"
+
+[[tables.columns]]
+name = "law"
+type = "text"
+required = true
+[[tables.columns]]
+name = "title"
+type = "text"
+required = true
+[[tables.columns]]
+name = "address"
+type = "text"
+required = true
+
+[tables.checks]
+min_rows = 5500
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "Bundesministerium der Justiz, Bundesamt für Justiz"
+licence = "official works, no copyright (§ 5 UrhG)"
+dataset = "https://www.gesetze-im-internet.de/"

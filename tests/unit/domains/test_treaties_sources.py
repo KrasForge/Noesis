@@ -45,7 +45,7 @@ def test_contracts_live_verification_minimisation_and_bounded_coverage_are_decla
         assert heading in audit
     assert "not re-read live" in audit
     value = h.manifest()
-    assert value["version"] == "1.5.0" and "treaties" in SUPPORTED_CONNECTORS
+    assert value["version"] == "1.6.0" and "treaties" in SUPPORTED_CONNECTORS
     ours = [s for s in value["sources"] if s["connector"] == "treaties"]
     assert {s["source_id"] for s in ours} == set(h.SOURCES)
     assert all(s["treaties"]["live_verification"] == "unverified-live" for s in ours)

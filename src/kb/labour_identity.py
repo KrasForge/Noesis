@@ -33,6 +33,7 @@ import json
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from src.kb.area_review import decided, must_be_decided, reason_to_undo
 from src.kb.labour_statistics import (
     READ_SCOPE,
     REVIEW_SCOPE,
@@ -391,31 +392,27 @@ class LabourIdentity:
     def review(self, namespace, assertion_id, decision, reason, *, principal_id, scopes, place_id=None):
         """Accept or reject a proposal; an ambiguous place mapping is accepted by choosing a cited candidate."""
         authorize(namespace, set(scopes), REVIEW_SCOPE, write=True)
-        if decision not in {"accept", "reject"} or not str(reason or "").strip():
-            raise LabourError("invalid_decision", "accept or reject with a reason")
+        state, reason = decided(LabourError, decision, reason)
         item = self.assertion(namespace, assertion_id, scopes={"operator"})
         if item["state"] == "ambiguous":
             if decision == "reject":
-                return self._transition(namespace, item, "rejected", principal_id, reason.strip())
+                return self._transition(namespace, item, "rejected", principal_id, reason)
             chosen = next((c for c in item["evidence"]["candidates"] if c["place_id"] == place_id), None)
             if chosen is None:
                 raise LabourError("invalid_decision", "choose one of the cited candidate places")
             target = {k: chosen[k] for k in ("place_id", "place_revision_id", "place_name", "place_type")}
-            return self._transition(namespace, item, "accepted", principal_id, reason.strip(),
+            return self._transition(namespace, item, "accepted", principal_id, reason,
                                     target={"target": target, "method": chosen["method"]})
         if item["state"] != "proposed":
             raise LabourError("invalid_state", f"assertion is {item['state']}; only a proposed mapping is reviewed")
-        return self._transition(namespace, item, "accepted" if decision == "accept" else "rejected", principal_id,
-                                reason.strip())
+        return self._transition(namespace, item, state, principal_id, reason)
 
     def revert(self, namespace, assertion_id, reason, *, principal_id, scopes):
         authorize(namespace, set(scopes), REVIEW_SCOPE, write=True)
-        if not str(reason or "").strip():
-            raise LabourError("invalid_decision", "a revert needs a reason")
+        reason = reason_to_undo(LabourError, reason)
         item = self.assertion(namespace, assertion_id, scopes={"operator"})
-        if item["state"] not in {"accepted", "rejected"}:
-            raise LabourError("invalid_state", "only an accepted or rejected mapping can be reverted")
-        return self._transition(namespace, item, "reverted", principal_id, reason.strip())
+        must_be_decided(LabourError, item["state"], "mapping")
+        return self._transition(namespace, item, "reverted", principal_id, reason)
 
     # ------------------------------------------------------------------ use by queries
 

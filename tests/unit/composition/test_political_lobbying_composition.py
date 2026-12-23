@@ -169,7 +169,7 @@ def test_selecting_the_feature_binds_its_provider_and_the_consumed_ones():
     # #2208, campaign-finance sources #2209); the lobbying descriptor's ^1.1.0 range is satisfied by it.
     assert {
         "pack_id": "official-political-records",
-        "version": "1.4.0",
+        "version": "1.5.0",
         "range": "^1.4.0",
     } in plan["source_packs"]
     profiles = {p["id"]: p for p in adapt_all()["political"]["contributes"]["profiles"]}

@@ -41,12 +41,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import io
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from src.kb.astronomy_records import (
     CONTRACT,
@@ -84,7 +85,7 @@ FORMATS = {
     "swpc-alerts-json": "noaa-swpc",
 }
 LISTINGS = ("complete", "partial")
-MAX_ROWS = 50_000
+MAX_ROWS = 100_000  # the satellite and launch catalogues hold some 75,000 rows
 ATTRIBUTION = {
     "mpc-designations": "This research has made use of data and/or services provided by the International "
     "Astronomical Union's Minor Planet Center.",
@@ -344,7 +345,7 @@ def _cell(value: Any) -> str | None:
     return None if text.casefold() in {"", "-", "null", "none", "nan"} else text
 
 
-def _text(raw: bytes) -> str:
+def _text(raw: bytes, *, markup: bool = False) -> str:
     if not isinstance(raw, bytes) or not 0 < len(raw) <= 50_000_000:
         raise AstronomyFormatError("input_limit", "document is missing or oversized")
     try:
@@ -353,7 +354,7 @@ def _text(raw: bytes) -> str:
         raise AstronomyFormatError(
             "schema_drift", "document is not UTF-8 text"
         ) from exc
-    if text.lstrip().startswith("<") and not text.lstrip().startswith("<?xml"):
+    if not markup and text.lstrip().startswith("<") and not text.lstrip().startswith("<?xml"):
         raise AstronomyFormatError(
             "schema_drift", "an HTML page was returned instead of the declared document"
         )
@@ -454,6 +455,16 @@ def _declared_designations(declared: Mapping[str, Any]) -> set[str]:
 
 
 # ------------------------------------------------------------------ MPC
+
+
+def _mpc_query(transport: Callable[..., Mapping[str, Any]]) -> Callable[..., Mapping[str, Any]]:
+    """The MPC answers ``found: 0`` to ids in the address; it reads them from a JSON body."""
+
+    def ask(*, url: str, **options: Any) -> Mapping[str, Any]:
+        address, _, query = url.partition("?")
+        return transport(url=address, json_body={"ids": parse_qs(query).get("ids", [])}, **options)
+
+    return ask
 
 
 def parse_mpc_identifier(
@@ -1192,10 +1203,56 @@ def _id(value: Any, prefix: str) -> str | None:
     return text if text.upper().startswith(prefix.upper()) else f"{prefix} {text}"
 
 
+_REFUTED_SECTIONS = ("planets with published refutations", "false positive planets")
+
+
+def _exoplanet_excluded(raw: bytes, document: Mapping[str, Any]) -> _Result:
+    """The archive's page of excluded targets: planets it lists as refuted or as false positives, with the paper."""
+    result, section = _Result(), ""
+    tokens = re.finditer(r"<h[1-6][^>]*>(?P<heading>.*?)</h[1-6]>|<li[^>]*>(?P<item>.*?)</li>", _text(raw, markup=True), re.S | re.I)
+
+    def plain(markup: str) -> str:
+        return " ".join(html.unescape(re.sub(r"<[^>]+>", "", markup)).split())
+
+    for token in tokens:
+        if token["heading"] is not None:
+            section = plain(token["heading"]).casefold()
+            continue
+        if not section.startswith(_REFUTED_SECTIONS):
+            continue
+        result.counts["rows"] += 1
+        names = [plain(n) for n in re.findall(r'<a[^>]+href="/overview/[^"]*"[^>]*>(.*?)</a>', token["item"], re.S)]
+        paper = re.search(r'<a[^>]+href="(https?://[^"]+)"[^>]*>(.*?)</a>', token["item"], re.S)
+        if not names:
+            result.reject("invalid_record", "entry links no object", row=result.counts["rows"])
+        for name in names:
+            result.add(
+                {
+                    "kind": "exoplanet_status_assertion",
+                    "source": _source("nasa-exoplanet-archive", f"removed|{name}", document, f"section {section}", None),
+                    "object_name": name,
+                    "object_scheme": "pl_name",
+                    "host": re.sub(r"\s+[b-z]$", "", name),
+                    "source_table": "removed",
+                    "native_disposition": section,
+                    "disposition": "retracted",
+                    "asserted_at": None,
+                    "note": plain(token["item"]),
+                    "reference": parse_reference(paper.group(0)) if paper else None,
+                },
+                row=result.counts["rows"],
+            )
+    if not result.counts["rows"]:
+        raise AstronomyFormatError("schema_drift", "the page lists no refuted planets")
+    return result
+
+
 def parse_exoplanet_removed(
     raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]
 ) -> _Result:
     """The archive's removed/retracted planets listing: a ``retracted`` assertion as the archive states it."""
+    if document.get("page") == "excluded-targets":
+        return _exoplanet_excluded(raw, document)
     columns = {**DEFAULT_COLUMNS["removed"], **dict(declared.get("columns") or {})}
     rows, missing = read_table(_text(raw), columns, delimiter=",")
     result = _Result()
@@ -1679,6 +1736,8 @@ class AstronomyAdapter:
             transport = partial(
                 HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"])
             )
+            if self.declared["format"] == "mpc-identifier-json":
+                transport = _mpc_query(transport)
         self.transport = transport
         self.definition = {
             "contract": ADAPTER_CONTRACT,
@@ -1737,7 +1796,7 @@ class AstronomyAdapter:
         accept = (
             "application/json"
             if fmt.endswith("-json")
-            else "text/plain, text/csv, text/tab-separated-values"
+            else "text/plain, text/csv, text/tab-separated-values, */*;q=0.1"
         )
         response = self.transport(
             url=url,
