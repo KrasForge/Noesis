@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "astronomy"
+title = "Astronomy"
+tier = "B"
+status = "active"
+
+[python]
+id = "astronomy"

@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "federal_statutes"
+title = "Federal statutes"
+tier = "A"
+status = "active"
+
+[python]
+id = "federal-statutes"

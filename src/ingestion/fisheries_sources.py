@@ -632,7 +632,7 @@ class FisheriesSourceAdapter:
     def _get(self, path: str, query: Mapping[str, str]) -> tuple[int, Any, str, str, dict[str, Any]]:
         base = self.source["endpoint"].rstrip("/") + path
         url = base + ("?" + urlencode(sorted(query.items())) if query else "")
-        headers = {"Accept": "application/json, text/csv"}
+        headers = {"Accept": "application/json, text/csv, */*;q=0.1"}
         if self.provider == "gfw":
             if not self._secret:
                 raise SourcePackError("authentication_failed", "the GFW API token secret is not configured")

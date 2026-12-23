@@ -690,7 +690,7 @@ def chembl_release(status: Mapping[str, Any], declared: Mapping[str, Any]) -> di
     version = text(status.get("chembl_db_version"))
     if version is None:
         raise LifeSciFormatError("schema_drift", "ChEMBL status names no chembl_db_version")
-    if version != str(declared.get("label")):
+    if version.casefold() != str(declared.get("label")).casefold():  # it writes ChEMBL_37 and CHEMBL_37
         raise LifeSciFormatError("release_mismatch", f"ChEMBL serves {version}; the source declares "
                                                      f"{declared.get('label')}")
     return {"label": version, "published_on": iso_day(status.get("chembl_release_date"))
@@ -851,7 +851,7 @@ class LifeSciAdapter:
             raise SourcePackError("network_policy", "declared documents are fetched from the endpoint's host only")
         sent = sorted(params.items()) + ([("api_key", self._api_key)] if self._api_key else [])
         response = self.transport(url=url, params=sent,
-                                  headers={"Accept": "application/json, application/xml, text/xml"},
+                                  headers={"Accept": "application/json, application/xml, text/xml, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()
         if final_host != host:

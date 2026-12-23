@@ -689,7 +689,7 @@ class RealEstateAdapter:
     def _get(self, path: str, query: Mapping[str, str]) -> tuple[bytes, dict[str, Any], str, str]:
         base = self.source["endpoint"].rstrip("/") + path
         url = base + ("?" + urlencode(sorted(query.items())) if query else "")
-        response = self.transport(url=base, params=dict(query), headers={"Accept": "text/csv, application/json"},
+        response = self.transport(url=base, params=dict(query), headers={"Accept": "text/csv, application/json, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         host = (urlsplit(self.source["endpoint"]).hostname or "").casefold()
         if (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold() != host:

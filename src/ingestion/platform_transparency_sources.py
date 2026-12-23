@@ -825,7 +825,7 @@ class PlatformTransparencyAdapter:
         endpoint = self.source["endpoint"].rstrip("/")
         url = endpoint + path
         host = (urlsplit(endpoint).hostname or "").casefold()
-        headers = {"Accept": "application/json, text/csv, application/zip"}
+        headers = {"Accept": "application/json, text/csv, application/zip, */*;q=0.1"}
         if FORMATS[self.format]["keyed"]:
             if not self.secret:
                 raise SourcePackError("authentication_failed", f"the {self.provider} source needs its access token "

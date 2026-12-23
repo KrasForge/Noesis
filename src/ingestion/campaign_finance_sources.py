@@ -987,7 +987,7 @@ class CampaignFinanceAdapter:
         endpoint = self.source["endpoint"].rstrip("/")
         url = endpoint + path
         host = (urlsplit(endpoint).hostname or "").casefold()
-        headers = {"Accept": "application/json, text/csv"}
+        headers = {"Accept": "application/json, text/csv, */*;q=0.1"}
         if FORMATS[self.format]["keyed"]:
             if not self.secret:
                 raise SourcePackError("authentication_failed", "this campaign-finance source needs its API key")

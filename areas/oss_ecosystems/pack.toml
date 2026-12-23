@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "oss_ecosystems"
+title = "Open-source ecosystems"
+tier = "B"
+status = "active"
+
+[python]
+id = "oss-ecosystems"

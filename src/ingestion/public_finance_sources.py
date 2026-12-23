@@ -987,7 +987,7 @@ class PublicFinanceAdapter:
             url=url,
             params={},
             headers={
-                "Accept": "text/csv, application/json, text/plain, application/octet-stream"
+                "Accept": "text/csv, application/json, text/plain, application/octet-stream, */*;q=0.1"
             },
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )

@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "housing"
+title = "Housing"
+tier = "B"
+status = "active"
+
+[python]
+id = "housing"

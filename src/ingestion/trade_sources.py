@@ -951,7 +951,7 @@ class TradeFlowsAdapter:
             raise SourcePackError("parameter_forbidden", "trade runs fetch the declared documents only")
 
     def _headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json, text/csv, application/zip"}
+        headers = {"Accept": "application/json, text/csv, application/zip, */*;q=0.1"}
         if self.declared["format"] == "comtrade-json":
             if not self.secret:
                 raise SourcePackError("authentication_failed", "UN Comtrade requires its subscription key")

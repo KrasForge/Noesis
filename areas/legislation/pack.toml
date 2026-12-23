@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "legislation"
+title = "Legislation (US and UK)"
+tier = "B"
+status = "active"
+
+[python]
+id = "legislation"

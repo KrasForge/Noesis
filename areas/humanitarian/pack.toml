@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "humanitarian"
+title = "Humanitarian"
+tier = "B"
+status = "active"
+
+[python]
+id = "humanitarian"

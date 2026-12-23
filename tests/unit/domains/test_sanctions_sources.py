@@ -204,14 +204,55 @@ def test_adapter_emits_one_complete_snapshot_and_never_truncates():
     assert caught.value.code == "budget_exhausted"
 
 
-def test_adapter_uses_the_runtime_transport_and_refuses_other_hosts():
-    item = source("ofac-sls")
-    adapter = SanctionsListAdapter(item)
-    assert (
-        isinstance(adapter.transport, partial)
-        and adapter.transport.func is HTTPSPageAdapter._request
+def test_lists_are_sent_only_to_the_publishers_own_storage():
+    assert set(STORAGE_HOSTS) == {
+        "sanctionslistservice.ofac.treas.gov",
+        "scsanctions.un.org",
+    }
+    asked = []
+
+    def fetch(*, url, params, headers, timeout, max_bytes):
+        asked.append((url, max_bytes))
+        return {"status": 200, "headers": {}, "content": b"x", "final_url": url}
+
+    def ask(target):
+        run = transport(
+            ("203-0-113-1.example",), 9, fetch=fetch, locate=lambda *_: target
+        )
+        return run(url="https://list.example/a", params={}, headers={}, timeout=1)
+
+    # No redirect, or one to a host the source does not name: the runtime's own rule decides.
+    for target in (None, "https://elsewhere.example/b?sig=s"):
+        ask(target)
+        assert asked.pop() == ("https://list.example/a", 9)
+    # A named host is still refused over plain HTTP or when it is not public.
+    for target in ("http://203-0-113-1.example/b", "https://203-0-113-1.example/b"):
+        with pytest.raises(SourcePackError):
+            ask(target)
+    assert not asked
+
+
+def test_a_signed_link_is_followed_once_and_not_returned(monkeypatch):
+    monkeypatch.setattr(
+        "src.ingestion.source_pack_runtime._validate_redirect", lambda *_: None
     )
-    assert adapter.transport.keywords == {"max_bytes": item["budgets"]["max_bytes"]}
+    asked = []
+
+    def fetch(**request):
+        asked.append(request["url"])
+        return {"status": 200, "content": b"x", "final_url": request["url"]}
+
+    signed = "https://store.example/b?sig=secret"
+    run = transport(("store.example",), 9, fetch=fetch, locate=lambda *_: signed)
+    answer = run(url="https://list.example/a", params={}, headers={}, timeout=1)
+    assert asked == [signed]
+    assert answer["final_url"] == "https://list.example/a" and "secret" not in str(
+        answer
+    )
+
+
+def test_adapter_refuses_a_list_from_another_host():
+    item = source("ofac-sls")
     compiled = RuntimeAdapterFactory().compile(item)
     assert isinstance(compiled, SanctionsListAdapter)
     # OFAC exports may answer by redirecting to another host; the runtime refuses that.

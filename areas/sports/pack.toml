@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "sports"
+title = "Sports"
+tier = "B"
+status = "active"
+
+[python]
+id = "sports"

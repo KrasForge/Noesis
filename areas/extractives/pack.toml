@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "extractives"
+title = "Extractives"
+tier = "B"
+status = "active"
+
+[python]
+id = "extractives"

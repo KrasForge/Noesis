@@ -120,9 +120,6 @@
   },
   "berlin-boris-bodenrichtwerte": {
     "endpoint": "https://gdi.berlin.de/services/wfs/brw2026",
-    "budgets": {
-      "max_pages": 20
-    },
     "wfs": {
       "type_names": "brw2026:brw2026_vector",
       "sort_by": "brwid",
@@ -134,30 +131,25 @@
     "housing": {
       "attributes": {
         "zone_id": "brwid",
-        "land_value": "brw",
         "valuation_date": "stichtag",
         "use": "nutzung",
         "zone_name": null
       },
       "qualifiers": {
-        "floor_area_ratio": "gfz",
-        "development_state": null,
         "contribution_state": "beitragszustand",
-        "municipality": "bezirk"
+        "municipality": "bezirk",
+        "development_state": null
       }
     }
   },
   "berlin-bebauungsplaene": {
+    "budgets": {
+      "max_pages": 40
+    },
     "wfs": {
       "type_names": "bplan:b_bp_fs",
       "sort_by": "planid",
       "page_size": 100
-    },
-    "budgets": {
-      "max_pages": 40
-    },
-    "geospatial": {
-      "title_property": "planname"
     },
     "housing": {
       "attributes": {
@@ -165,10 +157,6 @@
       },
       "stages": {
         "In Kraft getreten": "festgesetzt"
-      },
-      "stage_dates": {
-        "aufstellungsbeschluss": "afs_beschl",
-        "festgesetzt": "festsg_am"
       },
       "reference_attributes": null
     }
@@ -303,6 +291,1488 @@
     "budgets": {
       "max_results": 500,
       "max_pages": 10
+    }
+  },
+  "ncbi-gene-lifesci": {
+    "life_sciences": {
+      "release": {
+        "label": "2026-12-23",
+        "published_on": "2026-12-23"
+      },
+      "documents": [
+        {
+          "gene_ids": [
+            "7157",
+            "672",
+            "1956"
+          ]
+        }
+      ]
+    }
+  },
+  "ncbi-taxonomy-lifesci": {
+    "life_sciences": {
+      "release": {
+        "label": "2026-12-23",
+        "published_on": "2026-12-23"
+      },
+      "documents": [
+        {
+          "tax_ids": [
+            "9606",
+            "9605",
+            "9604",
+            "10090"
+          ]
+        }
+      ]
+    }
+  },
+  "rcsb-pdb-lifesci-structures": {
+    "life_sciences": {
+      "release": {
+        "label": "2026-12-23",
+        "published_on": "2026-12-23"
+      },
+      "documents": [
+        {
+          "label": "4HHB",
+          "pdb_id": "4HHB"
+        },
+        {
+          "label": "1TUP",
+          "pdb_id": "1TUP"
+        },
+        {
+          "pdb_ids": [
+            "1HHB"
+          ]
+        }
+      ]
+    }
+  },
+  "chembl-lifesci-bioactivity": {
+    "life_sciences": {
+      "release": {
+        "label": "CHEMBL_37",
+        "published_on": "2026-05-01"
+      },
+      "documents": [
+        {
+          "label": "Epidermal growth factor receptor",
+          "kind": "target",
+          "target_ids": [
+            "CHEMBL203"
+          ]
+        },
+        {
+          "label": "Erlotinib and gefitinib",
+          "kind": "molecules",
+          "molecule_ids": [
+            "CHEMBL553",
+            "CHEMBL939"
+          ]
+        },
+        {
+          "label": "Activities against CHEMBL203",
+          "kind": "activities",
+          "target_id": "CHEMBL203",
+          "limit": 50
+        }
+      ]
+    }
+  },
+  "zbmath-open": {
+    "zbmath": {
+      "document_ids": [
+        "7000000",
+        "6054092"
+      ]
+    }
+  },
+  "eurostat-silc-income-poverty": {
+    "income_distribution": {
+      "documents": [
+        {
+          "key": "A.MED_EI.PC.B_60.T.TOTAL.DE",
+          "params": {
+            "startPeriod": "2020"
+          },
+          "indicator": {
+            "measure": "B_60"
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2020"
+          }
+        },
+        {
+          "key": "A.MED_EI.A1.B_60.EUR.DE",
+          "params": {
+            "startPeriod": "2020"
+          },
+          "indicator": {
+            "measure": "B_60",
+            "label": "At-risk-of-poverty threshold (60 % of median equivalised income), one adult"
+          },
+          "dimensions": {
+            "coverage": [
+              "hhcomp",
+              "unit"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "oecd-idd-income-distribution": {
+    "income_distribution": {
+      "documents": [
+        {
+          "key": "DEU.A.INC_DISP_GINI+PR_INC_DISP..._T.METH2012.D_CUR._Z+PL_50",
+          "params": {
+            "startPeriod": "2015"
+          }
+        }
+      ]
+    }
+  },
+  "pip-country-estimates": {
+    "income_distribution": {
+      "documents": [
+        {
+          "label": "PIP country estimates, Germany, $2.15 line, 2017 PPP (release 20260922_2017_01_02_PROD)",
+          "params": {
+            "release_version": "20260922_2017_01_02_PROD"
+          }
+        },
+        {}
+      ]
+    }
+  },
+  "pip-regional-aggregates": {
+    "income_distribution": {
+      "documents": [
+        {
+          "label": "PIP regional aggregate, Europe and Central Asia, $2.15 line, 2017 PPP (release 20260922_2017_01_02_PROD)",
+          "params": {
+            "release_version": "20260922_2017_01_02_PROD"
+          }
+        }
+      ]
+    }
+  },
+  "unesco-uis-education-indicators": {
+    "education_statistics": {
+      "documents": [
+        {
+          "label": "UIS tertiary enrolment ratio and expenditure, DEU, FRA and USA, 2019-2024",
+          "start": "2019",
+          "end": "2024",
+          "version": "20261207-ffe9f8e4",
+          "release": {
+            "label": "UIS data release 20261207-ffe9f8e4",
+            "published_on": "2026-12-08"
+          }
+        }
+      ]
+    }
+  },
+  "ipeds-institution-statistics": {
+    "education_statistics": {
+      "documents": [
+        {
+          "label": "IPEDS HD2023 institutional characteristics (directory)",
+          "file": "HD2023",
+          "member": "hd2023.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "release": {
+            "label": "IPEDS HD2023 directory file (declared; verify)",
+            "published_on": "2025-01-01"
+          }
+        },
+        {
+          "label": "IPEDS EF2023A fall enrollment, all students total",
+          "file": "EF2023A",
+          "member": "ef2023a.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "release": {
+            "label": "IPEDS 2023-24 provisional release (declared; verify against the IPEDS release schedule)",
+            "published_on": "2025-01-01"
+          }
+        },
+        {
+          "label": "IPEDS C2023_A completions, all awards",
+          "file": "C2023_A",
+          "member": "c2023_a.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "release": {
+            "label": "IPEDS 2023-24 provisional release (declared; verify against the IPEDS release schedule)",
+            "published_on": "2025-01-01"
+          }
+        },
+        {
+          "label": "IPEDS S2023_IS instructional staff",
+          "file": "S2023_IS",
+          "member": "s2023_is.csv",
+          "survey_year": "2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "release": {
+            "label": "IPEDS 2023-24 provisional release (declared; verify against the IPEDS release schedule)",
+            "published_on": "2025-01-01"
+          }
+        },
+        {
+          "label": "IPEDS F2023_F1A finance (GASB), total revenues",
+          "file": "F2023_F1A",
+          "member": "f2023_f1a.csv",
+          "survey_year": "2023",
+          "period": "FY2023",
+          "unitids": [
+            "166027",
+            "110635"
+          ],
+          "release": {
+            "label": "IPEDS 2023-24 provisional release (declared; verify against the IPEDS release schedule)",
+            "published_on": "2025-01-01"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-rd-statistics": {
+    "education_statistics": {
+      "documents": [
+        {
+          "label": "Eurostat rd_e_gerdtot: GERD in the higher education sector, DE and FR, 2020-2025",
+          "key": "A.HES.MIO_EUR.DE+FR",
+          "params": {
+            "startPeriod": "2020",
+            "endPeriod": null
+          }
+        },
+        {
+          "label": "Eurostat rd_p_perssci: R&D personnel in the higher education sector, DE and FR, from 2020",
+          "key": "A.HES.TOTAL.T.TOTAL.FTE.DE+FR",
+          "params": {
+            "startPeriod": "2020",
+            "endPeriod": null
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-esspros": {
+    "social_protection": {
+      "documents": [
+        {
+          "label": "ESSPROS total expenditure, all schemes, Germany and France (spr_exp_type)",
+          "flow": "spr_exp_type",
+          "dataset": "spr_exp_type",
+          "key": "A.TOTAL.MIO_EUR+PC_GDP.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "measure": {
+            "code": "TOTAL"
+          },
+          "key_fields": {
+            "scheme_type": {
+              "codes": {
+                "TOTAL": "Total expenditure, all schemes",
+                "TOTALNOREROUTE": null
+              }
+            }
+          },
+          "manual_edition": "ESSPROS manual and user guidelines (edition not recorded)"
+        },
+        {
+          "key": "A.SPR.OLD+SICK.MIO_EUR.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "key_fields": {
+            "cash_or_kind": {
+              "fixed": {
+                "code": "TOTAL",
+                "label": "Cash and in kind benefits"
+              },
+              "dimension": null,
+              "codes": null
+            }
+          },
+          "manual_edition": "ESSPROS manual and user guidelines (edition not recorded)"
+        },
+        {
+          "label": "ESSPROS old age pension beneficiaries, Germany and France (spr_pns_ben)",
+          "key": "A.TOTAL.TOTAL.OLD_TOT.T.PER.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "key_fields": {
+            "sex": {
+              "dimension": "sex",
+              "codes": {
+                "T": "Total"
+              },
+              "fixed": null
+            },
+            "function": {
+              "dimension": "spdepb",
+              "codes": {
+                "OLD_TOT": "Total old age pensions",
+                "TOTAL": null
+              }
+            },
+            "unit": {
+              "codes": {
+                "PER": "Person",
+                "NR": null
+              }
+            }
+          },
+          "manual_edition": "ESSPROS manual and user guidelines (edition not recorded)"
+        }
+      ]
+    }
+  },
+  "ilo-social-protection-coverage": {
+    "social_protection": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2015"
+          }
+        }
+      ]
+    }
+  },
+  "oecd-socx": {
+    "social_protection": {
+      "documents": [
+        {
+          "key": "DEU+FRA.A.SOCX.PT_B1GQ.ES10._T.TP_ALL+TP11.",
+          "params": {
+            "startPeriod": "2015"
+          }
+        }
+      ]
+    }
+  },
+  "ecb-distributional-wealth-accounts": {
+    "wealth": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2020-Q1"
+          }
+        }
+      ]
+    }
+  },
+  "fed-distributional-financial-accounts": {
+    "wealth": {
+      "documents": [
+        {
+          "start_period": "2020-Q1"
+        }
+      ]
+    }
+  },
+  "oqmd-ti-al-oxides": {
+    "materials": {
+      "release": {
+        "label": "2026-12-23"
+      }
+    }
+  },
+  "nist-webbook-titanium-oxide": {
+    "materials": {
+      "documents": [
+        {
+          "params": {
+            "ID": "C13463677"
+          }
+        }
+      ]
+    }
+  },
+  "usgs-earthquakes": {
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "FDSN events M4.5+ Eastern Mediterranean, 2026-08",
+          "format": "usgs-fdsn-geojson",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2026-08-01&endtime=2026-08-31&minlatitude=34&maxlatitude=43&minlongitude=19&maxlongitude=45&minmagnitude=4.5&orderby=time&limit=200&includedeleted=true"
+        },
+        {
+          "label": "Event detail and PAGER for us6000jllz",
+          "format": "usgs-detail-geojson",
+          "requested_id": "us6000jllz",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000jllz&format=geojson"
+        }
+      ]
+    }
+  },
+  "emsc-earthquakes": {
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "EMSC events M4.5+ Eastern Mediterranean, 2026-08",
+          "url": "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&start=2026-08-01&end=2026-08-31&minlat=34&maxlat=43&minlon=19&maxlon=45&minmag=4.5&limit=200"
+        }
+      ]
+    }
+  },
+  "gdacs-events": {
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "GDACS episodes 2026-08-01..2026-09-30",
+          "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&fromdate=2026-08-01&todate=2026-09-30"
+        }
+      ]
+    }
+  },
+  "nhc-advisories": {
+    "endpoint": "https://www.nhc.noaa.gov/archive/2022/al09/",
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "AL092022 forecast/advisory 11",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.fstadv.011.shtml"
+        },
+        {
+          "label": "AL092022 forecast/advisory 12",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.fstadv.012.shtml",
+          "cone_url": null
+        },
+        {
+          "label": "AL092022 intermediate public advisory 12A",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.public_a.012.shtml"
+        },
+        {
+          "label": "AL092022 forecast/advisory 13",
+          "url": "https://www.nhc.noaa.gov/archive/2022/al09/al092022.fstadv.013.shtml"
+        }
+      ]
+    }
+  },
+  "nws-gridpoint-forecast": {
+    "weather": {
+      "selection": {
+        "points": [
+          {
+            "grid": {
+              "y": "101"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pypi-json": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "requests",
+            "versions": [
+              "2.32.3"
+            ]
+          },
+          {
+            "name": "idna",
+            "versions": [
+              "3.10"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "npm-registry": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "is-odd"
+          },
+          {
+            "name": "left-pad"
+          }
+        ]
+      }
+    }
+  },
+  "crates-io": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "itoa",
+            "versions": [
+              "1.0.11"
+            ]
+          },
+          {
+            "name": "ryu",
+            "versions": [
+              "1.0.18"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "maven-central": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "com.google.code.gson:gson",
+            "versions": [
+              "2.11.0"
+            ]
+          },
+          {
+            "name": "org.slf4j:slf4j-api",
+            "versions": [
+              "2.0.16"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "deps-dev-npm": {
+    "oss": {
+      "selection": {
+        "packages": [
+          {
+            "name": "is-odd",
+            "versions": [
+              "3.0.1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "spdx-license-list": {
+    "oss": {
+      "selection": {
+        "list_versions": [
+          "3.25.0"
+        ]
+      }
+    }
+  },
+  "software-heritage": {
+    "oss": {
+      "selection": {
+        "origins": [
+          "https://github.com/psf/requests"
+        ]
+      }
+    }
+  },
+  "ripestat-routing": {
+    "internet_infrastructure": {
+      "selection": {
+        "asn": "AS3333",
+        "prefix": "193.0.0.0/21"
+      }
+    }
+  },
+  "peeringdb-network": {
+    "internet_infrastructure": {
+      "selection": {
+        "asn": "AS3333",
+        "facilities": []
+      }
+    }
+  },
+  "rdap-registrations": {
+    "internet_infrastructure": {
+      "selection": {
+        "asn": "AS3333",
+        "prefix": "193.0.0.0/21",
+        "domain": "wikipedia.org"
+      }
+    }
+  },
+  "crtsh-certificates": {
+    "internet_infrastructure": {
+      "selection": {
+        "domain": "ripe.net"
+      }
+    }
+  },
+  "huggingface-hub": {
+    "ai_models": {
+      "selection": {
+        "repositories": [
+          {
+            "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+            "kind": "model",
+            "revisions": []
+          }
+        ]
+      }
+    }
+  },
+  "openml": {
+    "ai_models": {
+      "selection": {
+        "datasets": [
+          61
+        ],
+        "tasks": [
+          {
+            "id": 59
+          }
+        ]
+      }
+    }
+  },
+  "openfootball-en1": {
+    "endpoint": "https://raw.githubusercontent.com/openfootball/football.json/d2e7f3a19cc33c927bc094a6206e6251475cfa20/2025-26/en.1.json",
+    "sports": {
+      "release": {
+        "commit": "d2e7f3a19cc33c927bc094a6206e6251475cfa20"
+      }
+    }
+  },
+  "statsbomb-open-data": {
+    "endpoint": "https://raw.githubusercontent.com/statsbomb/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/data",
+    "sports": {
+      "files": [
+        "competitions.json",
+        "matches/43/106.json",
+        "lineups/3869685.json"
+      ],
+      "release": {
+        "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+      }
+    }
+  },
+  "eurostat-sts": {
+    "business_statistics": {
+      "documents": [
+        {
+          "key": "M.PRD.B-D+C.SCA+NSA.I21.DE",
+          "params": {
+            "startPeriod": "2025-01",
+            "endPeriod": "2026-10"
+          },
+          "indicator": {
+            "codes": {
+              "PRD": {
+                "concept": "production_index",
+                "label": "Production (volume) in industry"
+              },
+              "PROD": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-tourism-occupancy": {
+    "tourism_statistics": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2025-01",
+            "endPeriod": "2026-10"
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2025-01",
+            "endPeriod": "2026-10"
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2020"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-tourism-capacity": {
+    "tourism_statistics": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2020"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-agri-crops-prices": {
+    "agrifood": {
+      "selection": [
+        {
+          "key": "A.C1110.AR_THS_HA+HPRD_HUMD_EU_THS_T+YLD_HUMD_EU_T_HA.FR+DE",
+          "measures": {
+            "AR_THS_HA": {
+              "kind": "area_harvested",
+              "label": "Area (cultivation/harvested/production)",
+              "unit": "Thousand hectares"
+            },
+            "HPRD_HUMD_EU_THS_T": {
+              "kind": "production",
+              "label": "Harvested production in EU standard humidity",
+              "unit": "Thousand tonnes"
+            },
+            "YLD_HUMD_EU_T_HA": {
+              "kind": "yield",
+              "label": "Yield in EU standard humidity",
+              "unit": "Tonnes per hectare"
+            },
+            "AR": null,
+            "PR_HU_EU": null,
+            "YI_HU_EU": null
+          }
+        },
+        {
+          "key": "A.EUR.01110000.FR"
+        }
+      ]
+    }
+  },
+  "eurostat-waste": {
+    "waste": {
+      "documents": [
+        {
+          "params": {
+            "startPeriod": "2018"
+          }
+        },
+        {
+          "params": {
+            "startPeriod": "2018"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-circular-economy": {
+    "waste": {
+      "documents": [
+        {
+          "key": "A.RCY.PC.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "unit": {
+            "labels": {
+              "PC": "Percentage",
+              "RT": null
+            }
+          }
+        },
+        {
+          "key": "A.PC.DE+FR",
+          "params": {
+            "startPeriod": "2018"
+          },
+          "unit": {
+            "labels": {
+              "PC": "Percentage",
+              "RT": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-business-demography": {
+    "business_statistics": {
+      "documents": [
+        {
+          "key": "A.V11910+V11920+V11930.TOTAL.B-S_X_K642.DE",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "classification": {
+            "labels": {
+              "B-S_X_K642": "Industry, construction and services except activities of holding companies",
+              "B-S_X_O_S94": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-causes-of-death-tuberculosis": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "Eurostat hlth_cd_aro tuberculosis deaths of residents, Germany",
+          "key": "A.NR.T.TOTAL.A15-A19_B90.TOT_RESID.DE",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "indicator": {
+            "label": "Causes of death, deaths by country of residence, absolute numbers"
+          }
+        }
+      ]
+    }
+  },
+  "eurostat-health-care-resources": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "Eurostat hlth_rs_bds1: available hospital beds per 100 000 inhabitants",
+          "key": "A.P_HTHAB.HBEDT.TOTAL.DE+FR+EU27_2020",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "case_definitions": null,
+          "denominator": null
+        },
+        {
+          "label": "Eurostat hlth_sha11_hf: health expenditure by financing scheme",
+          "params": {
+            "startPeriod": "2015"
+          },
+          "case_definitions": null
+        }
+      ]
+    }
+  },
+  "clinical-devices-openfda-510k": {
+    "medical_devices": {
+      "selection": {
+        "k_numbers": [
+          {
+            "k_number": "K240902"
+          },
+          {
+            "k_number": "K200876"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-pma": {
+    "medical_devices": {
+      "selection": {
+        "pma_numbers": [
+          {
+            "pma_number": "P200022"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-classification": {
+    "medical_devices": {
+      "selection": {
+        "product_codes": [
+          {
+            "product_code": "QBJ"
+          },
+          {
+            "product_code": "OZP"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-recalls": {
+    "medical_devices": {
+      "selection": {
+        "recall_numbers": [
+          {
+            "recall_number": "Z-0318-2026"
+          },
+          {
+            "recall_number": "Z-0770-2026"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-openfda-maude": {
+    "medical_devices": {
+      "selection": {
+        "event_windows": [
+          {
+            "product_code": "QBJ",
+            "received_from": "20261001",
+            "received_to": "20261001"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-accessgudid": {
+    "medical_devices": {
+      "selection": {
+        "device_identifiers": [
+          {
+            "di": "08717648200274"
+          }
+        ]
+      }
+    }
+  },
+  "openfda-products": {
+    "clinical": {
+      "products": [
+        {
+          "generic_name": "semaglutide"
+        }
+      ]
+    }
+  },
+  "medicines-drugsfda-submissions": {
+    "clinical": {
+      "products": [
+        {
+          "generic_name": "semaglutide"
+        }
+      ]
+    }
+  },
+  "medicines-dailymed-spl": {
+    "medicines": {
+      "set_ids": [
+        "adec4fd2-6858-4c99-91d4-531f5f2a2d79"
+      ]
+    }
+  },
+  "ctgov-trial-history": {
+    "clinical": {
+      "nct_ids": [
+        "NCT02692716",
+        "NCT03574597"
+      ]
+    }
+  },
+  "ctgov-question-search": {
+    "clinical": {
+      "query": {
+        "intr": "semaglutide"
+      }
+    }
+  },
+  "euctr-trials": {
+    "clinical": {
+      "eudract_numbers": [
+        "2019-004594-44"
+      ]
+    }
+  },
+  "who-gho-tuberculosis": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "GHO incidence of tuberculosis, Germany",
+          "indicator": "MDG_0000000020",
+          "unit": "per 100 000 population per year"
+        },
+        {
+          "label": "GHO tuberculosis, new and relapse cases, Germany",
+          "indicator": "TB_tot_newrel",
+          "unit": "cases",
+          "denominator": null
+        }
+      ]
+    }
+  },
+  "uk-cma-cases": {
+    "competition": {
+      "selection": {
+        "cases": [
+          {
+            "slug": "firstcash-slash-ramsdens-merger-inquiry"
+          }
+        ]
+      }
+    }
+  },
+  "ctis-trials": {
+    "clinical": {
+      "ct_numbers": [
+        "2022-501559-99-00"
+      ]
+    }
+  },
+  "medicines-ema-epar": {
+    "medicines": {
+      "products": [
+        {
+          "product_number": "EMEA/H/C/004174",
+          "product_information_path": "/en/documents/product-information/ozempic-epar-product-information_en.pdf"
+        }
+      ]
+    }
+  },
+  "us-doj-atr-cases": {
+    "competition": {
+      "selection": {
+        "cases": [
+          {
+            "slug": "us-and-plaintiff-states-v-google-llc"
+          }
+        ]
+      }
+    }
+  },
+  "faa-airworthiness-directives": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "document_number": "2026-25783",
+          "label": "Airworthiness directive, Airbus Helicopters"
+        },
+        {
+          "document_number": "2026-25320",
+          "label": "Airworthiness directive, Airbus SAS Airplanes"
+        },
+        {
+          "document_number": "2026-25157",
+          "label": "Airworthiness directive, Bell Textron Canada Limited Helicopters"
+        }
+      ]
+    }
+  },
+  "easa-airworthiness-directives": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "ad_number": "2026-0245"
+        },
+        {
+          "ad_number": "2023-0194R2"
+        }
+      ]
+    }
+  },
+  "csb-investigations": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "investigation": "shell-polymers-furnace-explosion-and-fire"
+        },
+        {
+          "investigation": "dow-louisiana-operations-explosions"
+        }
+      ]
+    }
+  },
+  "nhtsa-complaints": {
+    "engineering_safety": {
+      "max_complaints": 500,
+      "selection": [
+        {
+          "make": "TESLA",
+          "model": "MODEL 3",
+          "model_year": "2023"
+        }
+      ]
+    }
+  },
+  "nhtsa-odi-investigations": {
+    "engineering_safety": {
+      "vehicles": [
+        {
+          "make": "TESLA",
+          "model": "MODEL 3"
+        },
+        {
+          "make": "FORD",
+          "model": "EXPLORER"
+        }
+      ]
+    }
+  },
+  "cpsc-recalls": {
+    "product_safety": {
+      "selection": [
+        {
+          "recall_number": "27093",
+          "label": "Fidlock hermetic dry bags"
+        },
+        {
+          "manufacturer": "Fidlock",
+          "recall_date_start": "2026-01-01",
+          "recall_date_end": "2026-12-01",
+          "label": "Fidlock, 2026"
+        }
+      ]
+    }
+  },
+  "off-food-products": {
+    "food_composition": {
+      "coverage_decision": "two products followed by their barcodes",
+      "selection": [
+        {
+          "gtin": "3017620422003",
+          "label": "Nutella"
+        },
+        {
+          "gtin": "5449000000996",
+          "label": "Coca-Cola"
+        }
+      ]
+    }
+  },
+  "icecat-displays": {
+    "product": {
+      "selection": [
+        {
+          "brand": "HP",
+          "product_code": "9VF99AA",
+          "label": "HP 24 inch display"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-ps": {
+    "astronomy": {
+      "documents": [
+        {
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20pl_name%2Chostname%2Cdefault_flag%2Cpl_refname%2Cdisc_refname%2Cdiscoverymethod%2Cdisc_year%2Cdisc_facility%2Cpl_controv_flag%2Crowupdate%2Ctic_id%2Cgaia_dr3_id%20as%20gaia_id%2Cpl_orbper%2Cpl_orbpererr1%2Cpl_orbpererr2%2Cpl_rade%2Cpl_radj%2Cpl_bmasse%2Cpl_orbsmax%20from%20ps%20where%20hostname%20in%20%28%27TRAPPIST-1%27%2C%27TOI-700%27%2C%27Kepler-22%27%29&format=csv"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-pscomppars": {
+    "astronomy": {
+      "documents": [
+        {
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20pl_name%2Chostname%2Crowupdate%2Ctic_id%2Cgaia_dr3_id%20as%20gaia_id%2Cpl_orbper%2Cpl_rade%2Cpl_radj%2Cpl_bmasse%2Cpl_orbsmax%2Cst_teff%2Cst_rad%2Cst_mass%20from%20pscomppars%20where%20hostname%20in%20%28%27TRAPPIST-1%27%2C%27TOI-700%27%2C%27Kepler-22%27%29&format=csv"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-koi": {
+    "astronomy": {
+      "documents": [
+        {
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20kepoi_name%2Ckepid%2Ckepler_name%2Ckoi_disposition%2Ckoi_pdisposition%2Ckoi_period%20from%20cumulative%20where%20kepid%20in%20%2810593626%29&format=csv"
+        }
+      ]
+    }
+  },
+  "uk-hansard-debates": {
+    "legislation": {
+      "selection": {
+        "debates": [
+          {
+            "ext_id": "E95C40FF-960E-46C4-94F1-EBB33D7D8621",
+            "bill_id": null
+          }
+        ]
+      }
+    }
+  },
+  "us-govinfo-billstatus": {
+    "legislation": {
+      "selection": {
+        "bills": [
+          {
+            "congress": 119,
+            "number": 1
+          }
+        ]
+      }
+    }
+  },
+  "us-senate-roll-calls": {
+    "legislation": {
+      "selection": {
+        "votes": [
+          {
+            "congress": 119,
+            "roll": 372
+          }
+        ]
+      }
+    }
+  },
+  "police-uk-street-crime": {
+    "courts_justice": {
+      "selection": {
+        "areas": [
+          {
+            "force": "metropolitan",
+            "neighbourhood": "E05009317",
+            "label": "Bethnal Green East",
+            "poly": "51.5260,-0.0620:51.5310,-0.0620:51.5310,-0.0520:51.5260,-0.0520",
+            "month": "2026-10"
+          }
+        ]
+      }
+    }
+  },
+  "untc-treaty-status": {
+    "treaties": {
+      "selection": {
+        "treaties": [
+          {
+            "mtdsg_no": "XXVII-7-d"
+          }
+        ]
+      }
+    }
+  },
+  "eu-cellar-agreements": {
+    "treaties": {
+      "selection": {
+        "agreements": [
+          {
+            "celex": "22016A1019(01)"
+          }
+        ]
+      }
+    }
+  },
+  "bgbl-federal-promulgations": {
+    "legal": {
+      "selection": {
+        "index": {
+          "path": "/rss/feeds/rss_bgbl-1.xml"
+        }
+      }
+    }
+  },
+  "us-senate-lda": {
+    "endpoint": "https://lda.gov/api/v1/filings/?client_name=microsoft&filing_period=first_quarter&filing_year=2026"
+  },
+  "uk-fts-ocds": {
+    "procurement": {
+      "params": {
+        "updatedFrom": "2026-12-21T00:00:00"
+      }
+    }
+  },
+  "uk-contracts-finder-ocds": {
+    "procurement": {
+      "params": {
+        "publishedFrom": "2026-12-15"
+      }
+    }
+  },
+  "ted-notices": {
+    "procurement": {
+      "query": "classification-cpv IN (72000000 55520000 48000000) AND buyer-country=DEU AND publication-date>=20261201"
+    }
+  },
+  "infrastructure-gppd-deu": {
+    "endpoint": "https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv"
+  },
+  "musicbrainz-media": {
+    "media_metadata": {
+      "coverage_decision": "the band Kraftwerk",
+      "selection": [
+        {
+          "entity": "artist",
+          "mbid": "5700dcd4-c139-4f31-aa3e-6382b9af9032",
+          "label": "Kraftwerk"
+        }
+      ]
+    }
+  },
+  "dnb-gnd-media": {
+    "media_metadata": {
+      "coverage_decision": "Goethe's authority record",
+      "selection": [
+        {
+          "gnd": "118540238",
+          "label": "Goethe, Johann Wolfgang von"
+        }
+      ]
+    }
+  },
+  "loc-lcnaf-media": {
+    "media_metadata": {
+      "coverage_decision": "Goethe's authority record",
+      "selection": [
+        {
+          "lcnaf": "n79003362",
+          "label": "Goethe, Johann Wolfgang von"
+        }
+      ]
+    }
+  },
+  "wikidata-media": {
+    "media_metadata": {
+      "coverage_decision": "Goethe and his Faust, first part",
+      "selection": [
+        {
+          "qid": "Q5879",
+          "label": "Johann Wolfgang von Goethe"
+        },
+        {
+          "qid": "Q29478",
+          "label": "Faust, Part One"
+        }
+      ]
+    }
+  },
+  "kaikki-wiktextract": {
+    "linguistics": {
+      "words": {
+        "dsb": [
+          "dom",
+          "rěka"
+        ],
+        "qnv": null,
+        "qsv": null,
+        "en": null
+      },
+      "documents": [
+        {
+          "label": "kaikki-dsb",
+          "language_code": "dsb",
+          "extract_date": "2026-10-30",
+          "dump_date": "2026-10-01",
+          "url": "https://kaikki.org/dictionary/Lower%20Sorbian/kaikki.org-dictionary-LowerSorbian.jsonl"
+        }
+      ]
+    }
+  },
+  "glottolog-cldf": {
+    "linguistics": {
+      "roots": [
+        "sorb1249"
+      ],
+      "attribution": "Hammarström, Forkel, Haspelmath & Bank. Glottolog. MPI EVA. CC BY 4.0",
+      "documents": [
+        {
+          "release": "v5.4",
+          "release_date": "2026-11-10",
+          "languages_url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv",
+          "values_url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/values.csv"
+        }
+      ]
+    }
+  },
+  "sil-iso639-3": {
+    "linguistics": {
+      "codes": [
+        "dsb",
+        "hsb",
+        "wen",
+        "deu"
+      ],
+      "documents": [
+        {
+          "table_date": "2026-10-15"
+        },
+        {
+          "table_date": "2026-10-15"
+        },
+        {
+          "table_date": "2026-10-15"
+        }
+      ]
+    }
+  },
+  "dwd-berlin-alexanderplatz": {
+    "environment": {
+      "selection": {
+        "station": "00433"
+      }
+    }
+  },
+  "pegelonline-stations-levels": {
+    "water": {
+      "coverage_decision": "two gauges, one 2-hour window each",
+      "selection": [
+        {
+          "uuid": "70272185-b2b3-4178-96b8-43bea330dcae",
+          "number": "501060",
+          "start": "2026-12-20T00:00:00+01:00",
+          "end": "2026-12-20T02:00:00+01:00",
+          "label": "Dresden on the Elbe"
+        },
+        {
+          "uuid": "09e15cf6-f155-4b76-b92f-6c260839121c",
+          "number": "582730",
+          "start": "2026-12-20T00:00:00+01:00",
+          "end": "2026-12-20T02:00:00+01:00",
+          "label": "Berlin-Mühlendamm, Spree"
+        }
+      ]
+    }
+  },
+  "usgs-water-data": {
+    "water": {
+      "coverage_decision": "one monitoring location, one week of daily values",
+      "selection": [
+        {
+          "kind": "monitoring_location",
+          "id": "USGS-01646500",
+          "label": "Potomac River near Washington, DC"
+        },
+        {
+          "kind": "daily",
+          "monitoring_location_id": "USGS-01646500",
+          "parameter_code": "00060",
+          "statistic_id": "00003",
+          "time": "2026-12-10/2026-12-16",
+          "limit": 100,
+          "label": "daily mean discharge, one week"
+        }
+      ]
+    }
+  },
+  "unhcr-refugee-data-finder": {
+    "demographics": {
+      "documents": [
+        {
+          "label": "UNHCR population data: Syrians in Germany, 2020-2025",
+          "url": "https://api.unhcr.org/population/v1/population/?cf_type=ISO&coa=DEU&coo=SYR&limit=100&yearFrom=2020&yearTo=2025",
+          "published_on": "2026-06-12"
+        }
+      ]
+    }
+  },
+  "berlin-wohnlagen": {
+    "endpoint": "https://gdi.berlin.de/services/wfs/wohnlagenadr2024",
+    "wfs": {
+      "type_names": "wohnlagenadr2024:wohnlagenadr2024",
+      "sort_by": "schluessel"
+    },
+    "geospatial": {
+      "title_property": "strasse",
+      "geometry_types": [
+        "Point"
+      ]
+    },
+    "housing": {
+      "edition": {
+        "edition_id": "berliner-mietspiegel-2024",
+        "edition": "Berliner Mietspiegel 2024",
+        "valid_from": "2024-05-30"
+      }
     }
   }
 }

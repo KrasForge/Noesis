@@ -917,7 +917,7 @@ class EducationStatisticsAdapter:
         response = self.transport(
             url=base,
             params=parse_qsl(query, keep_blank_values=True),
-            headers={"Accept": "application/json, text/csv, application/zip, application/vnd.sdmx.data+csv"},
+            headers={"Accept": "application/json, text/csv, application/zip, application/vnd.sdmx.data+csv, */*;q=0.1"},
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )
         final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()

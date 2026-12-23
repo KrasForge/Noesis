@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "clinical"
+title = "Clinical evidence, medicines and medical devices"
+tier = "B"
+status = "active"
+
+[python]
+id = "clinical"

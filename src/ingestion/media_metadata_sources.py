@@ -819,7 +819,7 @@ class MediaMetadataAdapter:
         parts = urlsplit(self.source["endpoint"])
         base = f"{parts.scheme}://{parts.netloc}{path}"
         agent = USER_AGENT if not self._contact else USER_AGENT[:-1] + f"; {self._contact})"
-        headers = {"Accept": "application/json, application/xml", "User-Agent": agent}
+        headers = {"Accept": "application/json, application/xml, */*;q=0.1", "User-Agent": agent}
         self._pace()
         response = self.transport(url=base, params=dict(query), headers=headers,
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)

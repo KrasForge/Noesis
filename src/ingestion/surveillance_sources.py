@@ -1982,7 +1982,7 @@ class SurveillanceAdapter:
             )
 
     def _headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json, text/csv, text/plain"}
+        headers = {"Accept": "application/json, text/csv, text/plain, */*;q=0.1"}
         if self.declared["format"] == "destatis-genesis-ffcsv":
             if not self.secret:
                 raise SourcePackError(

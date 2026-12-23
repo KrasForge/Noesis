@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "life_sciences"
+title = "Life sciences"
+tier = "B"
+status = "active"
+
+[python]
+id = "life-sciences"

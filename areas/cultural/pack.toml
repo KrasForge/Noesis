@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "cultural"
+title = "Cultural objects and media"
+tier = "B"
+status = "active"
+
+[python]
+id = "cultural"

@@ -872,7 +872,7 @@ class IATIDatastoreClient:
             self.ENDPOINT,
             principal_id=self.principal_id,
             params={"q": iati_query(clean), "start": str(start), "rows": str(rows)},
-            headers={"Accept": "application/xml"},
+            headers={"Accept": "application/xml, */*;q=0.1"},
             secret_headers={self.KEY_HEADER: self.key} if self.key else None,
             max_bytes=20_000_000,
             timeout_s=30,
@@ -1381,7 +1381,7 @@ class DevelopmentFinanceAdapter:
         response = self.transport(
             url=base,
             params=dict(parse_qsl(query)),
-            headers={"Accept": "application/vnd.sdmx.data+csv;version=1.0.0, text/csv"},
+            headers={"Accept": "application/vnd.sdmx.data+csv;version=1.0.0, text/csv, */*;q=0.1"},
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )
         final_host = (

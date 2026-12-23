@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "linguistics"
+title = "Linguistics"
+tier = "B"
+status = "active"
+
+[python]
+id = "linguistics"

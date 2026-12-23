@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "bafin_notices"
+title = "BaFin notices"
+tier = "B"
+status = "active"
+
+[python]
+id = "bafin-notices"

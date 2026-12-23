@@ -690,7 +690,7 @@ class IncomeDistributionAdapter:
             raise SourcePackError("network_policy", "declared documents are fetched from the provider's host only")
         base, _, query = url.partition("?")
         response = self.transport(url=base, params=parse_qsl(query, keep_blank_values=True),
-                                  headers={"Accept": "application/json, text/csv"},
+                                  headers={"Accept": "application/json, text/csv, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()
         if final_host != host:

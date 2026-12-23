@@ -741,7 +741,7 @@ class BmecatComponentAdapter(_ProductAdapter):
         self._parsed: dict[str, Any] | None = None
 
     def request(self, selector):
-        headers = {"Accept": "application/xml, text/xml"}
+        headers = {"Accept": "application/xml, text/xml, */*;q=0.1"}
         if self.secret:
             headers["Authorization"] = f"Bearer {self.secret}"
         return self.source["endpoint"], {}, headers

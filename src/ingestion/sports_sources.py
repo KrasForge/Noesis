@@ -1659,7 +1659,7 @@ class SportsResultsAdapter:
         base = self.source["endpoint"]
         url = base if path is None else base.rstrip("/") + "/" + path
         host = (urlsplit(base).hostname or "").casefold()
-        headers = {"Accept": "application/json, text/csv, text/plain"}
+        headers = {"Accept": "application/json, text/csv, text/plain, */*;q=0.1"}
         auth = dict(self.source.get("auth") or {})
         if auth.get("kind") == "required-secret":
             if not self.secret:
