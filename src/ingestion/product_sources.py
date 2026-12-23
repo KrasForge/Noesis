@@ -1068,6 +1068,7 @@ SAFETY_ID_PATTERNS = {
     "recall_number": re.compile(r"^\d{5}$"),
     "campaign_number": re.compile(r"^\d{2}[VETCIX]\d{6}$"),
     "notification_reference": re.compile(r"^\d{4}\.\d{4,5}$"),
+    "consumer_feed": re.compile(r"^\d{4}$"),
 }
 _SAFETY_SELECTORS = {
     "safety-gate": ({"alert_number"}, {"alert_number", "notification_id"}, {"week", "category"}),
@@ -1076,7 +1077,7 @@ _SAFETY_SELECTORS = {
         {"manufacturer", "recall_date_start", "recall_date_end"},
     ),
     "nhtsa": ({"campaign_number"},),
-    "rasff": ({"notification_reference"},),
+    "rasff": ({"notification_reference"}, {"consumer_feed"}),
 }
 MAX_WINDOW_DAYS = 366
 
@@ -1765,6 +1766,43 @@ def parse_nhtsa_campaign(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     )
 
 
+def parse_rasff_feed(raw: bytes) -> list[dict[str, Any]]:
+    """The notices of one country's RASFF feed for consumers: reference, subject, link, notifying country and day."""
+    import defusedxml.ElementTree as ET
+
+    try:
+        root = ET.fromstring(raw, forbid_entities=True, forbid_external=True)
+    except (ET.ParseError, ValueError) as exc:
+        raise SourcePackError("schema_drift", "the RASFF feed is not readable RSS") from exc
+    statements = []
+    for number, item in enumerate(root.iterfind("./channel/item"), start=1):
+        title = re.fullmatch(r"(?s)(\d{4}\.\d{4,5}) - (.+)", (item.findtext("title") or "").strip())
+        notified = re.fullmatch(r"Notified by (.+) on (\d{2}/\d{2}/\d{4})", (item.findtext("description") or "").strip())
+        if not title or not notified:
+            raise SourcePackError("schema_drift", f"RASFF feed item {number} lacks its reference, country or day")
+        statements.append(_statement(
+            "rasff",
+            title.group(1),
+            day_first=True,
+            published=notified.group(2),
+            updated=None,
+            notice_type=_enum("rasff", None),
+            notifying_country=_country(notified.group(1)),
+            title=_text(title.group(2)),
+            category={"declared": None},
+            origin=[],
+            distribution=[],
+            identifications=[],
+            hazards=[],
+            corrective_actions=[],
+            parties=[],
+            followups=[],
+            compliance=[],
+            url=_text(item.findtext("link")),
+        ))
+    return statements
+
+
 def parse_rasff_notification(item: Mapping[str, Any]) -> dict[str, Any]:
     number = _text(item.get("reference"))
     if not number or not SAFETY_ID_PATTERNS["notification_reference"].fullmatch(number):
@@ -1918,6 +1956,8 @@ class SafetyNoticeAdapter:
             }
         if self.provider == "nhtsa":
             return base, {"campaignNumber": selector["campaign_number"]}
+        if "consumer_feed" in selector:
+            return f"{base}/{selector['consumer_feed']}/en/", {}
         return base, {"reference": selector["notification_reference"]}
 
     def _get(self, url: str, params: Mapping[str, Any]) -> tuple[int, bytes]:
@@ -2090,6 +2130,9 @@ class SafetyNoticeAdapter:
         pairs, filtered = [], 0
         if status == 404:
             outcome = "not_found"
+        elif "consumer_feed" in selector:
+            pairs = [(f"/channel/item[{i}]", s) for i, s in enumerate(parse_rasff_feed(raw), start=1)]
+            outcome = "returned" if pairs else "not_found"
         else:
             try:
                 payload = json.loads(raw)

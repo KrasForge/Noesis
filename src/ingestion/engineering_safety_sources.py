@@ -66,6 +66,8 @@ ID_PATTERNS = {
     "investigation": re.compile(r"^[a-z0-9][a-z0-9-]{1,80}$"),
     "report_id": re.compile(r"^[0-9A-Z][0-9A-Z-]{2,30}$"),
     "model_year": re.compile(r"^\d{4}$"),
+    "table": re.compile(r"^Tabelle_(?:CA|GA)_[AB][12]$"),
+    "year": re.compile(r"^\d{4}$"),
 }
 SELECTORS: dict[str, tuple[frozenset[str], ...]] = {
     "faa-ad": (frozenset({"document_number"}),),
@@ -73,7 +75,7 @@ SELECTORS: dict[str, tuple[frozenset[str], ...]] = {
     "ntsb": (frozenset({"ntsb_number"}), frozenset({"recommendation_number"}), frozenset({"ntsb_number", "mkey"})),
     "csb": (frozenset({"investigation"}),),
     "nhtsa-complaints": (frozenset({"make", "model", "model_year"}),),
-    "bfu": (frozenset({"report_id"}),),
+    "bfu": (frozenset({"report_id"}), frozenset({"table", "year"})),
 }
 DOCUMENT_PROVIDERS = frozenset({"phmsa", "nhtsa-odi"})
 LINK_ONLY_PROVIDERS = frozenset({"bea"})
@@ -2118,6 +2120,51 @@ def parse_bfu_page(
     return [("", investigation), *records]
 
 
+def parse_bfu_table(raw: bytes, *, url: str, year: str) -> tuple[list[tuple[str, dict]], int]:
+    """BFU open data: one row per aircraft, grouped into one occurrence per Aktenzeichen; exact repeats count once."""
+    reader = csv.DictReader(io.StringIO(raw.decode("cp1252", "replace")), delimiter=";")
+    needed = {"Jahr", "Datum", "Aktenzeichen", "Unfallland", "Unfallort", "Ereignisschwere", "Verletzungsgrad",
+              "Hersteller/Muster", "Betriebsart", "LFZ-Schaden"}
+    if not needed <= set(reader.fieldnames or ()):
+        raise SourcePackError("schema_drift", "the BFU table lacks its published columns")
+    groups: dict[str, list[tuple[int, dict]]] = {}
+    skipped = 0
+    for line, row in enumerate(reader, start=2):
+        number = _text(row["Aktenzeichen"])
+        if _text(row["Jahr"]) != year or not number:
+            skipped += 1
+            continue
+        groups.setdefault(number, []).append((line, row))
+    result = []
+    for number, rows in groups.items():
+        line, first = rows[0]
+        subjects, seen = [], set()
+        for at, row in rows:
+            fields = {k: v for k, v in (("model", _text(row["Hersteller/Muster"])), ("operation", _text(row["Betriebsart"])),
+                                        ("damage", _text(row["LFZ-Schaden"]))) if v}
+            if not fields.get("model") or tuple(fields.items()) in seen:
+                continue
+            seen.add(tuple(fields.items()))
+            subjects.append({"kind": "aircraft", "fields": fields, "role": "vehicle",
+                             "source_string": fields["model"], "locator": {"document": url, "row": at}})
+        occurrence = {
+            "occurred_on": parse_date(first["Datum"]),
+            "occurred_declared": _text(first["Datum"]),
+            "place": _text(first["Unfallort"]),
+            "country": _text(first["Unfallland"]),
+            "severity": _text(first["Ereignisschwere"]),
+            "consequences": {"injuries": _text(first["Verletzungsgrad"])} if _text(first["Verletzungsgrad"]) else None,
+            "locator": {"document": url, "row": line},
+        }
+        summary = _text(first.get("Kurzdarstellung"))
+        result.append((f"/rows/{line}", _statement(
+            "bfu", "occurrence", number, identifiers={"aktenzeichen": number}, title=f"BFU {number}", language="de",
+            url=url, subjects=subjects,
+            statements=[{"kind": "summary", "text": summary, "locator": {"document": url, "row": line}}] if summary else [],
+            occurrence={k: v for k, v in occurrence.items() if v})))
+    return result, skipped
+
+
 def link_only_entries(declared: Mapping[str, Any]) -> list[tuple[str, dict]]:
     """BEA (ES09): declared report entries as link-only investigation records; nothing is fetched or quoted."""
     result = []
@@ -2396,6 +2443,13 @@ class EngineeringSafetyAdapter:
                 bound=int(self.declared["max_complaints"]),
             )
             return pairs, 0, "returned" if pairs else "not_found", raw
+        if "table" in unit:
+            url = f"{base}/DE/Publikationen/OpenData/{unit['table']}-download.csv"
+            status, raw = self._get(url, {"__blob": "publicationFile", "v": "2"}, accept="text/csv")
+            if status == 404:
+                return [], 0, "not_found", raw
+            pairs, skipped = parse_bfu_table(raw, url=url, year=str(unit["year"]))
+            return pairs, skipped, "returned" if pairs else "no_rows_in_scope", raw
         url = f"{base}/DE/Publikationen/Untersuchungsberichte/{unit['report_id']}.html"
         status, raw = self._get(url, accept="text/html")
         if status == 404:

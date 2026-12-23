@@ -55,6 +55,7 @@ FORMATS = {
     "unoosa-registration-text": "unoosa-registration-documents",
     "discos-json": "esa-discos",
     "aerospace-reentry-html": "aerospace-reentry",
+    "gcat-satcat-tsv": "gcat",
 }
 DISCOS_MODES = ("permitted-subset", "citation-only")
 MAX_ROWS = 10_000
@@ -63,6 +64,8 @@ ATTRIBUTION = {
     "unoosa-registration-documents": "United Nations, registration document as cited.",
     "esa-discos": "ESA Space Debris Office, DISCOS (account-restricted; not redistributed).",
     "aerospace-reentry": "Reentry data courtesy of The Aerospace Corporation (CORDS).",
+    "gcat": "Jonathan C. McDowell, General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat "
+    "(CC BY 4.0).",
 }
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
     "unoosa-index": {
@@ -99,6 +102,14 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "auth": "none",
         "reason": "fixture-verified HTML table parser through declared columns; the page layout is an assumption "
         "(verify)",
+    },
+    "gcat": {
+        "publisher": "Jonathan C. McDowell, General Catalog of Artificial Space Objects (GCAT)",
+        "endpoint": "https://planet4589.org/space/gcat/tsv/cat/",
+        "format": "gcat-satcat-tsv",
+        "access_decision": "live-verified",
+        "auth": "none",
+        "reason": "the catalogue file states each object's re-entry date, with '?' where it is uncertain",
     },
     "space-track-decay": {
         "publisher": "Space-Track.org decay and TIP messages",
@@ -730,6 +741,59 @@ def parse_aerospace(raw: bytes, declared: Mapping[str, Any], document: Mapping[s
     return result
 
 
+# ------------------------------------------------------------------ GCAT re-entries
+
+
+def parse_gcat(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> _Result:
+    """Objects GCAT lists as re-entered (status R) in the declared years; ``columns.type`` keeps one object type.
+
+    The catalogue gives a re-entry day or minute (UTC) and marks uncertain dates with ``?``."""
+    lines = _text(raw).splitlines()
+    header = [h.strip().lstrip("#") for h in lines[0].split("\t")] if lines else []
+    needed = ("Satcat", "Piece", "Type", "Name", "DDate", "Status")
+    updated = re.fullmatch(r"# Updated (\d{4} [A-Z][a-z]{2} [ \d]\d) (\d{4})(?::\d{2})?\s*", lines[1]) if len(lines) > 1 else None
+    if set(needed) - set(header) or not updated:
+        raise RegistrationFormatError("schema_drift", "not a GCAT satellite catalogue file")
+    at = {name: header.index(name) for name in needed}
+    years = {str(y) for y in declared.get("years") or []}
+    wanted = {str(o) for o in declared.get("objects") or []}
+    kind = str(dict(declared.get("columns") or {}).get("type") or "")
+    if not years and not wanted:
+        raise RegistrationFormatError("schema_drift", "a GCAT selection names years or objects")
+    issued = iso_time(re.sub(r"\s+", " ", f"{updated[1]} {updated[2]}"))
+    result = _Result()
+    for number, line in enumerate(lines[2:], start=3):
+        cells = [cell.strip() for cell in line.split("\t")]
+        if len(cells) != len(header):
+            if line.strip():
+                raise RegistrationFormatError("schema_drift", f"line {number} does not have the header's cells")
+            continue
+        result.counts["rows"] += 1
+        stated, norad = cells[at["DDate"]], normalize_norad(cells[at["Satcat"]])
+        if (cells[at["Status"]] != "R" or (years and stated[:4] not in years) or (wanted and norad not in wanted)
+                or not cells[at["Type"]].startswith(kind)):
+            result.counts["out_of_scope"] += 1
+            continue
+        text = re.sub(r"\s+", " ", stated).rstrip("?").strip()
+        minute = re.sub(r"^(\d{4} \w{3} \d{1,2} \d{4}):\d{2}$", r"\1", text)
+        result.add(
+            {
+                "kind": "reentry_report",
+                "source": _source("gcat", norad or cells[at["Piece"]], document, f"line {number}"),
+                "report_kind": "post_event",
+                "issued_at": issued,
+                "norad": norad,
+                "cospar": normalize_cospar(cells[at["Piece"]]),
+                "object_name": _cell(cells[at["Name"]]),
+                "reported_time": iso_time(minute) or iso_day(minute),
+                "reported_time_text": stated,
+                "uncertainty": {"text": "marked uncertain (?) by the catalogue"} if stated.endswith("?") else None,
+            },
+            row=number,
+        )
+    return result
+
+
 # ------------------------------------------------------------------ documents and adapter
 
 
@@ -739,6 +803,7 @@ def parse_document(fmt: str, raw: bytes, declared: Mapping[str, Any], document: 
         "unoosa-registration-text": parse_registration_text,
         "discos-json": parse_discos,
         "aerospace-reentry-html": parse_aerospace,
+        "gcat-satcat-tsv": parse_gcat,
     }
     if fmt not in parsers:
         raise RegistrationFormatError("schema_drift", f"unknown format {fmt!r}")

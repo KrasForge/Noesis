@@ -5189,5 +5189,100 @@
         }
       ]
     }
+  },
+  "rasff-notifications": {
+    "endpoint": "https://webgate.ec.europa.eu/rasff-window/backend/public/consumer/rss",
+    "product_safety": {
+      "live_verification": "verified-live",
+      "selection": [
+        {
+          "consumer_feed": "5007",
+          "label": "Notices for consumers in Germany",
+          "notification_reference": null
+        }
+      ]
+    }
+  },
+  "infrastructure-gem-gas-pipelines-de": {
+    "endpoint": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
+    "infrastructure": {
+      "access_decision": "acquire the Europe Gas Tracker release (CC BY 4.0) from its mirror on Zenodo",
+      "live_verification": "verified-live",
+      "selection": {
+        "file_url": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
+        "release": {
+          "label": "Europe Gas Tracker, May 2024 release (Zenodo mirror of 2025-08-18)",
+          "released_on": "2025-08-18"
+        },
+        "max_rows": 400,
+        "sheet": "Gas pipelines - data"
+      }
+    }
+  },
+  "infrastructure-gem-lng-terminals-us": {
+    "endpoint": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
+    "infrastructure": {
+      "access_decision": "acquire the Europe Gas Tracker release (CC BY 4.0) from its mirror on Zenodo",
+      "live_verification": "verified-live",
+      "selection": {
+        "file_url": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
+        "release": {
+          "label": "Europe Gas Tracker, May 2024 release (Zenodo mirror of 2025-08-18)",
+          "released_on": "2025-08-18"
+        },
+        "countries": [
+          "Germany"
+        ],
+        "sheet": "LNG terminals - data"
+      }
+    }
+  },
+  "infrastructure-gem-coal-plants-de": {
+    "endpoint": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/Integrated/2026-04/gipt-data-2026-03-27.csv",
+    "infrastructure": {
+      "access_decision": "acquire Global Energy Monitor's own Global Integrated Power Tracker data file",
+      "live_verification": "verified-live",
+      "selection": {
+        "file_url": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/Integrated/2026-04/gipt-data-2026-03-27.csv",
+        "release": {
+          "label": "Global Integrated Power Tracker, map data of 2026-03-27",
+          "released_on": "2026-03-27"
+        },
+        "max_rows": 400
+      }
+    },
+    "budgets": {
+      "max_bytes": 120000000,
+      "timeout_ms": 110000
+    }
+  },
+  "bfu-reports": {
+    "engineering_safety": {
+      "selection": [
+        {
+          "table": "Tabelle_CA_A2",
+          "year": "2022",
+          "report_id": null
+        }
+      ]
+    }
+  },
+  "eu-financial-transparency-system": {
+    "budgets": {
+      "timeout_ms": 110000,
+      "max_bytes": 120000000
+    },
+    "public_finance": {
+      "documents": [
+        {
+          "url": "https://ec.europa.eu/budget/financial-transparency-system/download/2025_FTS_dataset_en.csv",
+          "label": "EU commitments of 2025 to beneficiaries in Berlin under Erasmus+",
+          "filters": {
+            "City": "BERLIN",
+            "Programme name": "2.2.32 - Erasmus+"
+          }
+        }
+      ]
+    }
   }
 }

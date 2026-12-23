@@ -642,6 +642,12 @@ def parse_berlin(
     }
 
 
+def parse_day_first(value: Any) -> str | None:
+    """``dd/mm/yyyy`` as an ISO day."""
+    match = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", str(value or "").strip())
+    return _day(f"{match[3]}-{match[2]}-{match[1]}") if match else None
+
+
 _FTS_REQUIRED = (
     "Year",
     "Name of beneficiary",
@@ -657,8 +663,41 @@ _FTS_KINDS = {
 }
 
 
+_FTS_CONTRACTED = "Beneficiary’s contracted amount (EUR)"
+
+
+def _fts_beneficiary_rows(rows: list[dict[str, str]], document: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The export's layout since 2021 (one row per commitment and beneficiary) under the earlier column names.
+
+    ``filters`` in the document keeps the rows whose named columns state exactly the declared texts. A row whose
+    amount the Commission does not disclose keeps its text and no amount."""
+    wanted = {str(k): str(v) for k, v in dict(document.get("filters") or {}).items()}
+    if set(wanted) - set(rows[0]):
+        raise PublicFinanceFormatError("schema_drift", "a row selection names a column the export lacks")
+    kept = []
+    for number, row in enumerate(rows, start=2):
+        if any((row.get(k) or "").strip() != v for k, v in wanted.items()):
+            continue
+        stated = {k: "" if (v or "").strip() in {"-", "N/A - Not applicable"} else v for k, v in row.items()}
+        line = " - ".join(p for p in (stated.get("Budget line number"), stated.get("Budget line name")) if p)
+        kept.append({
+            **stated, "_row": number, "Amount": stated[_FTS_CONTRACTED], "Budget line name and number": line,
+            "Country": stated.get("Beneficiary country"), "Commitment position key": stated.get("Reference (Budget)"),
+            "Grant reference": stated.get("Reference of the Legal Commitment (LC)"),
+            "Funding type": stated.get("Type of contract*"),
+        })
+    return kept
+
+
 def parse_fts(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     comments, rows = _csv(raw)
+    published = None
+    by_beneficiary = bool(rows) and _FTS_CONTRACTED in rows[0]
+    if by_beneficiary:
+        published = parse_day_first(rows[0].get("Publication Date"))
+        rows = _fts_beneficiary_rows(rows, document)
+        if not rows:
+            raise PublicFinanceFormatError("schema_drift", "no row of the export matches the declared selection")
     header = list(rows[0]) if rows else []
     _require(rows, header, _FTS_REQUIRED)
     declared_kind = document.get("amount_kind")
@@ -724,7 +763,8 @@ def parse_fts(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
             "unit": currency,
         }
         # Rows without a position key are told apart by everything they state; exact repeats by their occurrence.
-        identity = body["position_key"] or _digest(
+        # In the layout since 2021 the beneficiaries of one commitment share its position key.
+        identity = (None if by_beneficiary else body["position_key"]) or _digest(
             {k: v for k, v in body.items() if k not in {"amount", "amount_text"}}
         )
         # A commitment and a payment of one position are two records (the kind is part of their key); only an
@@ -733,10 +773,10 @@ def parse_fts(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
             occurrences.get((identity, kind), 0) + 1
         )
         body["payment_key"] = identity + (f"#{occurrence}" if occurrence > 1 else "")
-        body["locator"] = {"row": number}
+        body["locator"] = {"row": row.get("_row") or number}
         payments.append(body)
     return {
-        "published_on": _day(_comment(comments, "Published", "Stand") or ""),
+        "published_on": published or _day(_comment(comments, "Published", "Stand") or ""),
         "published_at": None,
         "payments": payments,
     }
