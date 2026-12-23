@@ -2,3 +2,18 @@
 asset = "pubchem_elements"
 max_age_hours = 1440
 max_row_delta = 0.01
+
+[[monitors]]
+asset = "steel_properties"
+max_age_hours = 1440
+max_row_delta = 0.1
+
+[[monitors]]
+asset = "titanium_alloys"
+max_age_hours = 1440
+max_row_delta = 0.1
+
+[[monitors]]
+asset = "jarvis_materials"
+max_age_hours = 1440
+max_row_delta = 0.1
