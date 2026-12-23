@@ -31,7 +31,7 @@ torch>=2.0.0
 transformers>=5.25.0
 # Required by transformers Trainer (PyTorch backend) used in fake-news fine-tuning
 accelerate>=1.1.0
-tokenizers>=0.13.0
+tokenizers>=1.0.0
 sentencepiece>=0.1.99
 sentence-transformers>=2.0.0
 
