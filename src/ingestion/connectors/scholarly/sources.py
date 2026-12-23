@@ -321,9 +321,9 @@ def _edarxiv_records(body: Any) -> List[Mapping[str, Any]]:
                 names.append(name)
         doi = attrs.get("doi")
         if not doi:
-            preprint_doi = str(links.get("preprint_doi") or "")
-            if "doi.org/" in preprint_doi:
-                doi = preprint_doi.split("doi.org/", 1)[1]
+            preprint_doi = urllib.parse.urlsplit(str(links.get("preprint_doi") or ""))
+            if preprint_doi.hostname in ("doi.org", "dx.doi.org"):
+                doi = preprint_doi.path.lstrip("/")
         out.append({
             "id": item.get("id"),
             "title": attrs.get("title"),
