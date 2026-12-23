@@ -64,7 +64,8 @@ def _openalex_url(q: ScholarlyQuery) -> str:
         head = "https://api.openalex.org/works?filter=title_and_abstract.search:" + enc(q.topic) + "," + window
     else:
         head = "https://api.openalex.org/works?search=" + enc(q.topic) + "&filter=" + window
-    return head + "&per-page=%d&sort=publication_date:desc&cursor=*" % min(q.limit, 200)
+    order = "" if q.order == "relevance" else "&sort=publication_date:desc"
+    return head + "&per-page=%d%s&cursor=*" % (min(q.limit, 200), order)
 
 
 def _openalex_next(q: ScholarlyQuery, body: Any, url: str, fetched: int) -> Optional[str]:
@@ -76,6 +77,7 @@ OPENALEX = ScholarlySource(
     name="openalex",
     allowed_host="api.openalex.org",
     build_url=_openalex_url,
+    orders=("relevance",),
     next_page=_openalex_next,
     total_path="meta.count",
     max_limit=HARD_MAX_LIMIT,
@@ -83,6 +85,7 @@ OPENALEX = ScholarlySource(
     results_path="results",
     id_path="id",
     title_path="display_name",
+    abstract_inverted_index_path="abstract_inverted_index",
     authors_path="authorships",
     author_name_key="author.display_name",
     date_path="publication_date",
@@ -90,15 +93,21 @@ OPENALEX = ScholarlySource(
     url_path="id",
     pdf_path="open_access.oa_url",
     venue_path="primary_location.source.display_name",
+    references_path="referenced_works",
+    citation_count_path="cited_by_count",
     language_path="language",
+    optional_env="OPENALEX_API_KEY",
+    api_key_header="Authorization",
+    api_key_prefix="Bearer ",
 )
 
 CROSSREF = ScholarlySource(
     name="crossref",
     allowed_host="api.crossref.org",
     build_url=lambda q: (
-        "https://api.crossref.org/works?query=" + enc(q.topic)
-        + "&filter=from-pub-date:%s,until-pub-date:%s,type:journal-article" % _win(q)
+        "https://api.crossref.org/works?%s=" % ("query.bibliographic" if q.order == "relevance" else "query")
+        + enc(q.topic) + "&filter=from-pub-date:%s,until-pub-date:%s" % _win(q)
+        + ",type:journal-article,type:proceedings-article"
         + "&rows=%d&sort=%s&order=desc" % (q.limit, "score" if q.order == "relevance" else "published")
     ),
     orders=("relevance",),
@@ -112,6 +121,9 @@ CROSSREF = ScholarlySource(
     doi_path="DOI",
     url_path="URL",
     venue_path="container-title",
+    references_path="reference",
+    reference_id_path="DOI",
+    citation_count_path="is-referenced-by-count",
 )
 
 SEMANTIC_SCHOLAR = ScholarlySource(
@@ -119,7 +131,7 @@ SEMANTIC_SCHOLAR = ScholarlySource(
     allowed_host="api.semanticscholar.org",
     build_url=lambda q: (
         "https://api.semanticscholar.org/graph/v1/paper/search?query=" + enc(q.topic)
-        + "&fields=title,abstract,authors,externalIds,url,venue,publicationDate,openAccessPdf"
+        + "&fields=title,abstract,authors,externalIds,url,venue,publicationDate,openAccessPdf,citationCount"
         + "&publicationDateOrYear=%s:%s" % _win(q)
         + "&limit=%d" % min(q.limit, 100)
     ),
@@ -134,11 +146,10 @@ SEMANTIC_SCHOLAR = ScholarlySource(
     url_path="url",
     pdf_path="openAccessPdf.url",
     venue_path="venue",
-    requires_env="SEMANTIC_SCHOLAR_API_KEY",  # optional but strongly rate-limited without
+    citation_count_path="citationCount",
+    optional_env="SEMANTIC_SCHOLAR_API_KEY",
     api_key_header="x-api-key",
 )
-# S2 works without a key (lower rate limit); drop the hard requirement.
-SEMANTIC_SCHOLAR.requires_env = None
 
 def _europepmc_url(q: ScholarlyQuery) -> str:
     topic = "TITLE_ABS:(%s)" % q.topic if q.scope == "title_abstract" else q.topic
@@ -225,12 +236,14 @@ DBLP = ScholarlySource(
 
 HAL = ScholarlySource(
     name="hal",
+    orders=("relevance",),
     allowed_host="api.archives-ouvertes.fr",
     build_url=lambda q: (
         "https://api.archives-ouvertes.fr/search/?q=" + enc(q.topic)
         + "&fq=" + enc("producedDate_s:[%sT00:00:00Z TO %sT23:59:59Z]" % _win(q))
         + "&fl=" + enc("title_s,abstract_s,authFullName_s,doiId_s,uri_s,producedDate_s,journalTitle_s")
-        + "&sort=" + enc("producedDate_s desc") + "&rows=%d&wt=json" % min(q.limit, 100)
+        + ("" if q.order == "relevance" else "&sort=" + enc("producedDate_s desc"))
+        + "&rows=%d&wt=json" % min(q.limit, 100)
     ),
     results_path="response.docs",
     id_path="uri_s",
@@ -245,12 +258,14 @@ HAL = ScholarlySource(
 
 PLOS = ScholarlySource(
     name="plos",
+    orders=("relevance",),
     allowed_host="api.plos.org",
     build_url=lambda q: (
         "https://api.plos.org/search?q=" + enc("everything:%s" % q.topic)
         + "&fq=" + enc("publication_date:[%sT00:00:00Z TO %sT23:59:59Z]" % _win(q))
         + "&fl=" + enc("id,title_display,abstract,author_display,publication_date,journal")
-        + "&sort=" + enc("publication_date desc") + "&rows=%d&wt=json" % min(q.limit, 100)
+        + ("" if q.order == "relevance" else "&sort=" + enc("publication_date desc"))
+        + "&rows=%d&wt=json" % min(q.limit, 100)
     ),
     results_path="response.docs",
     id_path="id",
@@ -264,11 +279,12 @@ PLOS = ScholarlySource(
 
 ZENODO = ScholarlySource(
     name="zenodo",
+    orders=("relevance",),
     allowed_host="zenodo.org",
     build_url=lambda q: (
         "https://zenodo.org/api/records?q="
         + enc("%s AND publication_date:[%s TO %s]" % (q.topic, *_win(q)))
-        + "&size=%d&sort=mostrecent" % min(q.limit, 100)
+        + "&size=%d&sort=%s" % (min(q.limit, 25), "bestmatch" if q.order == "relevance" else "mostrecent")
     ),
     results_path="hits.hits",
     id_path="id",
