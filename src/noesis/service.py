@@ -13,9 +13,11 @@ from .errors import NoesisError
 from .federation import Federation
 from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
+from .kb.text import sha256
 from .packs import Pack, Packs
 from .settings import Settings
 from .times import AsOf
+from .verifier.spans import check_span, cite
 
 MAX_LIMIT = 200
 
@@ -125,6 +127,27 @@ class Service:
 
     def _least(self, pack: Pack | None) -> int:
         return pack.min_origins if pack and pack.min_origins else self.settings.min_origins
+
+    def get_citation_span(
+        self, pub_id: str, start_char: int, end_char: int, quote_sha256: str | None = None, context: int = 200
+    ) -> dict[str, Any]:
+        """With a digest this proves a citation. Without one it reads a passage and returns the digest to cite it."""
+        source = self.warehouse.publication(pub_id)
+        body = self.warehouse.body(source.doc_sha256)
+        if not 0 <= start_char < end_char <= len(body):
+            raise NoesisError(
+                "span_out_of_range", f"[{start_char}, {end_char}) is not inside a document of {len(body)} characters"
+            )
+        if end_char - start_char > 20_000 or not 0 <= context <= 5000:
+            raise NoesisError("invalid_query", "a span has at most 20000 characters, and a context 0 to 5000")
+        digest = quote_sha256 or sha256(body[start_char:end_char])
+        said = check_span(body, source.doc_sha256, start_char, end_char, digest)
+        return cite(source, start_char, end_char, said, None, "none") | {
+            "verified": quote_sha256 is not None,
+            "before": body[max(0, start_char - context) : start_char],
+            "after": body[end_char : end_char + context],
+            "document_chars": len(body),
+        }
 
     def diff_vintage(
         self,
