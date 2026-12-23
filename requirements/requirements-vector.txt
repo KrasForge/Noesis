@@ -7,8 +7,8 @@ pgvector==0.2.4
 
 # Vector operations and ML
 numpy==2.5.1
-sentence-transformers==2.2.2
-torch==2.0.1
+sentence-transformers==6.3.0
+torch==2.15.0
 transformers==5.19.0
 
 # Data processing
@@ -24,7 +24,7 @@ pydantic==2.13.5
 python-dotenv==1.0.0
 click==8.4.2
 tqdm==4.66.1
-requests==2.31.0
+requests==2.34.2
 
 # Development and testing
 pytest==9.1.1
