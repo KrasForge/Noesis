@@ -41,8 +41,8 @@ def test_pack_validates_pins_fixtures_and_records_access_decisions():
     pack = validate_source_pack(raw)
     assert not list(Draft7Validator(schema).iter_errors(pack))
     result = SourcePackConformance(h.ROOT).offline(raw)
-    assert result["valid"] and len(result["sources"]) == 4
-    assert {s["substances"]["provider"] for s in pack["sources"]} == set(PROVIDER_CONTRACTS)
+    assert result["valid"] and len(result["sources"]) == 2
+    assert {s["substances"]["provider"] for s in h.manifest()["sources"]} == set(PROVIDER_CONTRACTS)
     comptox = next(s for s in pack["sources"] if s["substances"]["provider"] == "comptox")
     assert comptox["auth"] == {"kind": "required-secret", "secret_ref": "NOESIS_COMPTOX_API_KEY"}
     for provider, contract in PROVIDER_CONTRACTS.items():

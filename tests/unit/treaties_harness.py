@@ -24,6 +24,7 @@ from src.ingestion.treaties_sources import (
     requests_for,
 )
 from src.kb.treaties_records import TreatiesProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/treaties"
@@ -49,7 +50,7 @@ V2 = {"untc-treaty-status": {"status": "v2/untc_XXVII-99.html"},
 
 
 def manifest() -> dict:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(source_id: str) -> dict:

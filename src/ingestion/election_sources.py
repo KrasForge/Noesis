@@ -16,6 +16,8 @@ documented formats are supported:
   area and vote type, one column per party, the ``Ergebnisstand`` per row);
 * ``gb-ec-candidates-csv`` - UK Electoral Commission candidate-level results
   per Westminster constituency (ONS codes);
+* ``uk-parliament-candidacies-csv`` - the same results from the UK Parliament's
+  election results service;
 * ``us-medsl-county-csv`` - MIT Election Data and Science Lab county returns
   (``countypres``-style: FIPS codes, vote ``mode`` and a dataset ``version``).
 
@@ -77,6 +79,11 @@ FORMATS: dict[str, dict[str, Any]] = {
     },
     "gb-ec-candidates-csv": {
         "provider": "uk-electoral-commission",
+        "jurisdiction": "GB",
+        "states_vintage": False,
+    },
+    "uk-parliament-candidacies-csv": {
+        "provider": "uk-parliament",
         "jurisdiction": "GB",
         "states_vintage": False,
     },
@@ -199,6 +206,23 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "access_decision": "unverified-live",
         "reason": "fixture-verified parser; the file layout must be verified; the publication date is taken from "
         "the HTTP Last-Modified header because the file states none",
+    },
+    "uk-parliament": {
+        "publisher": "UK Parliament (election results service)",
+        "delivers": ["results"],
+        "access": "one candidacies.csv per general election from electionresults.parliament.uk",
+        "format": "uk-parliament-candidacies-csv",
+        "authentication": "none",
+        "rate_limits": "undocumented; one bounded download per run",
+        "identifiers": ["ONS constituency code (E14/W07/S14/N06)", "main party name and abbreviation as published"],
+        "vintages": "results as declared by returning officers (certified)",
+        "rules": "first-past-the-post single-member constituencies; returning officer declares the result",
+        "corrections": "a corrected file is a new publication (observed as a correction vintage)",
+        "cadence": "per election",
+        "geometry": "ONS Westminster Parliamentary Constituency boundaries (e.g. PCON July 2024)",
+        "terms": "Open Parliament Licence",
+        "access_decision": "verified-live",
+        "reason": "the service states no publication date, so the day it answered is used",
     },
     "mit-election-lab": {
         "publisher": "MIT Election Data and Science Lab (MEDSL)",
@@ -798,6 +822,7 @@ def parse_berlin_workbook(raw: bytes) -> dict[str, Any]:
 
 # ----------------------------------------------------------------------------------------- UK Electoral Commission
 
+_UK_FORMATS = ("gb-ec-candidates-csv", "uk-parliament-candidacies-csv")
 _UK_REQUIRED = (
     "ONS ID",
     "Constituency name",
@@ -844,7 +869,8 @@ def _uk_parliament_rows(raw: bytes, election: Mapping[str, Any]) -> list[dict[st
 
 
 def parse_uk_ec(raw: bytes, *, election: Mapping[str, Any]) -> dict[str, Any]:
-    if b"Constituency geographic code" in raw[:4000]:
+    parliament = b"Constituency geographic code" in raw[:4000]
+    if parliament:
         rows = _uk_parliament_rows(raw, election)
     else:
         _, rows, _ = _csv(raw, delimiter=",", required=_UK_REQUIRED)
@@ -918,7 +944,7 @@ def parse_uk_ec(raw: bytes, *, election: Mapping[str, Any]) -> dict[str, Any]:
             _contest(election_id, item["unit"], "single", totals, item["entries"])
         )
     return {
-        "format": "gb-ec-candidates-csv",
+        "format": "uk-parliament-candidacies-csv" if parliament else "gb-ec-candidates-csv",
         "stated_vintage": None,
         "published_on": None,
         "published_at": None,
@@ -1092,7 +1118,7 @@ def parse_release(
         release = parse_berlin(raw)
     elif format_id == "de-be-wahlbezirk-xlsx":
         release = parse_berlin_workbook(raw)
-    elif format_id == "gb-ec-candidates-csv":
+    elif format_id in _UK_FORMATS:
         release = parse_uk_ec(raw, election=dict(declared.get("election") or {}))
     else:
         release = parse_medsl(
@@ -1159,7 +1185,7 @@ def elections_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
             "invalid_manifest",
             "a source whose file states no vintage kind declares one",
         )
-    if format_id == "gb-ec-candidates-csv":
+    if format_id in _UK_FORMATS:
         election = dict(declared.get("election") or {})
         if not election.get("kind") or not election.get("date"):
             raise SourcePackError(

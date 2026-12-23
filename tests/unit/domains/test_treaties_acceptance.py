@@ -39,6 +39,7 @@ from src.kb.treaties_records import (
 )
 from tests.unit import treaties_harness as h
 from tests.unit.composition.test_migration import _migrated
+from tests.unit.former_sources import with_former
 from tools.knowledge_engine_mcp.treaties import guard
 
 PACK_ID = "legal-research"
@@ -75,7 +76,7 @@ class Env:
         _, coordinator, bundles, _ = _migrated(self.conn)
         coordinator.select("legal", bundles["legal"]["version"], features=FEATURES)
         coordinator.activate("treaties-acceptance")
-        manifest = validate_source_pack(json.loads(h.PACK.read_text()))
+        manifest = validate_source_pack(with_former(json.loads(h.PACK.read_text())))
         SourcePackStore(self.conn).install(manifest, principal_id="operator", enable=True, now_ms=1)
         runtime = self.runtime()
         for source_id in h.SOURCES:

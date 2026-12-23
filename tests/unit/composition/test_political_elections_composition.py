@@ -128,7 +128,7 @@ def test_enabling_it_binds_the_geospatial_news_identity_subscription_and_runtime
     )
     assert {
         "pack_id": "official-political-records",
-        "version": "1.4.0",  # 1.3.0 legislation (#2208), 1.4.0 campaign finance (#2209); result sources unchanged
+        "version": "1.5.0",  # 1.4.0 campaign finance (#2209), 1.5.0 the UK results from Parliament
         "range": "^1.4.0",
     } in plan["source_packs"]
     profiles = {p["id"]: p for p in adapt_all()["political"]["contributes"]["profiles"]}

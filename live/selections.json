@@ -1674,14 +1674,6 @@
       ]
     }
   },
-  "ctgov-trial-history": {
-    "clinical": {
-      "nct_ids": [
-        "NCT02692716",
-        "NCT03574597"
-      ]
-    }
-  },
   "ctgov-question-search": {
     "clinical": {
       "query": {
@@ -1738,17 +1730,6 @@
           "product_information_path": "/en/documents/product-information/ozempic-epar-product-information_en.pdf"
         }
       ]
-    }
-  },
-  "us-doj-atr-cases": {
-    "competition": {
-      "selection": {
-        "cases": [
-          {
-            "slug": "us-and-plaintiff-states-v-google-llc"
-          }
-        ]
-      }
     }
   },
   "faa-airworthiness-directives": {
@@ -1916,31 +1897,6 @@
           }
         ]
       }
-    }
-  },
-  "us-senate-roll-calls": {
-    "endpoint": "https://clerk.house.gov/evs",
-    "budgets": {
-      "max_pages": 5
-    },
-    "legislation": {
-      "selection": {
-        "votes": [
-          {
-            "congress": 119,
-            "session": 1,
-            "roll": 362,
-            "chamber": "house"
-          },
-          {
-            "congress": 119,
-            "session": 1,
-            "roll": 361,
-            "chamber": "house"
-          }
-        ]
-      },
-      "live_verification": "verified-live"
     }
   },
   "police-uk-street-crime": {
@@ -3540,7 +3496,7 @@
     }
   },
   "uba-berlin": {
-    "endpoint": "https://luftdaten.umweltbundesamt.de/api/air-data/v3",
+    "endpoint": "https://luftdaten.umweltbundesamt.de/api/air-data/v4",
     "environment": {
       "selection": {
         "service": "luftdaten"
@@ -3938,13 +3894,6 @@
     }
   },
   "ris-federal-statute-versions": {},
-  "gb-electoral-commission-ge-results": {
-    "endpoint": "https://electionresults.parliament.uk/general-elections/6/candidacies.csv",
-    "elections": {
-      "authority": "constituency returning officers (published by the UK Parliament's election results service)",
-      "release_basis": "as_served"
-    }
-  },
   "eurostat-crime-iccs": {
     "courts_justice": {
       "selection": {
@@ -5232,24 +5181,6 @@
       }
     }
   },
-  "infrastructure-gem-lng-terminals-us": {
-    "endpoint": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
-    "infrastructure": {
-      "access_decision": "acquire the Europe Gas Tracker release (CC BY 4.0) from its mirror on Zenodo",
-      "live_verification": "verified-live",
-      "selection": {
-        "file_url": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
-        "release": {
-          "label": "Europe Gas Tracker, May 2024 release (Zenodo mirror of 2025-08-18)",
-          "released_on": "2025-08-18"
-        },
-        "countries": [
-          "Germany"
-        ],
-        "sheet": "LNG terminals - data"
-      }
-    }
-  },
   "infrastructure-gem-coal-plants-de": {
     "endpoint": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/Integrated/2026-04/gipt-data-2026-03-27.csv",
     "infrastructure": {
@@ -5298,69 +5229,6 @@
       ]
     }
   },
-  "insurer-sfcr-allianz": {
-    "endpoint": "https://www.munichre.com/",
-    "insurance": {
-      "insurers": [
-        {
-          "name": "Munich Re"
-        }
-      ],
-      "figures": [
-        {
-          "template": "S.23.01.22",
-          "row": "Total Group SCR",
-          "column": "Total",
-          "row_label": "Total Group SCR",
-          "label": "Total Group SCR",
-          "unit": "EUR million",
-          "currency": "EUR",
-          "reporting_level": "group"
-        },
-        {
-          "template": "S.23.01.22",
-          "row": "Minimum consolidated Group SCR",
-          "column": "Total",
-          "row_label": "Minimum consolidated Group SCR",
-          "label": "Minimum consolidated Group SCR",
-          "unit": "EUR million",
-          "currency": "EUR",
-          "reporting_level": "group"
-        },
-        {
-          "template": "S.23.01.22",
-          "row": "Ratio of eligible own funds to minimum consolidated Group SCR",
-          "column": "Total",
-          "row_label": "Ratio of eligible own funds to minimum consolidated Group SCR",
-          "label": "Ratio of eligible own funds to minimum consolidated Group SCR",
-          "unit": "%",
-          "reporting_level": "group"
-        }
-      ],
-      "documents": [
-        {
-          "label": "Munich Re Group SFCR 2024",
-          "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2024-sfcr/SFCR-Munich-Re-Group-2024.pdf/_jcr_content/renditions/original./SFCR-Munich-Re-Group-2024.pdf",
-          "insurer": {
-            "name": "Munich Re"
-          },
-          "publication_date": null
-        },
-        {
-          "label": "Munich Re Group SFCR 2023",
-          "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2023-sfcr/SFCR-Munich-Re-Group-2023.pdf/_jcr_content/renditions/original./SFCR-Munich-Re-Group-2023.pdf",
-          "insurer": {
-            "name": "Munich Re"
-          },
-          "publication_date": null
-        }
-      ]
-    },
-    "budgets": {
-      "max_bytes": 20000000,
-      "timeout_ms": 60000
-    }
-  },
   "edpb-art60-final-decisions": {
     "enforcement": {
       "selection": {
@@ -5403,34 +5271,6 @@
           ],
           "map_layer": 2,
           "label": "status in the 2016 and 2022 reporting cycles"
-        }
-      ]
-    }
-  },
-  "eea-industry-waste-transfers": {
-    "waste": {
-      "documents": [
-        {
-          "label": "EEA Industrial Reporting off-site waste transfers, Berlin facilities, reporting year 2024",
-          "selection": {
-            "reporting_year": 2024
-          },
-          "definition": {
-            "source_text": "Off-site transfers of hazardous and non-hazardous waste per facility and reporting year, by recovery (R) or disposal (D) and domestic or transboundary, in tonnes with the method code",
-            "methodology_notes": [
-              "An absent row is not zero",
-              "Transfers are never summed into national totals"
-            ]
-          },
-          "references": [
-            {
-              "kind": "dataset",
-              "scheme": "eea-industrial-reporting",
-              "identifier": "industrial-reporting-ied-eprtr",
-              "url": "https://industry.eea.europa.eu/",
-              "relation": "published_in"
-            }
-          ]
         }
       ]
     }
@@ -5568,31 +5408,6 @@
       },
       "live_verification": "verified-live",
       "inspire_namespace": "not-published"
-    }
-  },
-  "aerospace-reentries": {
-    "endpoint": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
-    "budgets": {
-      "timeout_ms": 110000,
-      "max_bytes": 60000000
-    },
-    "astronomy_registration": {
-      "provider": "gcat",
-      "format": "gcat-satcat-tsv",
-      "documents": [
-        {
-          "label": "GCAT standard satellite catalogue (satcat.tsv)",
-          "url": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
-          "object": null
-        }
-      ],
-      "years": [
-        "2026"
-      ],
-      "columns": {
-        "type": "R"
-      },
-      "objects": null
     }
   }
 }

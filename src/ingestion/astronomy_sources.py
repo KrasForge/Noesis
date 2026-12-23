@@ -47,7 +47,7 @@ import json
 import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from src.kb.astronomy_records import (
     CONTRACT,
@@ -455,6 +455,16 @@ def _declared_designations(declared: Mapping[str, Any]) -> set[str]:
 
 
 # ------------------------------------------------------------------ MPC
+
+
+def _mpc_query(transport: Callable[..., Mapping[str, Any]]) -> Callable[..., Mapping[str, Any]]:
+    """The MPC answers ``found: 0`` to ids in the address; it reads them from a JSON body."""
+
+    def ask(*, url: str, **options: Any) -> Mapping[str, Any]:
+        address, _, query = url.partition("?")
+        return transport(url=address, json_body={"ids": parse_qs(query).get("ids", [])}, **options)
+
+    return ask
 
 
 def parse_mpc_identifier(
@@ -1726,6 +1736,8 @@ class AstronomyAdapter:
             transport = partial(
                 HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"])
             )
+            if self.declared["format"] == "mpc-identifier-json":
+                transport = _mpc_query(transport)
         self.transport = transport
         self.definition = {
             "contract": ADAPTER_CONTRACT,

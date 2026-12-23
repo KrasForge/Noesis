@@ -51,7 +51,7 @@ def acquire(conn, run_key: str, *, source_ids=None):
 
 def build(path: str | None = None):
     conn = duckdb.connect(path) if path else duckdb.connect()
-    ownership_bundle.install_source_pack(conn, principal_id="operator", scopes={"operator"}, accept_terms=True)
+    own.install_with_former(conn)
     registry = acquire(conn, "registries")
     # The competition sources are the optional feature's: a default acquisition leaves them out.
     assert "competition" not in registry["receipts"]

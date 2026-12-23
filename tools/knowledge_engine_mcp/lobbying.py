@@ -2,8 +2,7 @@
 
 Acquisition runs through the shared source-pack tools (pack
 ``official-political-records``: ``eu-transparency-register``,
-``de-lobbyregister``, ``ep-mep-meetings``, ``ec-meetings``,
-``uk-consultant-lobbyists``). Every answer reports what a register filed,
+``de-lobbyregister``, ``ec-meetings``). Every answer reports what a register filed,
 cited to the register revision and export behind each row; spend stays the
 declared range. Identity matches and dossier links are reviewable and
 reversible. No tool states influence, corruption or undeclared lobbying, or

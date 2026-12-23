@@ -56,9 +56,16 @@ def _gone(record: Any) -> bool:
     return False
 
 
+def _refusal(record: Any) -> str | None:
+    """Why the reader or the store refused this row, if the record is only the note about that."""
+    note = record.get("rejection") if isinstance(record, dict) else None
+    return str(note.get("reason") or note.get("code")) if isinstance(note, dict) else None
+
+
 def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, str]:
     """(records stored, "ok" or what went wrong)"""
     count = gone = 0
+    refused: list[str] = []
     try:
         secret = os.environ.get(source["auth"].get("secret_ref") or "")
         adapter, cursor = factory.compile(source, secret=secret), None
@@ -77,10 +84,14 @@ def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, 
                 )
             count, cursor = count + len(page.records), page.next_cursor
             gone += sum(_gone(record) for record in page.records)
+            refused += [reason for record in page.records if (reason := _refusal(record))]
             if cursor is None:
                 break
         if gone:
             return count - gone, f"{gone} declared items are gone at the publisher"
+        if refused and len(refused) == count:
+            return 0, f"every record was refused: {refused[0][:150]}"
+        count -= len(refused)
         return count, "ok" if count else "no records"
     except Exception as error:  # noqa: BLE001 - one source that fails must not stop the others
         return count, f"{getattr(error, 'code', type(error).__name__)}: {str(error)[:200]}"

@@ -20,6 +20,7 @@ import duckdb
 from src.ingestion.lobbying_sources import LobbyingRegisterAdapter, fixture_transport
 from src.ingestion.source_packs import validate_source_pack
 from src.kb.lobbying import LobbyingProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/lobbying"
@@ -65,7 +66,7 @@ UK_CONSULTANCY = ("uk-orcl", "ORCL0099")
 
 
 def manifest() -> dict:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(source_id: str) -> dict:

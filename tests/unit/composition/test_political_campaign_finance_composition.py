@@ -85,7 +85,7 @@ def test_selecting_a_feature_binds_the_provider_and_consumed_ones(selection):
     plan = political_plan(selection)
     assert sorted(plan["features"]["political"]) == sorted(selection)
     assert bound(plan) == FEATURE_PROVIDERS
-    assert SOURCE_PACK in plan["source_packs"]
+    assert {**SOURCE_PACK, "version": "1.5.0"} in plan["source_packs"]
 
 
 def test_features_coexist_with_lobbying_elections_and_legislation():

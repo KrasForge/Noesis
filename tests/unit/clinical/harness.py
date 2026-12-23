@@ -17,6 +17,8 @@ from pathlib import Path
 
 import duckdb
 
+from tests.unit.former_sources import with_former
+
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests" / "fixtures" / "clinical"
 PACK_FIXTURES = ROOT / "tests" / "fixtures" / "source_packs"
@@ -83,7 +85,7 @@ class Env:
         self.conn = duckdb.connect(path) if path else duckdb.connect()
         self.clock = ms(now_iso)
         self.web = FixtureWeb()
-        self.manifest = validate_source_pack(json.loads(PACK.read_text()))
+        self.manifest = validate_source_pack(with_former(json.loads(PACK.read_text())))
         SourcePackStore(self.conn).install(self.manifest, principal_id="operator", enable=True, now_ms=1)
         self.runtime = SourcePackRuntime(self.conn, now=self.now)
         for source in self.manifest["sources"]:

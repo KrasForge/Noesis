@@ -14,6 +14,7 @@ from src.ingestion.source_packs import (
 from src.kb.clinical_records import ClinicalRecordError, ClinicalRecordStore
 from tests.unit.clinical import harness
 from tests.unit.clinical.harness import NS, ROOT, Env, load
+from tests.unit.former_sources import with_former
 
 OPS = {"knowledge:clinical:read", f"namespace:{NS}:read"}
 
@@ -225,8 +226,8 @@ def test_parsers_fail_closed_and_failures_mark_sources_stale_without_changing_re
 
 
 def test_bounded_selection_is_enforced():
-    manifest = json.loads(harness.PACK.read_text())
-    source = next(s for s in manifest["sources"] if s["connector"] == "ctgov")
+    manifest = with_former(json.loads(harness.PACK.read_text()))
+    source = next(s for s in manifest["sources"] if s["source_id"] == "ctgov-trial-history")
     source = {**source, "clinical": {**source["clinical"], "nct_ids": [f"NCT0{i:07d}" for i in range(51)]}}
     with pytest.raises(SourcePackError) as caught:
         normalized = validate_source_pack({**manifest, "sources": [source]})["sources"][0]

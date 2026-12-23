@@ -31,6 +31,7 @@ from src.kb.subscriptions import SubscriptionStore
 from tests.unit import elections_harness as eh
 from tests.unit import legislation_harness as h
 from tests.unit.composition.test_migration import _migrated
+from tests.unit.former_sources import with_former
 
 PACK_ID = "official-political-records"
 PUBLIC_DNS = lambda _host: ["8.8.8.8"]  # noqa: E731 - resolver stub
@@ -65,7 +66,7 @@ class Env:
         coordinator.select("political", bundles["political"]["version"],
                            features=["legislation-us", "legislation-uk", "lobbying"])
         coordinator.activate("legislation-acceptance")
-        manifest = validate_source_pack(json.loads(h.PACK.read_text()))
+        manifest = validate_source_pack(with_former(json.loads(h.PACK.read_text())))
         SourcePackStore(self.conn).install(manifest, principal_id="operator", enable=True, now_ms=1)
         runtime = self.runtime()
         for item in manifest["sources"]:
@@ -210,7 +211,7 @@ def test_offline_and_live_evidence_are_reported_separately():
     env.run(["uk-parliament-bills"], "uk-only", "selection")
     state = readiness(env.conn)
     assert state["enabled"] == {"US": True, "GB": True}
-    assert all(p["live"] == "unverified-live" for p in state["providers"].values())
+    assert {k for k, p in state["providers"].items() if p["live"] != "unverified-live"} == {"us-house-clerk"}
     assert state["providers"]["uk-bills"]["records"] == 8
     evidence = (h.ROOT / "docs/development/legislation-evidence/README.md").read_text()
     assert "Live evidence: none yet" in evidence

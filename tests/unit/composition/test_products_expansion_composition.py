@@ -150,7 +150,7 @@ def test_features_are_off_by_default_and_the_v1_manifest_is_unchanged():
     assert plan["features"]["products"] == [] and bound(plan) == {"products.core"}
     assert {
         "pack_id": "products-displays",
-        "version": "1.3.0",  # the bundle pins 1.3.0 (food sources, #2216) inside its ^1.0.0 range
+        "version": "1.4.0",  # the bundle pins 1.4.0 (food sources #2216; no Ciqual, no BMEcat) inside its ^1.0.0 range
         "range": "^1.0.0",
     } in plan["source_packs"]
     pack = json.loads((ROOT / "packs/products/pack.json").read_text())

@@ -399,7 +399,7 @@ def plan(provider, selection):
                                      "limit": str(int(selection.get("limit", 100))), "page": "1"},
                           "context": {"sensor": str(int(sensor))}})
     elif provider == "uba":
-        base = {"luftdaten": "https://luftdaten.umweltbundesamt.de/api/air-data/v3"}.get(
+        base = {"luftdaten": "https://luftdaten.umweltbundesamt.de/api/air-data/v4"}.get(
             str(selection.get("service")), "https://www.umweltbundesamt.de/api/air_data/v3")
         if selection.get("data_status") not in {"provisional", "validated"}:
             raise ProviderError("unbounded_selection", "UBA selections declare data_status provisional or validated")

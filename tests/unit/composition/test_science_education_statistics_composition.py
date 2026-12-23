@@ -79,7 +79,7 @@ def test_the_feature_is_optional_off_by_default_and_binds_sdmx_handling_and_iden
     assert "university rankings, league tables, quality or composite scores" in pack["exclusions"]
     manifest = json.loads((ROOT / "config/source_packs/scientific.json").read_text())
     assert {s["source_id"] for s in manifest["sources"] if s.get("connector") == "education-statistics"} == {
-        "ipeds-institution-statistics", "eter-institution-statistics", "unesco-uis-education-indicators",
+        "ipeds-institution-statistics", "unesco-uis-education-indicators",
         "oecd-eag-education-indicators", "eurostat-rd-statistics"}
 
 
@@ -91,7 +91,7 @@ def test_each_selection_resolves_and_off_keeps_todays_bindings(selection):
     assert ("science.education-statistics" in bound(plan)) == on
     if on:
         assert {"economics.core", "platform.subscriptions", "platform.source-runtime"} <= bound(plan)
-        assert PACK in plan["source_packs"]
+        assert {**PACK, "version": "1.3.0"} in plan["source_packs"]
     else:
         assert bound(plan) == bound(science_plan([]))
     view = CompositionView(plan, provider_descriptors(), adapt_all().values())

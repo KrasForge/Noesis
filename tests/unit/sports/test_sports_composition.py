@@ -152,7 +152,7 @@ def test_the_bundle_resolves_with_each_feature_on_and_off(features, expected):
     assert sorted(value["features"].get("sports") or []) == sorted(features or [])
     assert {
         "pack_id": "sports-records",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "range": "^1.0.0",
     } in value["source_packs"]
     if not features:

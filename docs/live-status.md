@@ -1,23 +1,47 @@
 # Which sources work
 
 Checked on 22 and 23 December 2026 with the selections in `live/selections.json`. "Works" means that the real file was
-fetched, read and stored.
+fetched, read and stored. A row that was only stored as "refused" does not count.
 
-**277 of 363 sources work**, 59 need a key, 27 do not work. 57 of 58 areas have at least one working
+**280 of 340 sources work**, 60 need a key or a setting. 57 of 58 areas have at least one working
 source. Without one: `patents`.
+
+Three of the working sources got no answer on 23 December, because the servers of the ILO and the EEA refused every
+request. They had worked the day before.
 
 39 more sources belong to the Noesis engine and not to an area. They are not part of this check.
 
 Checked against the publisher's own figures: the Berlin result of September 2026, the 2025 Bundestag result, the number
 of registered lobbyists, Google's declared EU lobbying costs, and the number of entries in the CISA list.
 
-## Sources that read another publication than their name says
+## Renamed on 23 December 2026
 
-The source ids belong to the Noesis engine, so they stay.
+These sources read another publication than their old name said.
 
-- `us-senate-roll-calls`: votes of the US House. The Senate's site refuses automated requests.
-- `insurer-sfcr-allianz`: the solvency reports of Munich Re.
-- `infrastructure-gem-lng-terminals-us`: LNG terminals in Germany.
+| Old name | New name | Content |
+|---|---|---|
+| `us-senate-roll-calls` | `us-house-roll-calls` | votes of the US House |
+| `insurer-sfcr-allianz` | `insurer-sfcr-munich-re` | solvency reports of Munich Re |
+| `infrastructure-gem-lng-terminals-us` | `infrastructure-gem-lng-terminals-de` | LNG terminals in Germany |
+| `aerospace-reentries` | `gcat-reentries` | re-entries from Jonathan McDowell's GCAT catalogue |
+| `gb-electoral-commission-ge-results` | `uk-parliament-ge-results` | general election results published by the UK Parliament |
+
+## Removed on 23 December 2026
+
+The readers stay in the code, so a source can come back when its publisher offers a usable file.
+
+| Source | Why |
+|---|---|
+| `ctgov-trial-history`, `coe-treaty-office`, `ep-mep-meetings`, `uk-consultant-lobbyists`, `us-ftc-cases`, `us-doj-atr-cases`, `echa-clp-classifications`, `echa-reach-lists` | the publisher refuses automated requests |
+| `berlin-law-publications` | the publisher's robots.txt excludes programs like this one |
+| `eter-institution-statistics` | the publisher asks for an account |
+| `open-ownership-bods`, `open-ownership-bods-dk`, `open-ownership-bods-sk`, `google-political-ads` | the files are larger than the engine's 250 MB limit |
+| `eu-state-aid-tam` | the register has only a form for people, and its open data file (720 MB) is over the limit |
+| `medicines-fda-dsc` | the FDA took the pages and their feed away |
+| `sackmann-atp-matches`, `sackmann-wta-matches` | the repository is gone |
+| `bmecat-capatronic-mlcc`, `bmecat-voltaria-mlcc` | the suppliers were invented |
+| `ciqual-composition` | the old file links are dead and the new archive is closed for maintenance until 4 January 2027 |
+| `eea-industry-berlin`, `eea-industry-waste-transfers` | the EEA service was down in every check. The EEA calls this temporary, so these two can come back |
 
 ## agrifood
 
@@ -41,29 +65,29 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `celestrak-satcat` | 236 | works |
+| `celestrak-satcat` | 260 | works |
 | `exoplanet-archive-koi` | 1 | works |
 | `exoplanet-archive-ps` | 82 | works |
 | `exoplanet-archive-pscomppars` | 24 | works |
-| `exoplanet-archive-removed` | 67 | works |
+| `exoplanet-archive-removed` | 59 | works |
 | `exoplanet-archive-toi` | 5 | works |
 | `gcat-launch-log` | 602 | works |
-| `gcat-organizations` | 5 | works |
+| `gcat-organizations` | 4 | works |
 | `gcat-satellite-catalog` | 2,665 | works |
 | `jpl-sbdb-solutions` | 8 | works |
 | `jpl-sentry-listings` | 3 | works |
-| `mpc-designation-identifier` | 4 | works |
+| `mpc-designation-identifier` | 13 | works |
 | `mpc-mpcorb-nea` | 4 | works |
-| `noaa-swpc-alerts` | 42 | works |
+| `noaa-swpc-alerts` | 43 | works |
 
 ## astronomy-registration
 
 | Source | Records | Result |
 |---|---|---|
-| `aerospace-reentries` | 75 | works |
 | `esa-discos-objects` | – | needs a key: `NOESIS_ESA_DISCOS_TOKEN` |
 | `esa-discos-reentries` | – | needs a key: `NOESIS_ESA_DISCOS_TOKEN` |
-| `unoosa-online-index` | 68 | works |
+| `gcat-reentries` | 75 | works |
+| `unoosa-online-index` | 63 | works |
 | `unoosa-registration-documents` | 2 | works |
 
 ## bafin-notices
@@ -74,7 +98,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `bafin-managers-transactions` | 73 | works |
 | `bafin-voting-rights` | 14 | works |
 | `bafin-warnings-measures` | 30 | works |
-| `bundesanzeiger-net-short-positions` | 60 | works |
+| `bundesanzeiger-net-short-positions` | 62 | works |
 
 ## business
 
@@ -104,14 +128,13 @@ The source ids belong to the Noesis engine, so they stay.
 | `clinical-devices-accessgudid` | 1 | works |
 | `clinical-devices-eudamed-actors` | 2 | works |
 | `clinical-devices-eudamed-certificates` | 1 | works |
-| `clinical-devices-eudamed-devices` | – | does not work: the server first limited the requests and then gave no answer (23 December) |
+| `clinical-devices-eudamed-devices` | 1 | works, but the server often answers too late |
 | `clinical-devices-openfda-510k` | 2 | works |
 | `clinical-devices-openfda-classification` | 2 | works |
 | `clinical-devices-openfda-maude` | 2 | works |
 | `clinical-devices-openfda-pma` | 18 | works |
 | `clinical-devices-openfda-recalls` | 2 | works |
 | `ctgov-question-search` | 20 | works |
-| `ctgov-trial-history` | – | does not work: the publisher refuses automated requests |
 | `ctis-trials` | 1 | works |
 | `destatis-todesursachen-tuberkulose` | – | needs a key: `NOESIS_DESTATIS_GENESIS_TOKEN` |
 | `ema-medicines` | 1 | works |
@@ -121,7 +144,6 @@ The source ids belong to the Noesis engine, so they stay.
 | `medicines-dailymed-spl` | 1 | works |
 | `medicines-drugsfda-submissions` | 1 | works |
 | `medicines-ema-epar` | 1 | works |
-| `medicines-fda-dsc` | – | does not work: the FDA took the pages and their feed away |
 | `oecd-health-statistics` | 2 | works |
 | `openfda-products` | 1 | works |
 | `rki-tuberkulose-meldedaten` | 84 | works |
@@ -169,7 +191,6 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `eter-institution-statistics` | – | does not work: the publisher asks for an account |
 | `eurostat-rd-statistics` | 4 | works |
 | `ipeds-institution-statistics` | 9 | works |
 | `oecd-eag-education-indicators` | 3 | works |
@@ -181,7 +202,7 @@ The source ids belong to the Noesis engine, so they stay.
 |---|---|---|
 | `de-berlin-agh-results` | 182 | works |
 | `de-bundeswahlleiterin-btw-results` | 632 | works |
-| `gb-electoral-commission-ge-results` | 650 | works |
+| `uk-parliament-ge-results` | 650 | works |
 | `us-mit-election-lab-countypres` | 3,158 | works |
 
 ## energy
@@ -219,8 +240,7 @@ The source ids belong to the Noesis engine, so they stay.
 |---|---|---|
 | `col-checklist-releases` | 2 | works |
 | `dwd-berlin-alexanderplatz` | 3 | works |
-| `eea-industry-berlin` | – | does not work: the EEA reports a temporary outage (23 December) |
-| `eea-wise-wfd-status` | 9 | works |
+| `eea-wise-wfd-status` | 9 | worked on 22 December; the EEA reports a temporary outage since 23 December |
 | `entsoe-de-lu` | – | needs a key: `NOESIS_ENTSOE_SECURITY_TOKEN` |
 | `eu-ets-berlin` | 12 | works |
 | `gbif-species-occurrences` | 44 | works |
@@ -303,7 +323,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `infrastructure-entsog-de-points` | 2 | works |
 | `infrastructure-gem-coal-plants-de` | 246 | works |
 | `infrastructure-gem-gas-pipelines-de` | 133 | works |
-| `infrastructure-gem-lng-terminals-us` | 15 | works |
+| `infrastructure-gem-lng-terminals-de` | 15 | works |
 | `infrastructure-gppd-deu` | 200 | works |
 | `infrastructure-osm-lusatia` | 200 | works |
 
@@ -312,7 +332,7 @@ The source ids belong to the Noesis engine, so they stay.
 | Source | Records | Result |
 |---|---|---|
 | `crtsh-certificates` | 23 | works |
-| `ct-log-list` | 90 | works |
+| `ct-log-list` | 89 | works |
 | `peeringdb-network` | 10 | works |
 | `rdap-registrations` | 3 | works |
 | `ripestat-routing` | 6 | works |
@@ -323,22 +343,20 @@ The source ids belong to the Noesis engine, so they stay.
 |---|---|---|
 | `bls-public-data-api` | – | needs a key: `NOESIS_BLS_KEY` |
 | `eurostat-lfs-labour` | 5 | works |
-| `ilostat-labour-indicators` | 6 | works |
+| `ilostat-labour-indicators` | 6 | worked on 22 December; the ILO server refused every request on 23 December |
 | `oecd-labour-statistics` | 4 | works |
 
 ## legal
 
 | Source | Records | Result |
 |---|---|---|
-| `berlin-law-publications` | – | does not work: the publisher's robots.txt excludes programs like this one |
-| `bgbl-federal-promulgations` | 3 | works |
+| `bgbl-federal-promulgations` | 2 | works |
 | `cellar-c362-14-deu` | 4 | works |
 | `cellar-dual-use-2021-821` | 12 | works |
 | `cellar-gdpr-deu` | 4 | works |
 | `cellar-gdpr-eng` | 4 | works |
 | `cellar-product-safety-acts-eng` | 6 | works |
 | `cellar-sanctions-acts-eng` | 7 | works |
-| `coe-treaty-office` | – | does not work: the publisher refuses automated requests |
 | `courtlistener-dockets` | – | needs a key: `NOESIS_COURTLISTENER_API_TOKEN` |
 | `courtlistener-opinions` | – | needs a key: `NOESIS_COURTLISTENER_API_TOKEN` |
 | `edpb-art60-final-decisions` | 51 | works |
@@ -351,7 +369,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `police-uk-street-crime` | 1 | works |
 | `rii-federal-decisions` | 6 | works |
 | `ris-federal-statute-versions` | 4 | works |
-| `sec-enforcement-releases` | – | does not work: the SEC asks for a name and contact address first (`NOESIS_SEC_USER_AGENT`) |
+| `sec-enforcement-releases` | – | needs a setting: a name and contact address for the SEC (`NOESIS_SEC_USER_AGENT`) |
 | `untc-treaty-status` | 617 | works |
 
 ## legislation
@@ -366,7 +384,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `us-congress-gov-house-votes` | – | needs a key: `NOESIS_CONGRESS_GOV_API_KEY` |
 | `us-govinfo-bills` | – | needs a key: `NOESIS_GOVINFO_API_KEY` |
 | `us-govinfo-billstatus` | 1 | works |
-| `us-senate-roll-calls` | 2 | works |
+| `us-house-roll-calls` | 2 | works |
 
 ## life-sciences
 
@@ -393,11 +411,9 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `de-lobbyregister` | 7,067 | works |
-| `ec-meetings` | 19,704 | works |
-| `ep-mep-meetings` | – | does not work: the publisher refuses automated requests |
+| `de-lobbyregister` | 7,070 | works |
+| `ec-meetings` | 19,745 | works |
 | `eu-transparency-register` | 18,286 | works |
-| `uk-consultant-lobbyists` | – | does not work: the publisher refuses automated requests |
 | `us-senate-lda` | 19 | works |
 
 ## logistics
@@ -415,7 +431,7 @@ The source ids belong to the Noesis engine, so they stay.
 |---|---|---|
 | `eiopa-insurance-statistics` | 80 | works |
 | `florida-oir-catastrophe-claims` | 4 | works |
-| `insurer-sfcr-allianz` | 2 | works |
+| `insurer-sfcr-munich-re` | 2 | works |
 | `naic-market-share-reports` | 1 | works |
 | `noaa-ncei-billion-dollar-disasters` | 4 | works |
 
@@ -436,7 +452,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `afp-zeckendorf` | 1 | works |
 | `mathlib4-fib` | 2 | works |
 | `oeis-sequences` | 2 | works |
-| `zbmath-open` | 2 | works |
+| `zbmath-open` | 2 | works; the server sometimes answers with an error |
 
 ## oss-ecosystems
 
@@ -447,7 +463,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `maven-central` | 162 | works |
 | `npm-registry` | 70 | works |
 | `pypi-json` | 218 | works |
-| `software-heritage` | – | does not work: needs a repository link from another source first |
+| `software-heritage` | 21 | works after a run of the package registries: it needs their repository links |
 | `spdx-license-list` | 1 | works |
 
 ## ownership
@@ -457,17 +473,11 @@ The source ids belong to the Noesis engine, so they stay.
 | `companies-house` | – | needs a key: `NOESIS_COMPANIES_HOUSE_API_KEY` |
 | `companies-house-roe` | – | needs a key: `NOESIS_COMPANIES_HOUSE_API_KEY` |
 | `ec-competition-cases` | 25 | works |
-| `eu-state-aid-tam` | – | does not work: the register has only a form for people; its open data file (720 MB) is larger than the engine's 250 MB limit |
-| `icij-offshore-leaks` | – | does not work: by design: it is loaded with the bulk runner, not with a normal run |
-| `open-ownership-bods` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
-| `open-ownership-bods-dk` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
-| `open-ownership-bods-sk` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
+| `icij-offshore-leaks` | 7 | works with the bulk runner only (tried with the 73 MB release) |
 | `opencorporates-companies` | – | needs a key: `NOESIS_OPENCORPORATES_API_KEY` |
 | `sec-edgar-holdings` | – | needs a key: `NOESIS_SEC_CONTACT` |
 | `sec-edgar-ownership` | – | needs a key: `NOESIS_SEC_CONTACT` |
 | `uk-cma-cases` | 8 | works |
-| `us-doj-atr-cases` | – | does not work: the publisher checks that a browser asks; no other address has the cases |
-| `us-ftc-cases` | – | does not work: the publisher refuses automated requests; its API needs a key |
 
 ## patents
 
@@ -480,7 +490,6 @@ The source ids belong to the Noesis engine, so they stay.
 | Source | Records | Result |
 |---|---|---|
 | `dsa-sor-dumps` | 4 | works |
-| `google-political-ads` | – | does not work: the file (316 MB) is larger than the engine's 250 MB limit |
 | `lumen-notices` | – | needs a key: `NOESIS_LUMEN_API_TOKEN` |
 | `meta-ad-library-political` | – | needs a key: `NOESIS_META_AD_LIBRARY_TOKEN` |
 
@@ -491,15 +500,12 @@ The source ids belong to the Noesis engine, so they stay.
 | `sam-opportunities` | – | needs a key: `NOESIS_SAM_API_KEY` |
 | `ted-notices` | 250 | works |
 | `uk-contracts-finder-ocds` | 500 | works |
-| `uk-fts-ocds` | 11 | works |
+| `uk-fts-ocds` | 13 | works |
 
 ## products
 
 | Source | Records | Result |
 |---|---|---|
-| `bmecat-capatronic-mlcc` | – | does not work: the supplier is invented |
-| `bmecat-voltaria-mlcc` | – | does not work: the supplier is invented |
-| `ciqual-composition` | – | does not work: the old file links are dead and the new archive gave no answer on 23 December |
 | `cpsc-recalls` | 2 | works |
 | `eprel-displays` | – | needs a key: `NOESIS_EPREL_API_KEY` |
 | `eprel-refrigerating-appliances` | – | needs a key: `NOESIS_EPREL_API_KEY` |
@@ -510,7 +516,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `icecat-washing-machines` | 2 | works |
 | `nhtsa-recalls` | 1 | works |
 | `off-food-products` | 2 | works |
-| `rasff-notifications` | 40 | works |
+| `rasff-notifications` | 42 | works |
 | `safety-gate-alerts` | 1 | works |
 
 ## public-finance
@@ -556,7 +562,7 @@ The source ids belong to the Noesis engine, so they stay.
 | Source | Records | Result |
 |---|---|---|
 | `eurostat-esspros` | 10 | works |
-| `ilo-social-protection-coverage` | 4 | works |
+| `ilo-social-protection-coverage` | 4 | worked on 22 December; the ILO server refused every request on 23 December |
 | `oecd-socx` | 2 | works |
 
 ## society-income
@@ -576,8 +582,6 @@ The source ids belong to the Noesis engine, so they stay.
 | `football-data-pl-standings` | – | needs a key: `NOESIS_FOOTBALL_DATA_API_KEY` |
 | `football-data-pl-teams` | – | needs a key: `NOESIS_FOOTBALL_DATA_API_KEY` |
 | `openfootball-en1` | 1,903 | works |
-| `sackmann-atp-matches` | – | does not work: the repository is gone; the one copy found allows only non-commercial use and has no licence |
-| `sackmann-wta-matches` | – | does not work: the repository is gone and no copy was found |
 | `statsbomb-open-data` | 596 | works |
 
 ## standards
@@ -591,8 +595,6 @@ The source ids belong to the Noesis engine, so they stay.
 | Source | Records | Result |
 |---|---|---|
 | `comptox-toxval` | – | needs a key: `NOESIS_COMPTOX_API_KEY` |
-| `echa-clp-classifications` | – | does not work: the publisher refuses automated requests |
-| `echa-reach-lists` | – | does not work: the publisher refuses automated requests |
 | `pubchem-compounds` | 822 | works |
 
 ## tax
@@ -643,7 +645,6 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `eea-industry-waste-transfers` | – | does not work: the EEA reports a temporary outage (23 December) |
 | `eurostat-circular-economy` | 4 | works |
 | `eurostat-waste` | 10 | works |
 | `oecd-municipal-waste` | 2 | works |
@@ -662,12 +663,12 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `aviationweather-metar-taf` | 17 | works |
+| `aviationweather-metar-taf` | 19 | works |
 | `dwd-10min-air-temperature` | 866 | works |
-| `dwd-cap-warnings` | 3 | works |
+| `dwd-cap-warnings` | 3 | works; on 23 December there was no warning for the selected districts |
 | `dwd-hourly-air-temperature` | 686 | works |
 | `dwd-hourly-precipitation` | 686 | works |
 | `dwd-mosmix-l` | 7 | works |
-| `nws-alerts` | 8 | works |
+| `nws-alerts` | 10 | works |
 | `nws-gridpoint-forecast` | 1 | works |
 | `open-meteo-icon-d2` | 1 | works |

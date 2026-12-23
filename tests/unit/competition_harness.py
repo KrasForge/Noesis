@@ -18,6 +18,7 @@ import duckdb
 from src.ingestion.competition_sources import CompetitionAdapter, fixture_transport
 from src.ingestion.source_packs import validate_source_pack
 from src.kb.competition import CompetitionProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/competition"
@@ -53,7 +54,7 @@ V2 = {
 
 
 def manifest() -> dict:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(source_id: str) -> dict:
@@ -119,7 +120,7 @@ def ownership(conn, *, review: bool = True):
     from src.kb.ownership_identity import OwnershipIdentityService
     from tests.unit.ownership import harness as own
 
-    ownership_bundle.install_source_pack(conn, principal_id="operator", scopes={"operator"}, accept_terms=True)
+    own.install_with_former(conn)
     adapters = SourcePackRuntime(conn).fixture_adapters(ownership_bundle.SOURCE_PACK_ID, ROOT)
     ownership_bundle.acquire(conn, OWN_NS, run_key="ownership", principal_id=own.PRINCIPAL, scopes=own.SCOPES,
                              adapters=adapters, secret_resolver=lambda _ref: FIXTURE_SECRET,

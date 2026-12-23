@@ -43,6 +43,7 @@ from src.kb.legal_retrieval import (
     retrieval_modes,
     validate_judgments,
 )
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / "config/source_packs/legal.json"
@@ -56,7 +57,7 @@ def schema(name):
 
 
 def manifest():
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(value, source_id):
