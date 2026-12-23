@@ -196,17 +196,27 @@ def _xml_sections(root):
     return output
 
 
+PICTURES = (".jpg", ".jpeg", ".png", ".gif")
+
+
 def parse_court_download(raw):
     """Parse official XML or a bounded single-XML RII ZIP without extraction."""
     if raw.startswith(b"PK"):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             members = archive.infolist()
-            if len(members) != 1 or not members[0].filename.endswith(".xml"):
+            # A decision with figures brings them as pictures beside its XML; they are not read.
+            documents = [m for m in members if m.filename.endswith(".xml")]
+            others = [m for m in members if not m.filename.endswith(".xml")]
+            if (
+                len(documents) != 1
+                or len(members) > 500
+                or not all(m.filename.lower().endswith(PICTURES) for m in others)
+            ):
                 raise ProviderError(
                     "unsupported_archive",
-                    "court download must contain exactly one XML member",
+                    "court download must contain exactly one XML member, and beside it only pictures",
                 )
-            member = members[0]
+            member = documents[0]
             path = PurePosixPath(member.filename)
             if (
                 path.is_absolute()

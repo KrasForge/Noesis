@@ -79,6 +79,25 @@ def test_official_court_zip_metadata_paragraphs_and_empty_ecli():
         )
 
 
+def test_a_court_decision_may_come_with_pictures_and_nothing_else():
+    def download(*names):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as archive:
+            for name in names:
+                archive.writestr(name, COURT if name.endswith(".xml") else b"picture")
+        return stream.getvalue()
+
+    alone = parse_court_download(download("jb-JUREfixture.xml"))
+    pictured = parse_court_download(
+        download("bild1_0.jpg", "jb-JUREfixture.xml", "bild2_1.PNG")
+    )
+    assert pictured["sections"] == alone["sections"]
+    assert pictured["fields"] == alone["fields"]
+    for names in (("a.xml", "b.xml"), ("a.xml", "run.exe"), ("bild1_0.jpg",)):
+        with pytest.raises(ProviderError):
+            parse_court_download(download(*names))
+
+
 def test_court_native_acquisition_and_document_store_revision_replay(tmp_path):
     client, calls, conn = native_client("german-courts", COURT)
     records, response = client.court_decision("JUREfixture", "obs1")
