@@ -17,7 +17,7 @@ networkx>=3.2.0
 sqlalchemy>=2.0.0
 
 # Configuration and environment
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 
 # Logging and monitoring
 structlog>=23.2.0
@@ -33,4 +33,4 @@ fastparquet>=2023.10.0  # For Parquet file support
 
 # Optional: Advanced analytics
 scipy>=1.11.0  # For statistical functions
-scikit-learn>=1.3.0  # For ML-based analytics
+scikit-learn>=1.5.0  # For ML-based analytics
