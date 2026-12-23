@@ -617,7 +617,8 @@ def parcel_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
                                                   "nationalCadastralReference attributes")
     if not wfs.get("bbox") or not wfs.get("property_names"):
         raise SourcePackError("unbounded_source", "parcel sources pin a bbox and the requested properties")
-    if set(attributes.values()) - set(wfs["property_names"]):
+    # "@id" is the feature's own identifier: some registers state the cadastral reference there.
+    if set(attributes.values()) - set(wfs["property_names"]) - {"@id"}:
         raise SourcePackError("invalid_manifest", "every parcel attribute is a requested property")
     if {n.casefold() for n in wfs["property_names"]} & PARTY_COLUMNS:
         raise SourcePackError("invalid_manifest", "owner or rights-holder properties are never requested")

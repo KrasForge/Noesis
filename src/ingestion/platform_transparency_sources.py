@@ -801,7 +801,10 @@ class PlatformTransparencyAdapter:
         if transport is None:
             from functools import partial
 
-            transport = partial(HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"]))
+            transport = partial(HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"]),
+                                # daily files come from the Commission's file store, never from another host
+                                redirect_hosts=(DSA_FILE_STORE,) if self.provider == "dsa-transparency-database"
+                                else ())
         self.transport = transport
         self.definition = {
             "contract": ADAPTER_CONTRACT, "source_id": source["source_id"], "connector": source["connector"],
