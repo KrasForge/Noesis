@@ -25,6 +25,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from src.ingestion.election_sources import unverified
+from src.kb.area_monitor import AreaMonitor, Event, Snapshot
 from src.kb.elections import (
     CERTIFIED_CLASS,
     READ_SCOPE,
@@ -50,14 +51,16 @@ def notifiable(vintage: Mapping[str, Any]) -> bool:
     )
 
 
-class ElectionMonitor:
-    def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
-        from src.kb.subscriptions import SubscriptionStore
+class ElectionMonitor(AreaMonitor):
+    KIND = "elections-monitor"
+    TITLE = "an elections monitor"
+    ERROR = ElectionError
+    READ_SCOPE = READ_SCOPE
+    WITHHELD = "withheld_unverified_live_vintages"
+    authorize = staticmethod(authorize)
 
-        self.conn = conn
-        self.store = ElectionStore(conn, initialize=initialize, now=now)
-        self.now = self.store.now
-        self.subscriptions = SubscriptionStore(conn, initialize=initialize)
+    def __init__(self, conn: Any, *, now=None, initialize: bool = True) -> None:
+        super().__init__(conn, ElectionStore(conn, initialize=initialize, now=now), initialize=initialize)
 
     def create(
         self,
@@ -104,18 +107,6 @@ class ElectionMonitor:
             "commit the watermarks this monitor evaluates; no new scheduler",
         }
 
-    def _subscription(
-        self, subscription_id: str, principal_id: str, scopes: set[str]
-    ) -> dict[str, Any]:
-        subscription = self.subscriptions.inspect(
-            subscription_id, principal_id=principal_id, scopes=scopes
-        )
-        if subscription["query"].get("kind") != "elections-monitor":
-            raise ElectionError(
-                "monitor_not_found", "subscription is not an elections monitor"
-            )
-        return subscription
-
     def _contests(self, namespace: str, watch: str, key: str) -> list[str]:
         if watch == "contest":
             return [key]
@@ -128,7 +119,7 @@ class ElectionMonitor:
 
     def snapshot(
         self, subscription: Mapping[str, Any], scopes: set[str]
-    ) -> tuple[dict[str, Any], int]:
+    ) -> Snapshot:
         from src.kb.elections_polls import ElectionPolls
 
         namespace, query = subscription["namespace"], subscription["query"]
@@ -177,55 +168,12 @@ class ElectionMonitor:
                         "source_revision": reading["source_revision"],
                     }
                 )
-        return {"items": items, "coverage": {"complete": True}}, withheld
+        return Snapshot({"items": items, "coverage": {"complete": True}}, withheld)
 
-    def run(
-        self,
-        subscription_id: str,
-        watermark: int | None = None,
-        *,
-        principal_id: str,
-        scopes: Iterable[str],
-    ) -> dict[str, Any]:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        namespace = subscription["namespace"]
-        authorize(namespace, scopes, READ_SCOPE)
-        if watermark is None:
-            row = self.conn.execute(
-                "SELECT max(watermark) FROM knowledge_subscription_watermarks WHERE namespace=?",
-                [namespace],
-            ).fetchone()
-            if row is None or row[0] is None:
-                raise ElectionError(
-                    "watermark_uncommitted",
-                    "no committed watermark yet; source-pack runs and the maintenance orchestrator commit them",
-                )
-            watermark = int(row[0])
-        result, withheld = self.snapshot(subscription, scopes)
-        evaluated = self.subscriptions.evaluate(
-            subscription_id,
-            watermark,
-            result,
-            principal_id=principal_id,
-            scopes=scopes,
-            observed_at_ms=self.now(),
-        )
-        notifications = []
-        for event_id in evaluated.get("event_ids", []):
-            row = self.conn.execute(
-                "SELECT event_type, object_key, after_json FROM knowledge_subscription_events WHERE event_id=?",
-                [event_id],
-            ).fetchone()
-            notifications.extend(self._classify(namespace, event_id, *row))
-        return {
-            "subscription_id": subscription_id,
-            "status": evaluated["status"],
-            "watermark": watermark,
-            "notifications": notifications,
-            "withheld_unverified_live_vintages": withheld,
-            "delivery": subscription["delivery"],
-        }
+    def notices(
+        self, event: Event, subscription: Mapping[str, Any], scopes: set[str], context: Any
+    ) -> list[dict[str, Any]]:
+        return self._classify(subscription["namespace"], event.event_id, event.event_type, event.key, event.after)
 
     def _classify(
         self,
@@ -315,18 +263,3 @@ class ElectionMonitor:
                 if old.get(k) != new.get(k)
             ],
         }
-
-    def poll(
-        self,
-        subscription_id: str,
-        *,
-        principal_id: str,
-        scopes: Iterable[str],
-        cursor: str = "",
-    ) -> dict:
-        scopes = set(scopes)
-        subscription = self._subscription(subscription_id, principal_id, scopes)
-        authorize(subscription["namespace"], scopes, READ_SCOPE)
-        return self.subscriptions.poll(
-            subscription_id, principal_id=principal_id, scopes=scopes, cursor=cursor
-        )
