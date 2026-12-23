@@ -1276,8 +1276,11 @@ def register(mcp, safe, context):
         saved: bool = False,
         content: str | None = None,
         fetch_readable: bool = False,
+        from_visit_id: str | None = None,
     ) -> dict:
-        """Visit or save a public page in Exploration; live extraction needs intake fetch scope."""
+        """Visit or save a public page in Exploration; live extraction needs intake fetch scope.
+
+        Pass from_visit_id (an earlier trail visit) to record which page led here."""
         return safe(
             lambda conn: IntakeExplorationStore(conn).capture(
                 namespace,
@@ -1290,6 +1293,7 @@ def register(mcp, safe, context):
                 saved=saved,
                 content=content,
                 fetch_readable=fetch_readable,
+                from_visit_id=from_visit_id,
                 principal_id=context()[0],
                 scopes=context()[1],
             ),
@@ -1306,6 +1310,7 @@ def register(mcp, safe, context):
         expected_revision: int,
         note: str = "",
         saved: bool = False,
+        from_visit_id: str | None = None,
     ) -> dict:
         """Add a feed item to an Exploration trail without recapturing its source."""
         return safe(
@@ -1317,6 +1322,7 @@ def register(mcp, safe, context):
                 expected_revision=expected_revision,
                 note=note,
                 saved=saved,
+                from_visit_id=from_visit_id,
                 principal_id=context()[0],
                 scopes=context()[1],
             ),

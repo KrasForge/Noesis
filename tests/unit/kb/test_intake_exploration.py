@@ -666,3 +666,23 @@ def test_feed_visit_anchors_related_sources_without_recapture(tmp_path):
     assert followed["data"]["trail"][-1]["source_id"] == candidate_id
     assert feed_suggestion["candidate"]["reference"] in followed["references"]
     conn.close()
+
+
+def test_a_visit_records_the_earlier_visit_it_was_reached_from():
+    conn = duckdb.connect()
+    who = {"principal_id": "alice", "scopes": SCOPES}
+    session = IntakeStore(conn).create("research", "Exploration", "curiosity", intent="Curious", **who)
+    store = IntakeExplorationStore(conn)
+
+    def visit(name, revision, **extra):
+        return store.capture("research", session["session_id"], name, expected_revision=revision,
+                             url=f"https://example.org/{name}", title=name, content=name, **extra, **who)
+
+    first = visit("one", 1)["data"]["trail"][0]
+    assert "from_visit_id" not in first
+    trail = visit("two", 2, from_visit_id=first["visit_id"])["data"]["trail"]
+    assert trail[1]["from_visit_id"] == first["visit_id"]
+    for value, code in (("visit:unknown", "from_visit_not_found"), ("page:1", "invalid_from_visit")):
+        with pytest.raises(IntakeError) as refused:
+            visit("three", 3, from_visit_id=value)
+        assert refused.value.code == code

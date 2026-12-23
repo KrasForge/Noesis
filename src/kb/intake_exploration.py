@@ -85,6 +85,22 @@ def _terms(title: str, content: str) -> set[str]:
     }
 
 
+def _from_visit(value: Any) -> str | None:
+    """Validate the optional visit a new visit was reached from (trail lineage)."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.startswith("visit:") or len(value) > 128:
+        raise IntakeError("invalid_from_visit", "from_visit_id must be a trail visit ID")
+    return value
+
+
+def _require_visit(trail: list[dict[str, Any]], visit_id: str | None) -> None:
+    if visit_id is not None and not any(item.get("visit_id") == visit_id for item in trail):
+        raise IntakeError(
+            "from_visit_not_found", "from_visit_id must name an earlier visit in this trail"
+        )
+
+
 def _capture_url(value: str) -> str:
     url = _text(value, "source URL", limit=8192)
     parsed = urlsplit(url)
@@ -154,12 +170,17 @@ class IntakeExplorationStore:
         saved: bool = False,
         content: str | None = None,
         fetch_readable: bool = False,
+        from_visit_id: str | None = None,
         principal_id: str,
         scopes: set[str],
         page_fetch=None,
     ) -> dict[str, Any]:
-        """Add a visited/saved source with a versioned snapshot and optional user note."""
+        """Add a visited/saved source with a versioned snapshot and optional user note.
+
+        ``from_visit_id`` records the earlier trail visit this page was reached from.
+        """
         url = _capture_url(url)
+        from_visit_id = _from_visit(from_visit_id)
         title = _text(title, "source title", limit=1024)
         if not isinstance(note, str) or len(note) > 10_000:
             raise IntakeError("invalid_note", "note exceeds its text budget")
@@ -200,6 +221,7 @@ class IntakeExplorationStore:
                     "saved": saved,
                     "content_sha256": _hash(content) if content is not None else None,
                     "fetch_readable": fetch_readable,
+                    **({"from_visit_id": from_visit_id} if from_visit_id else {}),
                 }
             }
         }
@@ -260,6 +282,9 @@ class IntakeExplorationStore:
                 raise IntakeError(
                     "trail_limit", "Exploration trail exceeds 1000 visits"
                 )
+            _require_visit(trail, from_visit_id)
+            if from_visit_id:
+                item["from_visit_id"] = from_visit_id
             now_ms = self.now()
             digest = _hash([url, title, content, acquisition, extractor])
             row = self.conn.execute(
@@ -526,10 +551,12 @@ class IntakeExplorationStore:
         expected_revision: int,
         note: str = "",
         saved: bool = False,
+        from_visit_id: str | None = None,
         principal_id: str,
         scopes: set[str],
     ) -> dict[str, Any]:
         """Visit a feed source without recapturing or changing its authoritative ID."""
+        from_visit_id = _from_visit(from_visit_id)
         if not isinstance(note, str) or len(note) > 10_000 or type(saved) is not bool:
             raise IntakeError(
                 "invalid_input", "invalid Exploration visit note or saved state"
@@ -546,6 +573,7 @@ class IntakeExplorationStore:
                     "item_id": item_id,
                     "note": note,
                     "saved": saved,
+                    **({"from_visit_id": from_visit_id} if from_visit_id else {}),
                 }
             }
         }
@@ -577,9 +605,11 @@ class IntakeExplorationStore:
                 raise IntakeError(
                     "trail_limit", "Exploration trail exceeds 1000 visits"
                 )
+            _require_visit(trail, from_visit_id)
             updated["data"]["trail"] = [
                 *trail,
                 {
+                    **({"from_visit_id": from_visit_id} if from_visit_id else {}),
                     "visit_id": "visit:" + _hash([session_id, command_key])[:32],
                     "source_id": item_id,
                     "url": item["original_url"],

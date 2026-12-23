@@ -519,6 +519,7 @@ def explore(
     content: str | None = None,
     fetch_readable: bool = False,
     saved: bool = False,
+    from_visit_id: str | None = None,
     expected_revision: int | None = None,
     command_key: str | None = None,
     suggestion_id: str | None = None,
@@ -595,6 +596,7 @@ def explore(
                     saved=saved,
                     content=content,
                     fetch_readable=fetch_readable,
+                    from_visit_id=from_visit_id,
                     principal_id=config.principal,
                     scopes=scopes,
                 )
