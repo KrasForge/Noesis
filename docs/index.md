@@ -476,8 +476,7 @@ For the project overview and local setup, start with the
 
 ## Data platform
 
-- [dbt quickstart](data-platform/dbt-quickstart.md) ·
-  [incremental strategy](data-platform/incremental-strategy.md)
+- [Incremental strategy](data-platform/incremental-strategy.md)
 - [Lineage naming](data-platform/lineage-naming.md) — OpenLineage namespaces
 - Lakehouse:
   [Spark + Iceberg](data-platform/lakehouse/spark-iceberg-integration.md) ·
