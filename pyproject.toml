@@ -35,7 +35,7 @@ optional-linkage = ["splink==4.0.17", "rapidfuzz==3.14.3", "datasketch==2.0.0"]
 optional-language = ["lingua-language-detector==2.2.0"]
 optional-ragas = ["ragas==0.4.4", "langchain-community==0.3.31"]
 optional-tracing = ["opentelemetry-sdk==1.45.1", "opentelemetry-exporter-otlp-proto-http==1.45.1"]
-optional-conversion = ["markitdown==0.1.7", "mammoth==1.11.0", "python-docx==1.2.0", "python-pptx==1.0.2", "openpyxl==3.1.5"]
+optional-conversion = ["markitdown==0.1.10", "mammoth==1.11.0", "python-docx==1.2.0", "python-pptx==1.0.2", "openpyxl==3.1.5"]
 optional-redaction = ["presidio-analyzer==2.2.364", "spacy==3.8.16"]
 optional-bge = ["FlagEmbedding==1.4.2", "transformers>=5.25,<6"]
 optional-gliner = ["gliner2[local]==2.0.0"]
@@ -65,7 +65,7 @@ workflow-entities = [
 workflow-export-validation = ["roc-validator==0.11.3"]
 workflow-integrations = [
   "warcio==1.8.1",
-  "markitdown==0.1.7",
+  "markitdown==0.1.10",
   "lingua-language-detector==2.2.0",
   "rapidfuzz==3.14.6",
   "datasketch==2.0.0",
