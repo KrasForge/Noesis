@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import io
 import json
 import re
@@ -574,8 +575,36 @@ def parse_naic_csv(raw: bytes, declared: Mapping[str, Any], document: Mapping[st
     return parsed
 
 
+def _estimates_page(raw: bytes, declared: Mapping[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
+    """The declared storms' sections of the regulator's page: the total it states and the day the data is as of."""
+    from datetime import datetime
+
+    page = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", raw.decode("utf-8", errors="replace"))
+    page = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page)).split())
+    heads = list(re.finditer(r"\b([A-Z][a-z]+) Claims Data OIR captures", page))
+    rows = []
+    for number, head in enumerate(heads, start=1):
+        name = next((e for e in declared.get("events") or [] if str(e).split()[-1] == head.group(1)), None)
+        if name is None:
+            continue
+        section = page[head.end() : heads[number].start() if number < len(heads) else len(page)]
+        total = re.search(r"Total Estimated Insured Losses\s*:\s*(\$\s*\d{1,3}(?:,\d{3})+)", section)
+        dates = set(re.findall(r"(?:is as of|Data as of) ([A-Z][a-z]+ \d{1,2}, \d{4})", section))
+        if not total or len(dates) != 1:
+            raise InsuranceFormatError("schema_drift", f"the section of {name} states no single total and date")
+        day = datetime.strptime(dates.pop(), "%B %d, %Y").date().isoformat()
+        rows.append({"_row": number, "event_name": name, "amount": re.sub(r"[^\d]", "", total.group(1)),
+                     "as_published": total.group(1), "publication_date": day, "area": "Florida"})
+    if not rows:
+        raise InsuranceFormatError("schema_drift", "the page has no section of a declared storm")
+    return rows, []
+
+
 def parse_estimates(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> dict[str, Any]:
-    rows, missing = read_csv(raw, declared)
+    if raw.lstrip()[:1] == b"<":
+        rows, missing = _estimates_page(raw, declared)
+    else:
+        rows, missing = read_csv(raw, declared)
     window = dict(declared.get("window") or {})
     parsed = _empty({"window": window, "events": declared.get("events")})
     parsed["missing_columns"] = missing

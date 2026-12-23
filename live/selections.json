@@ -5123,5 +5123,71 @@
       ],
       "live_verification": "verified-live"
     }
+  },
+  "dsa-sor-dumps": {
+    "endpoint": "https://transparency.dsa.ec.europa.eu",
+    "platform_transparency": {
+      "selection": {
+        "units": [
+          {
+            "platform": "zivecz",
+            "date": "2026-12-18",
+            "variant": "light",
+            "file_id": "270917"
+          },
+          {
+            "platform": "zivecz",
+            "date": "2026-12-19",
+            "variant": "light",
+            "file_id": "271320"
+          },
+          {
+            "platform": "zivecz",
+            "date": "2026-12-20",
+            "variant": "light",
+            "file_id": "271721"
+          },
+          {
+            "platform": "zivecz",
+            "date": "2026-12-21",
+            "variant": "light",
+            "file_id": "272124"
+          }
+        ]
+      },
+      "coverage_decision": null
+    }
+  },
+  "naic-market-share-reports": {
+    "insurance": {
+      "documents": [
+        {
+          "label": "NAIC 2025 P&C market share",
+          "url": "https://content.naic.org/sites/default/files/research-actuarial-property-casualty-market-share.pdf",
+          "title": "Property and Casualty Insurance Industry: 2025 Top 25 Groups and Companies by Countrywide Premium",
+          "period": "2025",
+          "reference_id": "naic-market-share-pc-2025"
+        }
+      ]
+    }
+  },
+  "florida-oir-catastrophe-claims": {
+    "endpoint": "https://floir.gov/",
+    "insurance": {
+      "window": {
+        "to": "2026-12-31"
+      },
+      "events": [
+        "Hurricane Ian",
+        "Hurricane Nicole",
+        "Hurricane Helene",
+        "Hurricane Milton"
+      ],
+      "documents": [
+        {
+          "url": "https://floir.gov/tools-and-data/catastrophe-reporting"
+        }
+      ]
+    }
   }
 }
