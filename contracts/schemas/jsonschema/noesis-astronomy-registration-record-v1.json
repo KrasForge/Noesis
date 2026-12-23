@@ -25,7 +25,7 @@
       "type": "object",
       "required": ["provider", "source_record_id"],
       "properties": {
-        "provider": {"enum": ["unoosa-index", "unoosa-registration-documents", "esa-discos", "aerospace-reentry"]},
+        "provider": {"enum": ["unoosa-index", "unoosa-registration-documents", "esa-discos", "aerospace-reentry", "gcat"]},
         "source_record_id": {"type": "string", "minLength": 1, "maxLength": 500},
         "url": {"type": "string"},
         "locator": {"type": "string"},

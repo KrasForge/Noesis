@@ -30,7 +30,8 @@
               "srs_name": {"type": "string", "minLength": 1},
               "axis_order": {"type": "string", "minLength": 1},
               "sort_by": {"type": "string", "minLength": 1},
-              "page_size": {"type": "integer", "minimum": 1, "maximum": 10000}
+              "page_size": {"type": "integer", "minimum": 1, "maximum": 10000},
+              "protocol": {"enum": ["wfs", "ogc-api-features"], "description": "ogc-api-features reads the endpoint as the items page of one OGC API - Features collection; default wfs."}
             }
           },
           "geospatial": {
@@ -768,12 +769,12 @@
           },
           "astronomy_registration": {
             "type": "object",
-            "description": "Declared documents for the astronomy-registration connector (#2224): provider (unoosa-index, unoosa-registration-documents, esa-discos, aerospace-reentry), documented format, namespace, bounded designators, years or objects, DISCOS mode (permitted-subset or citation-only), per-language labels for registration documents, declared columns for re-entry pages, and 1-60 documents (HTTPS URLs on the endpoint host; registration documents declare symbol, date, language and registrant; re-entry pages declare their object).",
+            "description": "Declared documents for the astronomy-registration connector (#2224): provider (unoosa-index, unoosa-registration-documents, esa-discos, aerospace-reentry, gcat), documented format, namespace, bounded designators, years or objects, DISCOS mode (permitted-subset or citation-only), per-language labels for registration documents, declared columns for re-entry pages, and 1-60 documents (HTTPS URLs on the endpoint host; registration documents declare symbol, date, language and registrant; re-entry pages declare their object).",
             "required": ["provider", "format", "documents"],
             "properties": {
               "namespace": {"type": "string", "minLength": 1},
-              "provider": {"enum": ["unoosa-index", "unoosa-registration-documents", "esa-discos", "aerospace-reentry"]},
-              "format": {"enum": ["unoosa-index-json", "unoosa-registration-text", "discos-json", "aerospace-reentry-html"]},
+              "provider": {"enum": ["unoosa-index", "unoosa-registration-documents", "esa-discos", "aerospace-reentry", "gcat"]},
+              "format": {"enum": ["unoosa-index-json", "unoosa-registration-text", "discos-json", "aerospace-reentry-html", "gcat-satcat-tsv"]},
               "designators": {"type": "array", "maxItems": 50, "items": {"type": "string", "minLength": 1}},
               "years": {"type": "array", "maxItems": 10, "items": {"type": "string", "pattern": "^\\d{4}$"}},
               "objects": {"type": "array", "maxItems": 50, "items": {"type": "string", "minLength": 1}},

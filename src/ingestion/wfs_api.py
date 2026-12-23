@@ -30,6 +30,7 @@ from src.ingestion.source_packs import SourcePackError
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 WFS_VERSION = "2.0.0"
 OUTPUT_FORMATS = frozenset({"application/json"})
+PROTOCOLS = frozenset({"wfs", "ogc-api-features"})
 _RETRYABLE_EXCEPTIONS = frozenset({"OperationProcessingFailed", "NoApplicableCode"})
 
 
@@ -50,6 +51,8 @@ def validate_wfs_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
         raise SourcePackError(
             "invalid_mapping", "WFS source must pin " + ", ".join(sorted(missing))
         )
+    if wfs.get("protocol", "wfs") not in PROTOCOLS:
+        raise SourcePackError("invalid_mapping", f"WFS protocol is one of {sorted(PROTOCOLS)}")
     if wfs["version"] != WFS_VERSION:
         raise SourcePackError("invalid_mapping", "only WFS 2.0.0 is implemented")
     if wfs["output_format"] not in OUTPUT_FORMATS:
@@ -175,7 +178,8 @@ class WfsFeatureAdapter:
             raise SourcePackError(
                 "parameter_forbidden", "WFS runs accept only an explicit bbox parameter"
             )
-        params = {
+        ogc = self.wfs.get("protocol") == "ogc-api-features"
+        params = {"f": "json", "limit": count, "offset": start} if ogc else {
             "SERVICE": "WFS",
             "VERSION": self.wfs["version"],
             "REQUEST": "GetFeature",
@@ -194,7 +198,7 @@ class WfsFeatureAdapter:
                     "parameter_forbidden", "this WFS source is pinned to its declared bbox"
                 )
             bbox = pinned
-        if self.wfs.get("property_names"):
+        if self.wfs.get("property_names") and not ogc:
             params["PROPERTYNAME"] = ",".join(self.wfs["property_names"])
         if bbox is not None:
             if (
@@ -206,9 +210,11 @@ class WfsFeatureAdapter:
                 raise SourcePackError(
                     "parameter_forbidden", "bbox needs minx,miny,maxx,maxy in source CRS"
                 )
-            params["BBOX"] = ",".join(str(float(value)) for value in bbox) + "," + str(
-                self.wfs["srs_name"]
-            )
+            text = ",".join(str(float(value)) for value in bbox)
+            if ogc:
+                params["bbox"] = text  # the standard reads it as longitude/latitude (CRS84), like the answer
+            else:
+                params["BBOX"] = text + "," + str(self.wfs["srs_name"])
         return params
 
     def fetch_page(self, request: Mapping[str, Any], *, cursor: str | None):

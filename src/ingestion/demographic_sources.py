@@ -44,7 +44,7 @@ import io
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from typing import Any
@@ -1042,11 +1042,63 @@ def parse_genesis(
 # ---------------------------------------------------------------------- Statistik Berlin-Brandenburg
 
 
+def _district_sheet(raw: bytes, layout: Mapping[str, Any]) -> list[dict[str, str]]:
+    """The district rows of a Statistischer Bericht workbook, as the declared CSV layout would state them.
+
+    The sheet has one column per district and one block of dated rows per population group. ``geographies`` maps
+    each district heading to its code, ``values`` maps each block heading to its definition; a heading that is
+    missing or not declared refuses the file. ``total`` names the column of the whole city, which is left out."""
+    from src.ingestion.sheet_rows import SheetError, sheet_rows
+
+    def bare(text: str) -> str:
+        return "".join(ch for ch in text if ch.isalpha()).casefold()
+
+    try:
+        table = sheet_rows(raw, str(layout["sheet"]))
+    except SheetError as exc:
+        raise DemographicFormatError("schema_drift", f"district workbook: {exc}") from exc
+    codes = {bare(name): (str(code), str(name)) for name, code in dict(layout.get("geographies") or {}).items()}
+    period, total = str(layout["period"]), bare(str(layout.get("total") or ""))
+    start = next((i for i, row in enumerate(table) if row and row[0].strip() == period), None)
+    if start is None or not codes:
+        raise DemographicFormatError("schema_drift", "the sheet has no heading row of districts")
+    headings = {at: bare(cell) for at, cell in enumerate(table[start]) if at and cell.strip()}
+    if sorted(h for h in headings.values() if h != total) != sorted(codes):
+        raise DemographicFormatError("schema_drift", "the sheet's districts are not the declared ones")
+    merged: dict[tuple[str, str], dict[str, str]] = {}
+    block, seen = None, set()
+    for row in table[start + 1:]:
+        cells = [cell.strip() for cell in row]
+        if not any(cells):
+            if seen:
+                break
+            continue
+        if not cells[0]:
+            block = next(cell for cell in cells if cell)
+            seen.add(block)
+            continue
+        if not re.fullmatch(r"\d{5}", cells[0]):
+            raise DemographicFormatError("schema_drift", f"{cells[0]!r} is not a workbook date")
+        if block not in dict(layout.get("values") or {}):
+            continue
+        day = (date(1899, 12, 30) + timedelta(days=int(cells[0]))).isoformat()
+        for at, heading in headings.items():
+            if heading == total:
+                continue
+            code, name = codes[heading]
+            entry = merged.setdefault((day, code), {period: day, str(layout["geography"]): code,
+                                                    str(layout["geography_label"]): name})
+            entry[block] = cells[at] if at < len(cells) else ""
+    if set(dict(layout.get("values") or {})) - seen:
+        raise DemographicFormatError("schema_drift", "a declared population group is not in the sheet")
+    return [merged[key] for key in sorted(merged)]
+
+
 def parse_berlin(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     """A district table in the declared column layout: every column is declared, or the file is refused."""
-    rows = _csv(raw)
     layout = dict(document.get("columns") or {})
     values = dict(layout.get("values") or {})
+    rows = _district_sheet(raw, layout) if layout.get("sheet") else _csv(raw)
     declared = {
         layout.get("period"),
         layout.get("geography"),

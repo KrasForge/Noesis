@@ -363,8 +363,69 @@ def _document(provider: str, authority: str, number: str, *, url: Any, doc_type:
 EC_SITE = "https://competition-cases.ec.europa.eu"
 
 
+def _open_data_case(raw: bytes, number: str) -> dict[str, Any]:
+    """One case of the Commission's open data file for an instrument, in the field names of the case answer.
+
+    The file is an object keyed by case number; every field is a list, and coded or listed values are JSON texts.
+    Only what the file states is carried: it names no company roles, no case status and no decision numbers."""
+    found = _mapping(_json(raw), "open data file").get(number)
+    if found is None:
+        raise CompetitionFormatError("schema_drift", f"the open data file has no case {number}")
+    found = _mapping(found, "case")
+
+    def values(node: Mapping[str, Any], name: str) -> list[Any]:
+        listed = _mapping(node.get("metadata"), "metadata").get(name) or []
+        if not isinstance(listed, list):
+            raise CompetitionFormatError("schema_drift", f"{name} is not a list")
+        return listed
+
+    def first(node: Mapping[str, Any], name: str) -> Any:
+        return next(iter(values(node, name)), None)
+
+    def coded(node: Mapping[str, Any], name: str) -> list[dict[str, Any]]:
+        return [_mapping(_json(str(text).encode()), name) for text in values(node, name)]
+
+    def items(node: Mapping[str, Any], name: str) -> list[dict[str, Any]]:
+        return [item for entry in coded(node, name) for item in entry.get("items") or [] if item]
+
+    decisions, events = [], []
+    for decision in found.get("decisions") or []:
+        types = "; ".join(t["label"] for t in coded(decision, "decisionTypes") if t.get("label"))
+        adopted = first(decision, "decisionAdoptionDate")
+        if types:
+            events.append({"type": types, "date": adopted})
+        journal = "; ".join(i["reference"] for i in items(decision, "decisionOfficialJournalPublications")
+                            if i.get("reference"))
+        for attachment in decision.get("decisionAttachments") or []:
+            decisions.append({"url": first(attachment, "attachmentLink"), "date": adopted,
+                              "type": next((c.get("label") for c in coded(attachment, "attachmentCategory")), None),
+                              "language": str(first(attachment, "attachmentLanguage") or "").lower() or None,
+                              "ojReference": journal or None})
+    for event in items(found, "caseTimelineEvents"):
+        events.append({"type": event.get("label") or event.get("description"), "date": event.get("date")})
+    for attachment in found.get("caseAttachments") or []:
+        decisions.append({"url": first(attachment, "attachmentLink"),
+                          "date": first(attachment, "attachmentDocumentDate"),
+                          "type": next((c.get("label") for c in coded(attachment, "attachmentCategory")), None),
+                          "language": str(first(attachment, "attachmentLanguage") or "").lower() or None})
+    regulation = first(found, "caseRegulation")
+    return {
+        "caseNumber": first(found, "caseNumber"), "caseTitle": first(found, "caseTitle"),
+        "caseInstrument": first(found, "caseInstrument"), "notificationDate": first(found, "caseNotificationDate"),
+        "caseSectors": [{"code": s.get("code"), "description": s.get("label")} for s in coded(found, "caseSectors")],
+        "legalBasis": [b["label"] for b in coded(found, "caseLegalBasis") if b.get("label")]
+        + ([regulation] if regulation else []),
+        "relatedCases": values(found, "caseLinks"), "policyArea": first(found, "caseCartel"),
+        "companies": [{"name": name} for name in values(found, "caseCompanies")],
+        "decisions": decisions, "events": events,
+    }
+
+
 def parse_ec_case(responses: Mapping[str, bytes], unit: Mapping[str, Any]) -> list[dict[str, Any]]:
-    case = _mapping(_json(responses["case"]), "case")
+    if unit.get("open_data"):
+        case = _open_data_case(responses["case"], unit["case_number"])
+    else:
+        case = _mapping(_json(responses["case"]), "case")
     number = _clean(case.get("caseNumber"))
     if number != unit["case_number"]:
         raise CompetitionFormatError("schema_drift", "the case is not the requested one")
@@ -748,6 +809,9 @@ def _units(fmt: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
     """Named request paths (relative to the endpoint) and parameters for one selection unit."""
+    if fmt == "ec-case-json" and unit.get("open_data"):
+        # data.europa.eu: "EU Competition: Merger / Antitrust and Cartel / State Aid case publications"
+        return {"case": (f"/case-data-{str(unit['case_number']).split('.')[0]}.json", {})}
     if fmt == "ec-case-json":
         return {"case": (f"/api/cases/{unit['case_number']}", {})}
     if fmt == "tam-awards-json":
