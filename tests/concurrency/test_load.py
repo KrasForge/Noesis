@@ -1,4 +1,4 @@
-"""32 readers, a writer and review decisions at the same time (NOESIS-202).
+"""32 readers, a writer, review decisions and frozen tables at the same time (NOESIS-202).
 
 Five seconds in the ordinary run; ``NOESIS_LOAD_SECONDS=60`` is the acceptance run of the specification.
 """
@@ -17,7 +17,7 @@ SECONDS = float(os.environ.get("NOESIS_LOAD_SECONDS", "5"))
 def test_nobody_waits_for_a_lock(service):
     two_reports(service)
     errors: list[str] = []
-    done = {"reads": 0, "writes": 0, "decisions": 0}
+    done = {"reads": 0, "writes": 0, "decisions": 0, "tables": 0}
     slowest = dict.fromkeys(done, 0.0)
     guard, end = threading.Lock(), time.monotonic() + SECONDS
 
@@ -47,8 +47,11 @@ def test_nobody_waits_for_a_lock(service):
         if item:
             service.resolve_review_item(item[0]["id"], "accepted" if number % 2 else "rejected")
 
+    def table(_):
+        assert service.query_area_tables("fisheries", "vessels")["total"] == 7
+
     threads = [threading.Thread(target=loop, args=("reads", read)) for _ in range(32)]
-    threads += [threading.Thread(target=loop, args=job) for job in (("writes", write), ("decisions", decide))]
+    threads += [threading.Thread(target=loop, args=job) for job in (("writes", write), ("decisions", decide), ("tables", table))]
     for one in threads:
         one.start()
     for one in threads:

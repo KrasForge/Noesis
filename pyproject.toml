@@ -197,3 +197,4 @@ namespaces = true
 "contracts.schemas.jsonschema" = ["*.json"]
 "src.noesis_cli" = ["resources/*"]
 "src.integrations" = ["model-pins.json"]
+"noesis.schemas" = ["*.json"]

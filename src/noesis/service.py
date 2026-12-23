@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import difflib
 import json
+from collections.abc import Mapping, Sequence
 from functools import cached_property
 from typing import Any
 
 from .control import Control
 from .errors import NoesisError
+from .federation import Federation
 from .kb.search import search
-from .kb.store import Document, Warehouse
+from .kb.store import Document, Publication, Warehouse
+from .packs import Pack, Packs
 from .settings import Settings
 from .times import AsOf
 
@@ -25,6 +29,8 @@ def _limit(value: int, most: int = MAX_LIMIT) -> int:
 class Service:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        self.packs = Packs(settings.packs, settings.areas)
+        self.federation = Federation(settings)
 
     @cached_property
     def warehouse(self) -> Warehouse:
@@ -39,6 +45,70 @@ class Service:
             if name in self.__dict__:
                 getattr(self, name).close()
 
+    # Discovery and tables
+
+    def list_areas(self, status: str | None = None, tier: str | None = None) -> dict[str, Any]:
+        found = [
+            pack.as_dict()
+            for pack in self.packs.all().values()
+            if status in (None, pack.status) and tier in (None, pack.tier)
+        ]
+        listed = {"areas": sorted(found, key=lambda one: str(one["area"])), "count": len(found)}
+        # Not an error: areas of Noesis itself, such as ownership, have no pack. A typing mistake shows up here.
+        missing = sorted(self.packs.wanted - set(self.packs.all()))
+        return listed | ({"wanted_without_pack": missing} if missing else {})
+
+    def describe_area_schema(self, area: str, dataset: str | None = None) -> dict[str, Any]:
+        pack = self.packs.get(area)
+        chosen = [pack.dataset(dataset)] if dataset else list(pack.datasets.values())
+        described = []
+        for one in chosen:
+            entry: dict[str, Any] = {
+                "id": one.id,
+                "title": one.title,
+                "key": list(one.key),
+                "valid_column": one.valid_column,
+                "recorded_column": one.recorded_column,
+                "statistics": dict(one.statistics) if one.statistics else None,
+            }
+            try:
+                table = self.federation.table(pack, one.id)
+                entry |= {
+                    "columns": [
+                        {"name": name, "type": kind, **({"unit": table.units[name]} if name in table.units else {})}
+                        for name, kind in self.federation.columns(table).items()
+                    ],
+                    "citation": table.citation(),
+                }
+            except NoesisError as error:
+                entry["problem"] = {"code": error.code, "message": error.message}
+            described.append(entry)
+        return pack.as_dict() | {
+            "min_independent_origins": self._least(pack),
+            "datasets": described,
+            "matchers": dict(pack.matchers),
+            "monitors": [dict(one) for one in pack.monitors],
+        }
+
+    def query_area_tables(
+        self,
+        area: str,
+        dataset: str,
+        columns: Sequence[str] = (),
+        filters: Sequence[Mapping[str, Any]] = (),
+        order_by: Sequence[str] = (),
+        limit: int = 50,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        snapshot_id: str | None = None,
+    ) -> dict[str, Any]:
+        pack, as_of = self.packs.get(area), AsOf.of(valid_at, recorded_at)
+        table = self.federation.table(pack, dataset, as_of, snapshot_id)
+        found = self.federation.query(
+            table, columns=columns, filters=filters, order_by=order_by, limit=limit, as_of=as_of
+        )
+        return {"area": area, "status": pack.status, "dataset": dataset, "as_of": as_of.as_dict()} | found
+
     # Evidence
 
     def search_evidence(
@@ -52,6 +122,60 @@ class Service:
         as_of = AsOf.of(valid_at, recorded_at)
         hits = search(self.warehouse, query, as_of, area=area, limit=_limit(limit))
         return {"query": query, "as_of": as_of.as_dict(), "hits": [hit.as_dict() for hit in hits]}
+
+    def _least(self, pack: Pack | None) -> int:
+        return pack.min_origins if pack and pack.min_origins else self.settings.min_origins
+
+    def diff_vintage(
+        self,
+        from_recorded_at: str,
+        to_recorded_at: str | None = None,
+        area: str | None = None,
+        dataset: str | None = None,
+        source_key: str | None = None,
+        filters: Sequence[Mapping[str, Any]] = (),
+        limit: int = 50,
+    ) -> dict[str, Any]:
+        """What changed between two moments, in a table or in a document."""
+        when = AsOf.of(None, from_recorded_at), AsOf.of(None, to_recorded_at)
+        head = {"from_as_of": when[0].as_dict(), "to_as_of": when[1].as_dict()}
+        if when[0].recorded_at > when[1].recorded_at:
+            raise NoesisError("invalid_time", "from_recorded_at is later than to_recorded_at")
+        if source_key and not (area or dataset):
+            return head | {"source_key": source_key} | self._diff_source(source_key, when)
+        if not (area and dataset) or source_key:
+            raise NoesisError("invalid_query", "give area and dataset, or source_key")
+        pack = self.packs.get(area)
+        tables = (self.federation.table(pack, dataset, when[0]), self.federation.table(pack, dataset, when[1]))
+        return (
+            head
+            | {"area": area, "dataset": dataset}
+            | self.federation.diff(tables, when, filters=filters, limit=_limit(limit))
+        )
+
+    def _diff_source(self, source_key: str, when: tuple[AsOf, AsOf]) -> dict[str, Any]:
+        found: list[Publication | None] = []
+        for one in when:
+            there = self.warehouse.publications("source_key = $key", {"key": source_key}, one)
+            found.append(there[0] if there else None)
+        if found == [None, None]:
+            raise NoesisError("unknown_source", f"{source_key!r} was visible at neither time")
+        old, new = [self.warehouse.body(one.doc_sha256).splitlines() if one else [] for one in found]
+        change = (
+            "added"
+            if found[0] is None
+            else "removed"
+            if found[1] is None
+            else "unchanged"
+            if found[0].doc_sha256 == found[1].doc_sha256
+            else "changed"
+        )
+        return {
+            "change": change,
+            "from": found[0] and found[0].as_dict(),
+            "to": found[1] and found[1].as_dict(),
+            "diff": list(difflib.unified_diff(old, new, "from", "to", lineterm="", n=1)),
+        }
 
     # Matching, reviews and monitors
 

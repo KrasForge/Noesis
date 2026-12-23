@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import shutil
+from dataclasses import replace
 
+import duckdb
 import pytest
-from support import REPORTS, article, two_reports, world
+from support import REPORTS, SURVEY, article, publish, two_reports, world
 
 from noesis.control import Control
 from noesis.errors import NoesisError
+from noesis.federation import cold
 from noesis.kb.store import Document, Warehouse
 from noesis.kb.text import sentences
 from noesis.origins import canonical
+from noesis.packs import LOCK, lock
 from noesis.verifier import statement
 
 
@@ -93,6 +98,104 @@ def test_input_that_is_no_document(service):
     refused("invalid_time", service.warehouse.ingest, article(1, "Text.", valid_at="yesterday"))
     refused("invalid_time", service.warehouse.ingest, article(1, "Text."), recorded_at="2999-01-01")
     refused("invalid_document", service.warehouse.ingest, Document("Text.", " "))
+
+
+def test_a_broken_pack_is_set_aside_alone(service, tmp_path):
+    assert {one["area"]: one["status"] for one in service.list_areas()["areas"]} == {"demo": "active", "fisheries": "frozen"}
+    broken = tmp_path / "packs/areas/broken"
+    broken.mkdir()
+    for text in ("this is = = not TOML", 'pack_api = "v1"', "\x00", 'pack_api = "v9"\narea = "broken"', "a = " + "[" * 5000):
+        (broken / "pack.toml").write_text(text)
+        assert {one["area"]: one["status"] for one in service.list_areas()["areas"]} == {
+            "broken": "quarantined", "demo": "active", "fisheries": "frozen"}
+        refused("quarantined_area", service.describe_area_schema, "broken")
+        assert service.query_area_tables("demo", "survey")["total"] == 3
+        assert service.query_area_tables("fisheries", "vessels")["total"] == 7
+    shutil.copy(tmp_path / "packs/areas/demo/pack.toml", broken / "pack.toml")
+    text = (broken / "pack.toml").read_text().replace('area = "demo"', 'area = "broken"')
+    (broken / "pack.toml").write_text(text)
+    assert service.list_areas("quarantined")["count"] == 0  # repaired without a restart
+
+
+def test_an_area_is_off_until_it_is_named(tmp_path):
+    made = world(tmp_path, areas="+demo,ownership")
+    states = made.list_areas()
+    assert {one["area"]: one["status"] for one in states["areas"]} == {"demo": "active", "fisheries": "available"}
+    assert states["wanted_without_pack"] == ["ownership"]
+    assert made.query_area_tables("demo", "survey")["total"] == 3
+    refused("area_off", made.query_area_tables, "fisheries", "vessels")
+    made.close()
+    none = type(made)(replace(made.settings, areas=""))
+    assert {one["status"] for one in none.list_areas()["areas"]} == {"available"}
+    none.close()
+
+
+def test_only_the_locked_version_is_served(service, tmp_path):
+    root = tmp_path / "packs"
+    (root / LOCK).write_text(lock(root))
+    assert service.list_areas("quarantined")["count"] == 0
+    file = root / "areas/demo/pack.toml"
+    file.write_text(file.read_text().replace("min_independent_origins = 2", "min_independent_origins = 1"))
+    refused("quarantined_area", service.query_area_tables, "demo", "survey")
+    assert service.query_area_tables("fisheries", "vessels")["total"] == 7
+    (root / "pack-lock.toml").write_text("broken")
+    assert service.list_areas("quarantined")["count"] == 2
+
+
+def test_a_pack_cannot_reach_out_of_its_directory(service, tmp_path):
+    (tmp_path / "secret.toml").write_text("x = 1")
+    pack = tmp_path / "packs/areas/linked"
+    pack.mkdir()
+    (pack / "pack.toml").symlink_to(tmp_path / "secret.toml")
+    (tmp_path / "packs/cold/demo").mkdir()
+    states = {one["area"]: one for one in service.list_areas()["areas"]}
+    assert "out of the packs" in states["linked"]["problem"] and "both in" in states["demo"]["problem"]
+
+
+def test_query(service):
+    found = service.query_area_tables("demo", "survey", ["share"], [{"column": "region", "op": "eq", "value": "north"}], ["-share"], 1)
+    assert (found["rows"], found["total"], found["truncated"]) == ([[43.2]], 2, True)
+    assert service.query_area_tables("demo", "survey", valid_at="2024-06-30")["total"] == 1
+    refused("not_known_as_of", service.query_area_tables, "demo", "survey", recorded_at="2024-12-31")
+    for column in ("nope", 'share" FROM t0; --', "share, 1"):
+        refused("unknown_column", service.query_area_tables, "demo", "survey", [column])
+    refused("invalid_query", service.query_area_tables, "demo", "survey", (), [{"column": "region", "op": "OR 1=1", "value": 1}])
+    injected = [{"column": "region", "op": "eq", "value": "' OR '1'='1"}]
+    assert service.query_area_tables("demo", "survey", (), injected)["total"] == 0
+
+
+def test_vintages(service, tmp_path):
+    rows = [{"column": "period", "op": "eq", "value": "2024-Q1"}]
+    assert service.query_area_tables("demo", "vintages", ["growth"], rows, recorded_at="2024-06-30")["rows"] == [[1.0]]
+    changed = service.diff_vintage("2024-06-30", "2024-09-01", "demo", "vintages")
+    assert changed["counts"] == {"added": 1, "removed": 0, "changed": 1}
+    assert changed["changes"][1]["fields"] == {"growth": {"from": 1.0, "to": 1.4}}
+    first = service.query_area_tables("demo", "survey")["citation"]["snapshot_id"]
+    publish(tmp_path / "metron", "survey", f"SELECT * FROM ({SURVEY}) WHERE region = 'north'", "2025-03-01T00:00:00")
+    assert service.query_area_tables("demo", "survey")["total"] == 2
+    assert service.query_area_tables("demo", "survey", snapshot_id=first)["total"] == 3
+    assert service.query_area_tables("demo", "survey", recorded_at="2025-02-01")["citation"]["snapshot_id"] == first
+    assert service.diff_vintage("2025-02-01", None, "demo", "survey")["counts"]["removed"] == 1
+
+
+def test_document_vintages(service):
+    service.warehouse.ingest(article(1, "One.\nTwo."), recorded_at="2024-07-01")
+    service.warehouse.ingest(article(1, "One.\nThree."), recorded_at="2024-08-01")
+    found = service.diff_vintage("2024-07-15", "2024-08-15", source_key="paper1")
+    assert found["change"] == "changed" and {"-Two.", "+Three."} <= set(found["diff"])
+
+
+def test_freezing_keeps_every_row_and_happens_once(tmp_path):
+    with duckdb.connect(str(tmp_path / "a.duckdb")) as db:
+        db.execute("CREATE TABLE full_one AS SELECT i, i % 3 = 0 AS b, [i] AS l, NULL::DATE AS d FROM range(5000) t(i)")
+        db.execute("INSERT INTO full_one SELECT * FROM full_one LIMIT 10")
+        db.execute("CREATE TABLE empty_one (a INTEGER, b TEXT)")
+    made = cold.export(tmp_path / "a.duckdb", "old", ["full_one", "empty_one"], tmp_path / "cold")
+    assert {name: (one["rows"], one["source_rows"]) for name, one in made["tables"].items()} == {
+        "full_one.parquet": (5010, 5010), "empty_one.parquet": (0, 0)}
+    refused("already_frozen", cold.export, tmp_path / "a.duckdb", "old", ["full_one"], tmp_path / "cold")
+    refused("export_failed", cold.export, tmp_path / "a.duckdb", "other", ["missing"], tmp_path / "cold")
+    assert [path.name for path in (tmp_path / "cold").iterdir()] == ["old"]
 
 
 def test_events_are_never_changed(tmp_path):

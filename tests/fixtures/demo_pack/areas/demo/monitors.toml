@@ -1,0 +1,3 @@
+[[monitors]]
+asset = "survey"
+max_age_hours = 48

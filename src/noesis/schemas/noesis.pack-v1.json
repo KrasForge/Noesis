@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KrasForge/Noesis/schemas/noesis.pack-v1.json",
+  "title": "pack.toml of a subject area, in areas/<area>/ or cold/<area>/",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pack_api", "area", "title", "tier", "status"],
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "column": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "source": {
+      "description": "the name of a column, or one value for the whole table",
+      "oneOf": [
+        {"$ref": "#/$defs/column"},
+        {"type": "object", "additionalProperties": false, "required": ["is"], "properties": {"is": {"type": ["string", "number"]}}}
+      ]
+    }
+  },
+  "properties": {
+    "pack_api": {"const": "v1"},
+    "area": {"$ref": "#/$defs/name"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "tier": {"enum": ["A", "B", "C1"], "description": "A: tables; B: tables that are also matched and reviewed; C1: frozen"},
+    "status": {"enum": ["active", "frozen"]},
+    "min_independent_origins": {"type": "integer", "minimum": 1, "maximum": 20},
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "key"],
+        "properties": {
+          "id": {"$ref": "#/$defs/name"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 300},
+          "asset": {"$ref": "#/$defs/name", "description": "active packs: the table Metron publishes; default: the id"},
+          "file": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.parquet$", "description": "frozen packs; default: <id>.parquet"},
+          "key": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/column"}},
+          "valid_column": {"$ref": "#/$defs/column", "description": "when a row became true"},
+          "recorded_column": {"$ref": "#/$defs/column", "description": "when a row was released, if one table has several vintages"},
+          "statistics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value"],
+            "properties": {
+              "value": {"$ref": "#/$defs/column"},
+              "low": {"$ref": "#/$defs/column"},
+              "high": {"$ref": "#/$defs/column"},
+              "level": {"$ref": "#/$defs/source"},
+              "n": {"$ref": "#/$defs/source"},
+              "estimator": {"$ref": "#/$defs/source"},
+              "unit": {"$ref": "#/$defs/source"}
+            }
+          }
+        }
+      }
+    },
+    "python": {
+      "type": "object",
+      "description": "the area is still served by its Python modules; id is its name in areas.json",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {"id": {"type": "string", "minLength": 1}}
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"tier": {"const": "C1"}}}, "then": {"properties": {"status": {"const": "frozen"}}},
+     "else": {"properties": {"status": {"const": "active"}}}}
+  ]
+}
