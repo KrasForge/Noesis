@@ -34,7 +34,7 @@ COPY --chown=noesis:noesis packs/ ./packs/
 COPY --chown=noesis:noesis db/ ./db/
 
 # The subject areas, pinned to a commit. They are available but off until NOESIS_AREAS names them.
-ADD --chown=noesis:noesis https://github.com/KrasForge/noesis-packs.git#c67df132bbab673bca64c8eda0ae65f9f6d69622 /opt/noesis-packs
+ADD --chown=noesis:noesis https://github.com/KrasForge/noesis-packs.git#260f0b41331362f12a2c352608050d1a38712897 /opt/noesis-packs
 ENV NOESIS_PACKS_DIR=/opt/noesis-packs
 
 USER noesis
