@@ -19,7 +19,8 @@ import hashlib
 import io
 import json
 import zipfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
+from itertools import zip_longest
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -29,7 +30,7 @@ ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RECORD_CONTRACT = "noesis-transit-feed-v1"
 FIXTURE_SECRET = None
 MAX_ROUTES = 20
-MAX_MEMBER_BYTES = 200_000_000
+MAX_MEMBER_BYTES = 2_000_000_000  # read row by row; only the rows of the declared routes are kept
 MAX_SHAPE_POINTS = 50_000
 PROVIDER_CONTRACTS = {
     "vbb": {
@@ -145,7 +146,9 @@ def decode_feed_message(data: bytes) -> dict[str, Any]:
 # ---------------------------------------------------------------- schedule
 
 
-def _read_csv(archive: zipfile.ZipFile, name: str, *, required: bool = True) -> list[dict[str, str]]:
+def _read_csv(archive: zipfile.ZipFile, name: str, *, required: bool = True, column: str | None = None,
+              among: Collection[str] = ()) -> list[dict[str, str]]:
+    """The rows of one member; with ``column``, only those whose value is ``among`` the given ones."""
     try:
         info = archive.getinfo(name)
     except KeyError:
@@ -156,7 +159,13 @@ def _read_csv(archive: zipfile.ZipFile, name: str, *, required: bool = True) -> 
         raise SourcePackError("response_too_large", f"GTFS member {name} exceeds the decompression limit")
     with archive.open(info) as stream:
         text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
-        return [{k.strip(): (v or "").strip() for k, v in row.items() if k} for row in csv.DictReader(text)]
+        reader = csv.reader(text)
+        header = [cell.strip() for cell in next(reader, [])]
+        at = header.index(column) if column in header else None
+        if column and at is None:
+            return []
+        return [{k: v.strip() for k, v in zip_longest(header, row[:len(header)], fillvalue="") if k} for row in reader
+                if row and (at is None or (at < len(row) and row[at].strip() in among))]
 
 
 def parse_schedule(raw: bytes, route_ids: Sequence[str], *, max_stop_times: int) -> dict[str, Any]:
@@ -168,20 +177,19 @@ def parse_schedule(raw: bytes, route_ids: Sequence[str], *, max_stop_times: int)
         if any(".." in info.filename or info.filename.startswith("/") for info in archive.infolist()):
             raise SourcePackError("schema_drift", "unsafe GTFS archive member path")
         agencies = _read_csv(archive, "agency.txt")
-        routes = [r for r in _read_csv(archive, "routes.txt") if r.get("route_id") in set(route_ids)]
-        trips = [t for t in _read_csv(archive, "trips.txt") if t.get("route_id") in set(route_ids)]
+        routes = _read_csv(archive, "routes.txt", column="route_id", among=set(route_ids))
+        trips = _read_csv(archive, "trips.txt", column="route_id", among=set(route_ids))
         trip_ids = {t["trip_id"] for t in trips}
-        stop_times = [s for s in _read_csv(archive, "stop_times.txt") if s.get("trip_id") in trip_ids]
+        stop_times = _read_csv(archive, "stop_times.txt", column="trip_id", among=trip_ids)
         truncated = len(stop_times) > max_stop_times
         stop_times = stop_times[:max_stop_times]
         stop_ids = {s["stop_id"] for s in stop_times}
-        stops = [s for s in _read_csv(archive, "stops.txt") if s.get("stop_id") in stop_ids]
+        stops = _read_csv(archive, "stops.txt", column="stop_id", among=stop_ids)
         service_ids = {t["service_id"] for t in trips}
-        calendar = [c for c in _read_csv(archive, "calendar.txt", required=False) if c.get("service_id") in service_ids]
-        dates = [c for c in _read_csv(archive, "calendar_dates.txt", required=False)
-                 if c.get("service_id") in service_ids]
+        calendar = _read_csv(archive, "calendar.txt", required=False, column="service_id", among=service_ids)
+        dates = _read_csv(archive, "calendar_dates.txt", required=False, column="service_id", among=service_ids)
         shape_ids = {t["shape_id"] for t in trips if t.get("shape_id")}
-        shapes = [p for p in _read_csv(archive, "shapes.txt", required=False) if p.get("shape_id") in shape_ids]
+        shapes = _read_csv(archive, "shapes.txt", required=False, column="shape_id", among=shape_ids)
         feed_info = (_read_csv(archive, "feed_info.txt", required=False) or [{}])[0]
     if not agencies or not calendar and not dates:
         raise SourcePackError("schema_drift", "GTFS feed lacks agencies or service calendars")

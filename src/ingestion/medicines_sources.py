@@ -802,7 +802,7 @@ class MedicinesAdapter(_clinical_base()):
             raise SourcePackError("schema_drift", f"DailyMed history returned HTTP {status}")
         history = parse_spl_history(_json(raw, "DailyMed"), set_id)
         url = f"{self.base}/dailymed/services/v2/spls/{set_id}.xml"
-        status, raw = self._get(url, accept="application/xml")
+        status, raw = self._get(url, accept="application/xml, */*;q=0.1")
         if status >= 400:
             raise SourcePackError("schema_drift", f"DailyMed SPL returned HTTP {status}")
         parsed = parse_spl_xml(raw, set_id=set_id, url=url)

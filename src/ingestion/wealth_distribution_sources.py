@@ -930,7 +930,7 @@ class WealthAdapter:
         if (parts.hostname or "").casefold() != host or parts.scheme != "https":
             raise SourcePackError("network_policy", "declared documents are fetched from the provider's host only")
         headers = {"Accept": "application/json" if provider == "wid-wealth-distribution"
-                   else "application/zip" if provider == "fed-distributional-financial-accounts"
+                   else "application/zip, */*;q=0.1" if provider == "fed-distributional-financial-accounts"
                    else "application/pdf" if provider in PDF_PROVIDERS else "text/csv"}
         if provider == "wid-wealth-distribution":
             if not self._secret:

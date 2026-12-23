@@ -64,7 +64,7 @@ RIPESTAT_CALLS = ("as-overview", "announced-prefixes", "routing-status", "rpki-v
 FORBIDDEN_CALLS = ("whois", "abuse-contact-finder")
 # The data-call major versions the parsers read (verify against the live data-call documentation); another major
 # version, or a data-call status starting "deprecated", fails the unit instead of reading a new shape silently.
-DATA_CALL_VERSIONS = {"as-overview": "1", "announced-prefixes": "1", "routing-status": "2", "rpki-validation": "0",
+DATA_CALL_VERSIONS = {"as-overview": "1", "announced-prefixes": "1", "routing-status": "2 3", "rpki-validation": "0",
                       "prefix-overview": "1"}
 ASN_CALLS = ("as-overview", "announced-prefixes", "routing-status", "rpki-validation")
 PREFIX_CALLS = ("prefix-overview", "routing-status")
@@ -543,7 +543,7 @@ def parse_ripestat(raw: bytes, *, call: str, resource: Mapping[str, str], params
         raise InfrastructureError("deprecated_data_call", f"{call} is deprecated ({status}); the unit fails rather "
                                                           "than reading a new shape")
     version = str(payload.get("version") or "")
-    if version.split(".")[0] != DATA_CALL_VERSIONS[call]:
+    if version.split(".")[0] not in DATA_CALL_VERSIONS[call].split():
         raise InfrastructureError("data_call_version_changed", f"{call} answered version {version!r}; the parser "
                                                                f"reads major version {DATA_CALL_VERSIONS[call]}")
     data = payload["data"]

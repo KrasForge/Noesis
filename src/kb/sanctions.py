@@ -212,6 +212,15 @@ def feature_enabled(conn: Any, namespace: str | None = None) -> bool:
     return legal_feature_enabled(conn, "sanctions")
 
 
+# Tables whose rows several entries, or several snapshots, state again.
+_REPEATED = {
+    "sanctions_designations",
+    "sanctions_aliases",
+    "sanctions_programmes",
+    "sanctions_legal_bases",
+}
+
+
 class SanctionsStore:
     def __init__(
         self,
@@ -305,10 +314,12 @@ class SanctionsStore:
         acquired = int(acquired_at_ms if acquired_at_ms is not None else self.now())
         previous = latest[0] if latest else None
         counts = {"listed": 0, "amended": 0, "relisted": 0, "delisted": 0}
+        self._pending = {}
         self.conn.execute("BEGIN")
         try:
-            self.conn.execute(
-                "INSERT INTO sanctions_snapshots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            self._latest = self._latest_revisions(namespace, list_id)
+            self._add(
+                "sanctions_snapshots",
                 [
                     namespace,
                     snapshot_id,
@@ -332,7 +343,7 @@ class SanctionsStore:
                 )
                 seen.add(designation_id)
                 content_hash = digest(entry)
-                last = self._latest_revision(namespace, designation_id)
+                last = self._latest.get(designation_id)
                 if last is None:
                     change = "listed"
                 elif last["change"] == "delisted":
@@ -354,15 +365,17 @@ class SanctionsStore:
                         content_hash,
                         acquired,
                         last,
+                        list_id,
                     )
                 )
                 if change:
                     counts[change] += 1
-                self.conn.execute(
-                    "INSERT INTO sanctions_snapshot_members VALUES (?,?,?,?)",
+                self._add(
+                    "sanctions_snapshot_members",
                     [namespace, snapshot_id, designation_id, revision_id],
                 )
                 self._context(namespace, entry, snapshot_id)
+            self._flush()
             for (designation_id,) in self.conn.execute(
                 "SELECT designation_id FROM sanctions_designations WHERE namespace=? AND list_id=? "
                 "ORDER BY designation_id",
@@ -370,7 +383,7 @@ class SanctionsStore:
             ).fetchall():
                 if designation_id in seen:
                     continue
-                last = self._latest_revision(namespace, designation_id)
+                last = self._latest.get(designation_id)
                 if last and last["change"] != "delisted":
                     self._revision(
                         namespace,
@@ -382,8 +395,10 @@ class SanctionsStore:
                         None,
                         acquired,
                         last,
+                        list_id,
                     )
                     counts["delisted"] += 1
+            self._flush()
             self.conn.execute("COMMIT")
         except Exception:
             self.conn.execute("ROLLBACK")
@@ -407,8 +422,8 @@ class SanctionsStore:
         designation_id = (
             "sanctions-designation:" + digest([namespace, list_id, entry_id])[:24]
         )
-        self.conn.execute(
-            "INSERT OR IGNORE INTO sanctions_designations VALUES (?,?,?,?,?,?,?,?,?)",
+        self._add(
+            "sanctions_designations",
             [
                 namespace,
                 designation_id,
@@ -425,21 +440,39 @@ class SanctionsStore:
         )
         return designation_id
 
-    def _latest_revision(
-        self, namespace: str, designation_id: str
-    ) -> dict[str, Any] | None:
-        row = self.conn.execute(
-            "SELECT revision_id, revision_no, change, content_hash FROM sanctions_revisions WHERE namespace=? "
-            "AND designation_id=? ORDER BY revision_no DESC LIMIT 1",
-            [namespace, designation_id],
-        ).fetchone()
-        return (
-            None
-            if row is None
-            else dict(
-                zip(("revision_id", "revision_no", "change", "content_hash"), row)
+    def _add(self, table: str, row: list[Any]) -> None:
+        """Keep a row until ``_flush``: DuckDB takes blocks of rows far faster than single ones."""
+        rows = self._pending.setdefault(table, [])
+        rows.append(row)
+        if len(rows) >= 1000:
+            self._write(table)
+
+    def _write(self, table: str) -> None:
+        rows = self._pending.pop(table, [])
+        if rows:
+            marks = "(" + ",".join("?" * len(rows[0])) + ")"
+            ignore = "OR IGNORE " if table in _REPEATED else ""
+            self.conn.execute(
+                f"INSERT {ignore}INTO {table} VALUES " + ",".join([marks] * len(rows)),
+                [value for row in rows for value in row],
             )
-        )
+
+    def _flush(self) -> None:
+        for table in list(self._pending):
+            self._write(table)
+
+    def _latest_revisions(
+        self, namespace: str, list_id: str
+    ) -> dict[str, dict[str, Any]]:
+        """The latest revision of every designation of one list, before this snapshot."""
+        rows = self.conn.execute(
+            "SELECT designation_id, revision_id, revision_no, change, content_hash FROM sanctions_revisions "
+            "WHERE namespace=? AND list_id=? QUALIFY row_number() OVER (PARTITION BY designation_id "
+            "ORDER BY revision_no DESC)=1",
+            [namespace, list_id],
+        ).fetchall()
+        names = ("revision_id", "revision_no", "change", "content_hash")
+        return {row[0]: dict(zip(names, row[1:])) for row in rows}
 
     def _revision(
         self,
@@ -452,19 +485,15 @@ class SanctionsStore:
         content_hash,
         acquired,
         last,
+        list_id,
     ) -> str:
         number = 1 if last is None else int(last["revision_no"]) + 1
         revision_id = (
             "sanctions-revision:"
             + digest([namespace, designation_id, number, snapshot_id])[:24]
         )
-        list_id = self.conn.execute(
-            "SELECT list_id FROM sanctions_designations WHERE namespace=? AND "
-            "designation_id=?",
-            [namespace, designation_id],
-        ).fetchone()[0]
-        self.conn.execute(
-            "INSERT INTO sanctions_revisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        self._add(
+            "sanctions_revisions",
             [
                 namespace,
                 revision_id,
@@ -483,8 +512,8 @@ class SanctionsStore:
         )
         for kind, value, detail in [] if entry is None else _alias_rows(entry):
             alias_id = "sanctions-alias:" + digest([revision_id, kind, detail])[:24]
-            self.conn.execute(
-                "INSERT OR IGNORE INTO sanctions_aliases VALUES (?,?,?,?,?,?,?,?,?)",
+            self._add(
+                "sanctions_aliases",
                 [
                     namespace,
                     alias_id,
@@ -508,8 +537,8 @@ class SanctionsStore:
                 "sanctions-programme:"
                 + digest([namespace, list_id, programme["code"]])[:24]
             )
-            self.conn.execute(
-                "INSERT OR IGNORE INTO sanctions_programmes VALUES (?,?,?,?,?,?)",
+            self._add(
+                "sanctions_programmes",
                 [
                     namespace,
                     programme_id,
@@ -521,8 +550,8 @@ class SanctionsStore:
             )
         for basis in entry.get("legal_basis") or []:
             basis_id = self.basis_id(namespace, list_id, basis)
-            self.conn.execute(
-                "INSERT OR IGNORE INTO sanctions_legal_bases VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            self._add(
+                "sanctions_legal_bases",
                 [
                     namespace,
                     basis_id,

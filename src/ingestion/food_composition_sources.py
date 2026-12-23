@@ -603,7 +603,7 @@ class FoodCompositionAdapter:
         from src.ingestion.source_pack_runtime import _retry_after_ms
 
         base = self.source["endpoint"].rstrip("/") + path
-        headers = {"Accept": "application/json, application/zip, application/xml", "User-Agent": USER_AGENT}
+        headers = {"Accept": "application/json, application/zip, application/xml, */*;q=0.1", "User-Agent": USER_AGENT}
         if self.provider == "fooddata-central":
             if not self._secret:
                 raise SourcePackError("authentication_failed", "the NOESIS_FDC_API_KEY secret is not configured")

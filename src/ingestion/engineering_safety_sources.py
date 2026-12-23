@@ -742,7 +742,7 @@ def _model_subjects(
 
 _AD_HEADING = re.compile(
     r"^(?P<ad>\d{4}-\d{2}-\d{2})\s+(?P<holder>[^:\n]+?):\s*Amendment\s+(?P<amendment>39-\d+);\s*"
-    r"Docket\s+No\.\s*(?P<docket>FAA-\d{4}-\d+);\s*(?:Project|Product)\s+Identifier\s+(?P<project>[A-Z0-9-]+?)"
+    r"Docket\s+No\.\s*(?P<docket>FAA-\s?\d{4}-\s?\d+);\s*(?:Project|Product)\s+Identifier\s+(?P<project>[A-Z]+-\s?[A-Z0-9-]+?)"
     r"\.?\s*$",
     re.M,
 )
@@ -970,8 +970,8 @@ def parse_faa_document(
             identifiers={
                 "fr_document_number": number,
                 "amendment": heading.group("amendment"),
-                "docket": heading.group("docket"),
-                "project_identifier": heading.group("project"),
+                "docket": heading.group("docket").replace("\n", "").replace(" ", ""),
+                "project_identifier": heading.group("project").replace("\n", "").replace(" ", ""),
                 "cfr": cfr,
             },
             revision_label="correction"

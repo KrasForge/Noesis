@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "fisheries"
+title = "Fisheries"
+tier = "B"
+status = "active"
+
+[python]
+id = "fisheries"

@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "research_entities"
+title = "Research entities"
+tier = "B"
+status = "active"
+
+[python]
+id = "research-entities"

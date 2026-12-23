@@ -198,7 +198,10 @@ def read_csv(raw: bytes, declared: Mapping[str, Any]):
     reader = list(csv.reader(io.StringIO(text.lstrip("﻿")), delimiter=str(declared.get("delimiter") or ",")))
     if not reader:
         raise InsuranceFormatError("schema_drift", "document has no header row")
-    return _mapped(reader[0], reader[1:], declared)
+    # A publisher may put a title above the table: the header is the first of ten lines naming every declared column.
+    names = {_header(name) for name in dict(declared.get("columns") or {}).values()}
+    start = next((n for n, line in enumerate(reader[:10]) if names <= {_header(cell) for cell in line}), 0)
+    return _mapped(reader[start], [[]] * start + reader[start + 1:], declared)
 
 
 def _xml(raw: bytes):

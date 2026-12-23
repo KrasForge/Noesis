@@ -991,6 +991,13 @@ def sanctions_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
     return declared
 
 
+# Where the publishers themselves send a download, by the host of the declared address.
+STORAGE_HOSTS = {
+    "sanctionslistservice.ofac.treas.gov": ("wc2h-sls-prod-public-published.s3.us-gov-west-1.amazonaws.com",),
+    "scsanctions.un.org": ("unsolprodfiles.blob.core.windows.net",),
+}
+
+
 class SanctionsListAdapter:
     """Fetch one full-list file from the declared endpoint and emit every entry of the snapshot."""
 
@@ -1005,18 +1012,14 @@ class SanctionsListAdapter:
         secret: str | None = None,
     ) -> None:
         del secret
-        from src.ingestion.source_pack_runtime import HTTPSPageAdapter
-
         self.source = json.loads(json.dumps(source))
         self.declared = sanctions_declaration(self.source)
         if transport is None:
-            from functools import partial
+            from src.ingestion.signed_downloads import transport as signed
 
-            # The runtime's default transport: same-host public redirects only,
-            # a byte ceiling and the source's timeout.
-            transport = partial(
-                HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"])
-            )
+            # The runtime's transport; the US and UN lists are sent on to the publisher's storage.
+            host = (urlsplit(source["endpoint"]).hostname or "").casefold()
+            transport = signed(STORAGE_HOSTS.get(host, ()), int(source["budgets"]["max_bytes"]))
         self.transport = transport
         self.definition = {
             "contract": ADAPTER_CONTRACT,
@@ -1066,7 +1069,7 @@ class SanctionsListAdapter:
         response = self.transport(
             url=url,
             params={},
-            headers={"Accept": "application/xml, text/xml"},
+            headers={"Accept": "application/xml, text/xml, */*;q=0.1"},
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )
         final_host = (

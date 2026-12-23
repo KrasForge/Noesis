@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "platform_transparency"
+title = "Platform transparency"
+tier = "B"
+status = "active"
+
+[python]
+id = "platform-transparency"

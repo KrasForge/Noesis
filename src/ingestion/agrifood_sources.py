@@ -53,7 +53,7 @@ PROVIDER_HOSTS = {
     "nass-quickstats": ("quickstats.nass.usda.gov",),
     "fas-psd": ("apps.fas.usda.gov",),
     "eurostat-agri": ("ec.europa.eu",),
-    "agri-food-portal": ("ec.europa.eu",),
+    "agri-food-portal": ("ec.europa.eu", "api.tech.ec.europa.eu"),
 }
 SECRET_REFS = {"nass-quickstats": "NOESIS_NASS_API_KEY", "fas-psd": "NOESIS_FAS_API_KEY"}
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
@@ -625,7 +625,7 @@ class AgrifoodSourceAdapter:
             else:
                 headers["API_KEY"] = self._secret
         if self.provider == "eurostat-agri":
-            headers["Accept"] = "text/csv"
+            headers["Accept"] = "text/csv, */*;q=0.1"
         response = self.transport(url=url, params=params, headers=headers,
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         host = (urlsplit(self.source["endpoint"]).hostname or "").casefold()

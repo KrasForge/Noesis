@@ -62,6 +62,7 @@ from src.kb import infrastructure_assets as ia
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RECORD_SCHEMA = "noesis-infrastructure-asset-record-v1"
 FIXTURE_SECRET = None  # every infrastructure source is unauthenticated
+GPPD_REPOSITORY = "https://raw.githubusercontent.com/wri/global-power-plant-database"
 GPPD_URL = ("https://raw.githubusercontent.com/wri/global-power-plant-database/v1.3.0/output_database/"
             "global_power_plant_database.csv")
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
@@ -76,7 +77,7 @@ EIA_LAYERS = {
                       "asset_class": "pipeline", "title": "Natural Gas Interstate and Intrastate Pipelines"},
 }
 PROVIDER_HOSTS = {"gppd": {"raw.githubusercontent.com"}, "gem": {"globalenergymonitor.org"},
-                  "osm": {"overpass-api.de"}, "eia": {"services7.arcgis.com"}, "entsog": {"transparency.entsog.eu"}}
+                  "osm": {"overpass-api.de"}, "eia": {"services7.arcgis.com", "services2.arcgis.com"}, "entsog": {"transparency.entsog.eu"}}
 MAX_ROWS = 500
 MAX_POINTS = 20
 MAX_BBOX_DEGREES = 1.0
@@ -385,7 +386,11 @@ def plan(provider, selection):
     if provider == "gppd":
         _selection_countries(selection)
         _limit(selection.get("max_rows"), 200, MAX_ROWS, "max_rows")
-        return [{"url": GPPD_URL, "params": {}, "parse": "gppd", "context": {}}]
+        # The v1.3.0 file is on the repository's master branch; WRI never tagged that release.
+        ref = str(selection.get("git_ref") or "v1.3.0")
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,60}", ref):
+            raise ProviderError("unbounded_selection", "git_ref is one branch, tag or commit name")
+        return [{"url": f"{GPPD_REPOSITORY}/{ref}/output_database/global_power_plant_database.csv", "params": {}, "parse": "gppd", "context": {}}]
     if provider == "gem":
         tracker = str(selection.get("tracker") or "")
         if tracker not in GEM_TRACKERS:
@@ -418,7 +423,11 @@ def plan(provider, selection):
         params = {"where": "1=1", "geometry": ",".join(str(v) for v in bbox), "geometryType": "esriGeometryEnvelope",
                   "inSR": "4326", "outSR": "4326", "spatialRel": "esriSpatialRelIntersects", "outFields": "*",
                   "f": "geojson", "resultRecordCount": str(count)}
-        return [{"url": EIA_LAYERS[layer]["url"], "params": params, "parse": "eia",
+        url = str(selection.get("service_url") or EIA_LAYERS[layer]["url"])  # EIA moves its layers between ArcGIS hosts
+        if not re.fullmatch(r"https://[^/?#]+/[^?#]+/FeatureServer/\d+/query", url) \
+                or urlsplit(url).hostname not in PROVIDER_HOSTS["eia"]:
+            raise ProviderError("network_policy", "an EIA layer is read from the publisher's ArcGIS services only")
+        return [{"url": url, "params": params, "parse": "eia",
                  "context": {"layer": layer, "max_records": count}}]
     if provider == "entsog":
         keys = selection.get("point_keys")
@@ -680,6 +689,8 @@ def parse_eia(content, context, carry, *, url):
     records = []
     for feature in features:
         props = {str(k): v for k, v in (feature.get("properties") or {}).items()}
+        props.setdefault("OBJECTID", props.get("FID"))
+        props.setdefault("Utility_Name", props.get("Utility_Na"))  # the shapefile-based layers cut names at ten letters
         geometry = feature.get("geometry")
         geom, receipt = None, None
         if geometry and geometry.get("type") == "Point":

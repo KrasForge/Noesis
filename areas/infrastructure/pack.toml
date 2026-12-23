@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "infrastructure"
+title = "Infrastructure"
+tier = "B"
+status = "active"
+
+[python]
+id = "infrastructure"

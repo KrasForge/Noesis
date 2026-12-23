@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "education_statistics"
+title = "Education statistics"
+tier = "B"
+status = "active"
+
+[python]
+id = "education-statistics"

@@ -84,7 +84,7 @@ FORMATS = {
     "swpc-alerts-json": "noaa-swpc",
 }
 LISTINGS = ("complete", "partial")
-MAX_ROWS = 50_000
+MAX_ROWS = 100_000  # the satellite and launch catalogues hold some 75,000 rows
 ATTRIBUTION = {
     "mpc-designations": "This research has made use of data and/or services provided by the International "
     "Astronomical Union's Minor Planet Center.",
@@ -1737,7 +1737,7 @@ class AstronomyAdapter:
         accept = (
             "application/json"
             if fmt.endswith("-json")
-            else "text/plain, text/csv, text/tab-separated-values"
+            else "text/plain, text/csv, text/tab-separated-values, */*;q=0.1"
         )
         response = self.transport(
             url=url,

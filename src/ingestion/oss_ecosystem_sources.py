@@ -473,7 +473,7 @@ class OssEcosystemAdapter:
             )
         host = (urlsplit(url).hostname or "").casefold()
         headers = {
-            "Accept": "application/json, application/xml;q=0.8",
+            "Accept": "application/json, application/xml;q=0.8, */*;q=0.1",
             "User-Agent": USER_AGENT,
         }
         if self.secret and self.format == "software-heritage":

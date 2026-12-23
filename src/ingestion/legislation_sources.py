@@ -957,7 +957,7 @@ class LegislationAdapter:
         endpoint = self.source["endpoint"].rstrip("/")
         url = endpoint + path
         host = (urlsplit(endpoint).hostname or "").casefold()
-        headers = {"Accept": "application/json, application/xml"}
+        headers = {"Accept": "application/json, application/xml, */*;q=0.1"}
         if FORMATS[self.format]["keyed"]:
             if not self.secret:
                 raise SourcePackError("authentication_failed", "this legislation source needs its API key secret")

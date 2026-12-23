@@ -1430,6 +1430,10 @@ def parse_oecd(
         "freq": str(document.get("freq_dimension") or "FREQ"),
     }
     frequencies = {"A": "year", "Q": "quarter", "M": "month"}
+    # A dataflow without a frequency dimension: the document states the frequency of its periods.
+    stated_frequency = document.get("frequency")
+    if stated_frequency:
+        names.pop("freq")
     country_notes = {
         str(k).upper(): v for k, v in dict(document.get("country_notes") or {}).items()
     }
@@ -1446,7 +1450,7 @@ def parse_oecd(
         geo, unit_code, freq = (
             dims.pop(names["geo"]),
             dims.pop(names["unit"]),
-            dims.pop(names["freq"]),
+            str(stated_frequency) if stated_frequency else dims.pop(names["freq"]),
         )
         if freq not in frequencies:
             raise SurveillanceFormatError(
@@ -1982,7 +1986,7 @@ class SurveillanceAdapter:
             )
 
     def _headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json, text/csv, text/plain"}
+        headers = {"Accept": "application/json, text/csv, text/plain, */*;q=0.1"}
         if self.declared["format"] == "destatis-genesis-ffcsv":
             if not self.secret:
                 raise SourcePackError(

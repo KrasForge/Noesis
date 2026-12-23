@@ -694,10 +694,13 @@ def _csv_rows(raw: bytes, required: Sequence[str]) -> list[dict[str, str]]:
     except UnicodeDecodeError as exc:
         raise CampaignFinanceFormatError("schema_drift", "export is not UTF-8") from exc
     reader = csv.DictReader(io.StringIO(text))
-    missing = [c for c in required if c not in (reader.fieldnames or [])]
+    # The spending export names two columns differently since 2026: the election is its reporting period.
+    renamed = {old: new for old, new in {"ElectionName": "ReportingPeriodName", "Amount": "TotalExpenditure"}.items()
+               if old in required and old not in (reader.fieldnames or []) and new in (reader.fieldnames or [])}
+    missing = [c for c in required if c not in (reader.fieldnames or []) and c not in renamed]
     if missing:
         raise CampaignFinanceFormatError("schema_drift", f"export lacks columns {missing}")
-    rows = [dict(r) for r in reader]
+    rows = [{**r, **{old: r[new] for old, new in renamed.items()}} for r in reader]
     if len(rows) >= UK_ROW_CAP:
         raise CampaignFinanceFormatError("input_limit", "export reached the row cap; the unit is not truncated")
     return rows
@@ -891,10 +894,13 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> tuple[str, dict[str, Any]
                                           "sort": "expenditure_date"}, "last_expenditure_date"
     if fmt in {"ukec-donations-csv", "ukec-spending-csv"}:
         path = "/api/csv/Donations" if fmt == "ukec-donations-csv" else "/api/csv/Spending"
+        # The export applies the period only when the request also names the date and the kind of entity it is for.
+        filters = {"et": str(unit["entity_type"]), "date": "Accepted" if fmt == "ukec-donations-csv" else "Incurred"} \
+            if unit.get("entity_type") else {}
         return path, {"regulatedEntityId": int(unit["id"]), "from": _day(unit["from"]), "to": _day(unit["to"]),
                       "rows": UK_ROW_CAP, "start": 0,
                       "sort": "AcceptedDate" if fmt == "ukec-donations-csv" else "DateIncurred",
-                      "order": "asc"}, "csv"
+                      "order": "asc", **filters}, "csv"
     raise SourcePackError("invalid_manifest", f"unknown campaign-finance format {fmt!r}")
 
 
@@ -987,7 +993,7 @@ class CampaignFinanceAdapter:
         endpoint = self.source["endpoint"].rstrip("/")
         url = endpoint + path
         host = (urlsplit(endpoint).hostname or "").casefold()
-        headers = {"Accept": "application/json, text/csv"}
+        headers = {"Accept": "application/json, text/csv, */*;q=0.1"}
         if FORMATS[self.format]["keyed"]:
             if not self.secret:
                 raise SourcePackError("authentication_failed", "this campaign-finance source needs its API key")

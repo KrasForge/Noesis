@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "trade"
+title = "Trade"
+tier = "B"
+status = "active"
+
+[python]
+id = "trade"

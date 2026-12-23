@@ -270,7 +270,7 @@ class EpoOpsAdapter:
         if urlsplit(url).hostname != urlsplit(self.source["endpoint"]).hostname:
             raise SourcePackError("network_policy", "OPS requests stay on the declared host")
         response = self.transport(url=url, params={}, headers={"Authorization": f"Bearer {self._authenticate()}",
-                                                               "Accept": "application/xml"},
+                                                               "Accept": "application/xml, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         status = int(response.get("status", 200))
         headers = {str(k).casefold(): v for k, v in dict(response.get("headers") or {}).items()}

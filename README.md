@@ -48,7 +48,12 @@ The folders mirror Noesis, so a module keeps its import name (`src.kb.elections`
 
 | Path | Content |
 |---|---|
+<<<<<<< HEAD
 | `areas/<area>/` | tables that [Metron](https://github.com/KrasForge/Metron) builds, as TOML and SQL: `metron --packs . build` |
+=======
+| `areas/<area>/pack.toml` | the area for the v2.1 engine: tier, tables, statistics; `NOESIS_AREAS` switches it on there too |
+| `pack-lock.toml` | the accepted version of each pack; `noesis engine lock-packs .` after a change |
+>>>>>>> origin/v2.2/area-manifests
 | `areas.json` | the areas: tools, scopes and stores of each |
 | `src/ingestion/` | connectors |
 | `src/kb/` | tables, queries, matching, monitoring |
