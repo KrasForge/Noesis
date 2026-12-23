@@ -189,6 +189,17 @@ def test_cellar_failures_are_classified():
     assert caught.value.code == "schema_drift"
 
 
+def test_pictures_of_a_cellar_document_do_not_stop_its_text():
+    made = adapter(CellarLegalAdapter, "cellar-gdpr-deu")
+    answers = iter([(406, b"<error/>"), (200, b"<html><body><p>Artikel 1</p></body></html>")])
+    made._get = lambda url, headers=None: next(answers)
+    records = [{"fields": {"format": "xhtml", "item": f"http://publications.europa.eu/{n}"}, "native": {}}
+               for n in ("picture", "text")]
+    fetched = made._fetch_texts(records, {"max_items": 1, "formats": ["xhtml"], "parser": "xhtml-paragraphs"})
+    assert [r["fields"]["text_status"] for r in records] == ["not_text", "captured"]
+    assert len(fetched) == 1 and records[1]["sections"][0]["text"] == "Artikel 1"
+
+
 def test_selection_is_bounded_and_checkpointed():
     with pytest.raises(SourcePackError) as caught:
         adapter(CellarLegalAdapter, "cellar-gdpr-deu", selection={"celex": [], "languages": ["DEU"]})

@@ -41,12 +41,12 @@ Checked on 23 December 2026. None of these needs a key.
 | `cellar-gdpr-deu`, `cellar-gdpr-eng` | 8 | works: consolidated GDPR with its text |
 | `cellar-c362-14-deu` | 4 | works: ruling with its text |
 | `cellar-sanctions-acts-eng` | 7 | works |
-| `cellar-product-safety-acts-eng` | 2 | in part: Regulation 178/2002 with its text; 2023/988 is not returned |
+| `cellar-product-safety-acts-eng` | 6 | works: Regulations 178/2002 and 2023/988 with their text |
+| `cellar-dual-use-2021-821` | 12 | works: dual-use list, its amendment and the consolidated version with their text |
 | `edpb-art60-final-decisions` | 2 | works |
 | `bgbl-federal-promulgations` | – | does not work: the gazette publishes PDF, and the connector expects XML |
 | `ris-federal-statute-versions` | – | does not work: the portal, still a test version, changed its answers |
 | `berlin-law-publications` | – | does not work: the list names invented documents |
-| `cellar-dual-use-2021-821` | – | does not work: Cellar refuses the requested format |
 | `eu-cellar-agreements` | – | does not work: the list names an agreement that Cellar does not have |
 
 Sections of BGB, GG, KWG, ZPO and InsO were compared with the pages of gesetze-im-internet.de.
