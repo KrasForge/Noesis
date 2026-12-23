@@ -406,6 +406,32 @@ def _pdf_text(raw: bytes) -> tuple[str | None, str]:
     return text, "pymupdf" if text is not None else "none"
 
 
+def _quote_labelled(text: str, figure: Mapping[str, Any], declared: Mapping[str, Any],
+                    base: Mapping[str, Any]) -> dict[str, Any]:
+    """A cell of a report that prints row labels without row codes: the number on the line after its exact label."""
+    label, found = " ".join(str(figure["row_label"]).split()), []
+    # Some reports set the thousands gap as a glyph that extracts as a control character.
+    text = re.sub(r"(?<=\d)[\x01-\x08\x0e-\x1f](?=\d{3})", "", text)
+    starts = [m.start() for m in re.finditer(re.escape(figure["template"]), text)]
+    for start in starts:
+        following = TEMPLATE_CODE.search(text, start + len(figure["template"]))
+        lines = [ln.strip() for ln in text[start: following.start() if following else len(text)].splitlines()]
+        found += [(line, lines[at + 1]) for at, line in enumerate(lines[:-1]) if " ".join(line.split()) == label]
+    if len(found) != 1 or not NUMBER.fullmatch(found[0][1]):
+        return {**base, "status": "unknown", "value": None,
+                "reason": f"row label {figure['row_label']!r} has {len(found)} readings in template "
+                f"{figure['template']}" if len(found) != 1 else "the line after the row label is not one number"}
+    line, token = found[0]
+    try:
+        value = decimal_text(token.rstrip("%"), decimal=declared.get("decimal"))
+    except InsuranceError:
+        value = None
+    if value is None:
+        return {**base, "status": "unknown", "value": None, "reason": f"cell text {token!r} is not a number"}
+    return {**base, "status": "reported", "value": value, "unit": "%" if token.endswith("%") else base["unit"],
+            "quoted": f"{line} {token}"[:1000]}
+
+
 def quote_cell(text: str, figure: Mapping[str, Any], declared: Mapping[str, Any]) -> dict[str, Any]:
     """Locate one declared QRT cell in the extracted text; anything short of one exact reading is unknown."""
     base = {
@@ -423,6 +449,8 @@ def quote_cell(text: str, figure: Mapping[str, Any], declared: Mapping[str, Any]
     starts = [m.start() for m in re.finditer(re.escape(figure["template"]), text)]
     if not starts:
         return unknown(f"template {figure['template']} not found in the extracted text")
+    if figure.get("row_label"):
+        return _quote_labelled(text, figure, declared, base)
     lines: list[str] = []
     for start in starts:
         following = TEMPLATE_CODE.search(text, start + len(figure["template"]))

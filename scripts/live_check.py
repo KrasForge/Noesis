@@ -47,9 +47,18 @@ def _version(manifest: dict) -> tuple[int, ...]:
     return tuple(int(part) for part in manifest["version"].split("."))
 
 
+def _gone(record: Any) -> bool:
+    """Whether a record only says that the publisher no longer serves a declared item (a 404, not data)."""
+    if isinstance(record, dict):
+        if record.get("kind") == "removal" or "removed_by_source" in (record.get("state"), record.get("revision_state")):
+            return True
+        return any(_gone(value) for value in record.values())
+    return False
+
+
 def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, str]:
     """(records stored, "ok" or what went wrong)"""
-    count = 0
+    count = gone = 0
     try:
         secret = os.environ.get(source["auth"].get("secret_ref") or "")
         adapter, cursor = factory.compile(source, secret=secret), None
@@ -67,8 +76,11 @@ def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, 
                     documents=[], page_receipt=page.receipt, principal_id="operator",
                 )
             count, cursor = count + len(page.records), page.next_cursor
+            gone += sum(_gone(record) for record in page.records)
             if cursor is None:
                 break
+        if gone:
+            return count - gone, f"{gone} declared items are gone at the publisher"
         return count, "ok" if count else "no records"
     except Exception as error:  # noqa: BLE001 - one source that fails must not stop the others
         return count, f"{getattr(error, 'code', type(error).__name__)}: {str(error)[:200]}"

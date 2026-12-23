@@ -1919,15 +1919,28 @@
     }
   },
   "us-senate-roll-calls": {
+    "endpoint": "https://clerk.house.gov/evs",
+    "budgets": {
+      "max_pages": 5
+    },
     "legislation": {
       "selection": {
         "votes": [
           {
             "congress": 119,
-            "roll": 372
+            "session": 1,
+            "roll": 362,
+            "chamber": "house"
+          },
+          {
+            "congress": 119,
+            "session": 1,
+            "roll": 361,
+            "chamber": "house"
           }
         ]
-      }
+      },
+      "live_verification": "verified-live"
     }
   },
   "police-uk-street-crime": {
@@ -5283,6 +5296,86 @@
           }
         }
       ]
+    }
+  },
+  "insurer-sfcr-allianz": {
+    "endpoint": "https://www.munichre.com/",
+    "insurance": {
+      "insurers": [
+        {
+          "name": "Munich Re"
+        }
+      ],
+      "figures": [
+        {
+          "template": "S.23.01.22",
+          "row": "Total Group SCR",
+          "column": "Total",
+          "row_label": "Total Group SCR",
+          "label": "Total Group SCR",
+          "unit": "EUR million",
+          "currency": "EUR",
+          "reporting_level": "group"
+        },
+        {
+          "template": "S.23.01.22",
+          "row": "Minimum consolidated Group SCR",
+          "column": "Total",
+          "row_label": "Minimum consolidated Group SCR",
+          "label": "Minimum consolidated Group SCR",
+          "unit": "EUR million",
+          "currency": "EUR",
+          "reporting_level": "group"
+        },
+        {
+          "template": "S.23.01.22",
+          "row": "Ratio of eligible own funds to minimum consolidated Group SCR",
+          "column": "Total",
+          "row_label": "Ratio of eligible own funds to minimum consolidated Group SCR",
+          "label": "Ratio of eligible own funds to minimum consolidated Group SCR",
+          "unit": "%",
+          "reporting_level": "group"
+        }
+      ],
+      "documents": [
+        {
+          "label": "Munich Re Group SFCR 2024",
+          "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2024-sfcr/SFCR-Munich-Re-Group-2024.pdf/_jcr_content/renditions/original./SFCR-Munich-Re-Group-2024.pdf",
+          "insurer": {
+            "name": "Munich Re"
+          },
+          "publication_date": null
+        },
+        {
+          "label": "Munich Re Group SFCR 2023",
+          "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2023-sfcr/SFCR-Munich-Re-Group-2023.pdf/_jcr_content/renditions/original./SFCR-Munich-Re-Group-2023.pdf",
+          "insurer": {
+            "name": "Munich Re"
+          },
+          "publication_date": null
+        }
+      ]
+    },
+    "budgets": {
+      "max_bytes": 20000000,
+      "timeout_ms": 60000
+    }
+  },
+  "edpb-art60-final-decisions": {
+    "enforcement": {
+      "selection": {
+        "entries": [
+          {
+            "register_page": "0",
+            "slug": null
+          },
+          {
+            "register_page": "1",
+            "slug": null
+          }
+        ]
+      },
+      "live_verification": "verified-live"
     }
   }
 }
