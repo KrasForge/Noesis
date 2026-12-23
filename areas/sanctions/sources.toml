@@ -1,0 +1,73 @@
+# One row for each name, so one person can have many. `sanction_id` keeps them together.
+pack_api = "v1"
+area = "sanctions"
+title = "Sanctions"
+
+[[tables]]
+id = "uk_sanctions_list"
+title = "Persons, companies and ships under sanctions of the United Kingdom"
+version = 1
+key = ["entry"]
+
+[tables.source]
+url = "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv"
+format = "csv"
+header = "Last Updated,Unique ID"   # a title stands above it
+timeout_s = 300
+
+[[tables.columns]]
+name = "entry"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "sanction_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+[[tables.columns]]
+name = "name_kind"
+type = "text"
+[[tables.columns]]
+name = "kind"
+type = "text"
+[[tables.columns]]
+name = "regime"
+type = "text"
+required = true
+[[tables.columns]]
+name = "measures"
+type = "text"
+[[tables.columns]]
+name = "designated_on"
+type = "date"
+[[tables.columns]]
+name = "updated_on"
+type = "date"
+[[tables.columns]]
+name = "country"
+type = "text"
+[[tables.columns]]
+name = "nationality"
+type = "text"
+[[tables.columns]]
+name = "un_reference"
+type = "text"
+[[tables.columns]]
+name = "imo_number"
+type = "text"
+
+[tables.checks]
+event_time = "updated_on"
+min_rows = 10000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 360
+
+[tables.meta]
+publisher = "Foreign, Commonwealth & Development Office"
+licence = "Open Government Licence v3.0"
+licence_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+dataset = "https://www.gov.uk/government/publications/the-uk-sanctions-list"

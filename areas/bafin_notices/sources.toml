@@ -1,0 +1,62 @@
+# One row for each permission of a company. The file has no key of its own, so `entry` is the place in the file.
+pack_api = "v1"
+area = "bafin_notices"
+title = "BaFin"
+
+[[tables]]
+id = "bafin_companies"
+title = "Companies that BaFin supervises, with their permissions (Unternehmensdatenbank)"
+version = 1
+key = ["entry"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&d-4012550-e=1&sucheButtonInstitut=Suche"
+format = "csv"
+
+[[tables.columns]]
+name = "entry"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "bafin_id"
+type = "text"
+[[tables.columns]]
+name = "name"
+type = "text"
+[[tables.columns]]
+name = "lei"
+type = "text"
+[[tables.columns]]
+name = "city"
+type = "text"
+[[tables.columns]]
+name = "country"
+type = "text"
+[[tables.columns]]
+name = "kind"
+type = "text"
+[[tables.columns]]
+name = "permission"
+type = "text"
+[[tables.columns]]
+name = "granted_on"
+type = "date"
+[[tables.columns]]
+name = "ended_on"
+type = "date"
+[[tables.columns]]
+name = "ended_why"
+type = "text"
+
+[tables.checks]
+min_rows = 60000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "Bundesanstalt für Finanzdienstleistungsaufsicht"
+licence = "public register, no licence stated"
+dataset = "https://portal.mvp.bafin.de/database/InstInfo/"

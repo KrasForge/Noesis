@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "oecd_official_development_assistance"
+max_age_hours = 336
+max_row_delta = 0.1

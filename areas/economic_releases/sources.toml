@@ -1,0 +1,43 @@
+# Harmonised consumer prices, all items. prc_hicp_manr, the series before, ended in December 2025.
+pack_api = "v1"
+area = "economic_releases"
+title = "Economic releases"
+
+[[tables]]
+id = "eurostat_inflation"
+title = "Inflation, change to the same month of the year before (Eurostat prc_hicp_minr)"
+version = 1
+key = ["country", "month"]
+
+[tables.source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_minr/M.RCH_A.TOTAL.?format=SDMX-CSV&startPeriod=2015"
+format = "csv"
+
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "month"
+type = "date"
+required = true
+[[tables.columns]]
+name = "inflation"
+type = "number"
+unit = "percent"
+[[tables.columns]]
+name = "flag"
+type = "text"
+
+[tables.checks]
+event_time = "month"
+min_rows = 4500
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table"

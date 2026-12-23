@@ -1,0 +1,47 @@
+# Exports, imports and balance in goods.
+pack_api = "v1"
+area = "trade"
+title = "Trade"
+
+[[tables]]
+id = "eurostat_eu_trade"
+title = "Trade of the EU with each partner, yearly (Eurostat ext_lt_maineu)"
+version = 1
+key = ["partner", "measure", "year"]
+
+[tables.source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ext_lt_maineu/A..TOTAL..EU27_2020?format=SDMX-CSV&startPeriod=2015"
+format = "csv"
+
+[[tables.columns]]
+name = "partner"
+type = "text"
+required = true
+[[tables.columns]]
+name = "measure"
+type = "text"
+required = true
+[[tables.columns]]
+name = "year"
+type = "date"
+required = true
+[[tables.columns]]
+name = "value"
+type = "number"
+unit = "as in measure: million EUR (MIO) or percent of the trade of the EU (PC)"
+[[tables.columns]]
+name = "flag"
+type = "text"
+
+[tables.checks]
+event_time = "year"
+min_rows = 9000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/ext_lt_maineu/default/table"
