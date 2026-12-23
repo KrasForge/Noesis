@@ -19,6 +19,17 @@ run = [
   ".venv/bin/ruff check src/integrations tests/unit/integrations",
 ]
 
+[tasks.check-engine]
+description = "Lint, types and tests of the evidence engine in src/noesis"
+run = [
+  "uv venv --allow-existing --python 3.12 .venv-engine",
+  "uv pip install --python .venv-engine/bin/python -r deploy/engine/requirements.txt pytest ruff mypy types-jsonschema pyarrow-stubs",
+  ".venv-engine/bin/ruff check src/noesis",
+  ".venv-engine/bin/ruff format --check src/noesis",
+  ".venv-engine/bin/mypy --python-executable .venv-engine/bin/python -p noesis",
+  ".venv-engine/bin/python -m pytest -c pytest.engine.ini",
+]
+
 [tasks.check-full]
 description = "Run the broad dependency suite; requires the repository's full test environment"
 depends = ["bootstrap"]

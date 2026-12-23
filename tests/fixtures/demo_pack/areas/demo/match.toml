@@ -1,0 +1,11 @@
+[[matchers]]
+id = "demo_same_firms"
+asset = "demo_firms"
+blocking = [["country"]]
+auto_merge = 0.9
+review_band_min = 0.6
+
+[[matchers.compare]]
+column = "name"
+method = "token_set"
+weight = 1

@@ -1,0 +1,10 @@
+pack_api = "v1"
+area = "fisheries"
+title = "Fisheries (invented rows)"
+tier = "C1"
+status = "frozen"
+
+[[datasets]]
+id = "vessels"
+title = "Vessels (invented)"
+key = ["vessel_id"]

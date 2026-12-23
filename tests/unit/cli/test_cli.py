@@ -46,6 +46,9 @@ def test_parser_exposes_the_supported_command_surface(capsys):
     parser = build_parser()
     commands = parser._subparsers._group_actions[0].choices
     assert set(commands) == {
+        "engine",
+        "validate-packs",
+        "verify-bundle",
         "init",
         "doctor",
         "ingest",

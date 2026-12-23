@@ -110,6 +110,13 @@ server = [
   "mcp>=1.28.1,<2.0",
   "uvicorn>=0.23,<1.0",
 ]
+# The evidence engine, src/noesis: `noesis engine --help`.
+engine = [
+  "fastmcp>=3.0,<4.0",
+  "mcp>=1.28.1,<2.0",
+  "pyarrow>=17",
+  "pydantic>=2,<3",
+]
 nats = ["nats-py>=2.9,<3"]
 models = [
   "huggingface-hub>=0.20,<3.0",
@@ -174,9 +181,11 @@ noesis-optional = "src.noesis_cli.optional:main"
 Homepage = "https://github.com/Ikey168/Noesis"
 Issues = "https://github.com/Ikey168/Noesis/issues"
 
+# src/noesis is the package "noesis"; everything else keeps its older name, "src.<name>".
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["contracts*", "src*", "services*", "tools*"]
+where = [".", "src"]
+include = ["contracts*", "src*", "services*", "tools*", "noesis", "noesis.*"]
+exclude = ["src.noesis", "src.noesis.*"]
 namespaces = true
 
 [tool.setuptools.package-data]
@@ -184,3 +193,4 @@ namespaces = true
 "contracts.schemas.jsonschema" = ["*.json"]
 "src.noesis_cli" = ["resources/*"]
 "src.integrations" = ["model-pins.json"]
+"noesis.schemas" = ["*.json"]
