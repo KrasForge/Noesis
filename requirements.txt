@@ -1,9 +1,9 @@
 # Testing
 pytest>=9.1.1
-pytest-cov>=4.0.0
+pytest-cov>=7.1.0
 pytest-asyncio>=1.4.0,<2.0.0
 httpx>=0.24.0
-moto>=4.2.0
+moto>=5.2.6
 pytest-mock>=3.15.1 # Added for mocking
 
 # Storage
@@ -14,7 +14,7 @@ botocore>=1.29.0
 fastapi>=0.109.1,<1.0.0
 # Starlette 1.x uses the new httpx2 transport.  The test and MCP stacks in
 # this repository use httpx 0.x, so keep the compatible transport generation.
-starlette>=1.7.0,<2.0.0
+starlette>=1.10.0,<2.0.0
 uvicorn>=0.23.0
 
 # Data Processing
@@ -65,7 +65,7 @@ prometheus_client>=0.26.0
 
 # Utilities
 python-dateutil>=2.8.2
-requests>=2.33.0
+requests>=2.34.2
 python-dotenv>=0.19.0
 bcrypt>=5.0.0
 PyJWT>=2.13.0
@@ -75,7 +75,7 @@ tenacity>=8.2.3
 psycopg2-binary>=2.9.12
 
 # UMAP for topic modeling (nlp/kubernetes/ai_processor.py)
-umap-learn>=0.5.12
+umap-learn>=0.6.0
 
 # Local analytics warehouse (Snowflake alternative for local dev)
 duckdb>=1.0.0,<2.0.0
