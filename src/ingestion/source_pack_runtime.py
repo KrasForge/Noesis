@@ -288,13 +288,17 @@ def _validate_redirect(
     initial_url: str,
     redirect_url: str,
     resolver: Callable[[str], Sequence[str]] | None = None,
+    redirect_hosts: Sequence[str] = (),
 ) -> None:
-    """Enforce the live transport policy again for every HTTP redirect."""
+    """Enforce the live transport policy again for every HTTP redirect.
+
+    A redirect stays on the requested host unless the calling adapter names the other host itself
+    (``redirect_hosts``, exact names in reviewed code, never taken from a source declaration)."""
 
     _validate_endpoint(redirect_url, "runtime-redirect")
     initial_host = (urllib.parse.urlparse(initial_url).hostname or "").casefold()
     redirect_host = (urllib.parse.urlparse(redirect_url).hostname or "").casefold()
-    if redirect_host != initial_host:
+    if redirect_host != initial_host and redirect_host not in redirect_hosts:
         raise SourcePackError(
             "network_policy", "cross-host redirects are not permitted"
         )
@@ -529,6 +533,7 @@ class HTTPSPageAdapter:
         headers: Mapping[str, str],
         timeout: float,
         max_bytes: int = 20_000_000,
+        redirect_hosts: Sequence[str] = (),
     ) -> Mapping[str, Any]:
         query = urllib.parse.urlencode(params)
         target = url + ("?" + query if query else "")
@@ -537,10 +542,15 @@ class HTTPSPageAdapter:
 
         class PublicSameHostRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, response_headers, newurl):
-                _validate_redirect(url, newurl)
-                return super().redirect_request(
+                _validate_redirect(url, newurl, redirect_hosts=redirect_hosts)
+                following = super().redirect_request(
                     req, fp, code, msg, response_headers, newurl
                 )
+                if following is not None and following.host.casefold() != req.host.casefold():
+                    # Another host never receives credentials or other headers meant for the first one.
+                    for name in [n for n in following.headers if n.casefold() not in {"accept", "user-agent"}]:
+                        following.remove_header(name)
+                return following
 
         opener = urllib.request.build_opener(PublicSameHostRedirect())
         from src.ingestion import quota
