@@ -1,0 +1,2 @@
+SELECT * FROM gold WHERE rate NOT BETWEEN 0 AND 100;
+SELECT * FROM gold WHERE sex NOT IN ('T', 'M', 'F');

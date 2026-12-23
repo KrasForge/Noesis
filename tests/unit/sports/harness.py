@@ -25,6 +25,7 @@ from src.ingestion.sports_sources import (
 )
 from src.ingestion.source_packs import validate_source_pack
 from src.kb.sports_store import SportsProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests/fixtures/sports"
@@ -78,7 +79,7 @@ def connection():
 
 
 def manifest() -> dict:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(key: str) -> dict:

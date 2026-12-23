@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "software_end_of_life"
+max_age_hours = 48
+max_row_delta = 0.1

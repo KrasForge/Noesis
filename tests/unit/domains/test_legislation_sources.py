@@ -34,15 +34,15 @@ def records(source_id, **kw):
 
 
 def test_every_provider_has_a_contract_licence_and_live_verification_status():
-    assert set(PROVIDER_CONTRACTS) == {"congress-gov", "senate-lis", "govinfo", "uk-bills", "uk-commons-votes",
+    assert set(PROVIDER_CONTRACTS) == {"congress-gov", "senate-lis", "us-house-clerk", "govinfo", "uk-bills", "uk-commons-votes",
                                        "uk-lords-votes", "uk-hansard"}
     assert {f for c in PROVIDER_CONTRACTS.values() for f in c["formats"]} == set(FORMATS)
     for provider, contract in PROVIDER_CONTRACTS.items():
         for key in ("endpoints", "authentication", "rate_limits", "identifiers", "revisions", "licence",
                     "attribution", "reason"):
             assert contract[key], (provider, key)
-        assert contract["access_decision"] == "unverified-live"
-        assert LIVE_VERIFICATION[provider]["status"] == "unverified-live"
+        status = "verified-live" if provider == "us-house-clerk" else "unverified-live"
+        assert contract["access_decision"] == LIVE_VERIFICATION[provider]["status"] == status
     for provider in ("uk-bills", "uk-commons-votes", "uk-lords-votes", "uk-hansard"):
         assert PROVIDER_CONTRACTS[provider]["attribution"] == OGL_ATTRIBUTION
         assert "Open Parliament Licence" in PROVIDER_CONTRACTS[provider]["licence"]
@@ -55,11 +55,12 @@ def test_every_provider_has_a_contract_licence_and_live_verification_status():
 
 def test_the_source_pack_declares_every_source_with_live_verification_and_replays_offline():
     manifest = h.manifest()
-    assert manifest["version"] == "1.4.0"  # 1.4.0 adds the campaign-finance sources (#2209); ours unchanged
+    assert manifest["version"] == "1.5.0"  # 1.5.0 reads House votes instead of Senate votes
     ours = [s for s in manifest["sources"] if s["connector"] == "legislation"]
-    assert {s["source_id"] for s in ours} == set(h.SOURCES)
+    assert {s["source_id"] for s in ours} == {*h.SOURCES, "us-house-roll-calls"}
     for item in ours:
-        assert item["legislation"]["live_verification"] == "unverified-live"
+        live = item["source_id"] == "us-house-roll-calls"
+        assert item["legislation"]["live_verification"] == ("verified-live" if live else "unverified-live")
         assert item["mapping"]["target_schema"] == "noesis-legislation-record-v1"
         assert item["endpoint"].startswith("https://") and item["license"]["terms_url"].startswith("https://")
         keyed = FORMATS[item["legislation"]["format"]]["keyed"]

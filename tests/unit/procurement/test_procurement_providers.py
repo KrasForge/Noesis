@@ -96,7 +96,7 @@ def test_ted_eforms_fields_map_to_records_with_language_tags_and_locators():
     assert criterion["machine_rule"] == {"fact": "supplier.annual_turnover.EUR", "op": "gte", "value": "800000"}
     unparsed = next(r for r in notice["requirements"] if r["requirement_id"] == "ted:LOT-0002:criterion:3")
     assert "machine_rule" not in unparsed  # security clearance: no rule is invented
-    assert {"BT-04-procedure", "BT-758-notice", "BT-750-Lot"} <= set(EFORMS_MAPPING)
+    assert {"BT-04-notice", "BT-758-notice", "BT-750-Lot"} <= set(EFORMS_MAPPING)
 
 
 def test_ted_corrigendum_award_and_cancellation_attach_to_their_procedure():
@@ -116,7 +116,7 @@ def test_ted_corrigendum_award_and_cancellation_attach_to_their_procedure():
 
 def test_ted_parser_fails_closed_on_shape_drift():
     body = copy.deepcopy(TED["native_pages"][0]["body"])
-    body["notices"][0]["BT-27-Lot"] = ["400000"]  # no longer aligned with BT-137-Lot
+    body["notices"][0]["BT-137-Lot"] = "LOT-0001"  # not a list
     with pytest.raises(SourcePackError) as caught:
         parse_ted_search(body)
     assert caught.value.code == "schema_drift"
@@ -127,6 +127,19 @@ def test_ted_parser_fails_closed_on_shape_drift():
     with pytest.raises(SourcePackError) as caught:
         parse_ted_search(body)
     assert caught.value.code == "source_timeout"
+
+
+def test_ted_values_without_a_known_lot_are_left_out_not_guessed():
+    body = copy.deepcopy(TED["native_pages"][0]["body"])
+    notice = body["notices"][0]
+    notice["BT-27-Lot"] = ["400000"]  # one amount for two lots: the service leaves out empty places
+    notice["BT-747-Lot"] = ["ef-stand", "tp-abil"]
+    notice["BT-750-Lot"] = {"deu": ["Umsatz", "Referenzen"]}
+    parsed = next(r for r in parse_ted_search(body)["records"] if r["notice_id"] == notice["publication-number"])
+    assert len(parsed["lots"]) == 2 and not any("estimated_value" in lot for lot in parsed["lots"])
+    criteria = [r for r in parsed["requirements"] if ":criterion:" in r["requirement_id"]]
+    assert [(r["requirement_id"], r["lot_ids"]) for r in criteria] == [
+        ("ted:notice:criterion:1", []), ("ted:notice:criterion:2", [])]
 
 
 def test_ted_adapter_pages_by_iteration_token_and_records_injected_execution():

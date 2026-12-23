@@ -26,6 +26,7 @@ import duckdb
 from src.domains.market.insurance import InsuranceProjector
 from src.ingestion.insurance_sources import InsuranceAdapter, fixture_transport
 from src.ingestion.source_packs import _digest, validate_source_pack
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/insurance"
@@ -200,7 +201,7 @@ def write_pdf_fixtures() -> None:
 
 
 def production(key: str) -> dict:
-    manifest = validate_source_pack(json.loads(PACK.read_text()))
+    manifest = validate_source_pack(with_former(json.loads(PACK.read_text())))
     return copy.deepcopy(next(s for s in manifest["sources"] if s["source_id"] == SOURCE_IDS[key]))
 
 

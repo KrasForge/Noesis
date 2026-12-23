@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "usgs_mineral_commodities"
+max_age_hours = 1440
+max_row_delta = 0.1

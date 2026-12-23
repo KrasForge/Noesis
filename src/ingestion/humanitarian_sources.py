@@ -35,12 +35,17 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import io
 import json
+import re
+import zipfile
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date
+from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 from src.ingestion.source_packs import SourcePackError
 
@@ -50,10 +55,10 @@ FIXTURE_SECRET = "fixture-humanitarian-credential"
 AUDIT = "docs/development/humanitarian-evidence/source-audit.md"
 PROVIDERS = ("reliefweb", "hdx", "ucdp-ged", "ucdp-candidate", "acled")
 PROVIDER_HOSTS = {
-    "reliefweb": frozenset({"api.reliefweb.int"}),
+    "reliefweb": frozenset({"api.reliefweb.int", "reliefweb.int"}),
     "hdx": frozenset({"data.humdata.org"}),
-    "ucdp-ged": frozenset({"ucdpapi.pcr.uu.se"}),
-    "ucdp-candidate": frozenset({"ucdpapi.pcr.uu.se"}),
+    "ucdp-ged": frozenset({"ucdpapi.pcr.uu.se", "ucdp.uu.se"}),
+    "ucdp-candidate": frozenset({"ucdpapi.pcr.uu.se", "ucdp.uu.se"}),
     "acled": frozenset({"acleddata.com"}),
 }
 # Hard ceilings the adapter enforces on top of the source-pack budgets.
@@ -209,6 +214,64 @@ def parse_reliefweb_disasters(payload: Mapping[str, Any]) -> tuple[list[dict[str
     return records, {}
 
 
+def _feed_tags(description: str) -> dict[str, list[str]]:
+    """The labelled lines (country, source, GLIDE) at the head of a ReliefWeb feed description."""
+    tags: dict[str, list[str]] = {}
+    for kind, content in re.findall(r'<div class="tag ([a-z]+)">([^<]*)</div>', description):
+        values = html.unescape(content).split(":", 1)[-1]
+        tags.setdefault(kind, []).extend(v.strip() for v in values.split(",") if v.strip())
+    return tags
+
+
+def parse_reliefweb_feed(raw: bytes, *, resource: str,
+                         countries: Mapping[str, str]) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Entries of ReliefWeb's public RSS feeds; ``countries`` maps country names to ISO 3166 codes.
+
+    The feed states no numeric ids, so an entry is keyed by the path of its page."""
+    if b"<!DOCTYPE" in raw[:2000] or b"<!ENTITY" in raw:
+        raise SourcePackError("schema_drift", "the feed declares a document type")
+    try:
+        channel = ElementTree.fromstring(raw).find("channel")
+    except ElementTree.ParseError as exc:
+        raise SourcePackError("schema_drift", "the ReliefWeb feed is not XML") from exc
+    if channel is None:
+        raise SourcePackError("schema_drift", "the ReliefWeb feed has no channel")
+    kinds = [name for name in REPORT_FORMATS if name in (channel.findtext("title") or "")]
+    if resource == "reports" and not kinds:
+        raise SourcePackError("schema_drift", "the feed is not limited to a report format in scope")
+    records, skipped = [], 0
+    for item in channel.findall("item"):
+        link, title = (item.findtext("link") or "").strip(), (item.findtext("title") or "").strip()
+        try:
+            posted = parsedate_to_datetime(item.findtext("pubDate") or "").isoformat()
+        except ValueError as exc:
+            raise SourcePackError("schema_drift", "a feed entry has no valid date") from exc
+        if not title or urlsplit(link).hostname != "reliefweb.int":
+            raise SourcePackError("schema_drift", "a feed entry lacks its title or page")
+        tags = _feed_tags(item.findtext("description") or "")
+        places = [{"name": name, "code": countries.get(name), "scheme": "iso3" if name in countries else "name-only",
+                   "level": "country"} for name in tags.get("country", [])]
+        if not any(p["code"] for p in places):
+            skipped += 1
+            continue
+        record = {"contract": RECORD_CONTRACT, "source": "reliefweb", "source_id": urlsplit(link).path.strip("/"),
+                  "revision": posted, "as_of": posted, "title": title, "source_url": link, "places": places}
+        if resource == "disasters":
+            glide = next(iter(tags.get("glide", [])), None)
+            record |= {"record_type": "crisis", "name": title, "glide": glide, "status": None, "event_date": posted,
+                       "types": [], "attribution": "ReliefWeb (OCHA)",
+                       "unknowns": ["the feed states no status and no type"]
+                       + ([] if glide else ["no GLIDE number published"])}
+        else:
+            record |= {"record_type": REPORT_FORMATS[kinds[0]], "attribution":
+                       "ReliefWeb (OCHA); content from the listed sources",
+                       "publishers": [{"name": name} for name in tags.get("source", [])], "report_date": posted,
+                       "formats": kinds, "language": [], "disasters": [], "body": {"locator": link, "mirrored": False},
+                       "unknowns": ["report_date is the ReliefWeb posting date (no original date)"]}
+        records.append(record)
+    return records, {"other_countries": skipped}
+
+
 # --------------------------------------------------------------------------- HDX + HXL (HR04)
 
 
@@ -294,6 +357,50 @@ def _precision(code: Any, scheme: str, labels: Mapping[int, str]) -> dict[str, A
     except (TypeError, ValueError):
         label = None
     return {"code": code, "scheme": scheme, "label": label}
+
+
+def _ucdp_number(text: str) -> Any:
+    """A number of the file as the API states it; anything else stays text, an empty cell is unknown."""
+    text = text.strip()
+    if not text:
+        return None
+    if re.fullmatch(r"-?\d+", text):
+        return int(text)
+    return float(text) if re.fullmatch(r"-?\d+\.\d+", text) else text
+
+
+def ucdp_file_rows(raw: bytes, *, country: str, start: str, end: str) -> tuple[list[dict[str, Any]], int]:
+    """The events of one country that lie in a window, from a published CSV or zipped CSV."""
+    needed = {"id", "country_id", "date_start", "date_end", "best", "latitude", "longitude", "type_of_violence"}
+    numeric = needed - {"date_start", "date_end"} | {
+        "low", "high", "deaths_a", "deaths_b", "deaths_civilians", "deaths_unknown", "where_prec", "date_prec",
+        "event_clarity", "number_of_sources", "priogrid_gid", "conflict_new_id", "dyad_new_id", "side_a_new_id",
+        "side_b_new_id"}
+    archive = None
+    try:
+        if raw[:4] == b"PK\x03\x04":
+            archive = zipfile.ZipFile(io.BytesIO(raw))
+            members = [m for m in archive.infolist() if m.filename.lower().endswith(".csv")]
+            if len(members) != 1 or members[0].file_size > 1_000_000_000:
+                raise SourcePackError("schema_drift", "the UCDP archive does not hold one CSV of a bounded size")
+            stream: Any = archive.open(members[0])
+        else:
+            stream = io.BytesIO(raw)
+        reader = csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8-sig", newline=""))
+        if not needed <= set(reader.fieldnames or ()):
+            raise SourcePackError("schema_drift", "the UCDP file lacks expected columns")
+        rows, total = [], 0
+        for row in reader:
+            total += 1
+            if row["country_id"] != country or row["date_start"][:10] > end or row["date_end"][:10] < start:
+                continue
+            rows.append({k: _ucdp_number(v or "") if k in numeric else (v or None) for k, v in row.items() if k})
+    except (zipfile.BadZipFile, UnicodeDecodeError, csv.Error) as exc:
+        raise SourcePackError("schema_drift", "the UCDP file is not a readable CSV") from exc
+    finally:
+        if archive is not None:
+            archive.close()
+    return rows, total
 
 
 def parse_ucdp_event(item: Mapping[str, Any], *, provider: str, version: str, as_of: str, url: str) -> dict[str, Any]:
@@ -479,8 +586,20 @@ class HumanitarianAdapter:
 
     # -------------------------------------------------------------- providers
 
+    def _fetch_reliefweb_feed(self):
+        s = self.selection
+        url = self.source["endpoint"]
+        status, raw = self._get(url, {"advanced-search": s["search"]})
+        records, skipped = parse_reliefweb_feed(raw, resource=s["resource"], countries=s["country_names"])
+        records = records[: int(s["limit"])]
+        return self._page(records, None, len(raw), {
+            "status": status, "url": url, "page_sha256": _sha(raw), "records": len(records), **skipped,
+            "coverage": "the newest entries of the public feed"})
+
     def _fetch_reliefweb(self, page: int):
         s = self.selection
+        if s.get("feed"):
+            return self._fetch_reliefweb_feed()
         resource = s["resource"]
         limit = int(s["limit"])
         params: dict[str, Any] = {"appname": self.config["appname"], "limit": limit, "offset": page * limit,
@@ -549,8 +668,39 @@ class HumanitarianAdapter:
             "status": status, "url": url, "page_sha256": _sha(raw), "start": page * rows, "total": total,
             "records": len(records), "hxl_headers_read": read, "truncated": (page + 1) * rows < total and not more})
 
+    def _fetch_ucdp_file(self):
+        """The release as the file UCDP publishes for download; the API needs an access token."""
+        s = self.selection
+        version = str(s["version"])
+        url = self.source["endpoint"].rstrip("/") + "/" + str(s["file"]).lstrip("/")
+        status, raw = self._get(url, {})
+        as_of = str(s["release"]["published_on"])
+        rows, total = ucdp_file_rows(raw, country=str(s["country"]), start=s["start_date"], end=s["end_date"])
+        records = [parse_ucdp_event(row, provider=self.provider, version=version, as_of=as_of, url=url) for row in rows]
+        if self.provider == "ucdp-ged":
+            records.append(self._ucdp_release(url, as_of, sorted({r["source_id"] for r in records}), True))
+        return self._page(records, None, len(raw), {
+            "status": status, "url": url, "page_sha256": _sha(raw), "total": total, "records": len(records),
+            "dropped_free_text_fields": list(DROPPED_UCDP_FIELDS)})
+
+    def _ucdp_release(self, url: str, as_of: str, ids: list[str], complete: bool) -> dict[str, Any]:
+        s = self.selection
+        version = str(s["version"])
+        return {
+            "contract": RECORD_CONTRACT, "record_type": "event_release", "source": "ucdp-ged",
+            "coding_source": "ucdp-ged", "source_id": f"ged-{version}-{s['country']}-{s['start_date']}-{s['end_date']}",
+            "revision": version, "dataset_version": version, "as_of": as_of,
+            "title": f"UCDP GED {version} for GW {s['country']}, {s['start_date']} to {s['end_date']}",
+            "source_url": url, "attribution": "Uppsala Conflict Data Program (UCDP)", "complete": complete,
+            "country": str(s["country"]), "window": {"start": s["start_date"], "end": s["end_date"]},
+            "event_ids": ids, "places": [], "unknowns": [] if complete else
+            ["release read incompletely in this run; no candidate is marked dropped"],
+        }
+
     def _fetch_ucdp(self, page: int):
         s = self.selection
+        if s.get("file"):
+            return self._fetch_ucdp_file()
         version = str(s["version"])
         url = self.source["endpoint"].rstrip("/") + f"/gedevents/{version}"
         params = {"pagesize": int(s["pagesize"]), "page": page, "Country": s["country"],
@@ -573,16 +723,7 @@ class HumanitarianAdapter:
         complete = not more and set(self._ucdp_ids) == set(range(total_pages))
         if not more and self.provider == "ucdp-ged":
             ids = sorted({i for chunk in self._ucdp_ids.values() for i in chunk})
-            records.append({
-                "contract": RECORD_CONTRACT, "record_type": "event_release", "source": "ucdp-ged",
-                "coding_source": "ucdp-ged", "source_id": f"ged-{version}-{s['country']}-{s['start_date']}-{s['end_date']}",
-                "revision": version, "dataset_version": version, "as_of": as_of,
-                "title": f"UCDP GED {version} for GW {s['country']}, {s['start_date']} to {s['end_date']}",
-                "source_url": url, "attribution": "Uppsala Conflict Data Program (UCDP)", "complete": complete,
-                "country": str(s["country"]), "window": {"start": s["start_date"], "end": s["end_date"]},
-                "event_ids": ids, "places": [], "unknowns": [] if complete else
-                ["release read incompletely in this run; no candidate is marked dropped"],
-            })
+            records.append(self._ucdp_release(url, as_of, ids, complete))
         return self._page(records, str(page + 1) if more else None, len(raw), {
             "status": status, "url": url, "page_sha256": _sha(raw), "page": page, "total_pages": total_pages,
             "total": payload.get("TotalCount"), "records": len(records),

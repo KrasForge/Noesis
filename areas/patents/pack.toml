@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "patents"
+title = "Patents"
+tier = "B"
+status = "active"
+
+[python]
+id = "patents"

@@ -3,7 +3,7 @@ by platform, ground and period, takedown notices, reviewable identity, links and
 
 Acquisition runs through the shared source-pack tools (pack
 ``osint-platform-transparency`` 1.0.0: ``dsa-sor-dumps``,
-``meta-ad-library-political``, ``google-political-ads``, ``lumen-notices``).
+``meta-ad-library-political``, ``lumen-notices``).
 DSA, Meta, Google and Lumen coverage are the separate optional features
 ``platform-transparency-dsa``, ``-meta``, ``-google`` and ``-lumen`` of the
 Osint bundle; elections, campaign-finance, lobbying and ownership links degrade

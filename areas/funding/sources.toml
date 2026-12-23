@@ -1,0 +1,75 @@
+# What the EU pays for research from 2021 to 2027.
+pack_api = "v1"
+area = "funding"
+title = "Funding"
+
+[[tables]]
+id = "horizon_europe_projects"
+title = "Research projects of Horizon Europe (CORDIS)"
+version = 1
+key = ["project_id"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"
+format = "csv"
+delimiter = ";"
+timeout_s = 200
+
+[[tables.columns]]
+name = "project_id"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "acronym"
+type = "text"
+[[tables.columns]]
+name = "title"
+type = "text"
+required = true
+[[tables.columns]]
+name = "status"
+type = "text"
+[[tables.columns]]
+name = "signed_on"
+type = "date"
+[[tables.columns]]
+name = "starts_on"
+type = "date"
+[[tables.columns]]
+name = "ends_on"
+type = "date"
+[[tables.columns]]
+name = "cost"
+type = "number"
+unit = "EUR"
+[[tables.columns]]
+name = "eu_contribution"
+type = "number"
+unit = "EUR"
+[[tables.columns]]
+name = "scheme"
+type = "text"
+[[tables.columns]]
+name = "topic"
+type = "text"
+[[tables.columns]]
+name = "legal_basis"
+type = "text"
+[[tables.columns]]
+name = "doi"
+type = "text"
+
+[tables.checks]
+event_time = "signed_on"
+min_rows = 15000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Publications Office of the European Union"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027"

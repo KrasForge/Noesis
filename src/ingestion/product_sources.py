@@ -741,7 +741,7 @@ class BmecatComponentAdapter(_ProductAdapter):
         self._parsed: dict[str, Any] | None = None
 
     def request(self, selector):
-        headers = {"Accept": "application/xml, text/xml"}
+        headers = {"Accept": "application/xml, text/xml, */*;q=0.1"}
         if self.secret:
             headers["Authorization"] = f"Bearer {self.secret}"
         return self.source["endpoint"], {}, headers
@@ -1068,15 +1068,16 @@ SAFETY_ID_PATTERNS = {
     "recall_number": re.compile(r"^\d{5}$"),
     "campaign_number": re.compile(r"^\d{2}[VETCIX]\d{6}$"),
     "notification_reference": re.compile(r"^\d{4}\.\d{4,5}$"),
+    "consumer_feed": re.compile(r"^\d{4}$"),
 }
 _SAFETY_SELECTORS = {
-    "safety-gate": ({"alert_number"}, {"week", "category"}),
+    "safety-gate": ({"alert_number"}, {"alert_number", "notification_id"}, {"week", "category"}),
     "cpsc": (
         {"recall_number"},
         {"manufacturer", "recall_date_start", "recall_date_end"},
     ),
     "nhtsa": ({"campaign_number"},),
-    "rasff": ({"notification_reference"},),
+    "rasff": ({"notification_reference"}, {"consumer_feed"}),
 }
 MAX_WINDOW_DAYS = 366
 
@@ -1527,6 +1528,52 @@ def parse_safety_gate_alert(alert: Mapping[str, Any]) -> dict[str, Any]:
     )
 
 
+def _portal_words(value: Any) -> str | None:
+    """A coded portal value (``{"key": …, "name": "PRODUCT_WITHDRAWAL_FROM_MARKET"}``) in plain words."""
+    name = _text(value.get("name")) if isinstance(value, Mapping) else None
+    return name.replace("_", " ").capitalize() if name else None
+
+
+def _english(item: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The English version of a portal object; the portal lists its texts per language."""
+    versions = [v for v in item.get("versions") or [] if isinstance(v, Mapping)]
+    return next((v for v in versions if dict(v.get("language") or {}).get("key") == "EN"), {})
+
+
+def safety_gate_notification(payload: Mapping[str, Any], page: str) -> dict[str, Any]:
+    """The portal's notification object in the shape ``parse_safety_gate_alert`` reads."""
+    product, risk = payload.get("product"), payload.get("risk")
+    if not isinstance(product, Mapping) or not isinstance(risk, Mapping) or not payload.get("reference"):
+        raise SourcePackError("schema_drift", "Safety Gate notification lacks its reference, product or risk")
+
+    def listed(key: str, field: str) -> str | None:
+        found = [_text(i.get(field)) for i in product.get(key) or [] if isinstance(i, Mapping)]
+        return ", ".join(f for f in found if f) or None
+
+    words, danger = _english(product), _english(risk)
+    measures = []
+    for measure in dict(payload.get("measureTaken") or {}).get("measures") or []:
+        measures.append({"measureType": _portal_words(measure.get("measureCategory")),
+                         "category": _portal_words(measure.get("measureType")),
+                         "takenBy": _portal_words(measure.get("measureVoluntaryEconomicOperator"))})
+    counterfeit = dict(product.get("isCounterfeit") or {}).get("name")
+    origin = dict(dict(payload.get("traceability") or {}).get("countryOrigin") or {}).get("key")
+    return {
+        "reference": payload["reference"], "publicationDate": str(payload.get("publicationDate") or "")[:10],
+        "lastUpdateDate": str(payload.get("modificationDate") or "")[:10] or None,
+        "notifyingCountry": dict(payload.get("country") or {}).get("key"), "url": page,
+        "product": {"name": _text(words.get("name")) or _text(product.get("nameSpecific")),
+                    "brand": listed("brands", "brand"), "typeNumberOfModel": listed("modelTypes", "modelType"),
+                    "batchNumber": listed("batchNumbers", "batchNumber"), "barcode": listed("barcodes", "barcode"),
+                    "description": _text(words.get("description")),
+                    "category": _portal_words(product.get("productCategory")), "countryOfOrigin": origin,
+                    **({"counterfeit": counterfeit == "YES"} if counterfeit in {"YES", "NO"} else {})},
+        "risk": {"riskType": [_portal_words(k) for k in risk.get("riskType") or []],
+                 "description": _text(danger.get("riskDescription")),
+                 "compliance": _text(danger.get("legalProvision"))},
+        "measures": measures}
+
+
 def parse_cpsc_recall(recall: Mapping[str, Any]) -> dict[str, Any]:
     number = _text(recall.get("RecallNumber"))
     if not number or not SAFETY_ID_PATTERNS["recall_number"].fullmatch(number):
@@ -1719,6 +1766,43 @@ def parse_nhtsa_campaign(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     )
 
 
+def parse_rasff_feed(raw: bytes) -> list[dict[str, Any]]:
+    """The notices of one country's RASFF feed for consumers: reference, subject, link, notifying country and day."""
+    import defusedxml.ElementTree as ET
+
+    try:
+        root = ET.fromstring(raw, forbid_entities=True, forbid_external=True)
+    except (ET.ParseError, ValueError) as exc:
+        raise SourcePackError("schema_drift", "the RASFF feed is not readable RSS") from exc
+    statements = []
+    for number, item in enumerate(root.iterfind("./channel/item"), start=1):
+        title = re.fullmatch(r"(?s)(\d{4}\.\d{4,5}) - (.+)", (item.findtext("title") or "").strip())
+        notified = re.fullmatch(r"Notified by (.+) on (\d{2}/\d{2}/\d{4})", (item.findtext("description") or "").strip())
+        if not title or not notified:
+            raise SourcePackError("schema_drift", f"RASFF feed item {number} lacks its reference, country or day")
+        statements.append(_statement(
+            "rasff",
+            title.group(1),
+            day_first=True,
+            published=notified.group(2),
+            updated=None,
+            notice_type=_enum("rasff", None),
+            notifying_country=_country(notified.group(1)),
+            title=_text(title.group(2)),
+            category={"declared": None},
+            origin=[],
+            distribution=[],
+            identifications=[],
+            hazards=[],
+            corrective_actions=[],
+            parties=[],
+            followups=[],
+            compliance=[],
+            url=_text(item.findtext("link")),
+        ))
+    return statements
+
+
 def parse_rasff_notification(item: Mapping[str, Any]) -> dict[str, Any]:
     number = _text(item.get("reference"))
     if not number or not SAFETY_ID_PATTERNS["notification_reference"].fullmatch(number):
@@ -1852,6 +1936,8 @@ class SafetyNoticeAdapter:
     def request(self, selector: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
         base = self.source["endpoint"].rstrip("/")
         if self.provider == "safety-gate":
+            if "notification_id" in selector:
+                return f"{base}/{int(selector['notification_id'])}", {"language": "en"}
             if "alert_number" in selector:
                 return f"{base}/alerts", {"reference": selector["alert_number"]}
             year, week = str(selector["week"]).split("-W")
@@ -1870,6 +1956,8 @@ class SafetyNoticeAdapter:
             }
         if self.provider == "nhtsa":
             return base, {"campaignNumber": selector["campaign_number"]}
+        if "consumer_feed" in selector:
+            return f"{base}/{selector['consumer_feed']}/en/", {}
         return base, {"reference": selector["notification_reference"]}
 
     def _get(self, url: str, params: Mapping[str, Any]) -> tuple[int, bytes]:
@@ -1923,6 +2011,10 @@ class SafetyNoticeAdapter:
         """(payload pointer, statement) pairs plus the count filtered out by the pinned category."""
         if self.provider == "safety-gate":
             if "alert_number" in selector:
+                if "notification_id" in selector and isinstance(payload, Mapping):
+                    payload = {"alert": safety_gate_notification(
+                        payload, "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/"
+                                 + str(int(selector["notification_id"])))}
                 alert = payload.get("alert") if isinstance(payload, Mapping) else None
                 if not isinstance(alert, Mapping):
                     raise SourcePackError(
@@ -2038,6 +2130,9 @@ class SafetyNoticeAdapter:
         pairs, filtered = [], 0
         if status == 404:
             outcome = "not_found"
+        elif "consumer_feed" in selector:
+            pairs = [(f"/channel/item[{i}]", s) for i, s in enumerate(parse_rasff_feed(raw), start=1)]
+            outcome = "returned" if pairs else "not_found"
         else:
             try:
                 payload = json.loads(raw)

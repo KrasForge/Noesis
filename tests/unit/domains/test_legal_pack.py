@@ -43,6 +43,7 @@ from src.kb.legal_retrieval import (
     retrieval_modes,
     validate_judgments,
 )
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / "config/source_packs/legal.json"
@@ -56,7 +57,7 @@ def schema(name):
 
 
 def manifest():
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(value, source_id):
@@ -187,6 +188,17 @@ def test_cellar_failures_are_classified():
     with pytest.raises(SourcePackError) as caught:
         fetch(adapter(CellarLegalAdapter, "cellar-gdpr-deu", [foreign]))
     assert caught.value.code == "schema_drift"
+
+
+def test_pictures_of_a_cellar_document_do_not_stop_its_text():
+    made = adapter(CellarLegalAdapter, "cellar-gdpr-deu")
+    answers = iter([(406, b"<error/>"), (200, b"<html><body><p>Artikel 1</p></body></html>")])
+    made._get = lambda url, headers=None: next(answers)
+    records = [{"fields": {"format": "xhtml", "item": f"http://publications.europa.eu/{n}"}, "native": {}}
+               for n in ("picture", "text")]
+    fetched = made._fetch_texts(records, {"max_items": 1, "formats": ["xhtml"], "parser": "xhtml-paragraphs"})
+    assert [r["fields"]["text_status"] for r in records] == ["not_text", "captured"]
+    assert len(fetched) == 1 and records[1]["sections"][0]["text"] == "Artikel 1"
 
 
 def test_selection_is_bounded_and_checkpointed():

@@ -1,0 +1,64 @@
+# Times are UTC. A new season has a new address.
+pack_api = "v1"
+area = "sports"
+title = "Sport"
+
+[[tables]]
+id = "bundesliga_matches"
+title = "Matches of the Bundesliga, season 2026/27 (OpenLigaDB)"
+version = 1
+key = ["match_id"]
+
+[tables.source]
+url = "https://api.openligadb.de/getmatchdata/bl1/2026"
+format = "json"
+
+[[tables.columns]]
+name = "match_id"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "season"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "matchday"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "starts_at"
+type = "timestamp"
+required = true
+[[tables.columns]]
+name = "home"
+type = "text"
+required = true
+[[tables.columns]]
+name = "away"
+type = "text"
+required = true
+[[tables.columns]]
+name = "finished"
+type = "boolean"
+required = true
+[[tables.columns]]
+name = "home_goals"
+type = "integer"
+unit = "goals"
+[[tables.columns]]
+name = "away_goals"
+type = "integer"
+unit = "goals"
+
+[tables.checks]
+min_rows = 306
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 360
+
+[tables.meta]
+publisher = "OpenLigaDB"
+licence = "ODbL 1.0"
+licence_url = "https://opendatacommons.org/licenses/odbl/1-0/"
+dataset = "https://www.openligadb.de/"

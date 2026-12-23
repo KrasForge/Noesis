@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "demographics"
+title = "Demographics"
+tier = "B"
+status = "active"
+
+[python]
+id = "demographics"

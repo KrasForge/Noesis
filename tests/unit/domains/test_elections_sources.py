@@ -35,6 +35,7 @@ def test_access_decisions_record_every_source_and_keep_aggregators_out():
         "berlin-landeswahlleitung",
         "daten-berlin",
         "uk-electoral-commission",
+        "uk-parliament",
         "mit-election-lab",
         "parlgov",
         "wahlrecht-de",
@@ -42,9 +43,7 @@ def test_access_decisions_record_every_source_and_keep_aggregators_out():
     }
     decisions = {k: v["access_decision"] for k, v in PROVIDER_CONTRACTS.items()}
     assert decisions["wahlrecht-de"] == decisions["parlgov"] == "not-implemented"
-    assert (
-        "verified-live" not in decisions.values()
-    )  # nothing is live until a dated run
+    assert [k for k, v in decisions.items() if v == "verified-live"] == ["uk-parliament"]
     for contract in PROVIDER_CONTRACTS.values():
         assert contract["reason"] and contract["delivers"] and "terms" in contract
     audit = (h.ROOT / "docs/roadmaps/political-elections-source-audit.md").read_text()
@@ -53,9 +52,9 @@ def test_access_decisions_record_every_source_and_keep_aggregators_out():
 
 def test_the_source_pack_carries_four_pinned_result_sources_that_replay_offline():
     pack = json.loads(h.PACK.read_text())
-    assert pack["version"] == "1.4.0"  # 1.3.0 legislation (#2208), 1.4.0 campaign finance (#2209); ours unchanged
+    assert pack["version"] == "1.5.0"  # 1.5.0 reads the UK results from Parliament
     ours = [s for s in pack["sources"] if s.get("connector") == CONNECTOR]
-    assert {s["source_id"] for s in ours} == set(h.SOURCES.values())
+    assert {s["source_id"] for s in ours} == {*h.SOURCES.values(), "uk-parliament-ge-results"} - {"gb-electoral-commission-ge-results"}
     assert all(
         s["auth"] == {"kind": "none"} and s["budgets"]["max_pages"] == 1 for s in ours
     )

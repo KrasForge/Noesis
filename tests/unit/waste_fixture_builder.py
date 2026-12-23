@@ -12,6 +12,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "packs/climate-environment/source_packs/climate-environment-waste.json"
@@ -379,10 +380,9 @@ DEFAULTS = {
 }
 DESCRIPTION = ("Climate and Environment waste and circular-economy sources for the optional waste features "
                "(environment.waste, #2740): Eurostat waste generation and treatment (biennial), Eurostat "
-               "circular-economy indicators as published, EEA Industrial Reporting off-site waste transfers for the "
-               "environment.core Berlin facilities, and OECD municipal waste. Every source is unverified-live until a "
-               "dated run (WC13, #2810); no nowcasting, filled years, blending of Eurostat, OECD and EEA figures, "
-               "summed facility transfers, own rates or derived indicators.")
+               "circular-economy indicators as published, and OECD municipal waste. Every source is unverified-live "
+               "until a dated run (WC13, #2810); no nowcasting, filled years, blending of Eurostat and OECD figures, "
+               "own rates or derived indicators.")
 
 
 def build(write: bool = True) -> dict[Path, str]:
@@ -413,7 +413,7 @@ def build(write: bool = True) -> dict[Path, str]:
             "fixture": {"path": f"tests/fixtures/source_packs/{FILES[provider]}",
                         "sha256": hashlib.sha256(text.encode()).hexdigest(), "expected_output_hash": "0" * 64},
         })
-    manifest = {"pack_id": "climate-environment-waste", "version": "1.0.0", "description": DESCRIPTION,
+    manifest = {"pack_id": "climate-environment-waste", "version": "1.1.0", "description": DESCRIPTION,
                 "domains": ["environment"], "defaults": DEFAULTS, "sources": sources}
     if write:
         for path, text in outputs.items():
@@ -422,9 +422,12 @@ def build(write: bool = True) -> dict[Path, str]:
         result = SourcePackConformance(ROOT).offline(validate_source_pack(manifest))
         hashes = {r["source_id"]: r["output_hash"] for r in result["sources"]}
     else:
-        hashes = {s["source_id"]: s["fixture"]["expected_output_hash"] for s in json.loads(PACK.read_text())["sources"]}
+        listed = with_former(json.loads(PACK.read_text()))["sources"]
+        hashes = {s["source_id"]: s["fixture"]["expected_output_hash"] for s in listed}
     for source in manifest["sources"]:
         source["fixture"]["expected_output_hash"] = hashes[source["source_id"]]
+    # The transfers left the pack; their fixture still serves the reader's tests.
+    manifest["sources"] = [s for s in manifest["sources"] if s["source_id"] != "eea-industry-waste-transfers"]
     text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     outputs[PACK] = text
     if write:

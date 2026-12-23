@@ -55,6 +55,7 @@ FORMATS = {
     "unoosa-registration-text": "unoosa-registration-documents",
     "discos-json": "esa-discos",
     "aerospace-reentry-html": "aerospace-reentry",
+    "gcat-satcat-tsv": "gcat",
 }
 DISCOS_MODES = ("permitted-subset", "citation-only")
 MAX_ROWS = 10_000
@@ -63,6 +64,8 @@ ATTRIBUTION = {
     "unoosa-registration-documents": "United Nations, registration document as cited.",
     "esa-discos": "ESA Space Debris Office, DISCOS (account-restricted; not redistributed).",
     "aerospace-reentry": "Reentry data courtesy of The Aerospace Corporation (CORDS).",
+    "gcat": "Jonathan C. McDowell, General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat "
+    "(CC BY 4.0).",
 }
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
     "unoosa-index": {
@@ -99,6 +102,14 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "auth": "none",
         "reason": "fixture-verified HTML table parser through declared columns; the page layout is an assumption "
         "(verify)",
+    },
+    "gcat": {
+        "publisher": "Jonathan C. McDowell, General Catalog of Artificial Space Objects (GCAT)",
+        "endpoint": "https://planet4589.org/space/gcat/tsv/cat/",
+        "format": "gcat-satcat-tsv",
+        "access_decision": "live-verified",
+        "auth": "none",
+        "reason": "the catalogue file states each object's re-entry date, with '?' where it is uncertain",
     },
     "space-track-decay": {
         "publisher": "Space-Track.org decay and TIP messages",
@@ -177,10 +188,21 @@ def _sha(raw: bytes) -> str:
 
 
 def _text(raw: bytes) -> str:
+    if raw.startswith(b"%PDF"):
+        return _pdf_text(raw)
     try:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise RegistrationFormatError("schema_drift", "document is not UTF-8 text") from exc
+
+
+def _pdf_text(raw: bytes) -> str:
+    try:
+        import pymupdf
+    except ModuleNotFoundError as exc:
+        raise RegistrationFormatError("schema_drift", "reading a PDF registration document needs PyMuPDF") from exc
+    with pymupdf.open(stream=raw, filetype="pdf") as document:
+        return "\n".join(page.get_text() for page in document)
 
 
 def _json(raw: bytes) -> Any:
@@ -239,6 +261,21 @@ def _in_scope(cospar: str | None, declared: Mapping[str, Any]) -> bool:
 # ------------------------------------------------------------------ UNOOSA index (SO03)
 
 
+def _index_search_row(entry: Any) -> Any:
+    """One answer of the index's search service under the plain field names (``@official`` flags are left out)."""
+    values = entry.get("values") if isinstance(entry, Mapping) else None
+    if not isinstance(values, Mapping):
+        return entry
+    names = {"internationalDesignator": "object.internationalDesignator_s1",
+             "nationalDesignator": "object.nationalDesignator_s1", "objectName": "object.nameOfSpaceObjectO_s1",
+             "stateOfRegistry": "object.launch.stateOfRegistry_s1", "dateOfLaunch": "object.launch.dateOfLaunch_s1",
+             "status": "en#object.status.objectStatus_s1", "function": "object.functionOfSpaceObject_s1",
+             "dateOfDecay": "object.status.dateOfDecay_s1",
+             "registrationDocuments": "object.unRegistration.registrationDocuments.document..document.symbol_s"}
+    registered = {"T": "yes", "F": "no"}.get(str(values.get("object.unRegistration.unRegistered_s1") or ""))
+    return {**{name: values.get(field) for name, field in names.items()}, "unRegistered": registered}
+
+
 def parse_unoosa_index(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> _Result:
     body = _json(raw)
     rows = body.get("results") if isinstance(body, Mapping) else None
@@ -247,6 +284,8 @@ def parse_unoosa_index(raw: bytes, declared: Mapping[str, Any], document: Mappin
     if len(rows) > MAX_ROWS:
         raise RegistrationFormatError("input_limit", "index document exceeds the row limit")
     result = _Result()
+    if document.get("service") == "search":
+        rows = [_index_search_row(row) for row in rows]
     for number, row in enumerate(rows, start=1):
         result.counts["rows"] += 1
         if not isinstance(row, Mapping):
@@ -321,6 +360,57 @@ def _reference(text: str) -> dict[str, Any]:
     return ref
 
 
+# The labels of the UN registration information form (General Assembly resolution 62/101), as printed.
+_FORM_LABELS = {
+    "committee on space research international designator": "cospar",
+    "name of the space object": "name",
+    "national designator/registration number": "national_designator",
+    "state of registry": "state",
+    "other launching states": None,
+    "date and territory or location of launch": "launch",
+    "basic orbital parameters": None,
+    "nodal period": "nodal_period",
+    "inclination": "inclination",
+    "apogee": "apogee",
+    "perigee": "perigee",
+    "general function of the space object": "function",
+    "additional voluntary information for use in the register of objects launched into outer space": None,
+    "space object owner or operator": "operator",
+    "website": None,
+    "launch vehicle": None,
+}
+
+
+def _form_values(lines: Sequence[str]) -> dict[str, Any]:
+    """The labelled values of the printed form; labels may run over several lines."""
+    lines = [" ".join(line.split()) for line in lines]
+    lines = [line for line in lines if line]
+    start = next((i for i, line in enumerate(lines) if line.casefold().startswith("committee on space research")), None)
+    if start is None:
+        raise RegistrationFormatError("schema_drift", "the document has no registration information form")
+    if sum(line.casefold().startswith("committee on space research") for line in lines) > 1:
+        raise RegistrationFormatError("schema_drift", "the document registers more than one object")
+    values: dict[str, list[str]] = {}
+    body, key, i = [], None, start
+    while i < len(lines) and not lines[i].startswith("____") and not lines[i].startswith("* "):
+        size = next((n for n in (3, 2, 1) if " ".join(lines[i : i + n]).casefold() in _FORM_LABELS), 0)
+        if size:
+            key = _FORM_LABELS[" ".join(lines[i : i + size]).casefold()]
+        elif key:
+            values[key] = [" ".join([*values.get(key, []), lines[i]])]
+        body.extend(lines[i : i + max(size, 1)])
+        i += max(size, 1)
+    launch = re.match(r"^(\d{1,2}) ([A-Z][a-z]+) (\d{4})\b[^;]*(?:;\s*(.+))?$", (values.pop("launch", None) or [""])[0])
+    if launch:
+        values["launch_date"] = [f"{launch.group(3)} {launch.group(2)[:3]} {launch.group(1)}"]
+        if launch.group(4):
+            values["launch_site"] = [launch.group(4)]
+    stated = re.fullmatch(r"(.+?) \((operator|owner)\)", (values.pop("operator", None) or [""])[0])
+    if stated:  # the form's line names an owner or an operator; the role is kept only when it is stated
+        values[stated.group(2)] = [stated.group(1)]
+    return {"values": values, "lines": body}
+
+
 def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> _Result:
     text = _text(raw)
     language = document.get("language") or "en"
@@ -330,6 +420,7 @@ def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: M
     symbol, date = document.get("symbol"), document.get("published_on")
     result = _Result()
     lines = text.splitlines()
+    form = _form_values(lines) if raw.startswith(b"%PDF") else None
     if len(lines) > MAX_ROWS:
         raise RegistrationFormatError("input_limit", "document exceeds the line limit")
     stated_symbol = next((line.strip() for line in lines[:5] if line.strip().startswith(("ST/SG/", "A/AC.105/"))), None)
@@ -347,7 +438,9 @@ def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: M
                 current["lines"].append(line.rstrip())
         else:
             header.append(line.strip())
-    head = _labelled(header, labels)
+    if form:
+        paragraphs = [{"number": "annex", "lines": form["lines"]}]
+    head = {} if form else _labelled(header, labels)
     instruments = [_reference(v) for v in head.get("instrument", [])]
     registrant = document.get("registrant")
     registrant_kind = document.get("registrant_kind")
@@ -356,7 +449,7 @@ def parse_registration_text(raw: bytes, declared: Mapping[str, Any], document: M
         body = [re.sub(r"^\d+\.\s+", "", paragraph["lines"][0].strip())] + [
             line.strip() for line in paragraph["lines"][1:]
         ]
-        values = _labelled(body, labels)
+        values = form["values"] if form else _labelled(body, labels)
 
         def one(key: str) -> str | None:
             return (values.get(key) or [None])[0]
@@ -648,6 +741,59 @@ def parse_aerospace(raw: bytes, declared: Mapping[str, Any], document: Mapping[s
     return result
 
 
+# ------------------------------------------------------------------ GCAT re-entries
+
+
+def parse_gcat(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> _Result:
+    """Objects GCAT lists as re-entered (status R) in the declared years; ``columns.type`` keeps one object type.
+
+    The catalogue gives a re-entry day or minute (UTC) and marks uncertain dates with ``?``."""
+    lines = _text(raw).splitlines()
+    header = [h.strip().lstrip("#") for h in lines[0].split("\t")] if lines else []
+    needed = ("Satcat", "Piece", "Type", "Name", "DDate", "Status")
+    updated = re.fullmatch(r"# Updated (\d{4} [A-Z][a-z]{2} [ \d]\d) (\d{4})(?::\d{2})?\s*", lines[1]) if len(lines) > 1 else None
+    if set(needed) - set(header) or not updated:
+        raise RegistrationFormatError("schema_drift", "not a GCAT satellite catalogue file")
+    at = {name: header.index(name) for name in needed}
+    years = {str(y) for y in declared.get("years") or []}
+    wanted = {str(o) for o in declared.get("objects") or []}
+    kind = str(dict(declared.get("columns") or {}).get("type") or "")
+    if not years and not wanted:
+        raise RegistrationFormatError("schema_drift", "a GCAT selection names years or objects")
+    issued = iso_time(re.sub(r"\s+", " ", f"{updated[1]} {updated[2]}"))
+    result = _Result()
+    for number, line in enumerate(lines[2:], start=3):
+        cells = [cell.strip() for cell in line.split("\t")]
+        if len(cells) != len(header):
+            if line.strip():
+                raise RegistrationFormatError("schema_drift", f"line {number} does not have the header's cells")
+            continue
+        result.counts["rows"] += 1
+        stated, norad = cells[at["DDate"]], normalize_norad(cells[at["Satcat"]])
+        if (cells[at["Status"]] != "R" or (years and stated[:4] not in years) or (wanted and norad not in wanted)
+                or not cells[at["Type"]].startswith(kind)):
+            result.counts["out_of_scope"] += 1
+            continue
+        text = re.sub(r"\s+", " ", stated).rstrip("?").strip()
+        minute = re.sub(r"^(\d{4} \w{3} \d{1,2} \d{4}):\d{2}$", r"\1", text)
+        result.add(
+            {
+                "kind": "reentry_report",
+                "source": _source("gcat", norad or cells[at["Piece"]], document, f"line {number}"),
+                "report_kind": "post_event",
+                "issued_at": issued,
+                "norad": norad,
+                "cospar": normalize_cospar(cells[at["Piece"]]),
+                "object_name": _cell(cells[at["Name"]]),
+                "reported_time": iso_time(minute) or iso_day(minute),
+                "reported_time_text": stated,
+                "uncertainty": {"text": "marked uncertain (?) by the catalogue"} if stated.endswith("?") else None,
+            },
+            row=number,
+        )
+    return result
+
+
 # ------------------------------------------------------------------ documents and adapter
 
 
@@ -657,6 +803,7 @@ def parse_document(fmt: str, raw: bytes, declared: Mapping[str, Any], document: 
         "unoosa-registration-text": parse_registration_text,
         "discos-json": parse_discos,
         "aerospace-reentry-html": parse_aerospace,
+        "gcat-satcat-tsv": parse_gcat,
     }
     if fmt not in parsers:
         raise RegistrationFormatError("schema_drift", f"unknown format {fmt!r}")

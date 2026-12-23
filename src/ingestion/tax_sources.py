@@ -65,8 +65,8 @@ FORMATS = {
 PROVIDER_HOSTS = {
     "oecd-cts-cbcr": "sdmx.oecd.org",
     "oecd-cts-rates": "sdmx.oecd.org",
-    "eutax-offshore-wealth": "atlas-offshore.world",
-    "eutax-billionaire-etr": "www.taxobservatory.eu",
+    "eutax-offshore-wealth": ("atlas-offshore-world.org", "atlas-offshore.world"),
+    "eutax-billionaire-etr": ("www.taxobservatory.eu", "taxobservatory.world"),
 }
 NATURES = ("published_statistic", "model_estimate")
 # The audited datasets: provider, nature of the values, whether a counterpart grouping is part of the key, and the
@@ -434,13 +434,18 @@ def series_key(item: Mapping[str, Any]) -> dict[str, Any]:
 # ------------------------------------------------------------------ declarations
 
 
+def _hosts(provider: str) -> tuple[str, ...]:
+    hosts = PROVIDER_HOSTS[provider]
+    return (hosts,) if isinstance(hosts, str) else tuple(hosts)
+
+
 def tax_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
     config = dict(source.get("tax_transparency") or {})
     provider, fmt = config.get("provider"), config.get("format")
     if provider not in PROVIDERS or FORMATS.get(str(fmt), {}).get("provider") != provider:
         raise SourcePackError("invalid_manifest", "tax-transparency sources declare a known provider and its format")
     host = (urlsplit(str(source.get("endpoint") or "")).hostname or "").casefold()
-    if host != PROVIDER_HOSTS[provider]:
+    if host not in _hosts(provider):
         raise SourcePackError("invalid_manifest", f"{provider} documents are fetched from {PROVIDER_HOSTS[provider]}")
     if dict(source.get("auth") or {}).get("kind") != "none":
         raise SourcePackError("invalid_manifest", "tax-transparency requests carry no credential")
@@ -534,6 +539,36 @@ def document_url(document: Mapping[str, Any]) -> str:
 # ------------------------------------------------------------------ parsing
 
 
+def _read_workbook(raw: bytes, spec: Mapping[str, Any]) -> tuple[list[str], list[tuple[int, dict[str, str]]]]:
+    """One declared row of a sheet inside a published archive of workbooks, one cell per declared column heading."""
+    from src.ingestion.xlsx_rows import WorkbookError, open_workbook
+    from src.ingestion.xlsx_rows import rows as sheet_rows
+
+    try:
+        with open_workbook(raw) as archive:
+            info = archive.getinfo(str(spec["member"]))
+            if info.file_size > 20_000_000:
+                raise TaxFormatError("input_limit", "the workbook is larger than allowed")
+            with open_workbook(archive.read(info)) as book:
+                table = sheet_rows(book, str(spec["sheet"]))
+    except (KeyError, WorkbookError) as exc:
+        raise TaxFormatError("schema_drift", f"the published workbook cannot be read: {exc}") from exc
+    heading, label = str(spec["heading_row"]), str(spec["row"])
+    heads = [row for row in table if heading in row]
+    body = [(number, row) for number, row in enumerate(table, start=1) if row and row[0] == label]
+    if len(heads) != 1 or len(body) != 1:
+        raise TaxFormatError("schema_drift", f"the sheet states its headings or the row {label!r} not exactly once")
+    number, cells = body[0]
+    rows = []
+    for cell in spec["cells"]:
+        column = heads[0].index(str(cell["heading"])) if str(cell["heading"]) in heads[0] else -1
+        if not 0 <= column < len(cells):
+            raise TaxFormatError("schema_drift", f"the sheet lacks the column {cell['heading']!r}")
+        rows.append((number, {"jurisdiction": str(cell["jurisdiction"]), "period": str(cell["period"]),
+                              "indicator": str(spec["indicator"]), "value": cells[column]}))
+    return ["jurisdiction", "period", "indicator", "value"], rows
+
+
 def _read_csv(raw: bytes, document: Mapping[str, Any]) -> tuple[list[str], list[tuple[int, dict[str, str]]]]:
     try:
         body = raw.decode(str(document.get("encoding") or "utf-8-sig"))
@@ -542,10 +577,20 @@ def _read_csv(raw: bytes, document: Mapping[str, Any]) -> tuple[list[str], list[
     reader = csv.DictReader(io.StringIO(body))
     header = [h.strip() for h in reader.fieldnames or []]
     rows = []
+    # A file with every country and year is read for the declared ones only.
+    whole = document.get("rows") == "declared-only"
+    columns, period = dict(document["columns"]), dict(document["period"])
     for number, row in enumerate(reader, start=2):
-        if number > 20_000:
+        if number > (200_000 if whole else 20_000):
             raise TaxFormatError("input_limit", "the table has more rows than allowed")
-        rows.append((number, {str(k).strip(): v for k, v in row.items() if k is not None}))
+        row = {str(k).strip(): v for k, v in row.items() if k is not None}
+        if whole and not (
+            row.get(columns["jurisdiction"]) in document["jurisdictions"]
+            and str(period["start"]) <= str(row.get(columns["period"])) <= str(period["end"])
+            and (not columns.get("indicator") or row.get(columns["indicator"]) in document["indicators"])
+        ):
+            continue
+        rows.append((number, row))
     return header, rows
 
 
@@ -581,7 +626,10 @@ def parse_table(raw: bytes, *, fmt: str, document: Mapping[str, Any]) -> dict[st
     provider = FORMATS[fmt]["provider"]
     dataset_id = str(document["dataset"])
     dataset = DATASETS[dataset_id]
-    header, rows = _read_csv(raw, document)
+    if document.get("workbook"):
+        header, rows = _read_workbook(raw, dict(document["workbook"]))
+    else:
+        header, rows = _read_csv(raw, document)
     columns = {k: v for k, v in dict(document["columns"]).items() if v}
     needed = [c for role, c in columns.items() if role not in {"status", "confidentiality", "unit_mult"}]
     needed += [str(c["column"]) for c in document.get("value_columns") or []]
@@ -729,13 +777,13 @@ class TaxTransparencyAdapter:
     def _get(self, url: str) -> tuple[bytes, str]:
         from src.ingestion.source_pack_runtime import _retry_after_ms
 
-        host = PROVIDER_HOSTS[self.declared["provider"]]
         parts = urlsplit(url)
-        if (parts.hostname or "").casefold() != host or parts.scheme != "https":
+        host = (parts.hostname or "").casefold()
+        if host not in _hosts(self.declared["provider"]) or parts.scheme != "https":
             raise SourcePackError("network_policy", "declared documents are fetched from the provider's host only")
         base, _, query = url.partition("?")
         response = self.transport(url=base, params=parse_qsl(query, keep_blank_values=True),
-                                  headers={"Accept": "text/csv"},
+                                  headers={"Accept": "text/csv, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()
         if final_host != host:

@@ -1,0 +1,71 @@
+# Planets of other stars. Each row is one planet, with the values the archive takes for the best.
+pack_api = "v1"
+area = "astronomy"
+title = "Astronomy"
+
+[[tables]]
+id = "nasa_exoplanets"
+title = "Confirmed planets of other stars (NASA Exoplanet Archive, pscomppars)"
+version = 1
+key = ["planet"]
+
+[tables.source]
+url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=csv&query=select%20pl_name%2Chostname%2Cdiscoverymethod%2Cdisc_year%2Cdisc_facility%2Cpl_orbper%2Cpl_rade%2Cpl_bmasse%2Cpl_eqt%2Cst_teff%2Csy_dist%20from%20pscomppars"
+format = "csv"
+
+[[tables.columns]]
+name = "planet"
+type = "text"
+required = true
+[[tables.columns]]
+name = "star"
+type = "text"
+required = true
+[[tables.columns]]
+name = "method"
+type = "text"
+required = true
+[[tables.columns]]
+name = "discovered"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "facility"
+type = "text"
+[[tables.columns]]
+name = "orbit_days"
+type = "number"
+unit = "days"
+[[tables.columns]]
+name = "radius"
+type = "number"
+unit = "radii of the Earth"
+[[tables.columns]]
+name = "mass"
+type = "number"
+unit = "masses of the Earth"
+[[tables.columns]]
+name = "temperature"
+type = "number"
+unit = "kelvin"
+[[tables.columns]]
+name = "star_temperature"
+type = "number"
+unit = "kelvin"
+[[tables.columns]]
+name = "distance"
+type = "number"
+unit = "parsec"
+
+[tables.checks]
+min_rows = 6000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "NASA Exoplanet Archive"
+licence = "public, with the acknowledgement the archive asks for"
+licence_url = "https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html"
+dataset = "https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html"

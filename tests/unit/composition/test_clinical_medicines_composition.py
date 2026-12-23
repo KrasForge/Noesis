@@ -84,9 +84,9 @@ def test_descriptor_declares_capabilities_operations_scopes_stores_probes_and_so
                                                                       "clinical_medicine_match_decisions"}
     assert descriptor["source_packs"] == [PACK]
     config = json.loads((ROOT / "config/source_packs/clinical-evidence.json").read_text())
-    assert config["version"] == "0.1.4"  # 0.1.3 health capacity (#2215), 0.1.4 medical devices (#2654); ^0.1.2 holds
+    assert config["version"] == "0.1.5"  # 0.1.4 medical devices (#2654), 0.1.5 without two withdrawn sources; ^0.1.2 holds
     assert {s["source_id"] for s in config["sources"]} >= {"medicines-ema-epar", "medicines-drugsfda-submissions",
-                                                           "medicines-dailymed-spl", "medicines-fda-dsc"}
+                                                           "medicines-dailymed-spl"}
 
 
 def test_the_feature_is_declared_off_by_default_with_its_capability_requirements():

@@ -1,0 +1,65 @@
+# The day is always the first of the month in which the RFC came out.
+pack_api = "v1"
+area = "standards"
+title = "Standards"
+
+[[tables]]
+id = "ietf_rfcs"
+title = "Standards and other documents of the internet (RFC index)"
+version = 1
+key = ["rfc"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://www.rfc-editor.org/rfc-index.xml"
+format = "csv"
+
+[[tables.columns]]
+name = "rfc"
+type = "text"
+required = true
+[[tables.columns]]
+name = "title"
+type = "text"
+required = true
+[[tables.columns]]
+name = "published_on"
+type = "date"
+required = true
+[[tables.columns]]
+name = "status"
+type = "text"
+required = true
+[[tables.columns]]
+name = "stream"
+type = "text"
+[[tables.columns]]
+name = "authors"
+type = "text"
+[[tables.columns]]
+name = "pages"
+type = "integer"
+unit = "pages"
+[[tables.columns]]
+name = "obsoleted_by"
+type = "text"
+[[tables.columns]]
+name = "updated_by"
+type = "text"
+[[tables.columns]]
+name = "doi"
+type = "text"
+
+[tables.checks]
+event_time = "published_on"
+min_rows = 9000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "RFC Editor"
+licence = "IETF Trust Legal Provisions"
+licence_url = "https://trustee.ietf.org/documents/trust-legal-provisions/"
+dataset = "https://www.rfc-editor.org/"

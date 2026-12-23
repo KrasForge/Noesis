@@ -200,7 +200,8 @@ def _statute_selection(selection: Mapping[str, Any], *, require: bool = True) ->
         known = FEDERAL_STATUTE_SET.get(jurabk, {})
         output.append({"jurabk": jurabk, "gii_path": statute.get("gii_path") or known.get("gii_path"),
                        "names": list(statute.get("names") or known.get("names") or []),
-                       "title": statute.get("title") or known.get("title"), "eli_work": statute.get("eli_work")})
+                       "title": statute.get("title") or known.get("title"), "eli_work": statute.get("eli_work"),
+                       "stated_as": statute.get("stated_as")})
     return output
 
 
@@ -443,6 +444,9 @@ class CellarLegalAdapter(_LegalAdapter):
                 continue
             url = "https://" + str(fields["item"]).split("://", 1)[-1]
             status, raw = self._get(url, headers={"Accept": "application/xhtml+xml, text/html"})
+            if status == 406:  # a picture of the document: listed like the text, but not available as text
+                fields["text_status"] = "not_text"
+                continue
             outcome = {"item": fields["item"], "status": status, "response_sha256": hashlib.sha256(raw).hexdigest(),
                        "bytes": len(raw)}
             fetched.append(outcome)
@@ -663,7 +667,8 @@ class GiiStatuteAdapter(_FederalAdapter):
                 item = by_path.get(str(statute["gii_path"]).casefold())
                 if item is not None:
                     self._same_host(item["link"])  # a link to another host is refused, never followed
-                queue.append({"jurabk": statute["jurabk"], "link": item["link"] if item else None})
+                queue.append({"jurabk": statute["jurabk"], "link": item["link"] if item else None,
+                              **({"stated_as": statute["stated_as"]} if statute["stated_as"] else {})})
             info = {"toc_sha256": hashlib.sha256(raw).hexdigest(), "toc_items": len(toc),
                     "selected": len(queue), "in_toc": sum(1 for q in queue if q["link"])}
             return self._page([], {"queue": queue, "i": 0}, len(raw), {"status": status, "toc": info})
@@ -685,7 +690,8 @@ class GiiStatuteAdapter(_FederalAdapter):
         if status >= 400:
             raise SourcePackError("schema_drift", f"gii statute download returned HTTP {status}")
         try:
-            record = parse_gii_statute(raw, source_url=url, jurabk=entry["jurabk"])
+            record = parse_gii_statute(raw, source_url=url, jurabk=entry["jurabk"],
+                                       stated_as=entry.get("stated_as"))
         except (FormatError, zipfile.BadZipFile) as exc:
             raise (_format_error(exc) if isinstance(exc, FormatError)
                    else SourcePackError("schema_drift", "statute download is not a valid archive")) from exc
@@ -741,6 +747,17 @@ class RisStatuteAdapter(_FederalAdapter):
                                                        "outcome": "returned" if records else "not_found", **info})
 
 
+def _pdf_text(raw: bytes) -> str:
+    if not raw.startswith(b"%PDF"):
+        raise SourcePackError("schema_drift", "promulgation text is not a PDF")
+    try:
+        import pymupdf
+    except ModuleNotFoundError as exc:
+        raise SourcePackError("source_unavailable", "reading a PDF needs PyMuPDF") from exc
+    with pymupdf.open(stream=raw, filetype="pdf") as document:
+        return "\n".join(page.get_text() for page in document)
+
+
 class BgblActAdapter(_FederalAdapter):
     connector = "recht-bund"
 
@@ -748,8 +765,10 @@ class BgblActAdapter(_FederalAdapter):
         from src.ingestion.federal_law_formats import (
             DIGITAL_BGBL_FROM_YEAR,
             FormatError,
+            bgbl_page,
             parse_bgbl_act,
             parse_bgbl_feed,
+            parse_bgbl_pdf,
         )
         from src.kb.legal_citations import bgbl_key
 
@@ -797,7 +816,15 @@ class BgblActAdapter(_FederalAdapter):
         if status >= 400:
             raise SourcePackError("schema_drift", f"promulgation returned HTTP {status}")
         try:
-            record = parse_bgbl_act(raw, key=key, statutes=self._statutes(), source_url=url)
+            if selection.get("document_format") == "pdf":
+                page = bgbl_page(raw, key=key)
+                status, pdf = self._get(self._same_host(page["pdf"]), headers={"Accept": "application/pdf"})
+                if status >= 400:
+                    raise SourcePackError("schema_drift", f"promulgation PDF returned HTTP {status}")
+                record = parse_bgbl_pdf(_pdf_text(pdf), page=page, key=key, statutes=self._statutes(),
+                                        source_url=url, raw=pdf)
+            else:
+                record = parse_bgbl_act(raw, key=key, statutes=self._statutes(), source_url=url)
         except FormatError as exc:
             raise _format_error(exc) from exc
         if not record["fields"]["touched_statutes"]:

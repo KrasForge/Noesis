@@ -43,6 +43,7 @@ from src.kb.products import (
     document_policy,
     readiness,
 )
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / "config/source_packs/products.json"
@@ -60,7 +61,7 @@ def schema(name: str) -> dict:
 
 
 def manifest() -> dict:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(value: dict, source_id: str) -> dict:

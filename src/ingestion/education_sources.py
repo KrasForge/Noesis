@@ -530,6 +530,9 @@ def _read_csv(body: bytes, *, encoding: str = "utf-8-sig", delimiter: str = ",")
 # ------------------------------------------------------------------ IPEDS
 
 
+MAX_IPEDS_BYTES = 200_000_000  # the completions file of one year is about 100 MB
+
+
 def parse_ipeds(raw: bytes, *, document: Mapping[str, Any], max_rows: int = 200) -> dict[str, Any]:
     """One IPEDS complete data file: a series per (UNITID, variable) for the survey year, values and imputation flags
     as published; the directory file yields institution profiles."""
@@ -538,9 +541,10 @@ def parse_ipeds(raw: bytes, *, document: Mapping[str, Any], max_rows: int = 200)
     except zipfile.BadZipFile as exc:
         raise EducationFormatError("schema_drift", "the IPEDS file is not a zip archive") from exc
     member = str(document["member"])
+    member = next((name for name in archive.namelist() if name.casefold() == member.casefold()), member)
     if member not in archive.namelist():
         raise EducationFormatError("schema_drift", f"the IPEDS archive lacks the declared member {member}")
-    if archive.getinfo(member).file_size > 50_000_000:
+    if archive.getinfo(member).file_size > MAX_IPEDS_BYTES:
         raise EducationFormatError("input_limit", "the IPEDS CSV is larger than allowed")
     header, rows = _read_csv(archive.read(member), encoding=str(document.get("encoding") or "utf-8-sig"))
     if "UNITID" not in header:
@@ -917,7 +921,7 @@ class EducationStatisticsAdapter:
         response = self.transport(
             url=base,
             params=parse_qsl(query, keep_blank_values=True),
-            headers={"Accept": "application/json, text/csv, application/zip, application/vnd.sdmx.data+csv"},
+            headers={"Accept": "application/json, text/csv, application/zip, application/vnd.sdmx.data+csv, */*;q=0.1"},
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )
         final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()

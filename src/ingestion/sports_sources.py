@@ -1137,7 +1137,9 @@ def parse_openfootball(
                 locator=locator,
             )
         )
-        score = dict(match.get("score") or {})
+        score = match.get("score") or {}
+        # Without a half-time score the file states the final score alone, as a bare pair.
+        score = {"ft": score} if isinstance(score, list) else dict(score)
         full = score.get("ft")
         if full is not None:
             if not isinstance(full, list) or len(full) != 2:
@@ -1659,7 +1661,7 @@ class SportsResultsAdapter:
         base = self.source["endpoint"]
         url = base if path is None else base.rstrip("/") + "/" + path
         host = (urlsplit(base).hostname or "").casefold()
-        headers = {"Accept": "application/json, text/csv, text/plain"}
+        headers = {"Accept": "application/json, text/csv, text/plain, */*;q=0.1"}
         auth = dict(self.source.get("auth") or {})
         if auth.get("kind") == "required-secret":
             if not self.secret:

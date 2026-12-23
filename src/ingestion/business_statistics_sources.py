@@ -257,6 +257,7 @@ CBP_VARIABLES = {
     "PAYANN": {"concept": "annual_payroll", "label": "Annual payroll", "flag": "PAYANN_N",
                "unit": {"code": "USD_THS", "label": "thousands of US dollars (verify)"}},
 }
+CBP_FILE_HOST = "www2.census.gov"
 NAICS_VARIABLES = {"NAICS2017": "2017", "NAICS2022": "2022"}
 _INDEX_UNIT = re.compile(r"^I(\d{2})$")
 
@@ -353,7 +354,7 @@ def business_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
         raise SourcePackError("invalid_manifest",
                               "business-statistics sources declare a known provider and its runtime format")
     host = (urlsplit(str(source.get("endpoint") or "")).hostname or "").casefold()
-    if host != PROVIDER_HOSTS[provider]:
+    if host != PROVIDER_HOSTS[provider] and not (provider == "us-census-cbp" and host == CBP_FILE_HOST):
         raise SourcePackError("invalid_manifest", f"{provider} documents are fetched from {PROVIDER_HOSTS[provider]}")
     auth = dict(source.get("auth") or {})
     if provider == "us-census-cbp":
@@ -473,6 +474,11 @@ def _cbp_params(document: Mapping[str, Any], secret: str | None) -> list[tuple[s
 
 def document_url(fmt: str, document: Mapping[str, Any], *, secret: str | None = None) -> str:
     """The request URL; the Census key is only added for the transport (never recorded)."""
+    if fmt == "census-cbp-json" and document.get("file"):
+        found = _CBP_FILE.fullmatch(str(document["file"]))
+        if not found or found.group(1) != str(document["year"]) or found.group(1)[2:] != found.group(2):
+            raise ValueError("a CBP file is the published state file of the reference year")
+        return f"https://{CBP_FILE_HOST}{document['file']}"
     if fmt == "census-cbp-json":
         return f"https://api.census.gov/data/{document['year']}/cbp?" + urlencode(_cbp_params(document, secret))
     from src.ingestion.connectors.dataset.sdmx import SDMXConnector
@@ -653,6 +659,49 @@ def parse_sdmx(raw: bytes, *, fmt: str, document: Mapping[str, Any], url: str) -
             "dataflow_version": flow_version}
 
 
+_CBP_FILE_COLUMNS = {"ESTAB": ("est", None), "EMP": ("emp", "emp_nf"), "PAYANN": ("ap", "ap_nf")}
+_CBP_FILE = re.compile(r"/programs-surveys/cbp/datasets/(\d{4})/cbp(\d{2})st\.zip")
+
+
+def _cbp_file_code(code: str) -> str:
+    """The NAICS code of the Census file layout: padded with dashes, a sector range named by its first sector."""
+    return "------" if code == "00" else code.split("-")[0].ljust(6, "-" if len(code.split("-")[0]) == 2 else "/")
+
+
+def cbp_file_rows(raw: bytes, *, document: Mapping[str, Any]) -> bytes:
+    """The declared cells of the published state file (all legal forms), in the shape of the API's answer."""
+    import csv
+    import io
+    import zipfile
+
+    wanted = {_cbp_file_code(str(code)): str(code) for code in document["naics_codes"]}
+    state = str(document["geography"]["code"])
+    variables = list(document["variables"])
+    flags = [v for v in variables if CBP_VARIABLES[v]["flag"]]
+    rows = [[str(document["naics_variable"]), "state", *variables, *(CBP_VARIABLES[v]["flag"] for v in flags)]]
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [m for m in archive.infolist() if m.filename.endswith(".txt")]
+            if len(members) != 1 or members[0].file_size > 500_000_000:
+                raise BusinessFormatError("schema_drift", "the CBP archive does not hold one text file of a bounded size")
+            with archive.open(members[0]) as part:
+                reader = csv.reader(io.TextIOWrapper(part, encoding="latin-1", newline=""))
+                at = {name.strip().casefold(): i for i, name in enumerate(next(reader, []))}
+                columns = [c for v in variables for c in _CBP_FILE_COLUMNS[v] if c]
+                missing = sorted({"fipstate", "naics", "lfo", *columns} - set(at))
+                if missing:
+                    raise BusinessFormatError("schema_drift", f"the CBP file lacks columns {missing}")
+                for row in reader:
+                    if row[at["fipstate"]] == state and row[at["lfo"]] == "-" and row[at["naics"]] in wanted:
+                        rows.append([wanted[row[at["naics"]]], state, *(row[at[_CBP_FILE_COLUMNS[v][0]]] for v in variables),
+                                     *(row[at[_CBP_FILE_COLUMNS[v][1]]] for v in flags)])
+    except (zipfile.BadZipFile, csv.Error, IndexError) as exc:
+        raise BusinessFormatError("schema_drift", "the CBP file is not a readable archive") from exc
+    if len(rows) - 1 != len(wanted):
+        raise BusinessFormatError("schema_drift", "the CBP file does not state every declared industry once")
+    return json.dumps(rows).encode()
+
+
 def parse_cbp(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     """One CBP year response (JSON array of arrays) as series items: flags verbatim, withheld cells without value."""
     try:
@@ -806,13 +855,13 @@ class BusinessStatisticsAdapter:
     def _get(self, url: str) -> tuple[bytes, str]:
         from src.ingestion.source_pack_runtime import _retry_after_ms
 
-        host = PROVIDER_HOSTS[self.declared["provider"]]
+        host = (urlsplit(self.source["endpoint"]).hostname or "").casefold()  # checked in the declaration
         parts = urlsplit(url)
         if (parts.hostname or "").casefold() != host or parts.scheme != "https":
             raise SourcePackError("network_policy", "declared documents are fetched from the provider's host only")
         base, _, query = url.partition("?")
         response = self.transport(url=base, params=parse_qsl(query, keep_blank_values=True),
-                                  headers={"Accept": "application/json, text/csv"},
+                                  headers={"Accept": "application/json, text/csv, */*;q=0.1"},
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
         final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()
         if final_host != host:
@@ -848,6 +897,8 @@ class BusinessStatisticsAdapter:
         url = public_url(request_url)
         raw, origin = self._get(request_url)
         try:
+            if document.get("file"):
+                raw = cbp_file_rows(raw, document=document)
             release = parse_cbp(raw, document=document) if fmt == "census-cbp-json" else parse_sdmx(
                 raw, fmt=fmt, document=document, url=url)
         except BusinessFormatError as exc:

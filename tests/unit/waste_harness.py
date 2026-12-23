@@ -16,6 +16,7 @@ import duckdb
 from src.ingestion.source_packs import validate_source_pack
 from src.ingestion.waste_sources import WasteAdapter, fixture_transport
 from src.kb.waste_store import WasteProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "packs/climate-environment/source_packs/climate-environment-waste.json"
@@ -61,7 +62,7 @@ def connection():
 
 
 def manifest() -> dict[str, Any]:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(provider: str) -> dict[str, Any]:

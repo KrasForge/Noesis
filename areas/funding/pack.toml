@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "funding"
+title = "Funding"
+tier = "A"
+status = "active"
+
+[python]
+id = "funding"

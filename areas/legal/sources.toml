@@ -1,0 +1,47 @@
+# Regulations, also implementing and delegated ones. `in_force` is empty where EUR-Lex does not say it. The CELEX
+# number finds the text: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:<celex>.
+pack_api = "v1"
+area = "legal"
+title = "European law"
+
+[[tables]]
+id = "eu_regulations"
+title = "Regulations of the EU since 2020, and whether they are in force (EUR-Lex)"
+version = 1
+key = ["celex"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://publications.europa.eu/webapi/rdf/sparql"
+format = "csv"
+timeout_s = 600
+
+[[tables.columns]]
+name = "celex"
+type = "text"
+required = true
+[[tables.columns]]
+name = "kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "dated"
+type = "date"
+required = true
+[[tables.columns]]
+name = "in_force"
+type = "boolean"
+
+[tables.checks]
+event_time = "dated"
+min_rows = 3000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "Publications Office of the European Union"
+licence = "CC BY 4.0"
+licence_url = "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html"
+dataset = "https://publications.europa.eu/webapi/rdf/sparql"

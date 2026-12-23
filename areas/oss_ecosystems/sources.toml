@@ -1,0 +1,62 @@
+# `ends_on` is the day the last security updates end, if it is known.
+pack_api = "v1"
+area = "oss_ecosystems"
+title = "Open source software"
+
+[[tables]]
+id = "software_end_of_life"
+title = "Releases of software, and until when they get updates (endoflife.date)"
+version = 1
+key = ["product", "release"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://endoflife.date/api/v1/products/full"
+format = "csv"
+
+[[tables.columns]]
+name = "product"
+type = "text"
+required = true
+[[tables.columns]]
+name = "release"
+type = "text"
+required = true
+[[tables.columns]]
+name = "label"
+type = "text"
+required = true
+[[tables.columns]]
+name = "category"
+type = "text"
+[[tables.columns]]
+name = "released_on"
+type = "date"
+[[tables.columns]]
+name = "lts"
+type = "boolean"
+[[tables.columns]]
+name = "maintained"
+type = "boolean"
+[[tables.columns]]
+name = "ends_on"
+type = "date"
+[[tables.columns]]
+name = "latest"
+type = "text"
+[[tables.columns]]
+name = "latest_on"
+type = "date"
+
+[tables.checks]
+min_rows = 5000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "endoflife.date"
+licence = "MIT"
+licence_url = "https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE"
+dataset = "https://endoflife.date/docs/api/v1/"

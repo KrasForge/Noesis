@@ -56,7 +56,7 @@ CONNECTOR = "water"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 PROVIDERS = ("pegelonline", "usgs", "eea-wise")
 PROVIDER_HOSTS = {"pegelonline": ("www.pegelonline.wsv.de",), "usgs": ("api.waterdata.usgs.gov",),
-                  "eea-wise": ("discodata.eea.europa.eu",)}
+                  "eea-wise": ("discodata.eea.europa.eu", "water.discomap.eea.europa.eu")}
 PEGELONLINE_BASE = "/webservices/rest-api/v2"
 USGS_BASE = "/ogcapi/v0"
 MAX_WINDOW_DAYS = {"pegelonline": 31, "usgs": 31}
@@ -277,7 +277,11 @@ def selection_entries(source: Mapping[str, Any]) -> tuple[str, list[dict[str, An
             if not 1 <= len(codes) <= MAX_WATER_BODIES or not all(
                     re.fullmatch(r"[A-Z]{2}[A-Za-z0-9_.-]{1,60}", str(c)) for c in codes):
                 raise SourcePackError("invalid_manifest", f"1..{MAX_WATER_BODIES} EU water-body codes")
-            if kind == "water_body_status" and (not entry.get("cycles") or not all(
+            if "map_layer" in entry and not (isinstance(entry["map_layer"], int) and 0 <= entry["map_layer"] <= 20):
+                raise SourcePackError("invalid_manifest", "a map layer is named by its number")
+            if ("map_layer" in entry) != (host == "water.discomap.eea.europa.eu"):
+                raise SourcePackError("invalid_manifest", "map layers are read from the EEA's map service")
+            if (kind == "water_body_status" or "map_layer" in entry) and (not entry.get("cycles") or not all(
                     re.fullmatch(r"\d{4}", str(c)) for c in entry["cycles"])):
                 raise SourcePackError("invalid_manifest", "status selections name their reporting cycles")
     return provider, entries
@@ -285,6 +289,40 @@ def selection_entries(source: Mapping[str, Any]) -> tuple[str, list[dict[str, An
 
 def selection_key(provider: str, entry: Mapping[str, Any], suffix: str = "") -> str:
     return provider + ":" + digest({k: entry[k] for k in sorted(entry) if k != "label"})[:16] + suffix
+
+
+_WISE_FIELDS = (
+    "countryCode", "euRBDCode", "euSurfaceWaterBodyCode", "surfaceWaterBodyName", "surfaceWaterBodyCategory",
+    "naturalAWBHMWB", "cYear", "swEcologicalStatusOrPotentialValue", "swEcologicalAssessmentYear",
+    "swChemicalStatusValue", "swChemicalAssessmentYear",
+)
+
+
+def wise_map_requests(entry: Mapping[str, Any]) -> list[tuple[str, str, dict[str, str]]]:
+    """The same selection from the EEA's map service of a reporting cycle; ``map_layer`` is its status layer.
+
+    One request per water body: the service refuses lists of codes."""
+    shape = entry["kind"] == "water_body_geometry"
+    fields = ("euSurfaceWaterBodyCode", "cYear") if shape else _WISE_FIELDS
+    query = {"outFields": ",".join(fields), "returnGeometry": str(shape).lower(),
+             "f": "geojson" if shape else "json", **({"outSR": "4326"} if shape else {})}
+    return [(entry["kind"], f"/arcgis/rest/services/WISE_WFD/WFD{int(cycle)}_SurfaceWaterBody_WM/MapServer/"
+             f"{int(entry['map_layer'])}/query", {"where": f"euSurfaceWaterBodyCode='{code}'", **query})
+            for cycle in entry["cycles"] for code in entry["eu_codes"]]
+
+
+def wise_map_rows(body: Any) -> list[dict[str, Any]]:
+    """The rows of one map service answer, under the names of the Discodata view."""
+    found = body.get("features") if isinstance(body, Mapping) else None
+    if not isinstance(found, list) or body.get("error") or body.get("exceededTransferLimit"):
+        raise WaterFormatError("schema_drift", "the map service gave no complete list of features")
+    rows = []
+    for feature in found:
+        row = dict(feature.get("attributes") or feature.get("properties") or {})
+        if feature.get("geometry") and feature.get("properties"):
+            row["geometryGeoJSON"] = feature["geometry"]
+        rows.append(row)
+    return rows
 
 
 def wise_sql(entry: Mapping[str, Any]) -> str:
@@ -320,6 +358,8 @@ def requests_for(provider: str, entry: Mapping[str, Any]) -> list[tuple[str, str
                  {"monitoring_location_id": str(entry["monitoring_location_id"]),
                   "parameter_code": str(entry["parameter_code"]), "statistic_id": str(entry["statistic_id"]),
                   "time": str(entry["time"]), "limit": str(int(entry["limit"])), "f": "json"})]
+    if "map_layer" in entry:
+        return wise_map_requests(entry)
     hits = str(len(entry["eu_codes"]) * max(1, len(entry.get("cycles") or [1])))
     return [(kind, "/sql", {"query": wise_sql(entry), "p": "1", "nrOfHits": hits})]
 
@@ -500,7 +540,7 @@ def parse_wise_status(body: Mapping[str, Any], url: str, *, origin: str,
         eco_value, chem_value = _text(row.get("swEcologicalStatusOrPotentialValue")), _text(
             row.get("swChemicalStatusValue"))
         natural = _text(row.get("naturalAWBHMWB"))
-        kind = "potential" if natural and natural.casefold() in {"heavily modified", "artificial", "hmwb", "awb"} \
+        kind = "potential" if natural and natural.casefold().removesuffix(" water body") in {"heavily modified", "artificial", "hmwb", "awb"} \
             else "status"
         ecological = None if eco_value is None else {
             "value": eco_value, "label": WISE_ECOLOGICAL.get(eco_value, eco_value), "kind": kind,
@@ -615,7 +655,7 @@ class WaterSourceAdapter:
     def _page(self, entry: Mapping[str, Any], carry: dict[str, Any]) -> dict[str, Any]:
         result: dict[str, Any] = {"statements": [], "dropped": [], "snapshots": [], "requests": 0, "origin": "live",
                                   "window": None, "unsupported": []}
-        station = None
+        station, rows = None, []
         for role, path, query in requests_for(self.provider, entry):
             _status, body, url, origin = self._get(path, query)
             result["requests"] += 1
@@ -649,6 +689,20 @@ class WaterSourceAdapter:
                     "selection_key": selection_key(self.provider, entry), "provider": self.provider,
                     "complete": complete, "url": url,
                     "prefix": f"{entry['monitoring_location_id']}|{entry['parameter_code']}|{entry['statistic_id']}|"})
+            elif "map_layer" in entry:
+                rows += wise_map_rows(body)
+                if result["requests"] < len(entry["cycles"]) * len(entry["eu_codes"]):
+                    continue
+                if role == "water_body_geometry":
+                    shapes = parse_wise_geometry({"results": rows})
+                    for shape in shapes.values():
+                        shape["source"]["dataset"] = path.split("/")[-4] + "/" + path.split("/")[-2]
+                    carry.setdefault("geometries", {}).update(shapes)
+                else:
+                    result["statements"] += parse_wise_status({"results": rows}, url, origin=origin,
+                                                              geometries=dict(carry.get("geometries") or {}))
+                    reported = {s["as_published"]["eu_code"] for s in result["statements"]}
+                    result["unreported"] = sorted(set(entry["eu_codes"]) - reported)
             elif role == "water_body_geometry":
                 carry.setdefault("geometries", {}).update(parse_wise_geometry(body))
             else:

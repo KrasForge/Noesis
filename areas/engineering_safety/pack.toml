@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "engineering_safety"
+title = "Engineering safety"
+tier = "B"
+status = "active"
+
+[python]
+id = "engineering-safety"

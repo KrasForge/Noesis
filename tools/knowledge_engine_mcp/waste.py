@@ -6,7 +6,7 @@ reviewable place, facility and indicator identity, links to Chemicals and Produc
 evidence bundles and subscription monitors.
 
 Acquisition runs through the shared source-pack tools (pack ``climate-environment-waste``: sources ``eurostat-waste``,
-``eurostat-circular-economy``, ``eea-industry-waste-transfers`` and ``oecd-municipal-waste``), each an optional,
+``eurostat-circular-economy`` and ``oecd-municipal-waste``), each an optional,
 default-off feature of the Climate and Environment bundle. Every value is cited with its source, record revision and
 as-of time; Chemicals, Products and ``environment.core`` facility links degrade to ``provider_absent`` when those
 providers are not composed.

@@ -102,7 +102,7 @@ def test_each_selection_resolves_and_off_keeps_todays_bindings(selection):
     assert ("science.life-sciences" in bound(plan)) == on
     if on:
         assert {"platform.subscriptions", "platform.source-runtime"} <= bound(plan)
-        assert PACK in plan["source_packs"]
+        assert {**PACK, "version": "1.3.0"} in plan["source_packs"]
         # Chemicals, Clinical and Biodiversity are never required: links degrade gracefully.
         assert not {"chemicals.substances", "clinical.medicines", "environment.biodiversity"} & bound(plan)
     else:

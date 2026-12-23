@@ -68,7 +68,7 @@ def test_every_candidate_source_has_an_audited_decision_and_live_evidence_is_sep
 
 def test_the_pack_replays_its_pinned_fixtures_offline():
     report = SourcePackConformance(h.ROOT).offline(json.loads(h.PACK.read_text()))
-    assert report["valid"] and report["coverage"]["configured"] == 7
+    assert report["valid"] and report["coverage"]["configured"] == 5
 
 
 def test_football_data_polls_append_schedule_and_result_revisions_with_reschedule_history(

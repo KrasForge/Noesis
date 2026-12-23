@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "global_power_plants"
+max_age_hours = 1440
+max_row_delta = 0.1

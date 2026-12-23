@@ -55,7 +55,7 @@ def env():
 
 def test_sources_extend_the_scientific_pack_with_audited_contracts():
     value = h.manifest()
-    assert value["pack_id"] == "primary-scientific-evidence" and value["version"] == "1.2.0"
+    assert value["pack_id"] == "primary-scientific-evidence" and value["version"] == "1.3.0"
     media = [s for s in value["sources"] if s["connector"] == "media-metadata"]
     assert sorted(s["source_id"] for s in media) == sorted(h.MEDIA_SOURCES)
     assert "media-metadata" in SUPPORTED_CONNECTORS

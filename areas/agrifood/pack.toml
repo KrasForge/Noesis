@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "agrifood"
+title = "Agrifood"
+tier = "B"
+status = "active"
+
+[python]
+id = "agrifood"

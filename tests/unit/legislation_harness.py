@@ -20,6 +20,7 @@ import duckdb
 from src.ingestion.legislation_sources import FIXTURE_SECRET, LegislationAdapter, fixture_transport
 from src.ingestion.source_packs import validate_source_pack
 from src.kb.legislation import LegislationProjector
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/legislation"
@@ -58,7 +59,7 @@ V2 = {
 
 
 def manifest() -> dict:
-    return validate_source_pack(json.loads(PACK.read_text()))
+    return validate_source_pack(with_former(json.loads(PACK.read_text())))
 
 
 def source(source_id: str) -> dict:

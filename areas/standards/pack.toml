@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "standards"
+title = "Standards"
+tier = "B"
+status = "active"
+
+[python]
+id = "standards"

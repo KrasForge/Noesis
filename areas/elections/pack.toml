@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "elections"
+title = "Elections"
+tier = "B"
+status = "active"
+
+[python]
+id = "elections"

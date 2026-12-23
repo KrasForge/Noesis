@@ -21,6 +21,7 @@ from src.ingestion.source_pack_runtime import SourcePackRuntime
 from src.ingestion.source_packs import SourcePackStore, validate_source_pack
 from src.ingestion.substance_sources import FIXTURE_SECRET, fixture_transport
 from src.kb.substances_store import SubstanceStore
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / "config/source_packs/chemicals.json"
@@ -50,7 +51,7 @@ FORBIDDEN = {"verdict", "safe", "unsafe", "is_safe", "hazard_score", "risk_score
 
 
 def manifest(path: Path = PACK) -> dict:
-    return validate_source_pack(json.loads(path.read_text()))
+    return validate_source_pack(with_former(json.loads(path.read_text())))
 
 
 def pages(source_id: str) -> list[dict]:

@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "products"
+title = "Products, safety notices and food composition"
+tier = "B"
+status = "active"
+
+[python]
+id = "products"

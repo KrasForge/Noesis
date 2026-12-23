@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "legal"
+title = "Law, courts, enforcement and treaties"
+tier = "B"
+status = "active"
+
+[python]
+id = "legal"

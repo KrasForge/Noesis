@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "internet_infrastructure"
+title = "Internet infrastructure"
+tier = "B"
+status = "active"
+
+[python]
+id = "internet-infrastructure"

@@ -12,6 +12,7 @@ records exactly as the provider published them:
   every member's position keyed by bioguide ID as published;
 * ``senate-lis-vote-xml`` - Senate roll-call vote XML from senate.gov (LIS
   member ids as published; congress.gov publishes no Senate votes);
+* ``us-house-clerk-vote-xml`` - House roll-call vote XML from the Clerk of the House (bioguide member ids);
 * ``govinfo-bills-package-json`` - GovInfo BILLS package summaries: version
   code, issue date and a content hash of the official text, which is
   referenced, never stored or re-summarised;
@@ -74,6 +75,7 @@ FORMATS: dict[str, dict[str, Any]] = {
     "congress-gov-house-vote-json": {"provider": "congress-gov", "jurisdiction": "US", "unit": "votes",
                                      "keyed": True},
     "senate-lis-vote-xml": {"provider": "senate-lis", "jurisdiction": "US", "unit": "votes", "keyed": False},
+    "us-house-clerk-vote-xml": {"provider": "us-house-clerk", "jurisdiction": "US", "unit": "votes", "keyed": False},
     "govinfo-bills-package-json": {"provider": "govinfo", "jurisdiction": "US", "unit": "packages", "keyed": True},
     "govinfo-billstatus-xml": {"provider": "govinfo", "jurisdiction": "US", "unit": "bills", "keyed": False},
     "uk-bills-json": {"provider": "uk-bills", "jurisdiction": "GB", "unit": "bills", "keyed": False},
@@ -129,6 +131,21 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "access_decision": "unverified-live",
         "reason": "congress.gov publishes no Senate roll calls; fixture-verified parser for the documented XML "
         "shape; element names and the URL pattern must be verified",
+    },
+    "us-house-clerk": {
+        "publisher": "Office of the Clerk, U.S. House of Representatives (roll-call vote XML)",
+        "endpoints": ["https://clerk.house.gov/evs/{year}/roll{roll:03d}.xml"],
+        "formats": ["us-house-clerk-vote-xml"],
+        "authentication": "none",
+        "rate_limits": "undocumented; one request per declared vote",
+        "pagination": "none (one file per vote)",
+        "identifiers": ["congress + session + roll-call number", "bioguide member id",
+                        "the measure the vote names (type and number)"],
+        "revisions": "a changed file is a new document revision",
+        "licence": "US government work, public domain",
+        "attribution": US_ATTRIBUTION,
+        "access_decision": "verified-live",
+        "reason": "the published vote files name the members by bioguide id",
     },
     "govinfo": {
         "publisher": "US Government Publishing Office (GovInfo API and bulk data)",
@@ -215,7 +232,9 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
 LIVE_VERIFICATION = {
     provider: {
         "status": contract["access_decision"],
-        "note": "no dated live run from this runtime; offline fixtures only",
+        "note": "read live; the dated result is in docs/live-status.md of noesis-packs"
+        if contract["access_decision"] == "verified-live"
+        else "no dated live run from this runtime; offline fixtures only",
     }
     for provider, contract in PROVIDER_CONTRACTS.items()
 }
@@ -528,6 +547,57 @@ def parse_house_vote(responses: Mapping[str, bytes]) -> list[dict[str, Any]]:
 
 _SENATE_TYPES = {"h.r.": "hr", "s.": "s", "h.j.res.": "hjres", "s.j.res.": "sjres", "h.con.res.": "hconres",
                  "s.con.res.": "sconres", "h.res.": "hres", "s.res.": "sres"}
+
+
+_CLERK_MEASURE = re.compile(r"^(H R|S|H J RES|S J RES|H CON RES|S CON RES|H RES|S RES) (\d+)$")
+
+
+def parse_clerk_vote(raw: bytes, unit: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """One House roll call as the Clerk publishes it (evs XML); members carry their bioguide IDs."""
+    root = _xml(raw)
+    meta = root.find("vote-metadata")
+    if root.tag != "rollcall-vote" or meta is None:
+        raise LegislationFormatError("schema_drift", "not a House Clerk rollcall-vote document")
+    congress, roll = int(_x(meta, "congress") or 0), int(_x(meta, "rollcall-num") or 0)
+    session = int((_x(meta, "session") or "0")[0])
+    stated = re.fullmatch(r"(\d{1,2})-([A-Z][a-z]{2})-(\d{4})", _x(meta, "action-date") or "")
+    months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    if not (congress and session and roll) or not stated or stated[2] not in months:
+        raise LegislationFormatError("schema_drift", "House vote identity is incomplete")
+    if (congress, session, roll) != (int(unit["congress"]), int(unit["session"]), int(unit["roll"])):
+        raise LegislationFormatError("schema_drift", "the Clerk answered another vote")
+    date = f"{stated[3]}-{months.index(stated[2]) + 1:02d}-{int(stated[1]):02d}"
+    positions = []
+    for item in root.findall("vote-data/recorded-vote"):
+        member, cast = item.find("legislator"), _position(_x(item, "vote"))
+        bioguide = member.get("name-id") if member is not None else None
+        if not bioguide:
+            raise LegislationFormatError("schema_drift", "a recorded vote names no member")
+        if cast.casefold() not in _US_POSITIONS:
+            raise LegislationFormatError("schema_drift", f"unknown vote position {cast!r}")
+        positions.append({
+            "member_key": member_key("us-bioguide", bioguide), "scheme": "us-bioguide", "member_id": bioguide,
+            "name_as_published": _clean(member.text), "first_name": None, "last_name": None,
+            "party": _clean(member.get("party")), "state": _clean(member.get("state")), "district": None,
+            "position": cast,
+        })
+    measure = _x(meta, "legis-num")
+    match = _CLERK_MEASURE.fullmatch(measure or "")
+    bill_key = us_bill_key(congress, match[1].replace(" ", "").lower(), match[2]) if match else None
+    totals = [{child.tag: _clean(child.text) for child in node} for node in meta.findall("vote-totals/totals-by-party")]
+    return [_record(
+        "us-house-clerk-vote-xml", "us-roll-call", f"us-roll-call:{congress}-house-{session}-{roll}", bill_key=bill_key,
+        link={"basis": "source-reference", "field": "legis-num"} if bill_key else {"basis": "none"},
+        native_revision=hashlib.sha256(raw).hexdigest()[:16],
+        title=f"House roll call {roll} ({congress}th Congress, session {session}): {_x(meta, 'vote-question') or ''}",
+        locator=f"https://clerk.house.gov/Votes/{date[:4]}{roll}", published_at=date,
+        fields={
+            "chamber": "House", "congress": congress, "session": session, "roll_number": roll, "date": date,
+            "question": _x(meta, "vote-question"), "result": _x(meta, "vote-result"),
+            "vote_type": _x(meta, "vote-type"), "measure": measure, "update_date": None,
+            "totals_as_published": totals, "positions": sorted(positions, key=lambda p: p["member_id"]),
+        },
+    )]
 
 
 def parse_senate_vote(responses: Mapping[str, bytes]) -> list[dict[str, Any]]:
@@ -855,6 +925,9 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict
     if fmt == "senate-lis-vote-xml":
         congress, session, roll = int(unit["congress"]), int(unit["session"]), int(unit["roll"])
         return {"vote": (f"/vote{congress}{session}/vote_{congress}_{session}_{roll:05d}.xml", {})}
+    if fmt == "us-house-clerk-vote-xml":
+        congress, session, roll = int(unit["congress"]), int(unit["session"]), int(unit["roll"])
+        return {"vote": (f"/{1786 + 2 * congress + session}/roll{roll:03d}.xml", {})}
     if fmt == "govinfo-bills-package-json":
         package = str(unit["id"])
         if not _PACKAGE.fullmatch(package):
@@ -883,6 +956,7 @@ _PARSERS: dict[str, Callable[..., list[dict[str, Any]]]] = {
     "congress-gov-bill-json": lambda r, u: parse_congress_bill(r),
     "congress-gov-house-vote-json": lambda r, u: parse_house_vote(r),
     "senate-lis-vote-xml": lambda r, u: parse_senate_vote(r),
+    "us-house-clerk-vote-xml": lambda r, u: parse_clerk_vote(r["vote"], u),
     "govinfo-bills-package-json": lambda r, u: parse_govinfo_package(r),
     "govinfo-billstatus-xml": lambda r, u: parse_billstatus(r),
     "uk-bills-json": lambda r, u: parse_uk_bill(r),
@@ -957,7 +1031,7 @@ class LegislationAdapter:
         endpoint = self.source["endpoint"].rstrip("/")
         url = endpoint + path
         host = (urlsplit(endpoint).hostname or "").casefold()
-        headers = {"Accept": "application/json, application/xml"}
+        headers = {"Accept": "application/json, application/xml, */*;q=0.1"}
         if FORMATS[self.format]["keyed"]:
             if not self.secret:
                 raise SourcePackError("authentication_failed", "this legislation source needs its API key secret")

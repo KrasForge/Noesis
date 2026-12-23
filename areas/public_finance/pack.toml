@@ -1,0 +1,8 @@
+pack_api = "v1"
+area = "public_finance"
+title = "Public finance"
+tier = "B"
+status = "active"
+
+[python]
+id = "public-finance"
