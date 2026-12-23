@@ -1,1 +1,0 @@
-SELECT * FROM gold WHERE annual NOT BETWEEN -3 AND 5;

@@ -1,1 +1,0 @@
-SELECT * FROM gold WHERE spending NOT BETWEEN 0 AND 100;

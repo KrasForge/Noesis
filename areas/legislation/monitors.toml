@@ -1,4 +1,0 @@
-[[monitors]]
-asset = "us_congress_members"
-max_age_hours = 48
-max_row_delta = 0.1
