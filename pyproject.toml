@@ -132,9 +132,7 @@ media = [
   "pytesseract>=0.3.10",
 ]
 orchestration = [
-  "apache-airflow>=3.3.1,<4.0",
   "apscheduler>=3.10,<4.0",
-  "dbt-core>=1.7,<2.0",
   "mlflow>=2.0,<4.0",
 ]
 cloud = [
@@ -143,12 +141,10 @@ cloud = [
   "redis>=5.0",
 ]
 full = [
-  "apache-airflow>=3.3.1,<4.0",
   "apscheduler>=3.10,<4.0",
   "beautifulsoup4>=4.12",
   "boto3>=1.26",
   "botocore>=1.29",
-  "dbt-core>=1.7,<2.0",
   "ebooklib>=0.18",
   "fastapi>=0.109.1,<1.0",
   "fastmcp>=3.0,<4.0",
