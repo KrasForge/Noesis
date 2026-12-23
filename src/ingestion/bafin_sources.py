@@ -269,10 +269,17 @@ def read_csv(
     reader = csv.reader(
         io.StringIO(text.lstrip("﻿")), delimiter=str(declared.get("delimiter") or ";")
     )
+    header = list(declared.get("column_names") or [])
     try:
-        header = next(reader)
+        # The complete voting-rights export has no header row: the source declares its column names in order.
+        header = header or next(reader)
     except StopIteration as exc:
         raise BafinFormatError("schema_drift", "export has no header row") from exc
+    if declared.get("column_names"):
+        first = text.lstrip("﻿").split("\n", 1)[0]
+        width = len(next(csv.reader([first], delimiter=str(declared.get("delimiter") or ";"))))
+        if width != len(header):
+            raise BafinFormatError("schema_drift", "export does not have the declared number of columns")
     positions = {_header(name): index for index, name in enumerate(header)}
     columns = dict(declared.get("columns") or {})
     mapping = {field: positions.get(_header(name)) for field, name in columns.items()}
@@ -295,6 +302,18 @@ def read_csv(
             row["chain"] = cells[mapping["chain"]].strip() or None
         rows.append(row)
     return rows, missing
+
+
+_AMOUNT = re.compile(r"\s*(-?[\d.,]+)\s*([A-Z]{3})\s*")
+
+
+def _split_currency(row: dict[str, Any]) -> None:
+    """The dealings export states amounts together with their currency (``185,13 EUR``)."""
+    for field in ("aggregate_price", "aggregate_volume", "price", "volume"):
+        match = _AMOUNT.fullmatch(str(row.get(field) or ""))
+        if match:
+            row[field] = match.group(1)
+            row["currency"] = row.get("currency") or match.group(2)
 
 
 def parse_chain(text: Any, decimal: str | None = ",") -> list[dict[str, Any]]:
@@ -539,6 +558,7 @@ def parse_dealings(
     order: list[str] = []
     rejected = []
     for row in rows:
+        _split_currency(row)
         stated = row.get("source_id")
         key = (
             f"stated:{stated}" if stated else f"row:{row['_row']}"
@@ -781,8 +801,14 @@ def parse_company(
     scope, sha = _Scope(declared), _sha(raw)
     groups: dict[str, list[dict[str, Any]]] = {}
     rejected = []
+    current = None
     for row in rows:
         bafin_id = normalize_bafin_id(row.get("bafin_id"))
+        if not row.get("bafin_id") and not row.get("name") and row.get("licence") and current:
+            # Further licences of the institution named above are listed with its own cells left empty.
+            groups[current].append({**row, "name": groups[current][0]["name"]})
+            continue
+        current = None
         if not bafin_id or not row.get("name"):
             rejected.append(
                 {
@@ -793,6 +819,7 @@ def parse_company(
             )
             continue
         groups.setdefault(bafin_id, []).append(row)
+        current = bafin_id
     notices, seen = [], []
     counts = {"rows": len(rows), "out_of_scope": 0, "outside_window": 0}
     for bafin_id, group in sorted(groups.items()):
@@ -1077,6 +1104,10 @@ def bafin_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
             raise SourcePackError(
                 "invalid_mapping", "an RSS feed is never a complete listing"
             )
+    if declared.get("session_page"):
+        parts = urlsplit(str(declared["session_page"]))
+        if parts.scheme != "https" or (parts.hostname or "").casefold() != host:
+            raise SourcePackError("invalid_mapping", "the session page is an HTTPS URL on the endpoint host")
     if declared["provider"] not in PROVIDERS:
         raise SourcePackError("invalid_mapping", "unknown BaFin provider")
     _Scope(declared)  # validates the declared ISINs
@@ -1167,10 +1198,23 @@ class BafinNoticeAdapter:
             if self.declared["format"] == "bafin-notices-rss"
             else ("text/csv, text/plain")
         )
+        request_headers = {"Accept": accept}
+        if self.declared.get("session_page"):
+            # The download link only answers within the visit that opened its page.
+            page = self.transport(
+                url=self.declared["session_page"],
+                params={},
+                headers={"Accept": "text/html"},
+                timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
+            )
+            stated = {str(k).casefold(): v for k, v in dict(page.get("headers") or {}).items()}
+            cookie = str(stated.get("set-cookie") or "").split(";")[0]
+            if re.fullmatch(r"[\w-]+=[^\s,;]+", cookie):
+                request_headers["Cookie"] = cookie
         response = self.transport(
             url=url,
             params={},
-            headers={"Accept": accept},
+            headers=request_headers,
             timeout=int(self.definition["limits"]["timeout_ms"]) / 1000,
         )
         final_host = (

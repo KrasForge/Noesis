@@ -688,7 +688,8 @@ def _ec_amount(value: Any) -> str | None:
     return f"{float(text):.2f}"
 
 
-def _csv_rows(raw: bytes, required: Sequence[str]) -> list[dict[str, str]]:
+def _csv_rows(raw: bytes, required: Sequence[str],
+              keep: Callable[[Mapping[str, str]], bool] | None = None) -> list[dict[str, str]]:
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -700,7 +701,7 @@ def _csv_rows(raw: bytes, required: Sequence[str]) -> list[dict[str, str]]:
     missing = [c for c in required if c not in (reader.fieldnames or []) and c not in renamed]
     if missing:
         raise CampaignFinanceFormatError("schema_drift", f"export lacks columns {missing}")
-    rows = [{**r, **{old: r[new] for old, new in renamed.items()}} for r in reader]
+    rows = [{**r, **{old: r[new] for old, new in renamed.items()}} for r in reader if keep is None or keep(r)]
     if len(rows) >= UK_ROW_CAP:
         raise CampaignFinanceFormatError("input_limit", "export reached the row cap; the unit is not truncated")
     return rows
@@ -802,7 +803,16 @@ def parse_ec_donations(raw: bytes, unit: Mapping[str, Any]) -> list[dict[str, An
 
 def parse_ec_spending(raw: bytes, unit: Mapping[str, Any]) -> list[dict[str, Any]]:
     fmt = "ukec-spending-csv"
-    rows, _ = _ec_split(_csv_rows(raw, _EC_SPENDING_COLUMNS), unit)
+    # The search page's filters no longer reach its spending export, so the complete export is read and reduced here.
+    start, end, wanted = _day(unit.get("from")), _day(unit.get("to")), str(unit["id"]).strip()
+
+    def mine(row: Mapping[str, str]) -> bool:
+        if str(row.get("RegulatedEntityId") or "").strip() != wanted:
+            return False
+        day = _day(row.get("DateIncurred")) if unit.get("complete_export") else None
+        return not unit.get("complete_export") or bool(day and start <= day <= end)
+
+    rows, _ = _ec_split(_csv_rows(raw, _EC_SPENDING_COLUMNS, mine if unit.get("complete_export") else None), unit)
     if not rows:
         return []
     entity = _ec_entity(fmt, rows[0])

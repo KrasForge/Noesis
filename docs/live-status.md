@@ -3,13 +3,21 @@
 Checked on 22 and 23 December 2026 with the selections in `live/selections.json`. "Works" means that the real file was
 fetched, read and stored.
 
-**182 of 363 sources work**, 59 need a key, 122 do not work. 55 of 58 areas have at least one working
-source. Without one: `astronomy-registration`, `patents`, `platform-transparency`.
+**271 of 363 sources work**, 59 need a key, 33 do not work. 56 of 58 areas have at least one working
+source. Without one: `patents`, `platform-transparency`.
 
 39 more sources belong to the Noesis engine and not to an area. They are not part of this check.
 
 Checked against the publisher's own figures: the Berlin result of September 2026, the 2025 Bundestag result, the number
 of registered lobbyists, Google's declared EU lobbying costs, and the number of entries in the CISA list.
+
+## Sources that read another publication than their name says
+
+The source ids belong to the Noesis engine, so they stay.
+
+- `us-senate-roll-calls`: votes of the US House. The Senate's site refuses automated requests.
+- `insurer-sfcr-allianz`: the solvency reports of Munich Re.
+- `infrastructure-gem-lng-terminals-us`: LNG terminals in Germany.
 
 ## agrifood
 
@@ -17,7 +25,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `agri-food-portal-cereal-prices` | 23 | works |
 | `eurostat-agri-crops-prices` | 14 | works |
-| `faostat-qcl-pp-fbs` | – | does not work: the publisher asks for an account |
+| `faostat-qcl-pp-fbs` | 34 | works |
 | `fas-psd-balances` | – | needs a key: `NOESIS_FAS_API_KEY` |
 | `nass-quickstats-crops` | – | needs a key: `NOESIS_NASS_API_KEY` |
 
@@ -33,11 +41,11 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `celestrak-satcat` | – | does not work: the publisher refuses automated requests |
+| `celestrak-satcat` | 236 | works |
 | `exoplanet-archive-koi` | 1 | works |
 | `exoplanet-archive-ps` | 82 | works |
 | `exoplanet-archive-pscomppars` | 24 | works |
-| `exoplanet-archive-removed` | – | does not work: the address or the parameters have changed |
+| `exoplanet-archive-removed` | 67 | works |
 | `exoplanet-archive-toi` | 5 | works |
 | `gcat-launch-log` | 602 | works |
 | `gcat-organizations` | 5 | works |
@@ -52,21 +60,21 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `aerospace-reentries` | – | does not work: the publisher refuses automated requests |
+| `aerospace-reentries` | – | does not work: needs KrasForge/Noesis#2985 |
 | `esa-discos-objects` | – | needs a key: `NOESIS_ESA_DISCOS_TOKEN` |
 | `esa-discos-reentries` | – | needs a key: `NOESIS_ESA_DISCOS_TOKEN` |
-| `unoosa-online-index` | – | does not work: the address or the parameters have changed |
-| `unoosa-registration-documents` | – | does not work: the address or the parameters have changed |
+| `unoosa-online-index` | 68 | works |
+| `unoosa-registration-documents` | 2 | works |
 
 ## bafin-notices
 
 | Source | Records | Result |
 |---|---|---|
-| `bafin-company-database` | – | does not work: the answer is larger than the set limit |
-| `bafin-managers-transactions` | – | does not work: the format has changed or differs from what the reader expects |
-| `bafin-voting-rights` | – | does not work: the format has changed or differs from what the reader expects |
+| `bafin-company-database` | 3 | works |
+| `bafin-managers-transactions` | 73 | works |
+| `bafin-voting-rights` | 14 | works |
 | `bafin-warnings-measures` | 30 | works |
-| `bundesanzeiger-net-short-positions` | – | does not work: the format has changed or differs from what the reader expects |
+| `bundesanzeiger-net-short-positions` | 60 | works |
 
 ## business
 
@@ -74,14 +82,14 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `eurostat-business-demography` | 3 | works |
 | `eurostat-sts` | 4 | works |
-| `us-census-cbp` | – | does not work: the format has changed or differs from what the reader expects |
+| `us-census-cbp` | 6 | works |
 
 ## campaign-finance
 
 | Source | Records | Result |
 |---|---|---|
 | `uk-ec-donations` | 246 | works |
-| `uk-ec-spending` | – | does not work: the export ignores the party and period, and all entries are more than the area takes |
+| `uk-ec-spending` | 1,249 | works |
 | `us-fec-candidates` | – | needs a key: `NOESIS_OPENFEC_API_KEY` |
 | `us-fec-committees` | – | needs a key: `NOESIS_OPENFEC_API_KEY` |
 | `us-fec-filings` | – | needs a key: `NOESIS_OPENFEC_API_KEY` |
@@ -94,12 +102,12 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | Source | Records | Result |
 |---|---|---|
 | `clinical-devices-accessgudid` | 1 | works |
-| `clinical-devices-eudamed-actors` | – | does not work: the format has changed or differs from what the reader expects |
-| `clinical-devices-eudamed-certificates` | – | does not work: the format has changed or differs from what the reader expects |
-| `clinical-devices-eudamed-devices` | – | does not work: the format has changed or differs from what the reader expects |
+| `clinical-devices-eudamed-actors` | 2 | works |
+| `clinical-devices-eudamed-certificates` | 1 | works |
+| `clinical-devices-eudamed-devices` | – | does not work: the server first limited the requests and then gave no answer (23 December) |
 | `clinical-devices-openfda-510k` | 2 | works |
 | `clinical-devices-openfda-classification` | 2 | works |
-| `clinical-devices-openfda-maude` | – | does not work: the answer is larger than the set limit |
+| `clinical-devices-openfda-maude` | 2 | works |
 | `clinical-devices-openfda-pma` | 18 | works |
 | `clinical-devices-openfda-recalls` | 2 | works |
 | `ctgov-question-search` | 20 | works |
@@ -111,14 +119,14 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `eurostat-causes-of-death-tuberculosis` | 1 | works |
 | `eurostat-health-care-resources` | 5 | works |
 | `medicines-dailymed-spl` | 1 | works |
-| `medicines-drugsfda-submissions` | – | does not work: the reader finds nothing in the answer |
-| `medicines-ema-epar` | – | does not work: needs the PDF library, which this machine lacks |
-| `medicines-fda-dsc` | – | does not work: the reader finds nothing in the answer |
+| `medicines-drugsfda-submissions` | 1 | works |
+| `medicines-ema-epar` | 1 | works |
+| `medicines-fda-dsc` | – | does not work: the FDA took the pages and their feed away |
 | `oecd-health-statistics` | 2 | works |
 | `openfda-products` | 1 | works |
-| `rki-tuberkulose-meldedaten` | – | does not work: the address or the parameters have changed |
+| `rki-tuberkulose-meldedaten` | 84 | works |
 | `who-gho-health-capacity` | 195 | works |
-| `who-gho-tuberculosis` | – | does not work: unit 'per 100 000 population per year' is not a declared surveillance unit |
+| `who-gho-tuberculosis` | 2 | works |
 
 ## companies
 
@@ -135,7 +143,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `dnb-catalogue-media` | 1 | works |
 | `dnb-gnd-media` | 1 | works |
 | `europeana-berlin-images` | – | needs a key: `NOESIS_EUROPEANA_API_KEY` |
-| `loc-catalogue-media` | – | does not work: the format has changed or differs from what the reader expects |
+| `loc-catalogue-media` | 1 | works |
 | `loc-lcnaf-media` | 1 | works |
 | `musicbrainz-media` | 1 | works |
 | `openlibrary-media` | 4 | works |
@@ -148,7 +156,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `destatis-genesis-population-migration` | – | needs a key: `NOESIS_DESTATIS_GENESIS_TOKEN` |
 | `eurostat-demography-migration` | 5 | works |
 | `iom-dtm-idps` | – | needs a key: `NOESIS_IOM_DTM_KEY` |
-| `statistik-bb-bezirke` | – | does not work: the format has changed or differs from what the reader expects |
+| `statistik-bb-bezirke` | – | does not work: needs KrasForge/Noesis#2985 |
 | `unhcr-refugee-data-finder` | 2 | works |
 
 ## development-finance
@@ -161,10 +169,10 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `eter-institution-statistics` | – | does not work: the publisher moved the file to another address |
+| `eter-institution-statistics` | – | does not work: the publisher asks for an account |
 | `eurostat-rd-statistics` | 4 | works |
 | `ipeds-institution-statistics` | 9 | works |
-| `oecd-eag-education-indicators` | – | does not work: the publisher refuses automated requests |
+| `oecd-eag-education-indicators` | 3 | works |
 | `unesco-uis-education-indicators` | 3 | works |
 
 ## elections
@@ -173,8 +181,8 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `de-berlin-agh-results` | 182 | works |
 | `de-bundeswahlleiterin-btw-results` | 632 | works |
-| `gb-electoral-commission-ge-results` | – | does not work: the address or the parameters have changed |
-| `us-mit-election-lab-countypres` | – | does not work: the publisher moved the file to another address |
+| `gb-electoral-commission-ge-results` | 650 | works |
+| `us-mit-election-lab-countypres` | 3,158 | works |
 
 ## energy
 
@@ -196,25 +204,25 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | Source | Records | Result |
 |---|---|---|
 | `bea-reports` | 1 | works |
-| `bfu-reports` | – | does not work: the publisher's server gave no answer that day |
+| `bfu-reports` | 14 | works |
 | `csb-investigations` | 2 | works |
-| `easa-airworthiness-directives` | – | does not work: the format has changed or differs from what the reader expects |
-| `faa-airworthiness-directives` | – | does not work: the reader finds nothing in the answer |
+| `easa-airworthiness-directives` | 2 | works |
+| `faa-airworthiness-directives` | 3 | works |
 | `nhtsa-complaints` | 40 | works |
-| `nhtsa-odi-investigations` | – | does not work: the reader finds nothing in the answer |
-| `ntsb-investigations` | – | does not work: the reader finds nothing in the answer |
-| `phmsa-hazardous-liquid-incidents` | – | does not work: the reader finds nothing in the answer |
+| `nhtsa-odi-investigations` | 11 | works |
+| `ntsb-investigations` | 3 | works |
+| `phmsa-hazardous-liquid-incidents` | 810 | works |
 
 ## environment
 
 | Source | Records | Result |
 |---|---|---|
 | `col-checklist-releases` | 2 | works |
-| `dwd-berlin-alexanderplatz` | – | does not work: the answer took too long |
-| `eea-industry-berlin` | – | does not work: the publisher's server gave no answer that day |
-| `eea-wise-wfd-status` | – | does not work: the publisher's server gave no answer that day |
+| `dwd-berlin-alexanderplatz` | 3 | works |
+| `eea-industry-berlin` | – | does not work: the EEA reports a temporary outage (23 December) |
+| `eea-wise-wfd-status` | 9 | works |
 | `entsoe-de-lu` | – | needs a key: `NOESIS_ENTSOE_SECURITY_TOKEN` |
-| `eu-ets-berlin` | – | does not work: the address or the parameters have changed |
+| `eu-ets-berlin` | 12 | works |
 | `gbif-species-occurrences` | 44 | works |
 | `iucn-red-list-reference` | – | needs a key: `NOESIS_IUCN_API_TOKEN` |
 | `open-meteo-archive-berlin` | 2 | works |
@@ -222,15 +230,15 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `openaq-berlin-mitte` | – | needs a key: `NOESIS_OPENAQ_API_KEY` |
 | `pegelonline-stations-levels` | 29 | works |
 | `smard-de` | 2 | works |
-| `uba-berlin` | – | does not work: the publisher moved the file to another address |
+| `uba-berlin` | 2 | works |
 | `usgs-water-data` | 8 | works |
 
 ## extractives
 
 | Source | Records | Result |
 |---|---|---|
-| `bgs-world-mineral-statistics` | – | does not work: the address or the parameters have changed |
-| `eiti-summary-data` | – | does not work: the format has changed or differs from what the reader expects |
+| `bgs-world-mineral-statistics` | 3 | works |
+| `eiti-summary-data` | 71 | works |
 | `usgs-mineral-commodity-summaries` | 58 | works |
 
 ## fact-checks
@@ -239,24 +247,24 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `news-fact-checks-datacommons` | 162 | works |
 | `news-fact-checks-google` | – | needs a key: `NOESIS_GOOGLE_FACTCHECK_API_KEY` |
-| `news-fact-checks-ifcn` | – | does not work: the format has changed or differs from what the reader expects |
+| `news-fact-checks-ifcn` | 225 | works |
 
 ## fisheries
 
 | Source | Records | Result |
 |---|---|---|
-| `combined-iuu-vessel-list` | – | does not work: the format has changed or differs from what the reader expects |
+| `combined-iuu-vessel-list` | 3 | works |
 | `fao-fishstat-capture` | 20 | works |
 | `gfw-vessels-effort` | – | needs a key: `NOESIS_GFW_API_TOKEN` |
-| `iccat-vessel-lists` | – | does not work: the format has changed or differs from what the reader expects |
-| `iotc-vessel-lists` | – | does not work: the reader finds nothing in the answer |
-| `wcpfc-vessel-lists` | – | does not work: the reader finds nothing in the answer |
+| `iccat-vessel-lists` | 81 | works |
+| `iotc-vessel-lists` | 201 | works |
+| `wcpfc-vessel-lists` | 7 | works |
 
 ## hazards
 
 | Source | Records | Result |
 |---|---|---|
-| `effis-burnt-areas` | – | does not work: the publisher's server gave no answer that day |
+| `effis-burnt-areas` | 10 | works |
 | `emsc-earthquakes` | 4 | works |
 | `gdacs-events` | 72 | works |
 | `glofas-notifications` | – | needs a key: `NOESIS_GLOFAS_TOKEN` |
@@ -269,10 +277,10 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `berlin-bebauungsplaene` | 2,852 | works |
 | `berlin-boris-bodenrichtwerte` | 1,623 | works |
-| `berlin-mietspiegel` | – | does not work: the publisher moved the file to another address |
+| `berlin-mietspiegel` | 189 | works |
 | `berlin-wohnlagen` | 1,000 | works |
 | `destatis-genesis-bautaetigkeit` | – | needs a key: `NOESIS_DESTATIS_GENESIS_TOKEN` |
-| `statistik-bb-bautaetigkeit` | – | does not work: the format has changed or differs from what the reader expects |
+| `statistik-bb-bautaetigkeit` | 52 | works |
 
 ## humanitarian
 
@@ -280,22 +288,22 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `acled-events` | – | needs a key: `NOESIS_ACLED_ACCESS_TOKEN` |
 | `hdx-sdn-datasets` | 25 | works |
-| `reliefweb-disasters-sdn` | – | does not work: the publisher refuses automated requests |
-| `reliefweb-reports-sdn` | – | does not work: the address or the parameters have changed |
-| `ucdp-candidate-sdn` | – | does not work: the publisher asks for an account |
-| `ucdp-ged-sdn` | – | does not work: the publisher asks for an account |
+| `reliefweb-disasters-sdn` | 20 | works |
+| `reliefweb-reports-sdn` | 20 | works |
+| `ucdp-candidate-sdn` | 78 | works |
+| `ucdp-ged-sdn` | 129 | works |
 
 ## infrastructure
 
 | Source | Records | Result |
 |---|---|---|
 | `infrastructure-eia-gas-pipelines-gulf` | 200 | works |
-| `infrastructure-eia-lng-terminals-gulf` | – | does not work: the address or the parameters have changed |
+| `infrastructure-eia-lng-terminals-gulf` | 2 | works |
 | `infrastructure-eia-power-plants-socal` | 200 | works |
-| `infrastructure-entsog-de-points` | – | does not work: the address or the parameters have changed |
-| `infrastructure-gem-coal-plants-de` | – | does not work: the address or the parameters have changed |
-| `infrastructure-gem-gas-pipelines-de` | – | does not work: the address or the parameters have changed |
-| `infrastructure-gem-lng-terminals-us` | – | does not work: the address or the parameters have changed |
+| `infrastructure-entsog-de-points` | 2 | works |
+| `infrastructure-gem-coal-plants-de` | 246 | works |
+| `infrastructure-gem-gas-pipelines-de` | 133 | works |
+| `infrastructure-gem-lng-terminals-us` | 15 | works |
 | `infrastructure-gppd-deu` | 200 | works |
 | `infrastructure-osm-lusatia` | 200 | works |
 
@@ -303,7 +311,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `crtsh-certificates` | – | does not work: the site was down on 22 and 23 December |
+| `crtsh-certificates` | 23 | works |
 | `ct-log-list` | 90 | works |
 | `peeringdb-network` | 10 | works |
 | `rdap-registrations` | 3 | works |
@@ -322,8 +330,8 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `berlin-law-publications` | – | does not work: Start tag expected, '<' not found, line 1, column 1 (<string>, line 1) |
-| `bgbl-federal-promulgations` | – | does not work: the reader finds nothing in the answer |
+| `berlin-law-publications` | – | does not work: the publisher's robots.txt excludes programs like this one |
+| `bgbl-federal-promulgations` | 3 | works |
 | `cellar-c362-14-deu` | 4 | works |
 | `cellar-dual-use-2021-821` | 12 | works |
 | `cellar-gdpr-deu` | 4 | works |
@@ -333,18 +341,18 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `coe-treaty-office` | – | does not work: the publisher refuses automated requests |
 | `courtlistener-dockets` | – | needs a key: `NOESIS_COURTLISTENER_API_TOKEN` |
 | `courtlistener-opinions` | – | needs a key: `NOESIS_COURTLISTENER_API_TOKEN` |
-| `edpb-art60-final-decisions` | – | does not work: the register no longer has a page per decision |
-| `epa-echo-enforcement-cases` | – | does not work: the answer took too long |
-| `eu-cellar-agreements` | – | does not work: the publisher's server gave no answer that day |
-| `eurostat-crime-iccs` | – | does not work: the address or the parameters have changed |
+| `edpb-art60-final-decisions` | 51 | works |
+| `epa-echo-enforcement-cases` | 8 | works |
+| `eu-cellar-agreements` | 5 | works |
+| `eurostat-crime-iccs` | 1 | works |
 | `fbi-cde-summarized` | – | needs a key: `NOESIS_FBI_CDE_API_KEY` |
-| `fca-final-notices` | – | does not work: needs the PDF library, which this machine lacks |
+| `fca-final-notices` | 6 | works |
 | `gii-federal-statutes` | 11 | works |
 | `police-uk-street-crime` | 1 | works |
 | `rii-federal-decisions` | 6 | works |
-| `ris-federal-statute-versions` | – | does not work: the reader finds nothing in the answer |
+| `ris-federal-statute-versions` | 4 | works |
 | `sec-enforcement-releases` | – | does not work: the SEC asks for a name and contact address first (`NOESIS_SEC_USER_AGENT`) |
-| `untc-treaty-status` | – | does not work: the format has changed or differs from what the reader expects |
+| `untc-treaty-status` | 617 | works |
 
 ## legislation
 
@@ -358,7 +366,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `us-congress-gov-house-votes` | – | needs a key: `NOESIS_CONGRESS_GOV_API_KEY` |
 | `us-govinfo-bills` | – | needs a key: `NOESIS_GOVINFO_API_KEY` |
 | `us-govinfo-billstatus` | 1 | works |
-| `us-senate-roll-calls` | – | does not work: the publisher refuses automated requests |
+| `us-senate-roll-calls` | 2 | works |
 
 ## life-sciences
 
@@ -398,17 +406,17 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `bls-ppi-deep-sea-freight` | 1 | works |
 | `eurostat-maritime-transport` | 5 | works |
-| `unctadstat-maritime-series` | – | does not work: the address or the parameters have changed |
-| `unece-unlocode-ports` | – | does not work: the publisher refuses automated requests |
+| `unctadstat-maritime-series` | 7 | works |
+| `unece-unlocode-ports` | 1,410 | works |
 
 ## market
 
 | Source | Records | Result |
 |---|---|---|
-| `eiopa-insurance-statistics` | – | does not work: the publisher's server gave no answer that day |
-| `florida-oir-catastrophe-claims` | – | does not work: the publisher moved the file to another address |
-| `insurer-sfcr-allianz` | – | does not work: the address or the parameters have changed |
-| `naic-market-share-reports` | – | does not work: the address or the parameters have changed |
+| `eiopa-insurance-statistics` | 80 | works |
+| `florida-oir-catastrophe-claims` | 4 | works |
+| `insurer-sfcr-allianz` | 2 | works |
+| `naic-market-share-reports` | 1 | works |
 | `noaa-ncei-billion-dollar-disasters` | 4 | works |
 
 ## materials
@@ -416,7 +424,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | Source | Records | Result |
 |---|---|---|
 | `cod-titanium-oxide-structures` | 39 | works |
-| `jarvis-dft-3d-snapshot` | – | does not work: the format has changed or differs from what the reader expects |
+| `jarvis-dft-3d-snapshot` | 50 | works |
 | `materials-project-ti-al-oxides` | – | needs a key: `NOESIS_MATERIALS_PROJECT_API_KEY` |
 | `nist-webbook-titanium-oxide` | 1 | works |
 | `oqmd-ti-al-oxides` | 50 | works |
@@ -428,7 +436,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `afp-zeckendorf` | 1 | works |
 | `mathlib4-fib` | 2 | works |
 | `oeis-sequences` | 2 | works |
-| `zbmath-open` | – | does not work: the publisher's server gave no answer that day |
+| `zbmath-open` | 2 | works |
 
 ## oss-ecosystems
 
@@ -436,7 +444,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `crates-io` | 152 | works |
 | `deps-dev-npm` | 10 | works |
-| `maven-central` | – | does not work: the search server did not answer on 23 December |
+| `maven-central` | – | does not work: needs KrasForge/Noesis#2985 |
 | `npm-registry` | 70 | works |
 | `pypi-json` | 218 | works |
 | `software-heritage` | – | does not work: needs a repository link from another source first |
@@ -448,18 +456,18 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `companies-house` | – | needs a key: `NOESIS_COMPANIES_HOUSE_API_KEY` |
 | `companies-house-roe` | – | needs a key: `NOESIS_COMPANIES_HOUSE_API_KEY` |
-| `ec-competition-cases` | – | does not work: the format has changed or differs from what the reader expects |
-| `eu-state-aid-tam` | – | does not work: the address or the parameters have changed |
-| `icij-offshore-leaks` | – | does not work: acquire it with the bulk runner (icij-offshore-leaks) and project it with project_bulk_sub |
-| `open-ownership-bods` | – | does not work: the format has changed or differs from what the reader expects |
-| `open-ownership-bods-dk` | – | does not work: the format has changed or differs from what the reader expects |
-| `open-ownership-bods-sk` | – | does not work: the format has changed or differs from what the reader expects |
+| `ec-competition-cases` | – | does not work: needs KrasForge/Noesis#2985 |
+| `eu-state-aid-tam` | – | does not work: the register has only a form for people; its open data file (720 MB) is larger than the engine's 250 MB limit |
+| `icij-offshore-leaks` | – | does not work: by design: it is loaded with the bulk runner, not with a normal run |
+| `open-ownership-bods` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
+| `open-ownership-bods-dk` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
+| `open-ownership-bods-sk` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
 | `opencorporates-companies` | – | needs a key: `NOESIS_OPENCORPORATES_API_KEY` |
 | `sec-edgar-holdings` | – | needs a key: `NOESIS_SEC_CONTACT` |
 | `sec-edgar-ownership` | – | needs a key: `NOESIS_SEC_CONTACT` |
 | `uk-cma-cases` | 8 | works |
-| `us-doj-atr-cases` | – | does not work: the format has changed or differs from what the reader expects |
-| `us-ftc-cases` | – | does not work: the address or the parameters have changed |
+| `us-doj-atr-cases` | – | does not work: the publisher checks that a browser asks; no other address has the cases |
+| `us-ftc-cases` | – | does not work: the publisher refuses automated requests; its API needs a key |
 
 ## patents
 
@@ -471,7 +479,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `dsa-sor-dumps` | – | does not work: the publisher refuses automated requests |
+| `dsa-sor-dumps` | – | does not work: needs KrasForge/Noesis#2985 |
 | `google-political-ads` | – | does not work: the file (316 MB) is larger than the engine's 250 MB limit |
 | `lumen-notices` | – | needs a key: `NOESIS_LUMEN_API_TOKEN` |
 | `meta-ad-library-political` | – | needs a key: `NOESIS_META_AD_LIBRARY_TOKEN` |
@@ -491,27 +499,27 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 |---|---|---|
 | `bmecat-capatronic-mlcc` | – | does not work: the supplier is invented |
 | `bmecat-voltaria-mlcc` | – | does not work: the supplier is invented |
-| `ciqual-composition` | – | does not work: the reader finds nothing in the answer |
+| `ciqual-composition` | – | does not work: the old file links are dead and the new archive gave no answer on 23 December |
 | `cpsc-recalls` | 2 | works |
 | `eprel-displays` | – | needs a key: `NOESIS_EPREL_API_KEY` |
 | `eprel-refrigerating-appliances` | – | needs a key: `NOESIS_EPREL_API_KEY` |
 | `eprel-washing-machines` | – | needs a key: `NOESIS_EPREL_API_KEY` |
 | `fdc-foods` | – | needs a key: `NOESIS_FDC_API_KEY` |
 | `icecat-displays` | 1 | works |
-| `icecat-refrigerating-appliances` | – | does not work: the address or the parameters have changed |
-| `icecat-washing-machines` | – | does not work: the reader finds nothing in the answer |
+| `icecat-refrigerating-appliances` | 2 | works |
+| `icecat-washing-machines` | 2 | works |
 | `nhtsa-recalls` | 1 | works |
 | `off-food-products` | 2 | works |
-| `rasff-notifications` | – | does not work: the reader finds nothing in the answer |
-| `safety-gate-alerts` | – | does not work: the format has changed or differs from what the reader expects |
+| `rasff-notifications` | 40 | works |
+| `safety-gate-alerts` | 1 | works |
 
 ## public-finance
 
 | Source | Records | Result |
 |---|---|---|
-| `berlin-haushalt` | – | does not work: the address or the parameters have changed |
-| `bundeshaushalt-open-data` | – | does not work: the address or the parameters have changed |
-| `eu-financial-transparency-system` | – | does not work: the answer is larger than the set limit |
+| `berlin-haushalt` | 864 | works |
+| `bundeshaushalt-open-data` | 50 | works |
+| `eu-financial-transparency-system` | 21 | works |
 | `eurostat-government-finance` | 1 | works |
 
 ## real-estate
@@ -522,8 +530,8 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `eurostat-house-price-index` | 28 | works |
 | `hmlr-price-paid-data` | 26 | works |
 | `hmlr-uk-hpi` | 132 | works |
-| `inspire-cp-france` | – | does not work: the address or the parameters have changed |
-| `inspire-cp-nordrhein-westfalen` | – | does not work: the address or the parameters have changed |
+| `inspire-cp-france` | 500 | works |
+| `inspire-cp-nordrhein-westfalen` | – | does not work: needs KrasForge/Noesis#2985 |
 
 ## research-entities
 
@@ -548,7 +556,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | Source | Records | Result |
 |---|---|---|
 | `eurostat-esspros` | 10 | works |
-| `ilo-social-protection-coverage` | – | does not work: the format has changed or differs from what the reader expects |
+| `ilo-social-protection-coverage` | 4 | works |
 | `oecd-socx` | 2 | works |
 
 ## society-income
@@ -567,9 +575,9 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `football-data-pl-matches` | – | needs a key: `NOESIS_FOOTBALL_DATA_API_KEY` |
 | `football-data-pl-standings` | – | needs a key: `NOESIS_FOOTBALL_DATA_API_KEY` |
 | `football-data-pl-teams` | – | needs a key: `NOESIS_FOOTBALL_DATA_API_KEY` |
-| `openfootball-en1` | – | does not work: cannot convert dictionary update sequence element #0 to a sequence |
-| `sackmann-atp-matches` | – | does not work: the repository is gone |
-| `sackmann-wta-matches` | – | does not work: the repository is gone |
+| `openfootball-en1` | 1,903 | works |
+| `sackmann-atp-matches` | – | does not work: the repository is gone; the one copy found allows only non-commercial use and has no licence |
+| `sackmann-wta-matches` | – | does not work: the repository is gone and no copy was found |
 | `statsbomb-open-data` | 596 | works |
 
 ## standards
@@ -591,8 +599,8 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `eutax-billionaire-etr` | – | does not work: the publisher moved the file to another address |
-| `eutax-offshore-wealth` | – | does not work: the publisher moved the file to another address |
+| `eutax-billionaire-etr` | 2 | works |
+| `eutax-offshore-wealth` | 3 | works |
 | `oecd-cts-cbcr` | 6 | works |
 | `oecd-cts-rates` | 3 | works |
 
@@ -635,7 +643,7 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `eea-industry-waste-transfers` | – | does not work: the publisher's server gave no answer that day |
+| `eea-industry-waste-transfers` | – | does not work: the EEA reports a temporary outage (23 December) |
 | `eurostat-circular-economy` | 4 | works |
 | `eurostat-waste` | 10 | works |
 | `oecd-municipal-waste` | 2 | works |
@@ -644,9 +652,9 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 
 | Source | Records | Result |
 |---|---|---|
-| `bundesbank-phf-aggregates` | – | does not work: needs the PDF library, which this machine lacks |
-| `ecb-distributional-wealth-accounts` | – | does not work: the format has changed or differs from what the reader expects |
-| `ecb-hfcs-statistical-tables` | – | does not work: needs the PDF library, which this machine lacks |
+| `bundesbank-phf-aggregates` | 1 | works |
+| `ecb-distributional-wealth-accounts` | 2 | works |
+| `ecb-hfcs-statistical-tables` | 12 | works |
 | `fed-distributional-financial-accounts` | 5 | works |
 | `wid-wealth-distribution` | – | needs a key: `NOESIS_WID_API_KEY` |
 
@@ -655,11 +663,11 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | Source | Records | Result |
 |---|---|---|
 | `aviationweather-metar-taf` | 17 | works |
-| `dwd-10min-air-temperature` | – | does not work: the answer took too long |
-| `dwd-cap-warnings` | – | does not work: the format has changed or differs from what the reader expects |
-| `dwd-hourly-air-temperature` | – | does not work: the answer took too long |
-| `dwd-hourly-precipitation` | – | does not work: the answer took too long |
-| `dwd-mosmix-l` | – | does not work: the format has changed or differs from what the reader expects |
+| `dwd-10min-air-temperature` | 866 | works |
+| `dwd-cap-warnings` | 3 | works |
+| `dwd-hourly-air-temperature` | 686 | works |
+| `dwd-hourly-precipitation` | 686 | works |
+| `dwd-mosmix-l` | 7 | works |
 | `nws-alerts` | 8 | works |
 | `nws-gridpoint-forecast` | 1 | works |
 | `open-meteo-icon-d2` | 1 | works |

@@ -65,7 +65,7 @@ EXCLUSIONS = (
 PROVIDER_HOSTS = {
     "eiti": {"eiti.org"},
     "usgs-mcs": {"www.sciencebase.gov"},
-    "bgs-wms": {"www2.bgs.ac.uk"},
+    "bgs-wms": {"www2.bgs.ac.uk", "ogcapi.bgs.ac.uk"},
 }
 FEATURES = {"eiti": "extractives-eiti", "usgs-mcs": "extractives-usgs", "bgs-wms": "extractives-bgs"}
 
@@ -437,6 +437,64 @@ def company_key(country: str, period: str, entry: Mapping[str, Any], report_key:
     return f"extractives:eiti:company:{country}:{period}:name:{slug(entry.get('name'))}"
 
 
+MAX_EITI_REVENUES = 60
+
+
+def eiti_listed_revenues(raw: bytes) -> list[str]:
+    """The revenue records one summary-data answer of the current EITI service lists, in order."""
+    try:
+        entry = json.loads(raw.decode("utf-8"))["data"][0]
+        links = [str(link) for name in ("revenue_government", "revenue_company") for link in entry.get(name) or []]
+    except (UnicodeDecodeError, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+        raise ExtractivesFormatError("schema_drift", "the EITI answer lists no summary data") from exc
+    if not links:
+        raise ExtractivesFormatError("schema_drift", "the summary data lists no revenues")
+    return links
+
+
+def eiti_from_lists(raw: bytes, revenues: Sequence[bytes]) -> bytes:
+    """One summary-data answer and its separately served revenue records, as one summary-data object."""
+    head = json.loads(raw.decode("utf-8"))["data"][0]
+    agencies, streams, companies, projects, payments = {}, {}, {}, {}, []
+    for body in revenues:
+        try:
+            row = json.loads(body.decode("utf-8"))["data"][0]
+            organisation, name = str(row["organisation.id"]), row["organisation.label"]
+            stream = f"{row.get('gfs.code') or ''}|{row['label']}"
+            amount = {"value": row["revenue"], "currency": row["currency"]}
+            kind = row["type"]
+        except (UnicodeDecodeError, ValueError, KeyError, IndexError, TypeError) as exc:
+            raise ExtractivesFormatError("schema_drift", "an EITI revenue record lacks its parts") from exc
+        entry = streams.setdefault(stream, {"id": stream, "gfs_code": row.get("gfs.code"), "name": row["label"]})
+        if kind == "agency":
+            agencies[organisation] = {"id": organisation, "name": name}
+            if "government_reported" in entry:
+                raise ExtractivesFormatError("schema_drift", f"two agencies report the revenue stream {row['label']!r}")
+            entry |= {"agency": organisation, "government_reported": amount}
+            continue
+        commodities = [value for key, value in sorted(row.items())
+                       if key.startswith("organisation.commodities.") and value]
+        number = row.get("organisation.identification")
+        scheme = head.get("company_identifier_name")
+        companies[organisation] = {
+            "id": organisation, "name": name, "sector": row.get("organisation.sector"), "commodities": commodities,
+            "identification": [{"scheme": scheme, "value": number}] if number and scheme else []}
+        project = None
+        if row.get("project_name"):
+            project = f"{organisation}-{row['project_name']}"
+            projects[project] = {"id": project, "name": row["project_name"], "company": organisation}
+        payments.append({"id": row["id"], "company": organisation, "revenue_stream": stream, "project": project,
+                         "project_name": row.get("project_name"), "company_reported": amount})
+    return json.dumps({"summary_data": {
+        "country": {"iso2": head.get("country.iso2"), "name": head.get("country.label")},
+        "fiscal_year": {"start": head.get("year_start"), "end": head.get("year_end")},
+        "report": {"title": head.get("label"), "url": head.get("report_file"), "currency": head.get("currency"),
+                   "version": head.get("changed"), "published": head.get("publication_date_EITI_report")},
+        "government_agencies": list(agencies.values()), "revenue_streams": list(streams.values()),
+        "companies": list(companies.values()), "projects": list(projects.values()), "payments": payments,
+    }}, ensure_ascii=False).encode()
+
+
 def parse_eiti(raw: bytes, *, document: Mapping[str, Any], max_records: int = 5000) -> dict[str, Any]:
     """One report version: report, agencies, streams, companies, projects and licences, payments as reported."""
     try:
@@ -697,9 +755,24 @@ def parse_usgs(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
                     "withheld_note": "W = withheld to avoid disclosing company proprietary data; never filled"})
 
 
+def _bgs_features(raw: bytes) -> tuple[list[str], list[tuple[int, dict[str, str]]]]:
+    """The rows of the BGS OGC API: one feature per country, commodity, statistic and year."""
+    try:
+        answer = json.loads(raw)
+        features = answer["features"]
+        rows = [{k: "" if v is None else str(v) for k, v in f["properties"].items()} for f in features]
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise ExtractivesFormatError("schema_drift", "the BGS service did not answer with features") from exc
+    if int(answer.get("numberMatched") or 0) > len(rows):
+        raise ExtractivesFormatError("input_limit", "the BGS service has more rows than one page holds")
+    for row in rows:
+        row["year"] = row.get("year", "")[:4]
+    return sorted({k for row in rows for k in row}), list(enumerate(rows, start=1))
+
+
 def parse_bgs(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     """A World Mineral Statistics export: one series per country, statistic and unit, notes as published."""
-    header, rows = _read_csv(raw, document)
+    header, rows = _bgs_features(raw) if document.get("features") else _read_csv(raw, document)
     columns = dict(document["columns"])
     missing = [c for c in columns.values() if c not in header]
     if missing:
@@ -881,6 +954,11 @@ class ExtractivesAdapter:
         raw, origin = self._get(url)
         limit = int(request.get("limit") or self.definition["limits"]["max_results"])
         try:
+            if fmt == "eiti-summary-json" and document.get("service") == "linked-revenues":
+                links = eiti_listed_revenues(raw)
+                if len(links) > MAX_EITI_REVENUES:
+                    raise SourcePackError("budget_exhausted", "the summary data lists more revenues than allowed")
+                raw = eiti_from_lists(raw, [self._get(link)[0] for link in links])
             release = parse_document(fmt, raw, document, limit=limit)
         except ExtractivesFormatError as exc:
             code = "response_too_large" if exc.code == "input_limit" else "schema_drift"

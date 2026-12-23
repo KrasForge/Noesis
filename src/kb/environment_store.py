@@ -334,6 +334,7 @@ class EnvironmentStore:
             [vintage_id, namespace, rid, record["provider"], sequence, record["kind"], status, release_at_ms,
              release_at_basis, observed, "connector_acquisition", "acquisition" if not released_at else "provider_release",
              release_time_status, latest[0] if latest else None, values_hash, unit, run_id, canonical(evidence), observed])
+        rows = []
         for item in values:
             normalized = None
             if item["value"] is not None:
@@ -341,11 +342,20 @@ class EnvironmentStore:
                     normalized = er.normalise(item["value"], unit)
                 except Exception:  # noqa: BLE001 - an unconvertible unit stays as published
                     normalized = None
+            rows.append((ms(item["start"]), item["start"], item.get("end"), item["value"],
+                         None if normalized is None else normalized["value"],
+                         None if normalized is None else normalized["unit"],
+                         item["status"], item.get("quality"), canonical(item.get("flags") or {})))
+        # One statement for the whole series: a statement per value takes minutes for a year of hourly values.
+        for first in range(0, len(rows), 5000):
+            columns = [list(column) for column in zip(*rows[first:first + 5000], strict=True)]
             self.conn.execute(
-                "INSERT INTO environment_values VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                [vintage_id, ms(item["start"]), item["start"], item.get("end"), item["value"], unit,
-                 None if normalized is None else normalized["value"], None if normalized is None else normalized["unit"],
-                 item["status"], item.get("quality"), canonical(item.get("flags") or {})])
+                "INSERT INTO environment_values SELECT ?, start_ms, period_start, period_end, value, ?, normalized_value, "
+                "normalized_unit, status, quality, flags_json FROM (SELECT unnest(?::BIGINT[]) AS start_ms, "
+                "unnest(?::TEXT[]) AS period_start, unnest(?::TEXT[]) AS period_end, unnest(?::TEXT[]) AS value, "
+                "unnest(?::TEXT[]) AS normalized_value, unnest(?::TEXT[]) AS normalized_unit, unnest(?::TEXT[]) AS status, "
+                "unnest(?::TEXT[]) AS quality, unnest(?::TEXT[]) AS flags_json)",
+                [vintage_id, unit, *columns])
         return 1
 
     def _link(self, namespace, rid, record, *, observed):

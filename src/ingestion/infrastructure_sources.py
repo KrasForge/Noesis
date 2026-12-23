@@ -76,8 +76,8 @@ EIA_LAYERS = {
     "gas-pipelines": {"url": f"{EIA_SERVICE}/Natural_Gas_Interstate_and_Intrastate_Pipelines/FeatureServer/0/query",
                       "asset_class": "pipeline", "title": "Natural Gas Interstate and Intrastate Pipelines"},
 }
-PROVIDER_HOSTS = {"gppd": {"raw.githubusercontent.com"}, "gem": {"globalenergymonitor.org"},
-                  "osm": {"overpass-api.de"}, "eia": {"services7.arcgis.com", "services2.arcgis.com"}, "entsog": {"transparency.entsog.eu"}}
+PROVIDER_HOSTS = {"gppd": {"raw.githubusercontent.com"}, "gem": {"globalenergymonitor.org", "publicgemdata.nyc3.cdn.digitaloceanspaces.com", "zenodo.org"},
+                  "osm": {"overpass-api.de"}, "eia": {"services7.arcgis.com", "services2.arcgis.com", "www.eia.gov"}, "entsog": {"transparency.entsog.eu"}}
 MAX_ROWS = 500
 MAX_POINTS = 20
 MAX_BBOX_DEGREES = 1.0
@@ -222,7 +222,7 @@ OSM_CLASSES = {("power", "plant"): "power_plant", ("power", "generator"): "gener
 OSM_IDENTIFIER_TAGS = {"wikidata": "wikidata", "ref:gppd": "gppd_idnr", "ref:eia": "eia_plant_code", "ref": "osm_ref"}
 OSM_CAPACITY_TAGS = {"plant:output:electricity": "electrical_capacity",
                      "generator:output:electricity": "electrical_capacity", "voltage": "voltage"}
-GEM_STATUSES = {"announced": "proposed", "pre-permit": "proposed", "permitted": "proposed", "proposed": "proposed",
+GEM_STATUSES = {"announced": "proposed", "pre-construction": "proposed", "pre-permit": "proposed", "permitted": "proposed", "proposed": "proposed",
                 "shelved": "proposed", "construction": "construction", "operating": "operating", "idle": "mothballed",
                 "mothballed": "mothballed", "retired": "retired", "cancelled": "cancelled"}
 EIA_STATUSES = {"operating": "operating", "under construction": "construction", "approved": "proposed",
@@ -397,7 +397,7 @@ def plan(provider, selection):
             raise ProviderError("unbounded_selection", f"tracker is one of {sorted(GEM_TRACKERS)}")
         url = str(selection.get("file_url") or "")
         if not url.startswith("https://") or urlsplit(url).hostname not in PROVIDER_HOSTS["gem"]:
-            raise ProviderError("network_policy", "GEM release files are declared on globalenergymonitor.org")
+            raise ProviderError("network_policy", "GEM release files are declared on globalenergymonitor.org, its map data store or Zenodo")
         if not selection.get("release"):
             raise ProviderError("unbounded_selection", "a GEM selection declares its tracker release (label, released_on)")
         _selection_countries(selection)
@@ -420,6 +420,12 @@ def plan(provider, selection):
             raise ProviderError("unbounded_selection", f"layer is one of {sorted(EIA_LAYERS)}")
         bbox = _bbox(selection.get("bbox"))
         count = _limit(selection.get("max_records"), 200, MAX_ROWS, "max_records")
+        if selection.get("file"):  # the EIA's own map file of the layer, a zipped shapefile
+            url = str(selection["file"])
+            if layer != "lng-terminals" or not re.fullmatch(r"https://www\.eia\.gov/maps/map_data/\w+\.zip", url):
+                raise ProviderError("network_policy", "an EIA map file is the terminal layer from www.eia.gov only")
+            return [{"url": url, "params": {}, "parse": "eia",
+                     "context": {"layer": layer, "max_records": count, "bbox": bbox}}]
         params = {"where": "1=1", "geometry": ",".join(str(v) for v in bbox), "geometryType": "esriGeometryEnvelope",
                   "inSR": "4326", "outSR": "4326", "spatialRel": "esriSpatialRelIntersects", "outFields": "*",
                   "f": "geojson", "resultRecordCount": str(count)}
@@ -532,13 +538,45 @@ def _wkt_line(text):
              "precision_basis": f"{basis}; GEM routes are approximate as published"})
 
 
+# The Global Integrated Power Tracker states every tracker's units under its own column names.
+_GEM_POWER_COLUMNS = {
+    "gem-unit/phase-id": "GEM unit/phase ID", "gem-location-id": "GEM location ID", "plant-/-project-name": "Plant name",
+    "unit-/-phase-name": "Unit name", "capacity-(mw)": "Capacity (MW)", "status": "Status", "start-year": "Start year",
+    "retired-year": "Retired year", "technology": "Combustion technology", "fuel-(combustion-only)": "Fuel",
+    "owner(s)": "Owner", "parent(s)": "Parent", "lat": "Latitude", "lng": "Longitude",
+    "location-accuracy": "Location accuracy", "url": "Wiki URL"}
+
+
+def _gem_power_rows(rows, tracker):
+    if tracker != "coal-plants":
+        raise ProviderError("schema_drift", "the integrated power file is read for coal plants only")
+    return [{ours: row.get(theirs) or "" for theirs, ours in _GEM_POWER_COLUMNS.items()}
+            | {"Country/Area": ", ".join(c.strip() for c in str(row.get("country/area") or "").split(";") if c.strip())}
+            if row.get("type") == "coal" else {"GEM unit/phase ID": "", "Status": ""} for row in rows]
+
+
+def _gem_sheet(content, sheet):
+    """The rows of one sheet of a tracker workbook, keyed by its first row, as text."""
+    from src.ingestion.xlsx_rows import WorkbookError, open_workbook
+    from src.ingestion.xlsx_rows import rows as sheet_rows
+
+    try:
+        with open_workbook(bytes(content)) as book:
+            header, *body = sheet_rows(book, sheet) or [[]]
+    except WorkbookError as exc:
+        raise ProviderError("schema_drift", f"GEM workbook: {exc}") from exc
+    return [dict(zip(header, row + [""] * (len(header) - len(row)), strict=False)) for row in body if any(row)]
+
+
 def parse_gem(content, context, carry, *, url):
     selection = context["selection"]
     spec = GEM_TRACKERS[context["tracker"]]
     countries = set(_selection_countries(selection))
     max_rows = _limit(selection.get("max_rows"), 200, MAX_ROWS, "max_rows")
     release = _declared_release(selection, context["retrieved_at"], key_prefix=f"gem:{context['tracker']}")
-    rows = _csv(content)
+    rows = _gem_sheet(content, str(selection["sheet"])) if selection.get("sheet") else _csv(content)
+    if rows and "gem-unit/phase-id" in rows[0]:
+        rows = _gem_power_rows(rows, context["tracker"])
     if rows and not {spec["id"], "Status"} <= set(rows[0]):
         raise ProviderError("schema_drift", f"GEM {spec['title']} columns {spec['id']} and Status are required")
     selected = [(i, r) for i, r in enumerate(rows)
@@ -547,6 +585,8 @@ def parse_gem(content, context, carry, *, url):
         carry["gem_truncated"] = f"{len(selected)} rows in the selected countries; {max_rows} kept"
     records = []
     for index, row in selected[:max_rows]:
+        # A terminal's units share its TerminalID; the combined ID tells them apart.
+        native = _clean(row.get("ComboID")) if selection.get("sheet") else None
         identifiers = [{"scheme": spec["id_scheme"], "value": row[spec["id"]]}]
         if spec["location_id"] and _clean(row.get(spec["location_id"])):
             identifiers.append({"scheme": "gem_location_id", "value": row[spec["location_id"]].strip()})
@@ -557,7 +597,7 @@ def parse_gem(content, context, carry, *, url):
                 if mapped and value:
                     identifiers.append({"scheme": mapped, "value": value})
         if spec["geometry"] == "wkt":
-            geometry, receipt = _wkt_line(row.get("Route")) or (None, None)
+            geometry, receipt = _wkt_line(row.get("Route") or row.get("WKTFormat")) or (None, None)
         else:
             accuracy = _clean(row.get("Location accuracy")) or "not stated"
             geometry, receipt = _point_geometry(_clean(row.get("Longitude")), _clean(row.get("Latitude")),
@@ -572,9 +612,9 @@ def parse_gem(content, context, carry, *, url):
                                "effective_date": None, "effective_basis": f"as published in {release['label']}",
                                "published_text": row.get(column)})
         name = " ".join(p for p in (_clean(row.get(c)) for c in spec["name"]) if p) or None
-        wiki = _clean(row.get("Wiki URL")) or _clean(row.get("WikiURL"))
+        wiki = _clean(row.get("Wiki URL")) or _clean(row.get("WikiURL")) or _clean(row.get("Wiki"))
         records.append(_build(
-            "gem", f"gem:{context['tracker']}", row[spec["id"]], spec["asset_class"], name=name,
+            "gem", f"gem:{context['tracker']}", native or row[spec["id"]], spec["asset_class"], name=name,
             source_url=url, attribution=f"{ATTRIBUTION['gem']}, {spec['title']}, {release['label']}",
             licence=LICENCES["gem"], release=release, retrieved_at=context["retrieved_at"],
             country=_clean(row.get(spec["country"])), identifiers=identifiers, geometry=geometry,
@@ -676,8 +716,43 @@ def parse_overpass(content, context, carry, *, url):
     return records, carry
 
 
+def _eia_terminal_file(content, bbox):
+    """The attribute table of the EIA's terminal shapefile as GeoJSON points (it states each position itself)."""
+    import io
+    import struct
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            names = [m for m in archive.infolist() if m.filename.lower().endswith(".dbf")]
+            if len(names) != 1 or names[0].file_size > 20_000_000:
+                raise ProviderError("schema_drift", "the EIA map file does not hold one attribute table")
+            table = archive.read(names[0])
+        count, start, width = struct.unpack("<IHH", table[4:12])
+        fields, at = [], 1
+        for offset in range(32, start - 1, 32):
+            name = table[offset:offset + 11].split(b"\0")[0].decode("ascii")
+            fields.append((name, at, at + table[offset + 16]))
+            at += table[offset + 16]
+    except (zipfile.BadZipFile, struct.error, UnicodeDecodeError, IndexError) as exc:
+        raise ProviderError("schema_drift", "the EIA map file is not a readable shapefile") from exc
+    if not {"Facility", "Operator", "Regas_Bcfd", "Liq_Bcfd", "Latitude", "Longitude"} <= {f[0] for f in fields}:
+        raise ProviderError("schema_drift", "the EIA terminal table lacks a known column")
+    features = []
+    for number in range(count):
+        row = table[start + number * width:start + (number + 1) * width]
+        if row[:1] == b"*":  # deleted
+            continue
+        props = {name: row[a:b].decode("utf-8", "replace").strip() for name, a, b in fields}
+        lon, lat = (f"{float(props.pop(k)):.6f}".rstrip("0") for k in ("Longitude", "Latitude"))
+        if bbox[0] <= float(lon) <= bbox[2] and bbox[1] <= float(lat) <= bbox[3]:
+            features.append({"properties": {**props, "OBJECTID": str(number + 1), "Name": props["Facility"]},
+                             "geometry": {"type": "Point", "coordinates": [lon, lat]}})
+    return {"type": "FeatureCollection", "features": features}
+
+
 def parse_eia(content, context, carry, *, url):
-    data = _json(content)
+    data = _eia_terminal_file(content, context["bbox"]) if context.get("bbox") else _json(content)
     if not isinstance(data, dict) or data.get("type") != "FeatureCollection":
         raise ProviderError("schema_drift", "EIA layer query did not return a GeoJSON FeatureCollection")
     layer = context["layer"]
@@ -732,6 +807,14 @@ def parse_eia(content, context, carry, *, url):
                                        "direction": {"export": "exit", "import": "entry"}.get(
                                            str(props.get("Type") or "").casefold()),
                                        "published_text": str(props["Capacity_Bcfd"])})
+                as_of = re.fullmatch(r"As of ([A-Z][a-z]{2}) (\d{4})", str(props.get("Period") or ""))
+                as_of = datetime.strptime(" ".join(as_of.groups()), "%b %Y").strftime("%Y-%m") if as_of else None
+                for column, direction in (("Regas_Bcfd", "entry"), ("Liq_Bcfd", "exit")):
+                    if _clean(props.get(column)) and props[column] != "-":
+                        capacities.append({"metric": "throughput_capacity", "value": _num(props[column], column),
+                                           "unit": "Bcf/d", "effective_date": as_of,
+                                           "effective_basis": "layer Period field" if as_of else None,
+                                           "direction": direction, "published_text": str(props[column])})
                 if _clean(props.get("Status")):
                     status = {"published": props["Status"], "normalized": EIA_STATUSES.get(
                         str(props["Status"]).casefold(), "unknown"), "effective_date": None,

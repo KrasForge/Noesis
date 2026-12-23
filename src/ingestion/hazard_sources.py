@@ -56,7 +56,7 @@ PROVIDER_HOSTS = {
     "emsc": ("www.seismicportal.eu",),
     "gdacs": ("www.gdacs.org",),
     "nhc": ("www.nhc.noaa.gov",),
-    "effis": ("maps.effis.emergency.copernicus.eu",),
+    "effis": ("maps.effis.emergency.copernicus.eu", "api.effis.emergency.copernicus.eu"),
     "glofas": ("www.globalfloods.eu",),
 }
 FORMATS = {
@@ -495,10 +495,24 @@ def parse_nhc(raw: bytes, *, document: Mapping[str, Any], url: str) -> dict[str,
 # ------------------------------------------------------------------------ EFFIS (NH07)
 
 
+def _effis_rest(payload: Any) -> dict[str, Any]:
+    """The answers of EFFIS's REST service as the GeoJSON features of its map service."""
+    results = payload.get("results") if isinstance(payload, Mapping) else None
+    if not isinstance(results, list):
+        _fail("the EFFIS service answered without results")
+    names = {"id": "id", "LASTUPDATE": "lastupdate", "FIREDATE": "firedate", "AREA_HA": "area_ha",
+             "COUNTRY": "country", "PROVINCE": "province", "COMMUNE": "commune"}
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "id": item.get("id"), "geometry": item.get("shape"),
+         "properties": {name: item.get(key) for name, key in names.items()}} for item in results]}
+
+
 def parse_effis(raw: bytes, *, document: Mapping[str, Any], url: str) -> dict[str, Any]:
-    del document
     records = []
-    for feature in _features(_json(raw)):
+    payload = _json(raw)
+    if document.get("service") == "rest":
+        payload = _effis_rest(payload)
+    for feature in _features(payload):
         props = dict(feature.get("properties") or {})
         native = props.get("id") or feature.get("id")
         if native is None or not props.get("LASTUPDATE") or not feature.get("geometry"):

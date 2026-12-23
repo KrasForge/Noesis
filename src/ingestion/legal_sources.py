@@ -747,6 +747,17 @@ class RisStatuteAdapter(_FederalAdapter):
                                                        "outcome": "returned" if records else "not_found", **info})
 
 
+def _pdf_text(raw: bytes) -> str:
+    if not raw.startswith(b"%PDF"):
+        raise SourcePackError("schema_drift", "promulgation text is not a PDF")
+    try:
+        import pymupdf
+    except ModuleNotFoundError as exc:
+        raise SourcePackError("source_unavailable", "reading a PDF needs PyMuPDF") from exc
+    with pymupdf.open(stream=raw, filetype="pdf") as document:
+        return "\n".join(page.get_text() for page in document)
+
+
 class BgblActAdapter(_FederalAdapter):
     connector = "recht-bund"
 
@@ -754,8 +765,10 @@ class BgblActAdapter(_FederalAdapter):
         from src.ingestion.federal_law_formats import (
             DIGITAL_BGBL_FROM_YEAR,
             FormatError,
+            bgbl_page,
             parse_bgbl_act,
             parse_bgbl_feed,
+            parse_bgbl_pdf,
         )
         from src.kb.legal_citations import bgbl_key
 
@@ -803,7 +816,15 @@ class BgblActAdapter(_FederalAdapter):
         if status >= 400:
             raise SourcePackError("schema_drift", f"promulgation returned HTTP {status}")
         try:
-            record = parse_bgbl_act(raw, key=key, statutes=self._statutes(), source_url=url)
+            if selection.get("document_format") == "pdf":
+                page = bgbl_page(raw, key=key)
+                status, pdf = self._get(self._same_host(page["pdf"]), headers={"Accept": "application/pdf"})
+                if status >= 400:
+                    raise SourcePackError("schema_drift", f"promulgation PDF returned HTTP {status}")
+                record = parse_bgbl_pdf(_pdf_text(pdf), page=page, key=key, statutes=self._statutes(),
+                                        source_url=url, raw=pdf)
+            else:
+                record = parse_bgbl_act(raw, key=key, statutes=self._statutes(), source_url=url)
         except FormatError as exc:
             raise _format_error(exc) from exc
         if not record["fields"]["touched_statutes"]:

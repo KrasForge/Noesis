@@ -41,7 +41,7 @@ import hashlib
 import io
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import date
 from html.parser import HTMLParser
 from typing import Any
@@ -62,17 +62,20 @@ ID_PATTERNS = {
     "ad_number": re.compile(r"^\d{4}-\d{4}(?:R\d+)?$"),
     "ntsb_number": re.compile(r"^[A-Z]{3}\d{2}[A-Z]{2}\d{3}[A-Z]?$"),
     "recommendation_number": re.compile(r"^[AHMPRI]-\d{2}-\d{1,3}$"),
+    "mkey": re.compile(r"^\d{1,9}$"),
     "investigation": re.compile(r"^[a-z0-9][a-z0-9-]{1,80}$"),
     "report_id": re.compile(r"^[0-9A-Z][0-9A-Z-]{2,30}$"),
     "model_year": re.compile(r"^\d{4}$"),
+    "table": re.compile(r"^Tabelle_(?:CA|GA)_[AB][12]$"),
+    "year": re.compile(r"^\d{4}$"),
 }
 SELECTORS: dict[str, tuple[frozenset[str], ...]] = {
     "faa-ad": (frozenset({"document_number"}),),
     "easa-ad": (frozenset({"ad_number"}),),
-    "ntsb": (frozenset({"ntsb_number"}), frozenset({"recommendation_number"})),
+    "ntsb": (frozenset({"ntsb_number"}), frozenset({"recommendation_number"}), frozenset({"ntsb_number", "mkey"})),
     "csb": (frozenset({"investigation"}),),
     "nhtsa-complaints": (frozenset({"make", "model", "model_year"}),),
-    "bfu": (frozenset({"report_id"}),),
+    "bfu": (frozenset({"report_id"}), frozenset({"table", "year"})),
 }
 DOCUMENT_PROVIDERS = frozenset({"phmsa", "nhtsa-odi"})
 LINK_ONLY_PROVIDERS = frozenset({"bea"})
@@ -486,6 +489,7 @@ class _Blocks(HTMLParser):
         self._row: list[tuple[str, str]] | None = None
         self._cell: list[str] | None = None
         self._cell_tag = ""
+        self._titled = False
         self._href: list[str] = []
 
     def handle_starttag(self, tag, attrs):
@@ -498,8 +502,10 @@ class _Blocks(HTMLParser):
             self._stack.append(tag)
             self._buffer, self._bold, self._other = [], [], False
         elif tag == "tr":
-            self._row = []
+            self._row, self._titled = [], False
         elif tag in {"td", "th"} and self._row is not None:
+            if not self._row and "title" in str(dict(attrs).get("class") or "").split():
+                self._titled = True  # EASA marks its label cells by class
             self._cell, self._cell_tag = [], tag
         elif tag in {"strong", "b"}:
             self._stack.append(tag)
@@ -522,7 +528,8 @@ class _Blocks(HTMLParser):
                         "type": "row",
                         "cells": [c for _, c in self._row],
                         "header": all(t == "th" for t, _ in self._row),
-                        "label_row": len(self._row) == 2 and self._row[0][0] == "th",
+                        "label_row": len(self._row) == 2
+                        and (self._row[0][0] == "th" or self._titled),
                     }
                 )
             self._row = None
@@ -820,7 +827,8 @@ def parse_faa_document(
         for r in meta.get("cfr_references") or []
         if isinstance(r, Mapping) and r.get("title") and r.get("part")
     ]
-    marker = text.find("§ 39.13")
+    section = re.search(r"(?:§|\bSec\.)\s+39\.13\b", text)
+    marker = section.start() if section else -1
     starts = [m for m in _AD_HEADING.finditer(text) if m.start() > marker >= 0]
     result = []
     for index, heading in enumerate(starts):
@@ -998,7 +1006,7 @@ def parse_faa_document(
 def parse_easa_page(raw: bytes | str, *, url: str, requested: str) -> dict[str, Any]:
     blocks = html_blocks(raw)
     rows = label_rows(blocks)
-    number = _text(rows.get("ad number") or rows.get("ad no."))
+    number = _text(rows.get("ad number") or rows.get("ad no.") or rows.get("number"))
     if not number or not ID_PATTERNS["ad_number"].fullmatch(number):
         raise SourcePackError("schema_drift", "EASA AD page lacks a valid AD number")
     if number != requested:
@@ -1223,6 +1231,65 @@ def parse_ntsb_case(case: Mapping[str, Any], *, url: str) -> list[tuple[str, dic
     return [("", statement)]
 
 
+def _repoint(value: Any, pointers: Mapping[str, str]) -> Any:
+    """``value`` with every JSON pointer replaced by where the public record states it."""
+    if isinstance(value, Mapping):
+        return {
+            k: pointers.get(v, v) if k == "json_pointer" else _repoint(v, pointers)
+            for k, v in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return type(value)(_repoint(v, pointers) for v in value)
+    return value
+
+
+def parse_ntsb_case_record(record: Mapping[str, Any], *, url: str) -> list[tuple[str, dict]]:
+    """The case record CAROL's public case page reads (``Query/GetCaseRecord/{mkey}``)."""
+    final = record.get("cm_mostRecentReportType") == "Final"
+    vehicles = [v for v in record.get("Vehicles") or [] if isinstance(v, Mapping)]
+    findings, pointers = [], {}
+    for number, vehicle in enumerate(vehicles):
+        pointers[f"/Vehicles/{number}/Operator"] = f"/Vehicles/{number}/OperatorName"
+        for index, finding in enumerate(vehicle.get("Findings") or []):
+            pointers[f"/Findings/{len(findings)}/FindingText"] = f"/Vehicles/{number}/Findings/{index}/FindingText"
+            findings.append({"FindingText": finding.get("FindingText"), "FindingNumber": finding.get("FindingNum")})
+    numbers = [r.get("Srid") for r in record.get("SrData") or [] if isinstance(r, Mapping)]
+    pointers.update({f"/RecommendationNumbers/{i}": f"/SrData/{i}/Srid" for i in range(len(numbers))})
+    case = {
+        "NtsbNumber": record.get("NtsbNo"),
+        "ReportType": record.get("cm_mostRecentReportType"),
+        "ReportDate": str(record.get("OriginalPublishedDate") or "")[:10] if final else None,
+        "ProbableCause": record.get("ProbableCause"),
+        "Findings": findings,
+        "Vehicles": [{**v, "Operator": v.get("OperatorName")} for v in vehicles],
+        "City": record.get("City"),
+        "State": record.get("State"),
+        "Country": record.get("Country"),
+        "EventDate": str(record.get("EventDate") or "")[:10],
+        "Latitude": record.get("cm_Latitude"),
+        "Longitude": record.get("cm_Longitude"),
+        "HighestInjuryLevel": record.get("HighestInjury"),
+        "RecommendationNumbers": numbers,
+    }
+    return _repoint(parse_ntsb_case(case, url=url), pointers)
+
+
+def parse_ntsb_recommendation_record(record: Mapping[str, Any], *, url: str) -> list[tuple[str, dict]]:
+    """The recommendation record CAROL's public page reads (``Query/GetSrRecord/{number}``)."""
+    notations = [n for n in record.get("Notations") or [] if isinstance(n, Mapping)]
+    addressees = [a for a in record.get("Addressees") or [] if isinstance(a, Mapping)]
+    item = {
+        "RecommendationNumber": record.get("Srid"),
+        "RecommendationText": record.get("Subject"),
+        "NtsbNumbers": [n.get("NtsbNumber") for n in notations],
+        "IssueDate": str((notations[0] if notations else {}).get("DateIssued") or "")[:10],
+        "Addressee": addressees[0].get("AddresseeName") if len(addressees) == 1 else None,
+    }
+    pointers = {"/RecommendationText": "/Subject", "/Addressee": "/Addressees/0/AddresseeName"}
+    pointers.update({f"/NtsbNumbers/{i}": f"/Notations/{i}/NtsbNumber" for i in range(len(notations))})
+    return _repoint(parse_ntsb_recommendation(item, url=url), pointers)
+
+
 def parse_ntsb_recommendation(
     item: Mapping[str, Any], *, url: str
 ) -> list[tuple[str, dict]]:
@@ -1315,10 +1382,13 @@ def parse_phmsa_file(
 ) -> tuple[list[tuple[str, dict]], int]:
     columns = dict(declared["columns"])
     window = dict(declared["window"])
-    text = raw.decode(str(declared.get("encoding") or "utf-8"), "replace")
-    reader = csv.DictReader(
-        io.StringIO(text), delimiter=str(declared.get("delimiter") or "\t")
+    encoding = str(declared.get("encoding") or "utf-8")
+    lines = (
+        (line + "\n" for line in _member_lines(raw, encoding))
+        if raw[:4] == b"PK\x03\x04"
+        else io.StringIO(raw.decode(encoding, "replace"))
     )
+    reader = csv.DictReader(lines, delimiter=str(declared.get("delimiter") or "\t"))
     if not reader.fieldnames or columns["report_id"] not in reader.fieldnames:
         raise SourcePackError(
             "schema_drift", "PHMSA file lacks the declared report id column"
@@ -1640,6 +1710,25 @@ def _action(value: str) -> str:
     return value.replace("-", "").upper()
 
 
+def _member_lines(raw: bytes, encoding: str) -> Iterator[str]:
+    """The lines of the one file of a zipped publication, read one after another (at most 1 GB)."""
+    import io
+    import zipfile
+
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile as exc:
+        raise SourcePackError("schema_drift", "the publication is not a zip archive") from exc
+    members = [m for m in archive.infolist() if not m.is_dir()]
+    if len(members) > 1:  # the data file beside its field descriptions
+        members = [m for m in members if m.filename.lower().endswith(".txt")]
+    if len(members) != 1 or members[0].file_size > 1_000_000_000:
+        raise SourcePackError("schema_drift", "the archive does not hold one file of a readable size")
+    with archive.open(members[0]) as part:
+        for line in io.TextIOWrapper(part, encoding=encoding, errors="replace", newline="\n"):
+            yield line.rstrip("\r\n")
+
+
 def parse_odi_file(
     raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]
 ) -> tuple[list[tuple[str, dict]], int]:
@@ -1649,11 +1738,12 @@ def parse_odi_file(
         for v in declared["vehicles"]
     ]
     opened_from = parse_date(dict(declared.get("window") or {}).get("opened_from"))
-    text = raw.decode(str(declared.get("encoding") or "utf-8"), "replace")
     url = str(document["url"])
+    encoding = str(declared.get("encoding") or "utf-8")
+    lines = _member_lines(raw, encoding) if url.endswith(".zip") else iter(raw.decode(encoding, "replace").splitlines())
     groups: dict[str, list[tuple[int, dict[str, str]]]] = {}
     out_of_scope = 0
-    for index, line in enumerate(text.splitlines()):
+    for index, line in enumerate(lines):
         if not line.strip():
             continue
         cells = line.split("\t")
@@ -2030,6 +2120,51 @@ def parse_bfu_page(
     return [("", investigation), *records]
 
 
+def parse_bfu_table(raw: bytes, *, url: str, year: str) -> tuple[list[tuple[str, dict]], int]:
+    """BFU open data: one row per aircraft, grouped into one occurrence per Aktenzeichen; exact repeats count once."""
+    reader = csv.DictReader(io.StringIO(raw.decode("cp1252", "replace")), delimiter=";")
+    needed = {"Jahr", "Datum", "Aktenzeichen", "Unfallland", "Unfallort", "Ereignisschwere", "Verletzungsgrad",
+              "Hersteller/Muster", "Betriebsart", "LFZ-Schaden"}
+    if not needed <= set(reader.fieldnames or ()):
+        raise SourcePackError("schema_drift", "the BFU table lacks its published columns")
+    groups: dict[str, list[tuple[int, dict]]] = {}
+    skipped = 0
+    for line, row in enumerate(reader, start=2):
+        number = _text(row["Aktenzeichen"])
+        if _text(row["Jahr"]) != year or not number:
+            skipped += 1
+            continue
+        groups.setdefault(number, []).append((line, row))
+    result = []
+    for number, rows in groups.items():
+        line, first = rows[0]
+        subjects, seen = [], set()
+        for at, row in rows:
+            fields = {k: v for k, v in (("model", _text(row["Hersteller/Muster"])), ("operation", _text(row["Betriebsart"])),
+                                        ("damage", _text(row["LFZ-Schaden"]))) if v}
+            if not fields.get("model") or tuple(fields.items()) in seen:
+                continue
+            seen.add(tuple(fields.items()))
+            subjects.append({"kind": "aircraft", "fields": fields, "role": "vehicle",
+                             "source_string": fields["model"], "locator": {"document": url, "row": at}})
+        occurrence = {
+            "occurred_on": parse_date(first["Datum"]),
+            "occurred_declared": _text(first["Datum"]),
+            "place": _text(first["Unfallort"]),
+            "country": _text(first["Unfallland"]),
+            "severity": _text(first["Ereignisschwere"]),
+            "consequences": {"injuries": _text(first["Verletzungsgrad"])} if _text(first["Verletzungsgrad"]) else None,
+            "locator": {"document": url, "row": line},
+        }
+        summary = _text(first.get("Kurzdarstellung"))
+        result.append((f"/rows/{line}", _statement(
+            "bfu", "occurrence", number, identifiers={"aktenzeichen": number}, title=f"BFU {number}", language="de",
+            url=url, subjects=subjects,
+            statements=[{"kind": "summary", "text": summary, "locator": {"document": url, "row": line}}] if summary else [],
+            occurrence={k: v for k, v in occurrence.items() if v})))
+    return result, skipped
+
+
 def link_only_entries(declared: Mapping[str, Any]) -> list[tuple[str, dict]]:
     """BEA (ES09): declared report entries as link-only investigation records; nothing is fetched or quoted."""
     result = []
@@ -2254,20 +2389,27 @@ class EngineeringSafetyAdapter:
                 raw,
             )
         if provider == "ntsb":
+            record = base.endswith("/api/Query")
             if "ntsb_number" in unit:
-                url = f"{base}/cases/{unit['ntsb_number']}"
+                url = f"{base}/GetCaseRecord/{unit['mkey']}" if record else f"{base}/cases/{unit['ntsb_number']}"
                 status, raw = self._get(url)
                 if status == 404:
                     return [], 0, "not_found", raw
-                pairs = parse_ntsb_case(self._json(raw), url=url)
+                body = self._json(raw)
+                if record and body is None:
+                    return [], 0, "not_found", raw
+                pairs = (parse_ntsb_case_record if record else parse_ntsb_case)(body, url=url)
                 if pairs[0][1]["native_id"] != unit["ntsb_number"]:
                     raise SourcePackError("schema_drift", "NTSB answered another case")
                 return pairs, 0, "returned", raw
-            url = f"{base}/recommendations/{unit['recommendation_number']}"
+            url = f"{base}/{'GetSrRecord' if record else 'recommendations'}/{unit['recommendation_number']}"
             status, raw = self._get(url)
             if status == 404:
                 return [], 0, "not_found", raw
-            pairs = parse_ntsb_recommendation(self._json(raw), url=url)
+            body = self._json(raw)
+            if record and body is None:
+                return [], 0, "not_found", raw
+            pairs = (parse_ntsb_recommendation_record if record else parse_ntsb_recommendation)(body, url=url)
             if pairs[0][1]["native_id"] != unit["recommendation_number"]:
                 raise SourcePackError(
                     "schema_drift", "NTSB answered another recommendation"
@@ -2301,6 +2443,13 @@ class EngineeringSafetyAdapter:
                 bound=int(self.declared["max_complaints"]),
             )
             return pairs, 0, "returned" if pairs else "not_found", raw
+        if "table" in unit:
+            url = f"{base}/DE/Publikationen/OpenData/{unit['table']}-download.csv"
+            status, raw = self._get(url, {"__blob": "publicationFile", "v": "2"}, accept="text/csv")
+            if status == 404:
+                return [], 0, "not_found", raw
+            pairs, skipped = parse_bfu_table(raw, url=url, year=str(unit["year"]))
+            return pairs, skipped, "returned" if pairs else "no_rows_in_scope", raw
         url = f"{base}/DE/Publikationen/Untersuchungsberichte/{unit['report_id']}.html"
         status, raw = self._get(url, accept="text/html")
         if status == 404:

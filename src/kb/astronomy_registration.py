@@ -89,6 +89,7 @@ PROVIDERS: dict[str, tuple[str, ...]] = {
         "discos_citation",
     ),
     "aerospace-reentry": ("reentry_report",),
+    "gcat": ("reentry_report",),
 }
 RESTRICTED_PROVIDERS = frozenset({"esa-discos"})
 ENTRY_KINDS = (

@@ -558,7 +558,7 @@ class RealEstateProjector:
                                               "missing_identifier", {"native_id": feature["native_id"]})
                     states["missing_identifier"] = states.get("missing_identifier", 0) + 1
                     continue
-                inspire_ns = properties.get(attributes["namespace"])
+                inspire_ns = properties.get(attributes["namespace"]) if attributes.get("namespace") else None
                 published = {"local_id": str(local_id), "inspire_namespace": inspire_ns,
                              "inspire_id": f"{inspire_ns}.{local_id}" if inspire_ns else str(local_id),
                              "national_cadastral_reference": str(reference),

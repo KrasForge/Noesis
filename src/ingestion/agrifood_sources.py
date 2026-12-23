@@ -35,9 +35,12 @@ documentation and must be checked before a live run.
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import re
+import zipfile
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 from urllib.parse import urlencode, urlsplit
@@ -49,7 +52,7 @@ CONNECTOR = "agrifood"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 PROVIDERS = ("faostat", "nass-quickstats", "fas-psd", "eurostat-agri", "agri-food-portal")
 PROVIDER_HOSTS = {
-    "faostat": ("faostatservices.fao.org",),
+    "faostat": ("faostatservices.fao.org", "bulks-faostat.fao.org"),
     "nass-quickstats": ("quickstats.nass.usda.gov",),
     "fas-psd": ("apps.fas.usda.gov",),
     "eurostat-agri": ("ec.europa.eu",),
@@ -247,6 +250,9 @@ def requests_for(provider: str, endpoint: str, entry: Mapping[str, Any]) -> list
     """(role, absolute URL, query) for one selection; credentials are added by the adapter, never here."""
     base = endpoint.rstrip("/")
     if provider == "faostat":
+        if urlsplit(endpoint).hostname == "bulks-faostat.fao.org":
+            return [("domains", f"{base}/datasets_E.json", {}),
+                    ("data", f"{base}/{_FAO_BULK[entry['domain']]}_E_All_Data_(Normalized).zip", {})]
         years = ",".join(str(y) for y in entry["years"])
         return [("domains", f"{base}/en/groupsanddomains", {}),
                 ("data", f"{base}/en/data/{entry['domain']}",
@@ -286,10 +292,38 @@ def requests_for(provider: str, endpoint: str, entry: Mapping[str, Any]) -> list
 # ------------------------------------------------------------------ parsers
 
 
+_FAO_BULK = {"QCL": "Production_Crops_Livestock", "PP": "Prices", "FBS": "FoodBalanceSheets"}
+
+
+def faostat_bulk_rows(raw: bytes, entries: Sequence[Mapping[str, Any]]) -> list[dict[str, str]]:
+    """The declared rows of one FAOSTAT bulk file, read line by line from its archive."""
+    wanted = {(str(e["area"]), str(e["item"]), str(element), str(year))
+              for e in entries for element in e["elements"] for year in e["years"]}
+    areas = tuple(f'"{area}",'.encode() for area in {key[0] for key in wanted})
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [m for m in archive.infolist() if m.filename.endswith("_E_All_Data_(Normalized).csv")]
+            if len(members) != 1 or members[0].file_size > 4_000_000_000:
+                raise AgrifoodFormatError("schema_drift", "the FAOSTAT archive does not hold its one data file")
+            with archive.open(members[0]) as stream:
+                header = next(csv.reader([stream.readline().decode("utf-8-sig")]))
+                lines = [line.decode("utf-8", "replace") for line in stream if line.startswith(areas)]
+    except zipfile.BadZipFile as exc:
+        raise AgrifoodFormatError("schema_drift", "the FAOSTAT bulk file is not a zip archive") from exc
+    rows = [dict(zip(header, cells, strict=False)) for cells in csv.reader(lines)]
+    # Producer prices carry monthly values beside the year's; only the year's value is a yearly figure.
+    return [row for row in rows if row.get("Months", "Annual value") == "Annual value"
+            and (row.get("Area Code"), row.get("Item Code"), row.get("Element Code"), row.get("Year")) in wanted]
+
+
 def parse_faostat(responses: Mapping[str, Any], urls: Mapping[str, str], entry: Mapping[str, Any], *,
                   origin: str) -> list[dict[str, Any]]:
     domain = str(entry["domain"])
-    updates = [d for d in (responses.get("domains") or {}).get("data") or []
+    listed = responses.get("domains") or {}
+    if "Datasets" in listed:  # the bulk service's own list, with other names for the same statements
+        listed = {"data": [{"domain_code": d.get("DatasetCode"), "domain_name": d.get("DatasetName"),
+                            "date_update": d.get("DateUpdate")} for d in listed["Datasets"].get("Dataset") or []]}
+    updates = [d for d in listed.get("data") or []
                if str(d.get("domain_code") or "") == domain]
     if len(updates) != 1 or not _text(updates[0].get("date_update")):
         raise AgrifoodFormatError("schema_drift", f"FAOSTAT domain list does not state one update date for {domain}")
@@ -651,12 +685,31 @@ class AgrifoodSourceAdapter:
             raise SourcePackError("source_unavailable", f"provider returned HTTP {status}")
         if status >= 400:
             raise SourcePackError("schema_drift", f"request returned HTTP {status}")
-        if self.provider == "eurostat-agri":
+        if self.provider == "eurostat-agri" or url.endswith(".zip"):
             return raw, cited, origin
         try:
             return json.loads(raw.decode("utf-8")), cited, origin
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise SourcePackError("schema_drift", "response is not JSON") from exc
+
+    def _bulk(self, url: str, entry: Mapping[str, Any]) -> tuple[dict[str, Any], str, str, int]:
+        """The rows of one selection; a domain's file is fetched once for all selections that read it."""
+        held = self.__dict__.setdefault("_bulk_rows", {})
+        got = 0
+        if url not in held:
+            raw, cited, origin = self._get(url, {})
+            if raw is None:
+                raise SourcePackError("schema_drift", "the FAOSTAT bulk file is gone")
+            got = len(raw)
+            try:
+                rows = faostat_bulk_rows(raw, [e for e in self.entries if e["domain"] == entry["domain"]])
+            except AgrifoodFormatError as exc:
+                raise SourcePackError("schema_drift", str(exc)) from exc
+            held[url] = (rows, cited, origin)
+        rows, cited, origin = held[url]
+        return {"data": [r for r in rows if r["Area Code"] == str(entry["area"]) and r["Item Code"] == str(entry["item"])
+                         and r["Element Code"] in set(map(str, entry["elements"]))
+                         and r["Year"] in set(map(str, entry["years"]))]}, cited, origin, got
 
     def fetch_page(self, request: Mapping[str, Any], *, cursor: str | None):
         from src.ingestion.source_pack_runtime import RuntimePage
@@ -668,6 +721,11 @@ class AgrifoodSourceAdapter:
         entry = self.entries[index]
         responses, urls, origins, missing, size = {}, {}, set(), [], 0
         for role, url, query in requests_for(self.provider, self.source["endpoint"], entry):
+            if url.endswith(".zip"):
+                body, cited, origin, got = self._bulk(url, entry)
+                origins.add(origin)
+                urls[role], responses[role], size = cited, body, size + got
+                continue
             body, cited, origin = self._get(url, query)
             origins.add(origin)
             urls[role] = cited

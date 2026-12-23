@@ -65,7 +65,7 @@ EXCLUSIONS = (
 )
 
 PROVIDER_HOSTS = {
-    "unece-unlocode": {"service.unece.org"},
+    "unece-unlocode": {"service.unece.org", "opensource.unicc.org"},
     "unctadstat": {"unctadstat-api.unctad.org"},
     "eurostat-maritime": {"ec.europa.eu"},
     "bls-ppi": {"api.bls.gov"},
@@ -366,7 +366,17 @@ def unlocode_coordinates(value: Any) -> dict[str, Any] | None:
 
 
 def _body(raw: bytes, document: Mapping[str, Any]) -> tuple[bytes, str | None]:
-    """The declared CSV member of a zip, or the body itself; 7z bodies are refused (operator import)."""
+    """The declared CSV member of a zip, or the body itself; a 7z body is unpacked only when declared."""
+    if document.get("archive") == "7z":
+        from src.ingestion.seven_zip import SevenZipError, members
+
+        try:
+            files = members(raw, max_bytes=50_000_000)
+        except SevenZipError as exc:
+            raise LogisticsFormatError("schema_drift", f"7z archive: {exc}") from exc
+        if len(files) != 1 or not next(iter(files)).lower().endswith(".csv"):
+            raise LogisticsFormatError("schema_drift", "the 7z archive does not hold one CSV file")
+        return next(iter(files.values())), next(iter(files))
     if raw[:6] == b"7z\xbc\xaf'\x1c":
         raise LogisticsFormatError(
             "unsupported_archive", "7z archives are not unpacked by the runtime; import the extracted CSV"
@@ -632,14 +642,17 @@ def parse_unctad(raw: bytes, *, document: Mapping[str, Any], max_rows: int = 50_
     missing = [c for c in [*columns.values(), *dimension_columns.values()] if c and c not in header]
     if missing:
         raise LogisticsFormatError("schema_drift", f"the report lacks declared columns {missing}")
-    selection = {str(k): str(v) for k, v in dict(document.get("row_filter") or {}).items()}
+    selection = {str(k): {str(i) for i in (v if isinstance(v, list) else [v])}
+                 for k, v in dict(document.get("row_filter") or {}).items()}
     geography = dict(document["series"]["geography"])
     series: dict[str, dict[str, Any]] = {}
     periods: dict[str, dict[str, dict[str, Any]]] = {}
+    if document.get("archive") == "7z":  # a whole bulk file, of which the row filter keeps a few series
+        max_rows = 500_000
     for number, row in enumerate(reader, start=2):
         if number > max_rows:
             raise LogisticsFormatError("input_limit", "the report has more rows than allowed")
-        if any(str(row.get(k, "")).strip() != v for k, v in selection.items()):
+        if any(str(row.get(k, "")).strip() not in v for k, v in selection.items()):
             continue
         code = text(row.get(columns["geography"]))
         period = text(row.get(columns["period"]))

@@ -36,6 +36,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import html
 import json
 import re
 import zipfile
@@ -289,6 +290,16 @@ def selection_entries(source: Mapping[str, Any]) -> tuple[str, list[dict[str, An
         else:
             if (provider, entry.get("list")) not in _RFMO_LIST_REQUESTS:
                 raise SourcePackError("invalid_manifest", f"{provider} publishes no {entry.get('list')!r} list here")
+            if entry.get("publication") is not None and _publication(entry, provider) is None:
+                raise SourcePackError("invalid_manifest", f"{provider} has no such publication of this list")
+            if entry.get("publication") == "vessel-page" and not re.fullmatch(r"[0-9a-f-]{36}",
+                                                                              str(entry.get("vessel") or "")):
+                raise SourcePackError("invalid_manifest", "a combined list vessel is named by its page id")
+            if entry.get("publication") == "browse-table" and not str(entry.get("flag_id") or "").isdigit():
+                raise SourcePackError("invalid_manifest", "the WCPFC table is asked for one flag by its number")
+            if entry.get("publication") == "list-pdf" and not re.fullmatch(
+                    r"/sites/default/files/[\w%/.-]+\.pdf", str(entry.get("path") or "")):
+                raise SourcePackError("invalid_manifest", "the IOTC list is named by its path on iotc.org")
             if entry.get("list") == "authorised-vessels" and not entry.get("flags"):
                 raise SourcePackError("invalid_manifest", "a register selection is bounded to explicit flag states")
     return provider, entries
@@ -315,6 +326,9 @@ def requests_for(provider: str, entry: Mapping[str, Any]) -> list[tuple[str, str
         suffix = "zip" if entry.get("archive") else "csv"
         return [("release", "/fishery/static/Data/Capture_"
                  f"{quote(str(entry.get('dataset_file') or 'Global'))}.{suffix}", {})]
+    if (publication := _publication(entry, provider)) is not None:
+        path, query = publication(entry)
+        return [(entry["list"], path, query)]
     path, query = _RFMO_LIST_REQUESTS[(provider, entry["list"])]
     return [(entry["list"], path, dict(query))]
 
@@ -492,7 +506,173 @@ _REGISTER_NAMES = {"iccat": "ICCAT Record of Vessels", "wcpfc": "WCPFC Record of
 _IUU_NAMES = {"iccat": "ICCAT IUU Vessel List", "wcpfc": "WCPFC IUU Vessel List", "iotc": "IOTC IUU Vessel List"}
 
 
+# How the RFMOs publish these lists now; a selection asks for one with "publication".
+_PUBLICATIONS = {
+    ("iccat", "authorised-vessels", "active-export"): lambda e: ("/en/Vesexport.asp", {"vStatus": "1", "vessAll": "True"}),
+    ("wcpfc", "authorised-vessels", "browse-table"): lambda e: ("/browse-rfv", {"flag_in_use[]": str(e["flag_id"])}),
+    ("iotc", "iuu-vessels", "list-pdf"): lambda e: (str(e["path"]), {}),
+    ("combined-iuu", "iuu-vessels", "vessel-page"): lambda e: (f"/Vessel/GetVessel/{e['vessel']}", {}),
+}
+
+
+def _publication(entry: Mapping[str, Any], provider: str) -> Callable[[Any], tuple[str, dict[str, str]]] | None:
+    return _PUBLICATIONS.get((provider, str(entry.get("list")), str(entry.get("publication"))))
+
+
+def _plain(fragment: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
+
+
+def _iccat_export(raw: bytes) -> list[dict[str, Any]]:
+    """ICCAT's tab-separated active vessel export; owners' and operators' addresses are never read."""
+    lines = raw.decode("cp1252", "replace").split("\r\n")
+    header = lines[0].split("\t")
+    needed = ("ICCATSerialNo", "VesselName", "FlagVesCode", "IRNoTypeCode", "IntRegNo", "P20m_DtFrom", "P20m_DtTo")
+    if not set(needed) <= set(header):
+        raise FisheriesFormatError("schema_drift", "the ICCAT export lacks its expected columns")
+    out = []
+    for line in lines[1:]:
+        row = dict(zip(header, line.split("\t"), strict=False))
+        if not row.get("P20m_DtFrom"):  # listed, but without an authorisation as a vessel of 20 m or more
+            continue
+        out.append({"ICCATSerialNo": row["ICCATSerialNo"], "VesselName": row["VesselName"],
+                    "FlagCode": row["FlagVesCode"], "IRCS": row.get("IRCS"), "GearCode": row.get("IsscfgCode"),
+                    "IMO": row["IntRegNo"] if row["IRNoTypeCode"] == "IMO" else None,
+                    "AuthFrom": row["P20m_DtFrom"], "AuthTo": row["P20m_DtTo"], "OwnerName": row.get("OwName")})
+    return out
+
+
+def _wcpfc_table(page: str) -> list[dict[str, Any]]:
+    """The WCPFC's public vessel table; it states a vessel type, no gear and no IMO number."""
+    shown = re.search(r"Displaying\s+(\d+)\s+-\s+(\d+)\s+of\s+(\d+)", page)
+    if not shown:
+        raise FisheriesFormatError("schema_drift", "the WCPFC page states no number of vessels")
+    if shown.group(2) != shown.group(3):
+        raise FisheriesFormatError("input_limit", "this flag has more vessels than one WCPFC page shows")
+    out = []
+    for row in re.findall(r"<tr>(.*?)</tr>", page[page.find("<tbody"):], re.S):
+        cells = dict(re.findall(r'<td headers="view-([a-z-]+)-table-column"[^>]*>(.*?)</td>', row, re.S))
+        if not {"vsl-vslo-vessel-id", "vsl-vessel-name", "vsl-flag-cty-id"} <= set(cells):
+            raise FisheriesFormatError("schema_drift", "the WCPFC table lacks its expected columns")
+        dates = re.findall(r'datetime="(\d{4}-\d\d-\d\d)', cells.get("vsl-auth-from-date", ""))
+        out.append({"wcpfc_id": _plain(cells["vsl-vslo-vessel-id"]), "vessel_name": _plain(cells["vsl-vessel-name"]),
+                    "flag": _plain(cells["vsl-flag-cty-id"]), "ircs": _plain(cells.get("vsl-ircs", "")),
+                    "gear": _plain(cells.get("vty-vessel-type", "")),
+                    "authorised_from": dates[0] if dates else None,
+                    "authorised_to": dates[1] if len(dates) > 1 else None})
+    if len(out) != int(shown.group(3)):
+        raise FisheriesFormatError("schema_drift", "the WCPFC table does not show the number of vessels it states")
+    return out
+
+
+def _combined_page(page: str, vessel: str) -> dict[str, Any]:
+    """One vessel page of the Combined IUU list, in the shape of its former export."""
+    fields = {_plain(k): _plain(v) for k, v in re.findall(
+        r"<label>(.*?)</label>\s*</td>\s*<td[^>]*>(.*?)</td>", page, re.S)}
+
+    def table(title: str) -> list[list[str]]:
+        found = re.search(rf"<h3>\s*{title}\s*</h3>.*?<tbody>(.*?)</tbody>", page, re.S)
+        if not found:
+            raise FisheriesFormatError("schema_drift", f"the vessel page has no {title!r} table")
+        return [[_plain(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+                for row in re.findall(r"<tr[^>]*>(.*?)</tr>", found.group(1), re.S)]
+
+    history = table("RFMO History")
+    if not fields.get("Name") or any(len(row) != 6 for row in history):
+        raise FisheriesFormatError("schema_drift", "the vessel page lacks its name or its RFMO listings")
+    reasons = [f"{row[0]}: {row[3]}" for row in history if row[3]]
+    return {"vessels": [{
+        "id": vessel, "current_name": fields["Name"], "current_flag": fields.get("Current Flag"),
+        "call_sign": fields.get("IRCS"), "imo": fields.get("IMO Number"),
+        "previous_names": [r[-1] for r in table("Name History") if r and r[-1] != fields["Name"]],
+        "previous_flags": [r[-1] for r in table("Flag History") if r and r[-1] != fields.get("Current Flag")],
+        "reason": "; ".join(reasons) or None,
+        "listings": [{"rfmo": row[0], "reference": None, "listed": row[2], "delisted": row[4]} for row in history]}]}
+
+
+def _drawn_tables(page: Any) -> list[Any]:
+    """The tables a page draws with lines; newer readers would otherwise ask an optional layout model."""
+    import inspect
+
+    import pymupdf
+
+    accepts = "use_layout" in inspect.signature(pymupdf.table.find_tables).parameters
+    found = page.find_tables(**({"use_layout": False} if accepts else {}))
+    return list(found.tables) if found is not None else []
+
+
+def _iotc_list_pdf(raw: bytes) -> list[dict[str, Any]]:
+    """The IOTC's IUU list document; owner and operator columns are never read."""
+    try:
+        import pymupdf
+    except ImportError as exc:
+        raise FisheriesFormatError("reader_missing", "reading the IOTC list needs PyMuPDF") from exc
+    out = []
+    with pymupdf.open(stream=raw, filetype="pdf") as document:
+        for page in document:
+            for table in _drawn_tables(page):
+                cells = [[re.sub(r"\s+", " ", c or "").strip() for c in row] for row in table.extract()]
+                heads = [i for i, row in enumerate(cells) if "IOTC IUU No." in row[0]]
+                if not heads:
+                    continue
+                header = cells[heads[0]]
+
+                def column(label: str, names: list[str] = header) -> int:
+                    found = [i for i, name in enumerate(names) if name.startswith(label)]
+                    if len(found) != 1:
+                        raise FisheriesFormatError("schema_drift", f"the IOTC list has no {label!r} column")
+                    return found[0]
+
+                at = {key: column(label) for key, label in {
+                    "name": "Current name", "flag": "Current flag", "call": "Call sign", "imo": "Lloyds-IMO",
+                    "listed": "Date first included", "reason": "Summary of IUU activities"}.items()}
+                for row in cells[heads[0] + 1:]:
+                    if not row[0] and not any(row[i] for i in at.values()):  # the overflow of another column
+                        continue
+                    if not re.fullmatch(r"\d{6,8}", row[0]):
+                        raise FisheriesFormatError("schema_drift", "an IOTC list row has no list number")
+                    name, names = _previous(row[at["name"]])
+                    flag, flags = _previous(row[at["flag"]])
+                    call, _ = _previous(row[at["call"]])
+                    imo = re.search(r"\b\d{7}\b", row[at["imo"]])
+                    out.append({"Ref": row[0], "Vessel.Name": name, "Flag": flag, "IMO": imo and imo.group(),
+                                "IRCS": call, "Previous.Names": names, "Previous.Flags": flags,
+                                "Listed": _long_day(row[at["listed"]]), "Reason": row[at["reason"]]})
+    if not out:
+        raise FisheriesFormatError("schema_drift", "the IOTC document holds no vessel table")
+    return out
+
+
+def _previous(cell: str) -> tuple[str, list[str]]:
+    current, _, rest = cell.partition("(")
+    return current.strip(), [p.strip() for p in re.split(r"[,;]", rest.rstrip(") ")) if p.strip()]
+
+
+_MONTHS = {name: i for i, name in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct",
+                                             "nov", "dec"), start=1)}
+
+
+def _long_day(value: str) -> str | None:
+    """The first date of a cell such as "4 June 2014" or "June 2014" (then without a day: not a date)."""
+    match = re.search(r"\b(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})", value) or re.search(
+        r"\b(\d{1,2})[/-]([A-Za-z]{3})[a-z]*[/-](\d{4})", value)
+    if not match or match.group(2).casefold() not in _MONTHS:
+        return _day(value)
+    return f"{match.group(3)}-{_MONTHS[match.group(2).casefold()]:02d}-{int(match.group(1)):02d}"
+
+
+def _published_body(provider: str, entry: Mapping[str, Any], raw: bytes) -> Any:
+    if provider == "iccat":
+        return _iccat_export(raw)
+    if provider == "iotc":
+        return _iotc_list_pdf(raw)
+    page = raw.decode("utf-8", "replace")
+    return {"vessels": _wcpfc_table(page)} if provider == "wcpfc" else _combined_page(page, str(entry["vessel"]))
+
+
 def _list_rows(provider: str, body: Any, key: str) -> list[dict[str, Any]]:
+    if isinstance(body, list):  # already read from one of the RFMO's own publications
+        return body
     if provider == "wcpfc":
         if not isinstance(body, Mapping) or not isinstance(body.get(key), list):
             raise FisheriesFormatError("schema_drift", f"WCPFC export lacks its {key!r} array")
@@ -656,7 +836,7 @@ class FisheriesSourceAdapter:
         if dict(request.get("parameters") or {}):
             raise SourcePackError("parameter_forbidden", "fisheries runs fetch the declared selection only")
 
-    def _get(self, path: str, query: Mapping[str, str]) -> tuple[int, Any, str, str, dict[str, Any]]:
+    def _get(self, path: str, query: Mapping[str, str], entry: Mapping[str, Any]) -> tuple[int, Any, str, str, dict[str, Any]]:
         base = self.source["endpoint"].rstrip("/") + path
         url = base + ("?" + urlencode(sorted(query.items())) if query else "")
         headers = {"Accept": "application/json, text/csv, */*;q=0.1"}
@@ -692,6 +872,11 @@ class FisheriesSourceAdapter:
             raise SourcePackError("schema_drift", f"request returned HTTP {status}")
         if self.provider == "fao-fishstat" and raw.startswith(b"PK"):
             return status, fishstat_archive(raw), url, origin, headers_in
+        if _publication(entry, self.provider) is not None:
+            try:
+                return status, _published_body(self.provider, entry, raw), url, origin, headers_in
+            except FisheriesFormatError as exc:
+                raise SourcePackError("schema_drift", f"{exc.code}: {exc}") from exc
         try:
             text = raw.decode("utf-8-sig")
         except UnicodeDecodeError as exc:
@@ -734,7 +919,7 @@ class FisheriesSourceAdapter:
             raise SourcePackError("cursor_drift", "cursor names no declared selection")
         entry = self.entries[index]
         ((role, path, query),) = requests_for(self.provider, entry)
-        status, body, url, origin, headers = self._get(path, query)
+        status, body, url, origin, headers = self._get(path, query, entry)
         dropped = [f"{role}:{name}" for name in dropped_fields(body)] if body is not None else []
         label = {k: entry[k] for k in sorted(entry) if k in {"kind", "list", "vessel_id", "region_id", "dataset",
                                                               "date_from", "date_to", "label"}}

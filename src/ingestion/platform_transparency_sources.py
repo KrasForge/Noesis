@@ -86,11 +86,13 @@ FORMATS: dict[str, dict[str, Any]] = {
     "lumen-notices-json": {"provider": "lumen", "keyed": True, "feature": "platform-transparency-lumen"},
 }
 PROVIDER_HOSTS = {
-    "dsa-transparency-database": ("dsa-sor-data-dumps.s3.eu-central-1.amazonaws.com",),
+    "dsa-transparency-database": ("transparency.dsa.ec.europa.eu", "dsa-sor-data-dumps.s3.eu-central-1.amazonaws.com"),
     "meta-ad-library": ("graph.facebook.com",),
     "google-political-ads": ("storage.googleapis.com",),
     "lumen": ("lumendatabase.org",),
 }
+# The Transparency Database hands a requested daily file over to the Commission's file store.
+DSA_FILE_STORE = "tdb-prd-s3.cellar-c2.services.clever-cloud.com"
 RECORD_KINDS = ("dump-release", "statement-of-reasons", "advertiser", "ad", "takedown-notice")
 
 # SP01 access decisions, recorded from the providers' published documentation as known without network access
@@ -708,6 +710,8 @@ def _units(fmt: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
             if not clean(unit.get("platform")) or not _DAY.fullmatch(str(unit.get("date") or "")) or \
                     unit.get("variant", "light") not in {"light", "full"}:
                 raise SourcePackError("invalid_manifest", "a DSA unit names a platform, a day and light or full")
+            if not re.fullmatch(r"\d{1,12}", str(unit.get("file_id", "0"))):
+                raise SourcePackError("invalid_manifest", "a DSA file id is the number in its download address")
         elif fmt == "meta-ad-library-json":
             if not re.fullmatch(r"\d{1,20}", str(unit.get("page_id") or "")) or not unit.get("countries") or \
                     not all(re.fullmatch(r"[A-Z]{2}", str(c)) for c in unit["countries"]):
@@ -739,6 +743,8 @@ def _days(start: str, end: str) -> int:
 def requests_for(fmt: str, unit: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
     """The request path (relative to the endpoint) and parameters of a unit's first request."""
     if fmt == "dsa-sor-dump-csv":
+        if unit.get("file_id"):
+            return f"/explore-data/download-file/{unit['file_id']}/{unit.get('variant') or 'light'}", {}
         return "/" + dsa_file_name(unit), {}
     if fmt == "meta-ad-library-json":
         return "/ads_archive", {
@@ -836,8 +842,9 @@ class PlatformTransparencyAdapter:
                 headers["Authorization"] = f"Bearer {self.secret}"
         response = self.transport(url=url, params=dict(sorted(params.items())), headers=headers,
                                   timeout=int(self.definition["limits"]["timeout_ms"]) / 1000)
-        final_host = (urlsplit(str(response.get("final_url") or url)).hostname or "").casefold()
-        if final_host != host:
+        final = urlsplit(str(response.get("final_url") or url))
+        final_host = (final.hostname or "").casefold()
+        if final_host != host and not (path.startswith("/explore-data/download-file/") and final_host == DSA_FILE_STORE):
             raise SourcePackError("network_policy", "platform-transparency response was served from another host")
         status = int(response.get("status", 200))
         headers_in = {str(k).casefold(): v for k, v in dict(response.get("headers") or {}).items()}
@@ -857,6 +864,7 @@ class PlatformTransparencyAdapter:
         query = urlencode(sorted(params.items()))
         return raw, {"path": path + ("?" + query if query else ""), "status": status,
                      "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                     "file_name": final.path.rsplit("/", 1)[-1],
                      "origin": "fixture" if response.get("origin") == "fixture" else "live"}
 
     @staticmethod
@@ -872,6 +880,8 @@ class PlatformTransparencyAdapter:
         if self.format in {"dsa-sor-dump-csv", "google-political-ads-bundle"}:
             raw, receipt = self._get(path, params)
             url = self.source["endpoint"].rstrip("/") + path
+            if unit.get("file_id") and receipt["origin"] == "live" and receipt["file_name"] != dsa_file_name(unit):
+                raise SourcePackError("schema_drift", f"the file is {receipt['file_name']}, not {dsa_file_name(unit)}")
             parser = parse_dsa_dump if self.format == "dsa-sor-dump-csv" else parse_google_bundle
             return parser(raw, unit, url), [receipt]
         payloads, receipts = [], []

@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import io
 import json
 import re
@@ -332,7 +333,7 @@ def parse_eiopa(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, 
             parsed["counts"]["out_of_scope"] += 1
             continue
         reference = row.get("reference") or ""
-        year_match = re.match(r"(\d{4})", reference)
+        year_match = re.match(r"Y?(\d{4})", reference)
         year = int(year_match.group(1)) if year_match else None
         if years and (year is None or not years.get("from", 0) <= year <= years.get("to", 9999)):
             parsed["counts"]["outside_window"] += 1
@@ -362,7 +363,7 @@ def parse_eiopa(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, 
         indicator = spec.get("indicator") or re.sub(r"[^a-z0-9]+", "_", fold(label)).strip("_") or "indicator"
         source_id = "|".join([str(declared.get("dataset")), indicator, country, lob or "*", reference])
         period = {"reference_date": iso_day(reference)} if re.fullmatch(r"\d{4}-\d{2}-\d{2}", reference) else (
-            {"reference_year": year} if year and re.fullmatch(r"\d{4}", reference) else {"label": reference}
+            {"reference_year": year} if year and re.fullmatch(r"Y?\d{4}", reference) else {"label": reference}
         )
         parsed["records"].append(
             _record(
@@ -405,6 +406,32 @@ def _pdf_text(raw: bytes) -> tuple[str | None, str]:
     return text, "pymupdf" if text is not None else "none"
 
 
+def _quote_labelled(text: str, figure: Mapping[str, Any], declared: Mapping[str, Any],
+                    base: Mapping[str, Any]) -> dict[str, Any]:
+    """A cell of a report that prints row labels without row codes: the number on the line after its exact label."""
+    label, found = " ".join(str(figure["row_label"]).split()), []
+    # Some reports set the thousands gap as a glyph that extracts as a control character.
+    text = re.sub(r"(?<=\d)[\x01-\x08\x0e-\x1f](?=\d{3})", "", text)
+    starts = [m.start() for m in re.finditer(re.escape(figure["template"]), text)]
+    for start in starts:
+        following = TEMPLATE_CODE.search(text, start + len(figure["template"]))
+        lines = [ln.strip() for ln in text[start: following.start() if following else len(text)].splitlines()]
+        found += [(line, lines[at + 1]) for at, line in enumerate(lines[:-1]) if " ".join(line.split()) == label]
+    if len(found) != 1 or not NUMBER.fullmatch(found[0][1]):
+        return {**base, "status": "unknown", "value": None,
+                "reason": f"row label {figure['row_label']!r} has {len(found)} readings in template "
+                f"{figure['template']}" if len(found) != 1 else "the line after the row label is not one number"}
+    line, token = found[0]
+    try:
+        value = decimal_text(token.rstrip("%"), decimal=declared.get("decimal"))
+    except InsuranceError:
+        value = None
+    if value is None:
+        return {**base, "status": "unknown", "value": None, "reason": f"cell text {token!r} is not a number"}
+    return {**base, "status": "reported", "value": value, "unit": "%" if token.endswith("%") else base["unit"],
+            "quoted": f"{line} {token}"[:1000]}
+
+
 def quote_cell(text: str, figure: Mapping[str, Any], declared: Mapping[str, Any]) -> dict[str, Any]:
     """Locate one declared QRT cell in the extracted text; anything short of one exact reading is unknown."""
     base = {
@@ -422,6 +449,8 @@ def quote_cell(text: str, figure: Mapping[str, Any], declared: Mapping[str, Any]
     starts = [m.start() for m in re.finditer(re.escape(figure["template"]), text)]
     if not starts:
         return unknown(f"template {figure['template']} not found in the extracted text")
+    if figure.get("row_label"):
+        return _quote_labelled(text, figure, declared, base)
     lines: list[str] = []
     for start in starts:
         following = TEMPLATE_CODE.search(text, start + len(figure["template"]))
@@ -574,8 +603,36 @@ def parse_naic_csv(raw: bytes, declared: Mapping[str, Any], document: Mapping[st
     return parsed
 
 
+def _estimates_page(raw: bytes, declared: Mapping[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
+    """The declared storms' sections of the regulator's page: the total it states and the day the data is as of."""
+    from datetime import datetime
+
+    page = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", raw.decode("utf-8", errors="replace"))
+    page = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page)).split())
+    heads = list(re.finditer(r"\b([A-Z][a-z]+) Claims Data OIR captures", page))
+    rows = []
+    for number, head in enumerate(heads, start=1):
+        name = next((e for e in declared.get("events") or [] if str(e).split()[-1] == head.group(1)), None)
+        if name is None:
+            continue
+        section = page[head.end() : heads[number].start() if number < len(heads) else len(page)]
+        total = re.search(r"Total Estimated Insured Losses\s*:\s*(\$\s*\d{1,3}(?:,\d{3})+)", section)
+        dates = set(re.findall(r"(?:is as of|Data as of) ([A-Z][a-z]+ \d{1,2}, \d{4})", section))
+        if not total or len(dates) != 1:
+            raise InsuranceFormatError("schema_drift", f"the section of {name} states no single total and date")
+        day = datetime.strptime(dates.pop(), "%B %d, %Y").date().isoformat()
+        rows.append({"_row": number, "event_name": name, "amount": re.sub(r"[^\d]", "", total.group(1)),
+                     "as_published": total.group(1), "publication_date": day, "area": "Florida"})
+    if not rows:
+        raise InsuranceFormatError("schema_drift", "the page has no section of a declared storm")
+    return rows, []
+
+
 def parse_estimates(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> dict[str, Any]:
-    rows, missing = read_csv(raw, declared)
+    if raw.lstrip()[:1] == b"<":
+        rows, missing = _estimates_page(raw, declared)
+    else:
+        rows, missing = read_csv(raw, declared)
     window = dict(declared.get("window") or {})
     parsed = _empty({"window": window, "events": declared.get("events")})
     parsed["missing_columns"] = missing

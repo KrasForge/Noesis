@@ -93,7 +93,7 @@ PROVIDER_KINDS: dict[str, frozenset[str]] = {
     "csb": frozenset({"investigation", "safety_recommendation"}),
     "nhtsa-odi": frozenset({"defect_investigation"}),
     "nhtsa-complaints": frozenset({"complaint"}),
-    "bfu": frozenset({"investigation", "safety_recommendation"}),
+    "bfu": frozenset({"investigation", "occurrence", "safety_recommendation"}),
     "bea": frozenset({"investigation"}),
 }
 STATEMENT_KINDS = frozenset(
