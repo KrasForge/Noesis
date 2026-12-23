@@ -1,0 +1,109 @@
+# What is attacked, and how likely it is: two lists of the vulnerabilities area as tables.
+pack_api = "v1"
+area = "vulnerabilities"
+title = "Vulnerabilities"
+
+[[tables]]
+id = "cisa_kev"
+title = "Known exploited vulnerabilities (CISA)"
+version = 1
+key = ["cve"]
+
+[tables.source]
+url = "https://www.cisa.gov/sites/default/files/csv/known_exploited_vulnerabilities.csv"
+format = "csv"
+
+[[tables.columns]]
+name = "cve"
+type = "text"
+required = true
+[[tables.columns]]
+name = "vendor"
+type = "text"
+required = true
+[[tables.columns]]
+name = "product"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "added_on"
+type = "date"
+required = true
+[[tables.columns]]
+name = "due_on"
+type = "date"
+# "Known" or "Unknown", as CISA writes it. Unknown is not "no".
+[[tables.columns]]
+name = "ransomware"
+type = "text"
+[[tables.columns]]
+name = "weaknesses"
+type = "text"
+[[tables.columns]]
+name = "description"
+type = "text"
+
+[tables.checks]
+event_time = "added_on"
+min_rows = 1500
+max_shrink_ratio = 0.02
+
+[tables.schedule]
+every_minutes = 360
+
+[tables.meta]
+publisher = "Cybersecurity and Infrastructure Security Agency (CISA)"
+licence = "CC0 1.0"
+dataset = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+
+[[tables]]
+id = "epss_scores"
+title = "Probability that a vulnerability is attacked in the next 30 days (FIRST EPSS)"
+version = 1
+key = ["cve"]
+
+# The file is compressed, and its first line names the model and the day.
+[tables.source]
+connector = "connector.py"
+format = "csv"
+address = "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
+
+[[tables.columns]]
+name = "cve"
+type = "text"
+required = true
+[[tables.columns]]
+name = "probability"
+type = "number"
+unit = "share, 0 to 1"
+required = true
+[[tables.columns]]
+name = "percentile"
+type = "number"
+unit = "share, 0 to 1"
+required = true
+[[tables.columns]]
+name = "scored_on"
+type = "date"
+required = true
+[[tables.columns]]
+name = "model"
+type = "text"
+required = true
+
+[tables.checks]
+event_time = "scored_on"
+min_rows = 300000
+max_shrink_ratio = 0.02
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "FIRST, EPSS Special Interest Group"
+licence = "Free use with acknowledgement of FIRST.org"
+dataset = "https://www.first.org/epss/data_stats"
