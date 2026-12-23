@@ -53,7 +53,7 @@ PROVIDER_HOSTS = {
     "nass-quickstats": ("quickstats.nass.usda.gov",),
     "fas-psd": ("apps.fas.usda.gov",),
     "eurostat-agri": ("ec.europa.eu",),
-    "agri-food-portal": ("ec.europa.eu",),
+    "agri-food-portal": ("ec.europa.eu", "api.tech.ec.europa.eu"),
 }
 SECRET_REFS = {"nass-quickstats": "NOESIS_NASS_API_KEY", "fas-psd": "NOESIS_FAS_API_KEY"}
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {

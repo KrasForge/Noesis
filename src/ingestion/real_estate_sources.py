@@ -71,6 +71,8 @@ PROVIDER_HOSTS = {
     "dvf": ("files.data.gouv.fr",),
     "eurostat-hpi": ("ec.europa.eu",),
 }
+# The release files of files.data.gouv.fr are served from the publisher's own bucket.
+STORAGE_HOSTS = {"dvf": ("geo-dvf.s3.sbg.io.cloud.ovh.net",)}
 MAX_ROWS = 200_000
 MAX_GEOS = 10
 EUROSTAT_ATTRIBUTION = "Source: Eurostat (reuse authorised, Commission Decision 2011/833/EU)."
@@ -655,16 +657,14 @@ class RealEstateAdapter:
 
     def __init__(self, source: Mapping[str, Any], *, transport: Callable[..., Mapping[str, Any]] | None = None,
                  secret: str | None = None) -> None:
-        from src.ingestion.source_pack_runtime import HTTPSPageAdapter
-
         del secret  # every selected source is open; no credential is sent
         self.source = json.loads(json.dumps(source))
         self.declared = declaration(self.source)
         self.provider = self.declared["provider"]
         if transport is None:
-            from functools import partial
+            from src.ingestion.signed_downloads import transport as follow
 
-            transport = partial(HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"]))
+            transport = follow(STORAGE_HOSTS.get(self.provider, ()), int(source["budgets"]["max_bytes"]))
         self.transport = transport
         self.definition = {
             "contract": ADAPTER_CONTRACT, "source_id": source["source_id"], "connector": source["connector"],

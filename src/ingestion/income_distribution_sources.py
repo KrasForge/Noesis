@@ -325,6 +325,8 @@ def document_url(fmt: str, document: Mapping[str, Any]) -> str:
         params = {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in dict(document["params"]).items()}
         params.setdefault("year", "all")
         params["format"] = "json"
+        if document.get("version_parameter"):  # the API pins a release by its full identifier under this name
+            params[str(document["version_parameter"])] = params.pop("release_version")
         if document["endpoint"] == "pip-grp":
             params.setdefault("group_by", "wb")
         return f"https://api.worldbank.org/pip/v1/{document['endpoint']}?" + urlencode(sorted(params.items()))

@@ -67,7 +67,7 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "access": "PUG-REST, anonymous HTTPS GET",
         "endpoints": ["/rest/pug/compound/cid/{cid}/property/Title,IUPACName,MolecularFormula,InChI,InChIKey/JSON",
                       "/rest/pug/compound/cid/{cid}/synonyms/JSON",
-                      "/rest/pug/compound/cid/{cid}/dates/JSON?dates_type=modification (verify)"],
+                      "/rest/pug/compound/cid/{cid}/dates/JSON"],
         "authentication": "none",
         "licence": "NCBI/NLM data policy: PubChem data are generally public; individual depositor records may carry "
                    "their own terms (verify per depositor before redistribution)",
@@ -234,7 +234,8 @@ def requests_for(provider: str, entry: Mapping[str, Any]) -> list[tuple[str, str
         cid = str(entry["cid"])
         return [("properties", f"/compound/cid/{cid}/property/Title,IUPACName,MolecularFormula,InChI,InChIKey/JSON", {}),
                 ("synonyms", f"/compound/cid/{cid}/synonyms/JSON", {}),
-                ("dates", f"/compound/cid/{cid}/dates/JSON", {"dates_type": "modification"})]
+                ("dates", f"/compound/cid/{cid}/dates/JSON",
+                 {"dates_type": str(entry.get("dates_type") or "modification")})]
     echa_id = quote(str(entry.get("echa_id") or ""), safe=".")
     if provider == "echa-clp" and not entry.get("echa_id"):
         # A CLP group entry (e.g. "lead compounds") has an index number but no EC, CAS or substance id.

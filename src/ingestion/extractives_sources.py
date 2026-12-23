@@ -664,14 +664,16 @@ def parse_usgs(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
         if wanted is not None and text(row.get(document["row_filter"]["column"])) != wanted:
             continue
         name = text(row.get(columns["country"]))
-        if name is None:
+        # A long table states one value per row: ``where`` names the rows a value column is read from.
+        stated = [c for c in values if all(text(row.get(k)) == v for k, v in dict(c.get("where") or {}).items())]
+        if name is None or not stated:
             continue
         country = _country(document, name)
         if country is None:
             unknown.append(name)
             continue
         notes = [n for n in [text(row.get(columns.get("notes") or ""))] if n]
-        for column in values:
+        for column in stated:
             head = _series_head("usgs-mcs", document, column["statistic"], column["unit"], country)
             entry = series.setdefault(head["source_series_id"], {**head, "observations": {}})
             cell = _value(row.get(column["column"]))

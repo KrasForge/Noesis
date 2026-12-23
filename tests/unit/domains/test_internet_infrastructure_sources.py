@@ -176,7 +176,7 @@ def test_a_deprecated_or_changed_data_call_version_fails_the_unit_instead_of_rea
     assert caught.value.code == "schema_drift" and "deprecated_data_call" in str(caught.value)
     key = "stat.ripe.net/data/routing-status/data.json?resource=AS64500&sourceapp=noesis"
     body = next(p for p in h.pages("ripestat") if p["request"] == key)["body"]
-    changed = {**body, "version": "3.0"}
+    changed = {**body, "version": "9.0"}
     with pytest.raises(SourcePackError) as caught:
         h.fetch("ripestat", transport=_transport_with("ripestat", {key: {"body": changed}}))
     assert "data_call_version_changed" in str(caught.value)

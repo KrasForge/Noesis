@@ -1168,7 +1168,7 @@ def development_finance_declaration(source: Mapping[str, Any]) -> dict[str, Any]
     host = (urlsplit(source["endpoint"]).hostname or "").casefold()
     for document in documents:
         try:
-            parts = urlsplit(document_url(document))
+            parts = urlsplit(document_url(document, source["endpoint"]))
         except ValueError as exc:
             raise SourcePackError("invalid_manifest", str(exc)) from exc
         if parts.scheme != "https" or (parts.hostname or "").casefold() != host:
@@ -1184,8 +1184,9 @@ def development_finance_declaration(source: Mapping[str, Any]) -> dict[str, Any]
     return declared
 
 
-def document_url(document: Mapping[str, Any]) -> str:
-    """The series URL, built by the SDMX connector's own SDMX-CSV URL builder."""
+def document_url(document: Mapping[str, Any], endpoint: str | None = None) -> str:
+    """The series URL, built by the SDMX connector's own SDMX-CSV URL builder; ``endpoint`` names the data service
+    where the source uses another one than the connector's default (the OECD serves CRS from ``dcd-public``)."""
     from urllib.parse import urlencode
 
     from src.ingestion.connectors.dataset.sdmx import SDMXConnector
@@ -1195,6 +1196,9 @@ def document_url(document: Mapping[str, Any]) -> str:
         str(document.get("key") or ""),
         dict(document.get("params") or {}),
     )
+    base = str(endpoint or "").rstrip("/")
+    if base.endswith("/rest/data"):
+        url = base + url[url.index("/rest/data") + len("/rest/data"):]
     return url + "?" + urlencode(sorted(query.items()))
 
 
@@ -1366,7 +1370,7 @@ class DevelopmentFinanceAdapter:
         if not 0 <= index < len(documents):
             raise SourcePackError("cursor_drift", "cursor names no declared series")
         document = dict(documents[index])
-        url = document_url(document)
+        url = document_url(document, self.source["endpoint"])
         host = (urlsplit(self.source["endpoint"]).hostname or "").casefold()
         if (urlsplit(url).hostname or "").casefold() != host or urlsplit(
             url

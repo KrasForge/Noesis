@@ -7,11 +7,11 @@ fictional parties; no test touches the network.
 from __future__ import annotations
 
 import copy
-from functools import partial
 
 import pytest
 
 from src.ingestion.sanctions_sources import (
+    STORAGE_HOSTS,
     FORMATS,
     PROVIDER_CONTRACTS,
     SanctionsFormatError,
@@ -19,8 +19,8 @@ from src.ingestion.sanctions_sources import (
     fixture_transport,
     parse_snapshot,
 )
+from src.ingestion.signed_downloads import transport
 from src.ingestion.source_pack_runtime import (
-    HTTPSPageAdapter,
     RuntimeAdapterFactory,
     _validate_redirect,
 )
@@ -217,7 +217,7 @@ def test_lists_are_sent_only_to_the_publishers_own_storage():
 
     def ask(target):
         run = transport(
-            ("203-0-113-1.example",), 9, fetch=fetch, locate=lambda *_: target
+            ("127.0.0.1",), 9, fetch=fetch, locate=lambda *_: target
         )
         return run(url="https://list.example/a", params={}, headers={}, timeout=1)
 
@@ -226,7 +226,7 @@ def test_lists_are_sent_only_to_the_publishers_own_storage():
         ask(target)
         assert asked.pop() == ("https://list.example/a", 9)
     # A named host is still refused over plain HTTP or when it is not public.
-    for target in ("http://203-0-113-1.example/b", "https://203-0-113-1.example/b"):
+    for target in ("http://127.0.0.1/b", "https://127.0.0.1/b"):
         with pytest.raises(SourcePackError):
             ask(target)
     assert not asked

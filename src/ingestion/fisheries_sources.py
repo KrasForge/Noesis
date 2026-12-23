@@ -38,6 +38,7 @@ import hashlib
 import io
 import json
 import re
+import zipfile
 from collections.abc import Callable, Mapping, Sequence
 from email.utils import parsedate_to_datetime
 from typing import Any
@@ -56,6 +57,7 @@ from src.kb.fisheries_records import (
 
 CONNECTOR = "fisheries"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
+MAX_FISHSTAT_BYTES = 150_000_000
 PROVIDERS = ("gfw", "fao-fishstat", "iccat", "wcpfc", "iotc", "combined-iuu")
 PROVIDER_HOSTS = {
     "gfw": ("gateway.api.globalfishingwatch.org",),
@@ -310,8 +312,9 @@ def requests_for(provider: str, entry: Mapping[str, Any]) -> list[tuple[str, str
             "group-by": str(entry.get("group_by") or "FLAGANDGEARTYPE"), "format": "JSON",
             "region-dataset": str(entry.get("region_dataset") or "public-rfmo"), "region-id": str(entry["region_id"])})]
     if provider == "fao-fishstat":
-        return [("release", f"/fishery/static/Data/Capture_{quote(str(entry.get('dataset_file') or 'Global'))}.csv",
-                 {})]
+        suffix = "zip" if entry.get("archive") else "csv"
+        return [("release", "/fishery/static/Data/Capture_"
+                 f"{quote(str(entry.get('dataset_file') or 'Global'))}.{suffix}", {})]
     path, query = _RFMO_LIST_REQUESTS[(provider, entry["list"])]
     return [(entry["list"], path, dict(query))]
 
@@ -396,6 +399,30 @@ def parse_gfw_effort(body: Mapping[str, Any], url: str, *, origin: str, entry: M
                                  event="release", effective_from=period["from"], effective_to=period["to"],
                                  date_basis="aggregation period"))
     return out
+
+
+def fishstat_archive(raw: bytes) -> str:
+    """The quantity table of a zipped FishStat release, its UN country codes replaced by ISO alpha-3 codes from the
+    code list in the same archive; a country without an ISO code keeps its UN code."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [archive.getinfo(n) for n in ("Capture_Quantity.csv", "CL_FI_COUNTRY_GROUPS.csv")]
+            if sum(m.file_size for m in members) > MAX_FISHSTAT_BYTES:
+                raise FisheriesFormatError("input_limit", "FishStat release exceeds the decompression limit")
+            table, countries = (archive.read(m).decode("utf-8-sig") for m in members)
+    except (zipfile.BadZipFile, KeyError, UnicodeDecodeError) as exc:
+        raise FisheriesFormatError("schema_drift", "FishStat archive lacks its quantity table or country list") from exc
+    iso = {r.get("UN_Code"): r.get("ISO3_Code") for r in csv.DictReader(io.StringIO(countries)) if r.get("ISO3_Code")}
+    rows = csv.reader(io.StringIO(table))
+    header = next(rows, [])
+    if "COUNTRY.UN_CODE" not in header:
+        raise FisheriesFormatError("schema_drift", "FishStat quantity table lacks its country code")
+    at = header.index("COUNTRY.UN_CODE")
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["COUNTRY.ISO3_CODE" if i == at else name for i, name in enumerate(header)])
+    writer.writerows([iso.get(v, v) if i == at else v for i, v in enumerate(row)] for row in rows)
+    return out.getvalue()
 
 
 def parse_fishstat(body: str, url: str, *, origin: str, entry: Mapping[str, Any]) -> list[dict]:
@@ -663,6 +690,8 @@ class FisheriesSourceAdapter:
             raise SourcePackError("source_unavailable", f"provider returned HTTP {status}")
         if status >= 400:
             raise SourcePackError("schema_drift", f"request returned HTTP {status}")
+        if self.provider == "fao-fishstat" and raw.startswith(b"PK"):
+            return status, fishstat_archive(raw), url, origin, headers_in
         try:
             text = raw.decode("utf-8-sig")
         except UnicodeDecodeError as exc:
