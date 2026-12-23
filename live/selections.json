@@ -5377,5 +5377,62 @@
       },
       "live_verification": "verified-live"
     }
+  },
+  "eea-wise-wfd-status": {
+    "endpoint": "https://water.discomap.eea.europa.eu",
+    "water": {
+      "live_verification": "verified-live",
+      "selection": [
+        {
+          "eu_codes": [
+            "DERW_DEBE_582_1",
+            "DERW_DEBE_58292_2",
+            "DERW_DEBE_5838_1"
+          ],
+          "cycles": [
+            "2022"
+          ],
+          "map_layer": 2,
+          "label": "Stadtspree 1, Wuhle Oberlauf and Teltowkanal 1, lines of 2022"
+        },
+        {
+          "eu_codes": [
+            "DERW_DEBE_582_1",
+            "DERW_DEBE_58292_2",
+            "DERW_DEBE_5838_1"
+          ],
+          "map_layer": 2,
+          "label": "status in the 2016 and 2022 reporting cycles"
+        }
+      ]
+    }
+  },
+  "eea-industry-waste-transfers": {
+    "waste": {
+      "documents": [
+        {
+          "label": "EEA Industrial Reporting off-site waste transfers, Berlin facilities, reporting year 2024",
+          "selection": {
+            "reporting_year": 2024
+          },
+          "definition": {
+            "source_text": "Off-site transfers of hazardous and non-hazardous waste per facility and reporting year, by recovery (R) or disposal (D) and domestic or transboundary, in tonnes with the method code",
+            "methodology_notes": [
+              "An absent row is not zero",
+              "Transfers are never summed into national totals"
+            ]
+          },
+          "references": [
+            {
+              "kind": "dataset",
+              "scheme": "eea-industrial-reporting",
+              "identifier": "industrial-reporting-ied-eprtr",
+              "url": "https://industry.eea.europa.eu/",
+              "relation": "published_in"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

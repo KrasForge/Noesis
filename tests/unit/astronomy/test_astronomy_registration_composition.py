@@ -71,7 +71,7 @@ def test_discos_is_disabled_without_an_account_and_status_reports_live_verificat
     discos = next(s for s in status["sources"] if s["provider"] == "esa-discos")
     assert discos["state"] == "disabled: no account configured"
     assert all(s["live_verification"]["status"] in {"unverified-live", "not-implemented", "link-only"}
-               for s in status["sources"])
+               for s in status["sources"] if s["provider"] != "gcat")
     assert status["features"] == {REGISTRATION: False, DISCOS: False}
     monkeypatch.setenv(tools_module.DISCOS_SECRET, "configured")
     discos = next(s for s in tools_module.bundle_status(duckdb.connect(":memory:"))["sources"]

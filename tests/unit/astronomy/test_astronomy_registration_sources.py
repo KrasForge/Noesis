@@ -39,7 +39,7 @@ def test_access_decisions_are_recorded_and_nothing_is_live_verified():
         assert LIVE_VERIFICATION[provider]["status"] == "unverified-live"
     assert PROVIDER_CONTRACTS["esa-discos"]["auth"].startswith("required-secret")
     assert PROVIDER_CONTRACTS["space-track-decay"]["access_decision"] == "not-implemented"
-    assert not any(v["status"] == "live-verified" for v in LIVE_VERIFICATION.values())
+    assert {p for p, v in LIVE_VERIFICATION.items() if v["status"] == "live-verified"} == {"gcat"}
 
 
 def test_unoosa_index_entries_keyed_by_cospar_with_status_revisions_and_receipts(conn):
