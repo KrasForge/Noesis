@@ -470,8 +470,68 @@ def _untc_date_suffix(text: str) -> tuple[str | None, str]:
     return day(match[1]), match[2]
 
 
+def _untc_xml(raw: bytes, served_on: str | None) -> bytes:
+    """The Treaty Collection's XML file of a treaty (``file: xml``) in the layout ``parse_untc`` reads.
+
+    The file states no status day; the UN writes it on request, so the day of its answer is the status day."""
+    from email.utils import parsedate_to_datetime
+    from html import escape
+
+    import defusedxml.ElementTree as ET
+
+    try:
+        treaty = ET.fromstring(raw, forbid_entities=True, forbid_external=True).find("Treaty")
+        served = parsedate_to_datetime(str(served_on)).strftime("%d-%m-%Y")
+    except Exception as exc:  # noqa: BLE001 - any XML or date failure is provider drift
+        raise TreatiesFormatError("schema_drift", "the treaty file is not XML with a served date") from exc
+    data = treaty.find("Header/ExternalData") if treaty is not None else None
+    if data is None:
+        raise TreatiesFormatError("schema_drift", "the treaty file has no header")
+
+    def words(node: Any) -> str:
+        """The text; note numbers, which the file carries as escaped markup, become references to the notes."""
+        text = " ".join("".join(node.itertext()).split()) if node is not None else ""
+        parts = re.split(r"<superscript>([\d, ]+)</superscript>", text)
+        for at, part in enumerate(parts):
+            parts[at] = "".join(f'<a href="#note-{n}"></a>' for n in re.findall(r"\d+", part)) if at % 2 else \
+                escape(re.sub(r"</?[a-z]+>", "", part))
+        return "".join(parts)
+
+    info = [("Place and date of adoption", words(data.find("Conclusion"))),
+            ("Entry into force", words(data.find("EIF/Labeltext"))),
+            ("Registration", words(data.find("Registration/Labeltext"))),
+            ("Status", f"Signatories : {words(data.find('Status/Signatories'))}. "
+                       f"Parties : {words(data.find('Status/Parties'))}.")]
+    rows = treaty.findall("Participants/Table/TGroup/Tbody/Rows/Row")
+    heads = treaty.findall("Participants/Table/TGroup/Thead/Row/Entry")
+    parts = [f'<html><body><div id="treaty-header"><div class="treaty-title">{words(data.find("Subtitlesect"))}</div>'
+             f'<div class="status-date">Status as at : {served}</div><table id="treaty-info">',
+             *(f"<tr><th>{name}</th><td>{value}</td></tr>" for name, value in info if value), "</table></div>",
+             '<table id="participants"><tr>', *(f"<th>{words(h)}</th>" for h in heads), "</tr>"]
+    for row in rows:
+        parts.append("<tr>" + "".join(f"<td>{words(cell)}</td>" for cell in row.findall("Entry")) + "</tr>")
+    parts.append("</table>")
+    for section, item in (("declarations", "Declarations/Declaration"), ("objections", "Objections/Objection")):
+        parts.append(f'<div id="{section}">')
+        for block in treaty.findall(item):
+            name = words(block.find("Participant"))
+            text = " ".join(filter(None, (words(t) for t in block.findall("text"))))
+            if name and text:
+                parts.append(f'<div class="participant-statements" data-participant="{name}">'
+                             f'<p class="statement">{text}</p></div>')
+        parts.append("</div>")
+    parts.append('<div id="notes">')
+    for note in treaty.findall("EndNotes/Note"):
+        text = " ".join(filter(None, (words(t) for t in note.findall("text"))))
+        parts.append(f'<p class="note" id="note-{words(note.find("index"))}"><sup>{words(note.find("index"))}</sup> '
+                     f"{text}</p>")
+    return "".join([*parts, "</div></body></html>"]).encode()
+
+
 def parse_untc(raw: bytes, unit: Mapping[str, Any]) -> list[dict[str, Any]]:
     fmt = "untc-status-html"
+    if unit.get("file"):
+        raw = _untc_xml(raw, unit.get("served_on"))
     root = parse_html(raw)
     mtdsg = str(unit["mtdsg_no"])
     chapter_roman, number = mtdsg.split("-", 1)
@@ -967,6 +1027,8 @@ def _units(fmt: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
         if fmt == "untc-status-html":
             if not _UNTC_ID.fullmatch(str(unit.get("mtdsg_no") or "")) or not 1 <= int(unit.get("chapter") or 0) <= 30:
                 raise SourcePackError("invalid_manifest", "a UNTC treaty names its mtdsg_no (e.g. XXVII-7) and chapter")
+            if unit.get("file") and str(unit["file"]).rsplit("/", 1)[-1] != f"{unit['mtdsg_no']}.en.xml":
+                raise SourcePackError("invalid_manifest", "a UNTC treaty file is the English XML of that treaty")
         elif fmt == "coe-treaty-html":
             if not re.fullmatch(r"\d{3}", str(unit.get("cets") or "")):
                 raise SourcePackError("invalid_manifest", "a Council of Europe treaty names its three-digit CETS number")
@@ -978,6 +1040,8 @@ def _units(fmt: str, selection: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
     """Named requests (path relative to the endpoint host, parameters) for one unit."""
+    if fmt == "untc-status-html" and unit.get("file"):
+        return {"status": (str(unit["file"]), {})}
     if fmt == "untc-status-html":
         return {"status": ("/Pages/ViewDetails.aspx", {"src": "TREATY", "mtdsg_no": unit["mtdsg_no"],
                                                         "chapter": int(unit["chapter"]), "clang": "_en"})}
@@ -1106,6 +1170,7 @@ class TreatiesAdapter:
             shown["query"] = "sha256:" + hashlib.sha256(str(shown["query"]).encode()).hexdigest()[:16]
         query = urlencode(sorted(shown.items()))
         return raw, {"path": path + ("?" + query if query else ""), "status": status,
+                     **({"date": headers_in["date"]} if path.endswith(".xml") and headers_in.get("date") else {}),
                      "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
                      "origin": "fixture" if response.get("origin") == "fixture" else "live"}
 
@@ -1122,8 +1187,9 @@ class TreatiesAdapter:
             raw, receipt = self._get(path, params)
             responses[name] = raw
             requests.append({"name": name, **receipt})
+        served = next((q["date"] for q in requests if q.get("date")), None)
         try:
-            records = parse_unit(self.format, responses, unit)
+            records = parse_unit(self.format, responses, {**unit, "served_on": served} if served else unit)
         except TreatiesFormatError as exc:
             raise SourcePackError("budget_exhausted" if exc.code == "input_limit" else "schema_drift",
                                   f"{exc.code}: {exc}") from exc

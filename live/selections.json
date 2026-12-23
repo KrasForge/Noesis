@@ -866,12 +866,76 @@
     }
   },
   "ecb-distributional-wealth-accounts": {
+    "budgets": {
+      "timeout_ms": 60000
+    },
     "wealth": {
+      "live_verification": "verified-live",
       "documents": [
         {
+          "label": "ECB Distributional Wealth Accounts: share of household net wealth of the top 10%, Germany and France",
+          "key": "Q.DE+FR.S14._Z._Z.NWA.T10.PT.S.N",
           "params": {
             "startPeriod": "2020-Q1"
-          }
+          },
+          "dimension_columns": [
+            "FREQ",
+            "REF_AREA",
+            "REF_SECTOR",
+            "ACCOUNT_ENTRY",
+            "STO",
+            "INSTR_ASSET",
+            "DWA_GRP",
+            "UNIT_MEASURE",
+            "VALUATION",
+            "TRANSFORMATION"
+          ],
+          "key_fields": {
+            "indicator": {
+              "codes": {
+                "PT": {
+                  "label": "Share of total household net wealth"
+                },
+                "EUR_MD": null
+              }
+            },
+            "wealth_concept": {
+              "codes": {
+                "NWA": "Net wealth"
+              }
+            },
+            "group": {
+              "codes": {
+                "T10": "Top 10% based on net wealth concept",
+                "D10": null,
+                "B50": null,
+                "_Z": null
+              }
+            },
+            "unit": {
+              "codes": {
+                "PT": "percent of total",
+                "EUR_MD": null
+              }
+            }
+          },
+          "method_notes": {
+            "model-based-dwa": "Distributional Wealth Accounts: experimental statistics combining the HFCS with quarterly financial and non-financial accounts"
+          },
+          "scope_notes": [
+            {
+              "statement": "DWA household net wealth (HFCS distributions aligned to household-sector national accounts, per household) and WID net personal wealth (distributional national accounts, per equal-split adult) differ in wealth concept and unit of analysis; their top shares are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "DWA methodological note"
+                }
+              ]
+            }
+          ],
+          "definition": {
+            "source_text": "Net wealth of households, share of top 10 percent, as titled by the ECB"
+          },
+          "release": null
         }
       ]
     }
@@ -1882,14 +1946,19 @@
     }
   },
   "untc-treaty-status": {
+    "budgets": {
+      "max_results": 2000
+    },
     "treaties": {
       "selection": {
         "treaties": [
           {
-            "mtdsg_no": "XXVII-7-d"
+            "mtdsg_no": "XXVII-7-d",
+            "file": "/doc/Publication/MTDSG/Volume%20II/Chapter%20XXVII/XXVII-7-d.en.xml"
           }
         ]
-      }
+      },
+      "live_verification": "verified-live"
     }
   },
   "eu-cellar-agreements": {
@@ -2302,7 +2371,7 @@
           {
             "id": "90",
             "from": "2024-05-01",
-            "to": "2024-07-31",
+            "to": "2024-05-31",
             "complete_export": true
           }
         ]
@@ -3473,17 +3542,13 @@
             "Germany": {
               "iso2": "DE",
               "m49": "276"
-            },
-            "German Federal Republic": {
-              "iso2": "DE",
-              "m49": "276"
             }
           },
           "label": "BGS World Mineral Statistics: copper mine production, Germany",
           "statistics": {
             "Production": "production"
           },
-          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=DE&bgs_commodity_trans=copper,%20mine",
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_trans=Germany&bgs_commodity_trans=copper,%20mine",
           "features": true,
           "release": {
             "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
@@ -4281,6 +4346,545 @@
               "identifier": "ABl. vom 28.05.2026",
               "relation": "published_in",
               "locator": "Bekanntmachung"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "inspire-cp-france": {
+    "wfs": {
+      "type_names": "CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle",
+      "srs_name": "urn:ogc:def:crs:EPSG::2154",
+      "sort_by": "idu",
+      "id_property": "idu",
+      "bbox": [
+        1050000.0,
+        6840000.0,
+        1050500.0,
+        6840500.0
+      ],
+      "property_names": [
+        "idu",
+        "code_insee",
+        "section",
+        "numero",
+        "contenance",
+        "geom"
+      ]
+    },
+    "geospatial": {
+      "title_property": "idu",
+      "attribution": "IGN - DGFiP, Parcellaire Express (PCI) (Licence Ouverte 2.0)"
+    },
+    "real_estate": {
+      "attributes": {
+        "local_id": "idu",
+        "national_reference": "idu",
+        "label": "numero",
+        "area_m2": "contenance",
+        "municipality_code": "code_insee",
+        "section": "section",
+        "namespace": null,
+        "valid_from": null
+      },
+      "inspire_namespace": "not-published"
+    }
+  },
+  "bundeshaushalt-open-data": {
+    "endpoint": "https://www.bundeshaushalt.de/internalapi/budgetData",
+    "public_finance": {
+      "documents": [
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2026&quota=target&account=expenses&unit=single&id=1101",
+          "label": "Bundeshaushalt 2026, Soll, Kapitel 1101 Leistungen nach dem Zweiten und Dritten Buch Sozialgesetzbuch",
+          "unit": "EUR"
+        },
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2025&quota=actual&account=expenses&unit=single&id=1101",
+          "label": "Bundeshaushalt 2025, Ist, Kapitel 1101 Leistungen nach dem Zweiten und Dritten Buch Sozialgesetzbuch",
+          "unit": "EUR",
+          "amounts": {
+            "Ist": {
+              "kind": "outturn"
+            },
+            "Soll": null
+          }
+        },
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2026&quota=target&account=expenses&unit=single&id=1102",
+          "label": "Bundeshaushalt 2026, Soll, Kapitel 1102 Rentenversicherung und Grundsicherung im Alter",
+          "unit": "EUR",
+          "amounts": {
+            "Soll": {
+              "kind": "plan",
+              "plan_key": "haushaltsplan"
+            },
+            "Ist": null
+          }
+        },
+        {
+          "service": "budget-data",
+          "url": "https://www.bundeshaushalt.de/internalapi/budgetData?year=2025&quota=actual&account=expenses&unit=single&id=1102",
+          "label": "Bundeshaushalt 2025, Ist, Kapitel 1102 Rentenversicherung und Grundsicherung im Alter",
+          "unit": "EUR"
+        }
+      ]
+    }
+  },
+  "berlin-haushalt": {
+    "endpoint": "https://raw.githubusercontent.com/berlin/haushaltsdaten/3c9e3fd91b416f676ae45d7d7171ff6f3d556f7b/doppelhaushalt_2026_2027.csv",
+    "budgets": {
+      "max_results": 2000,
+      "max_bytes": 60000000
+    },
+    "public_finance": {
+      "documents": [
+        {
+          "url": "https://raw.githubusercontent.com/berlin/haushaltsdaten/3c9e3fd91b416f676ae45d7d7171ff6f3d556f7b/doppelhaushalt_2026_2027.csv",
+          "label": "Berliner Doppelhaushalt 2026/2027, Soll 2026, Hauptverwaltung, Einzelplan 10 Bildung, Jugend und Familie",
+          "published_on": "2026-03-10",
+          "rows": {
+            "Bereich": "30",
+            "Einzelplan": "10",
+            "Jahr": "2026"
+          },
+          "amounts": {
+            "Ist": null
+          }
+        }
+      ]
+    }
+  },
+  "eiopa-insurance-statistics": {
+    "insurance": {
+      "format": "eiopa-statistics-csv",
+      "dataset": "Solo annual: premiums, claims and expenses",
+      "countries": [
+        "GERMANY",
+        "FRANCE",
+        "ITALY",
+        "NETHERLANDS",
+        "IRELAND"
+      ],
+      "indicators": {
+        "R0200": {
+          "indicator": "net_written_premiums",
+          "definition": "Premiums written, net (item R0200), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "R0300": {
+          "indicator": "net_earned_premiums",
+          "definition": "Premiums earned, net (item R0300), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "R0400": {
+          "indicator": "net_claims_incurred",
+          "definition": "Claims incurred, net (item R0400), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "R0110": {
+          "indicator": "gross_direct_written_premiums",
+          "definition": "Premiums written, gross direct business (item R0110), as published by EIOPA from Solvency II annual reporting of single undertakings"
+        },
+        "Gross written premiums": null,
+        "Gross claims incurred": null,
+        "SCR ratio": null
+      },
+      "columns": {
+        "country": "Reporting country",
+        "line_of_business": "Business type",
+        "indicator": "Item code",
+        "unit": null
+      },
+      "documents": [
+        {
+          "label": "EIOPA insurance statistics: solo annual premiums, claims and expenses",
+          "url": "https://www.eiopa.europa.eu/assets/insurance-statistics/SA_Premiums_Claims_Expenses.csv",
+          "release": "2026-09",
+          "release_date": "2026-09-24"
+        }
+      ],
+      "unit": "EUR million",
+      "encoding": "utf-8",
+      "sheet": null
+    }
+  },
+  "faostat-qcl-pp-fbs": {
+    "endpoint": "https://bulks-faostat.fao.org/production",
+    "budgets": {
+      "timeout_ms": 110000,
+      "max_bytes": 120000000
+    },
+    "agrifood": {
+      "live_verification": "verified-live",
+      "selection": [
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ]
+        },
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ]
+        },
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ]
+        },
+        {
+          "years": [
+            2021,
+            2022,
+            2023
+          ]
+        },
+        {
+          "years": [
+            2022,
+            2023,
+            2024
+          ],
+          "label": "Germany soya beans"
+        }
+      ]
+    }
+  },
+  "infrastructure-eia-lng-terminals-gulf": {
+    "endpoint": "https://www.eia.gov/maps/map_data/Lng_ImportExportTerminals_US_EIA.zip",
+    "infrastructure": {
+      "access_decision": "acquire",
+      "live_verification": "verified-live",
+      "selection": {
+        "file": "https://www.eia.gov/maps/map_data/Lng_ImportExportTerminals_US_EIA.zip"
+      }
+    }
+  },
+  "unece-unlocode-ports": {
+    "budgets": {
+      "max_pages": 2
+    },
+    "endpoint": "https://opensource.unicc.org/api/v4/projects/64",
+    "logistics": {
+      "documents": [
+        {
+          "countries": [
+            "DE"
+          ],
+          "encoding": "utf-8",
+          "label": "UN/LOCODE release 2025-1, port entries of Germany",
+          "release": {
+            "label": "UN/LOCODE 2025-1",
+            "published_on": "2026-03-22",
+            "version": "2025-1"
+          },
+          "url": "https://opensource.unicc.org/api/v4/projects/64/repository/files/locodes%2FDE.csv/raw?ref=2025-1"
+        },
+        {
+          "countries": [
+            "NL"
+          ],
+          "encoding": "utf-8",
+          "label": "UN/LOCODE release 2025-1, port entries of the Netherlands",
+          "release": {
+            "label": "UN/LOCODE 2025-1",
+            "published_on": "2026-03-22",
+            "version": "2025-1"
+          },
+          "url": "https://opensource.unicc.org/api/v4/projects/64/repository/files/locodes%2FNL.csv/raw?ref=2025-1"
+        }
+      ],
+      "live_verification": "verified-live"
+    }
+  },
+  "ecb-hfcs-statistical-tables": {
+    "wealth": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "ECB HFCS Statistical Tables, wave 2023: household net wealth in Germany, Spain, France and Italy",
+          "pdf_path": "home/pdf/research/hfcn/HFCS_Statistical_Tables_Wave_2023_October_2026.pdf",
+          "tables": [
+            {
+              "anchor": "Table A3 Net wealth medians - breakdowns",
+              "pages": [
+                6
+              ],
+              "period": "2023",
+              "column_dimension": "country",
+              "columns": [
+                "EA",
+                "BE",
+                "CZ",
+                "DE",
+                "EE",
+                "IE",
+                "GR",
+                "ES",
+                "FR",
+                "HR",
+                "IT",
+                "CY",
+                "LV",
+                "LT",
+                "LU",
+                "HU",
+                "MT",
+                "NL",
+                "AT",
+                "PT",
+                "SI",
+                "SK",
+                "FI"
+              ],
+              "read_columns": [
+                "DE",
+                "ES",
+                "FR",
+                "IT"
+              ],
+              "rows": [
+                {
+                  "label": "Total population All",
+                  "dims": {
+                    "statistic": "median",
+                    "group": "all",
+                    "unit": "EUR-thousands"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null
+            },
+            {
+              "anchor": "Table A4 Net wealth, means - breakdowns",
+              "pages": [
+                8
+              ],
+              "period": "2023",
+              "column_dimension": "country",
+              "columns": [
+                "EA",
+                "BE",
+                "CZ",
+                "DE",
+                "EE",
+                "IE",
+                "GR",
+                "ES",
+                "FR",
+                "HR",
+                "IT",
+                "CY",
+                "LV",
+                "LT",
+                "LU",
+                "HU",
+                "MT",
+                "NL",
+                "AT",
+                "PT",
+                "SI",
+                "SK",
+                "FI"
+              ],
+              "read_columns": [
+                "DE",
+                "ES",
+                "FR",
+                "IT"
+              ],
+              "rows": [
+                {
+                  "label": "Total population All",
+                  "dims": {
+                    "statistic": "mean",
+                    "group": "all",
+                    "unit": "EUR-thousands"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null
+            },
+            {
+              "anchor": "Table J4 Net wealth inequality indicators",
+              "pages": [
+                60
+              ],
+              "period": "2023",
+              "column_dimension": "country",
+              "columns": [
+                "EA",
+                "BE",
+                "CZ",
+                "DE",
+                "EE",
+                "IE",
+                "GR",
+                "ES",
+                "FR",
+                "HR",
+                "IT",
+                "CY",
+                "LV",
+                "LT",
+                "LU",
+                "HU",
+                "MT",
+                "NL",
+                "AT",
+                "PT",
+                "SI",
+                "SK",
+                "FI"
+              ],
+              "read_columns": [
+                "DE",
+                "ES",
+                "FR",
+                "IT"
+              ],
+              "rows": [
+                {
+                  "label": "Top 10% share",
+                  "dims": {
+                    "statistic": "share",
+                    "group": "top10",
+                    "unit": "percent"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null
+            }
+          ],
+          "key_fields": {
+            "wealth_concept": {
+              "fixed": {
+                "label": "Household net wealth: real and financial assets minus liabilities (HFCS definition"
+              }
+            }
+          },
+          "method_notes": {
+            "survey-hfcs": "HFCS methodological report for the 2023 wave"
+          },
+          "release": {
+            "published_on": "2026-10-15",
+            "label": "HFCS Statistical Tables, wave 2023 (wave 5), October 2026",
+            "edition": "October 2026"
+          },
+          "definition": {
+            "source_text": "HFCS household net wealth as printed in tables A3, A4 and J4",
+            "methodology_notes": [
+              "Survey reference years differ by country within a wave",
+              "Standard errors printed below a row are not read"
+            ]
+          },
+          "scope_notes": [
+            {
+              "statement": "HFCS net wealth is survey-based and per household; WID net personal wealth combines tax, survey, rich-list and national accounts data per equal-split adult (distributional national accounts); they differ in wealth concept, unit of analysis and coverage of the top, and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "HFCS methodological report for the wave"
+                }
+              ]
+            },
+            {
+              "statement": "DWA start from HFCS distributions and align them to household-sector national accounts and quarterly balances; HFCS tables report the survey's own weighted estimates per wave; their levels and top shares differ by construction and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "HFCS methodological report for the wave"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "bundesbank-phf-aggregates": {
+    "wealth": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "Deutsche Bundesbank, Monthly Report April 2023: indicators of net wealth distribution in Germany (PHF)",
+          "tables": [
+            {
+              "anchor": "Indicators of net wealth distribution",
+              "columns": [
+                "2010",
+                "2014",
+                "2017",
+                "2021"
+              ],
+              "rows": [
+                {
+                  "label": "Share of total net wealth held by wealthiest 10%",
+                  "dims": {
+                    "statistic": "share",
+                    "group": "top10",
+                    "unit": "percent"
+                  }
+                }
+              ],
+              "decimal": ".",
+              "thousands": null,
+              "markers": null
+            }
+          ],
+          "key_fields": {
+            "wealth_concept": {
+              "fixed": {
+                "label": "Household net wealth (PHF definition"
+              }
+            }
+          },
+          "method_notes": {
+            "survey-phf": "PHF methodology as described in the same article"
+          },
+          "release": {
+            "published_on": "2023-04-24",
+            "label": "Deutsche Bundesbank, Monthly Report, April 2023"
+          },
+          "definition": {
+            "source_text": "PHF household net wealth as printed in the Monthly Report table 'Indicators of net wealth distribution'",
+            "methodology_notes": [
+              "The column printed 2010-11 is recorded under its first year"
+            ]
+          },
+          "scope_notes": [
+            {
+              "statement": "The PHF is Germany's contribution to the HFCS; the Bundesbank's national tables and the ECB's HFCS statistical tables can differ in data version, survey-year labelling and conventions, and are shown side by side, never reconciled",
+              "cites": [
+                {
+                  "note": "PHF documentation"
+                }
+              ]
+            },
+            {
+              "statement": "PHF net wealth is survey-based and per household; WID net personal wealth is per equal-split adult from distributional national accounts; they differ in wealth concept, unit of analysis and coverage of the top, and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "PHF documentation"
+                }
+              ]
+            },
+            {
+              "statement": "DWA align HFCS (including PHF) distributions to national accounts; PHF tables report the survey's own weighted estimates; they differ by construction and are shown side by side, never merged",
+              "cites": [
+                {
+                  "note": "PHF documentation"
+                }
+              ]
             }
           ]
         }

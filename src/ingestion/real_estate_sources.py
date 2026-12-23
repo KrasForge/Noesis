@@ -610,7 +610,9 @@ def parcel_declaration(source: Mapping[str, Any]) -> dict[str, Any]:
         raise SourcePackError("invalid_manifest", f"parcel sources declare kind parcels and a provider in "
                                                   f"{PARCEL_PROVIDERS}")
     attributes = dict(declared.get("attributes") or {})
-    if not {"local_id", "namespace", "national_reference"} <= set(attributes):
+    needed = {"local_id", "national_reference"} | (set() if declared.get("inspire_namespace") == "not-published"
+                                                  else {"namespace"})
+    if not needed <= set(attributes):
         raise SourcePackError("invalid_manifest", "parcel sources name the localId, namespace and "
                                                   "nationalCadastralReference attributes")
     if not wfs.get("bbox") or not wfs.get("property_names"):

@@ -332,7 +332,7 @@ def parse_eiopa(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, 
             parsed["counts"]["out_of_scope"] += 1
             continue
         reference = row.get("reference") or ""
-        year_match = re.match(r"(\d{4})", reference)
+        year_match = re.match(r"Y?(\d{4})", reference)
         year = int(year_match.group(1)) if year_match else None
         if years and (year is None or not years.get("from", 0) <= year <= years.get("to", 9999)):
             parsed["counts"]["outside_window"] += 1
@@ -362,7 +362,7 @@ def parse_eiopa(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, 
         indicator = spec.get("indicator") or re.sub(r"[^a-z0-9]+", "_", fold(label)).strip("_") or "indicator"
         source_id = "|".join([str(declared.get("dataset")), indicator, country, lob or "*", reference])
         period = {"reference_date": iso_day(reference)} if re.fullmatch(r"\d{4}-\d{2}-\d{2}", reference) else (
-            {"reference_year": year} if year and re.fullmatch(r"\d{4}", reference) else {"label": reference}
+            {"reference_year": year} if year and re.fullmatch(r"Y?\d{4}", reference) else {"label": reference}
         )
         parsed["records"].append(
             _record(

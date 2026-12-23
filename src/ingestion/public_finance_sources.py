@@ -43,7 +43,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from src.ingestion.source_packs import SourcePackError
 
@@ -447,7 +447,47 @@ def _amount_kinds(document: Mapping[str, Any]) -> dict[str, tuple[str, str]]:
     return out
 
 
+def _budget_data(raw: bytes, document: Mapping[str, Any]) -> dict[str, Any]:
+    """One chapter's titles as the federal budget site states them (``service: budget-data``)."""
+    try:
+        data = json.loads(raw, parse_float=Decimal, parse_int=Decimal)
+        meta, detail, children = data["meta"], data["detail"], data["children"]
+        year, chapter = str(meta["year"]), str(detail["id"])
+    except (ValueError, KeyError, TypeError) as exc:
+        raise PublicFinanceFormatError("schema_drift", "the answer states no budget chapter") from exc
+    query = dict(parse_qsl(urlsplit(str(document["url"])).query))
+    asked = (query.get("year"), query.get("quota"), query.get("account"), query.get("id"))
+    if (year, meta.get("quota"), meta.get("account"), chapter) != asked or meta.get("entity") != "Chapter":
+        raise PublicFinanceFormatError("schema_drift", "the answer is not the declared year, account and chapter")
+    side = {"expenses": "expenditure", "income": "revenue"}.get(str(meta["account"]))
+    kinds = _amount_kinds(document)
+    column = {"target": "soll", "actual": "ist"}.get(str(meta["quota"]))
+    if side is None or set(kinds) != {column} or meta.get("unit") != "single":
+        raise PublicFinanceFormatError("schema_drift", "the declared amount is not the one the answer states")
+    kind, plan_key = kinds[column]
+    figures = []
+    for number, row in enumerate(children, start=1):
+        place = re.fullmatch(r"(\d{4}) (\d{3}) (\d{2}) - (\d{3})", str(row.get("budgetNumber") or ""))
+        if not place or place[1] != chapter or not isinstance(row.get("value"), Decimal):
+            raise PublicFinanceFormatError("schema_drift", f"title {number} states no budget number or amount")
+        title = f"{place[2]} {place[3]}"
+        text = format(row["value"], "f")
+        figures.append(_figure(
+            scheme="de-bund-haushalt",
+            codes={"einzelplan": chapter[:2], "kapitel": chapter, "titel": title},
+            labels={"kapitel": str(detail.get("label") or "").removeprefix(chapter),
+                    "titel": str(row.get("label") or "").removeprefix(f"{chapter} {title}")},
+            side=side, fiscal_year=year, kind=kind, plan_key=plan_key, amount_text=text,
+            amount=row["value"].normalize() if row["value"] % 1 else row["value"].to_integral_value(),
+            unit="EUR", locator={"row": number, "column": "value"}))
+    if not figures:
+        raise PublicFinanceFormatError("schema_drift", "the chapter states no titles")
+    return {"published_on": _day(meta.get("modifyDate")), "published_at": None, "figures": figures, "unit": "EUR"}
+
+
 def parse_bundeshaushalt(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
+    if document.get("service") == "budget-data":
+        return _budget_data(raw, document)
     comments, rows = _csv(raw)
     header = list(rows[0]) if rows else []
     _require(rows, header, ("Einzelplan", "Kapitel", "Titel"))
@@ -530,6 +570,12 @@ def parse_berlin(
 ) -> dict[str, Any]:
     comments, rows = _csv(raw)
     header = list(rows[0]) if rows else []
+    if document.get("rows"):
+        # The published file closes with an unlabelled sum; the declared part of the budget is read, nothing else.
+        chosen = {str(k): str(v) for k, v in dict(document["rows"]).items()}
+        if set(chosen) - set(header):
+            raise PublicFinanceFormatError("schema_drift", "the declared selection names an unknown column")
+        rows = [row for row in rows if all(row[k] == v for k, v in chosen.items())]
     _require(
         rows,
         header,

@@ -478,6 +478,16 @@ def _zipped_snapshot(raw: bytes, systems: set[str]) -> list[dict[str, Any]]:
         item, at = decoder.raw_decode(content, at)
         if not isinstance(item, dict):
             raise ValueError("a snapshot entry is not an object")
+        elements = dict(item.get("atoms") or {}).get("elements")
+        if not item.get("formula") and isinstance(elements, list) and elements:
+            # The 2020 release lists each cell's atoms and leaves the formula out; it is their count, reduced.
+            from collections import Counter
+            from math import gcd
+
+            counts = Counter(str(element).strip() for element in elements)
+            shared = gcd(*counts.values())
+            item["formula"] = "".join(f"{element}{count // shared if count != shared else ''}"
+                                      for element, count in sorted(counts.items()))
         if not systems or elements_key(str(item.get("formula") or "")) in systems:
             entries.append(item)
 

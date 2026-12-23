@@ -65,7 +65,7 @@ EXCLUSIONS = (
 )
 
 PROVIDER_HOSTS = {
-    "unece-unlocode": {"service.unece.org"},
+    "unece-unlocode": {"service.unece.org", "opensource.unicc.org"},
     "unctadstat": {"unctadstat-api.unctad.org"},
     "eurostat-maritime": {"ec.europa.eu"},
     "bls-ppi": {"api.bls.gov"},
