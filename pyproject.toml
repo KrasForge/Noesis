@@ -45,7 +45,7 @@ optional-whisperx = ["whisperx==3.8.6"]
 optional-paddle = ["paddleocr==3.7.0", "paddlepaddle==3.3.1"]
 optional-docling = ["docling==2.156.0"]
 optional-zyte = ["scrapy-zyte-api==0.36.0"]
-archives = ["warcio==1.8.1"]
+archives = ["warcio==1.8.2"]
 unit-evaluation = ["pint==0.25.3"]
 report-rendering = ["pypandoc_binary==1.17", "typst==0.15.0"]
 drift-evaluation = ["river==0.26.1"]
@@ -64,7 +64,7 @@ workflow-entities = [
 ]
 workflow-export-validation = ["roc-validator==0.11.3"]
 workflow-integrations = [
-  "warcio==1.8.1",
+  "warcio==1.8.2",
   "markitdown==0.1.7",
   "lingua-language-detector==2.2.0",
   "rapidfuzz==3.14.6",
