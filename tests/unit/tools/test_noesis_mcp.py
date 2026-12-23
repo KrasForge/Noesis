@@ -25,6 +25,9 @@ EXPECTED_TOOLS = {
     "explore",
     "research",
     "export",
+    "projects",
+    "reviews",
+    "citations",
 }
 
 

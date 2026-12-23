@@ -1150,6 +1150,22 @@ class CitationPreservationStore:
             ).fetchall()
         ]
 
+    def listing(self, namespace, *, scopes, limit=100, offset=0):
+        """The preserved citations of a namespace, the latest first."""
+        _require(scopes, READ_SCOPE)
+        rows = self.conn.execute(
+            "SELECT citation_id, count(*), max(created_at_ms) FROM citation_snapshots WHERE namespace=? "
+            "GROUP BY citation_id ORDER BY 3 DESC, 1 LIMIT ? OFFSET ?",
+            [namespace, _bounded(limit), max(int(offset), 0)],
+        ).fetchall()
+        return {
+            "namespace": namespace,
+            "citations": [
+                {"citation_id": key, "snapshots": count, "last_captured_at_ms": at}
+                for key, count, at in rows
+            ],
+        }
+
     def status(self, namespace, citation_id, *, scopes, limit=100):
         _require(scopes, READ_SCOPE)
         snapshots = [
