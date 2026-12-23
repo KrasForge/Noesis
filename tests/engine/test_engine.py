@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from dataclasses import replace
 
 import duckdb
 import pytest
-from support import REPORTS, SURVEY, article, publish, two_reports, world
+from support import CLAIM, REPORTS, REVIEW, SURVEY, article, publish, two_reports, world
 
 from noesis.control import Control
 from noesis.errors import NoesisError
@@ -206,6 +207,62 @@ def test_freezing_keeps_every_row_and_happens_once(tmp_path):
     refused("already_frozen", cold.export, tmp_path / "a.duckdb", "old", ["full_one"], tmp_path / "cold")
     refused("export_failed", cold.export, tmp_path / "a.duckdb", "other", ["missing"], tmp_path / "cold")
     assert [path.name for path in (tmp_path / "cold").iterdir()] == ["old"]
+
+
+def test_matches_become_reviews(service, tmp_path):
+    found = service.run_entity_match("demo", record_key="F2")["matchers"][0]
+    assert found["queue"] == {"added": 2, "reopened": 0, "superseded": 0} and found["cluster_of"] == {"F2": ["F1", "F2"]}
+    first = service.list_review_queue(area="demo")["items"][0]
+    assert first["payload"]["score"] == 0.71
+    done = service.resolve_review_item(first["id"], "accepted", "same address", "ilja")
+    assert (done["status"], done["decided_by"]) == ("accepted", "ilja")
+    assert service.resolve_review_item(first["id"], "accepted")["decided_by"] == "ilja"
+    refused("already_decided", service.resolve_review_item, first["id"], "rejected")
+    publish(tmp_path / "metron", "demo_same_firms_review", f"SELECT * FROM ({REVIEW}) WHERE false", "2025-03-01T00:00:00")
+    assert service.run_entity_match("demo")["matchers"][0]["queue"]["superseded"] == 1
+    events = service.list_review_queue(after=0)
+    assert [one["status"] for one in events["events"]] == ["open", "open", "accepted", "superseded"]
+    assert service.list_review_queue(after=events["cursor"])["events"] == []
+
+
+def test_a_frozen_area_is_only_read(service):
+    refused("frozen_area", service.run_entity_match, "fisheries")
+    refused("frozen_area", service.manage_monitor, "create", kind="dataset", area="fisheries", spec={"dataset": "vessels"})
+    assert service.query_area_tables("fisheries", "vessels", limit=2)["status"] == "frozen"
+
+
+def test_monitors(service, tmp_path):
+    claim = service.manage_monitor("create", kind="claim", area="demo", spec={"claim": CLAIM})
+    table = service.manage_monitor("create", kind="dataset", area="demo", spec={"dataset": "survey", "max_row_delta": 0.1})
+    source = service.manage_monitor("create", kind="source", spec={"source_key": "paper1"})
+    assert service.list_monitor_alerts()["alerts"] == []
+    two_reports(service)
+    publish(tmp_path / "metron", "survey", f"SELECT * FROM ({SURVEY}) LIMIT 1", "2025-03-01T00:00:00")
+    (tmp_path / "metron/_monitors.json").write_text(json.dumps({"survey:freshness": {
+        "asset": "survey", "watched": "freshness", "state": "OPEN", "problem": "too old", "since": "2025-01-01", "sent": True}}))
+    service.tick()
+    found = service.list_monitor_alerts()
+    assert sorted(one["kind"] for one in found["alerts"]) == ["appeared", "metron_alert", "new_vintage", "row_delta", "verdict_changed"]
+    assert next(one for one in found["alerts"] if one["kind"] == "metron_alert")["area"] == "demo"
+    service.tick()
+    assert service.list_monitor_alerts(after=found["cursor"])["alerts"] == []
+    shutil.rmtree(tmp_path / "metron/survey")
+    (tmp_path / "metron/_monitors.json").unlink()
+    service.manage_monitor("pause", claim["id"])
+    service.tick()
+    service.tick()
+    assert [one["kind"] for one in service.list_monitor_alerts(after=found["cursor"])["alerts"]] == ["metron_alert_over", "unavailable"]
+    for one in (claim, table, source):
+        service.manage_monitor("delete", one["id"])
+    assert service.manage_monitor("list")["monitors"] == []
+    refused("invalid_monitor", service.manage_monitor, "create", kind="claim", spec={"claim": CLAIM, "sql": "x"})
+
+
+def test_an_area_that_is_off_is_not_matched(tmp_path):
+    made = world(tmp_path, areas="none")
+    assert made.tick()["matchers"] == 0
+    refused("area_off", made.run_entity_match, "demo")
+    made.close()
 
 
 def test_events_are_never_changed(tmp_path):

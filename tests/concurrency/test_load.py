@@ -16,6 +16,7 @@ SECONDS = float(os.environ.get("NOESIS_LOAD_SECONDS", "5"))
 
 def test_nobody_waits_for_a_lock(service):
     two_reports(service)
+    service.run_entity_match("demo")
     errors: list[str] = []
     done = {"reads": 0, "writes": 0, "decisions": 0, "tables": 0}
     slowest = dict.fromkeys(done, 0.0)

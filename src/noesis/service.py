@@ -4,23 +4,27 @@ from __future__ import annotations
 
 import difflib
 import json
+import logging
+import threading
 from collections.abc import Mapping, Sequence
 from functools import cached_property
 from typing import Any
 
+from . import monitors
 from .control import Control
 from .errors import NoesisError
-from .federation import Federation
+from .federation import Federation, Table
 from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
-from .packs import Pack, Packs
+from .packs import Dataset, Pack, Packs
 from .settings import Settings
 from .times import AsOf
 from .verifier import bundle, engine
 from .verifier.spans import check_span, cite
 
-MAX_LIMIT = 200
+log = logging.getLogger("noesis")
+MAX_REVIEW, MAX_LIMIT = 10_000, 200
 
 
 def _limit(value: int, most: int = MAX_LIMIT) -> int:
@@ -258,6 +262,75 @@ class Service:
 
     # Matching, reviews and monitors
 
+    def run_entity_match(self, area: str, matcher: str | None = None, record_key: str | None = None) -> dict[str, Any]:
+        """Take over what Metron's matcher published: pairs a person should look at go to the review queue."""
+        pack = self.packs.get(area)
+        if pack.status == "frozen":
+            raise NoesisError("frozen_area", f"{area} is frozen: it can be read, but not matched or monitored")
+        if not pack.matchers:
+            raise NoesisError("not_matched", f"{area} has no match.toml")
+        if matcher and matcher not in pack.matchers:
+            raise NoesisError(
+                "unknown_matcher", f"{area} has no matcher {matcher!r}; it has: {', '.join(pack.matchers)}"
+            )
+        return {
+            "area": area,
+            "matchers": [self._matched(pack, one, record_key) for one in ([matcher] if matcher else pack.matchers)],
+        }
+
+    def _published(self, pack: Pack, name: str, key: tuple[str, ...]) -> Table:
+        shadow = Pack(pack.area, pack.status, datasets={name: Dataset(name, name, key, name, "")})
+        return self.federation.table(shadow, name)
+
+    def _matched(self, pack: Pack, matcher: str, record_key: str | None = None) -> dict[str, Any]:
+        review = self._published(pack, f"{matcher}_review", ("left_key", "right_key"))
+        clusters = self._published(pack, f"{matcher}_clusters", ("record_key",))
+        items: dict[str, tuple[float, dict[str, Any]]] = {}
+        with self.federation.open(review) as db:
+            rows = db.execute(
+                "SELECT left_key, right_key, score, evidence FROM t0 ORDER BY score DESC, left_key, right_key "
+                f"LIMIT {MAX_REVIEW + 1}"
+            ).fetchall()
+        for left, right, score, why in rows[:MAX_REVIEW]:
+            items[f"{matcher}:{json.dumps([left, right], ensure_ascii=False)}"] = (
+                float(score),
+                {
+                    "matcher": matcher,
+                    "asset": pack.matchers[matcher],
+                    "left_key": left,
+                    "right_key": right,
+                    "score": float(score),
+                    "evidence": json.loads(why),
+                    "snapshot_id": review.snapshot_id,
+                },
+            )
+        queued = self.control.propose(
+            "entity_match", pack.area, items, complete=None if len(rows) > MAX_REVIEW else f"{matcher}:"
+        )
+        self.control.set_cursor(f"match:{pack.area}:{matcher}", review.snapshot_id)
+        with self.federation.open(clusters) as db:
+            totals = db.execute("SELECT count(*), count(DISTINCT cluster_id) FROM t0").fetchone() or (0, 0)
+            members = (
+                db.execute(
+                    "SELECT record_key FROM t0 WHERE cluster_id IN (SELECT cluster_id FROM t0 WHERE record_key = ?) "
+                    f"ORDER BY 1 LIMIT {MAX_LIMIT}",
+                    [record_key],
+                ).fetchall()
+                if record_key
+                else []
+            )
+        found = {
+            "matcher": matcher,
+            "records": totals[0],
+            "clusters": totals[1],
+            "pairs_to_review": len(items),
+            "queue": queued,
+            "citation": clusters.citation(),
+        }
+        if len(rows) > MAX_REVIEW:
+            found["truncated"] = True
+        return found | ({"cluster_of": {record_key: [row[0] for row in members]}} if record_key else {})
+
     def list_review_queue(
         self,
         area: str | None = None,
@@ -277,6 +350,38 @@ class Service:
         self, item_id: str, decision: str, note: str | None = None, actor: str = "local"
     ) -> dict[str, Any]:
         return self.control.resolve(item_id, decision, actor, note)
+
+    def manage_monitor(
+        self,
+        action: str,
+        monitor_id: str | None = None,
+        kind: str | None = None,
+        area: str | None = None,
+        spec: Mapping[str, Any] | None = None,
+        actor: str = "local",
+    ) -> dict[str, Any]:
+        if action == "list":
+            return {"monitors": self.control.watches(area)}
+        if action == "create":
+            checked = monitors.define(self, kind, area, spec or {})
+            made = self.control.add_watch(str(kind), area, checked, actor)
+            monitors.check(self, made)
+            return self.control.watch(made["id"])
+        if action not in ("pause", "resume", "delete", "run") or not monitor_id:
+            raise NoesisError(
+                "invalid_action", "action is list, create, or with a monitor_id: pause, resume, delete, run"
+            )
+        watch = self.control.watch(monitor_id)
+        if action == "run":
+            return {"monitor_id": monitor_id, "new_alerts": monitors.check(self, watch)}
+        status = {"pause": "paused", "resume": "active", "delete": "deleted"}[action]
+        self.control.set_watch(monitor_id, status)
+        return {"monitor_id": monitor_id, "status": status}
+
+    def list_monitor_alerts(
+        self, after: int = 0, area: str | None = None, monitor_id: str | None = None, limit: int = 50
+    ) -> dict[str, Any]:
+        return self.control.alerts(after=after, area=area, watch=monitor_id, limit=_limit(limit))
 
     # Work in the background
 
@@ -306,3 +411,57 @@ class Service:
                 except NoesisError as error:
                     self.control.ingested(sequence, "failed", str(error))
         return done
+
+    def tick(self) -> dict[str, int]:
+        """One round of what the server does on its own. A part that fails is logged, and the others still run."""
+        found = {"ingested": 0, "matchers": 0, "alerts": 0}
+
+        def attempt(name: str, what: str, work: Any) -> None:
+            try:
+                found[name] += work()
+            except Exception as error:  # noqa: BLE001 - one bad pack or monitor must not stop the rest
+                log.warning("%s: %s", what, error)
+
+        attempt("ingested", "ingest queue", self.drain)
+        for pack in self.packs.all().values():
+            for matcher in pack.matchers if pack.status == "active" else ():
+                attempt("matchers", f"matcher {matcher}", lambda p=pack, m=matcher: self._take_over(p, m))
+        attempt("alerts", "Metron's alerts", lambda: monitors.from_metron(self))
+        for watch in self.control.watches(active=True):
+            attempt("alerts", f"monitor {watch['id']}", lambda w=watch: monitors.check(self, w))
+        return found
+
+    def _take_over(self, pack: Pack, matcher: str) -> int:
+        """Only if Metron published something new."""
+        try:
+            current = self.federation.manifest(f"{matcher}_review").get("current")
+        except NoesisError as error:
+            if error.code == "not_published":
+                return 0
+            raise
+        if current == self.control.cursor(f"match:{pack.area}:{matcher}"):
+            return 0
+        self._matched(pack, matcher)
+        return 1
+
+
+class Worker(threading.Thread):
+    """Calls ``tick`` again and again until it is stopped."""
+
+    def __init__(self, service: Service) -> None:
+        super().__init__(name="noesis-worker", daemon=True)
+        self.service = service
+        self._stop_now = threading.Event()
+
+    def run(self) -> None:
+        while not self._stop_now.is_set():
+            try:
+                self.service.tick()
+            except Exception:
+                log.exception("the background round failed")
+            self._stop_now.wait(self.service.settings.tick_seconds)
+
+    def stop(self) -> None:
+        self._stop_now.set()
+        if self.is_alive():
+            self.join(timeout=60)
