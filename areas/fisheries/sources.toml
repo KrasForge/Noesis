@@ -1,0 +1,47 @@
+# All species together. The area is the FAO number of the sea; 0 is all of them.
+pack_api = "v1"
+area = "fisheries"
+title = "Fisheries"
+
+[[tables]]
+id = "eurostat_catches"
+title = "Catches of fish by country and fishing area, yearly (Eurostat fish_ca_main)"
+version = 1
+key = ["country", "area", "year"]
+
+[tables.source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/fish_ca_main/A.F00..TLW.?format=SDMX-CSV&startPeriod=2010"
+format = "csv"
+
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "area"
+type = "text"
+required = true
+[[tables.columns]]
+name = "year"
+type = "date"
+required = true
+[[tables.columns]]
+name = "catch"
+type = "number"
+unit = "tonnes live weight"
+[[tables.columns]]
+name = "flag"
+type = "text"
+
+[tables.checks]
+event_time = "year"
+min_rows = 1000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/fish_ca_main/default/table"

@@ -1,0 +1,47 @@
+# tax: D2 on products and production, D5 on income and wealth, D61 social contributions, and all together.
+pack_api = "v1"
+area = "tax"
+title = "Taxes"
+
+[[tables]]
+id = "eurostat_tax_revenue"
+title = "Taxes and social contributions, yearly (Eurostat gov_10a_taxag)"
+version = 1
+key = ["country", "tax", "year"]
+
+[tables.source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/gov_10a_taxag/A.PC_GDP.S13_S212.D2+D5+D61+D2_D5_D91_D61_M_D995.?format=SDMX-CSV&startPeriod=2010"
+format = "csv"
+
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "tax"
+type = "text"
+required = true
+[[tables.columns]]
+name = "year"
+type = "date"
+required = true
+[[tables.columns]]
+name = "revenue"
+type = "number"
+unit = "percent of GDP"
+[[tables.columns]]
+name = "flag"
+type = "text"
+
+[tables.checks]
+event_time = "year"
+min_rows = 1600
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table"

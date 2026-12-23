@@ -1,0 +1,59 @@
+# Claims, who made them, and the verdict in the words of the publisher. Dates are text, as the publishers write them
+# in many ways.
+pack_api = "v1"
+area = "fact_checks"
+title = "Fact checks"
+
+[[tables]]
+id = "published_fact_checks"
+title = "Fact checks that publishers mark up as ClaimReview (Data Commons feed)"
+version = 1
+key = ["entry"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://storage.googleapis.com/datacommons-feeds/factcheck/latest/data.json"
+format = "csv"
+timeout_s = 300
+
+[[tables.columns]]
+name = "entry"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "url"
+type = "text"
+may_contain = ["secrets"]
+[[tables.columns]]
+name = "claim"
+type = "text"
+may_contain = ["personal_data"]
+[[tables.columns]]
+name = "claimed_by"
+type = "text"
+may_contain = ["personal_data", "secrets"]
+[[tables.columns]]
+name = "claimed_on"
+type = "text"
+[[tables.columns]]
+name = "publisher"
+type = "text"
+[[tables.columns]]
+name = "published_on"
+type = "text"
+[[tables.columns]]
+name = "verdict"
+type = "text"
+
+[tables.checks]
+min_rows = 30000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "Data Commons, from the publishers of the fact checks"
+licence = "CC BY for the feed; the articles belong to their publishers"
+licence_url = "https://datacommons.org/factcheck/download"
+dataset = "https://datacommons.org/factcheck/download"

@@ -1,0 +1,60 @@
+# Aid of the donors in the DAC, in constant prices. The measures are the codes of the OECD: 1010 is ODA, 11010 is ODA
+# in grant equivalents.
+pack_api = "v1"
+area = "development_finance"
+title = "Development finance"
+
+[[tables]]
+id = "oecd_official_development_assistance"
+title = "Official development assistance by donor, yearly (OECD DAC1)"
+version = 1
+key = ["donor", "measure", "flow", "price_base", "year"]
+
+[tables.source]
+url = "https://sdmx.oecd.org/public/rest/data/OECD.DCD.FSD,DSD_DAC1@DF_DAC1,/..1010+11010..1140+1160..Q.?startPeriod=2010&format=csvfile"
+format = "csv"
+
+[[tables.columns]]
+name = "donor"
+type = "text"
+required = true
+[[tables.columns]]
+name = "measure"
+type = "text"
+required = true
+[[tables.columns]]
+name = "flow"
+type = "text"
+required = true
+[[tables.columns]]
+name = "price_base"
+type = "text"
+required = true
+[[tables.columns]]
+name = "year"
+type = "date"
+required = true
+[[tables.columns]]
+name = "amount"
+type = "number"
+unit = "million USD, prices of the base year"
+[[tables.columns]]
+name = "base_year"
+type = "integer"
+[[tables.columns]]
+name = "status"
+type = "text"
+
+[tables.checks]
+event_time = "year"
+min_rows = 1000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "OECD"
+licence = "OECD terms and conditions: free use with credit to the OECD"
+licence_url = "https://www.oecd.org/en/about/terms-conditions.html"
+dataset = "https://data-explorer.oecd.org/"

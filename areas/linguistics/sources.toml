@@ -1,0 +1,52 @@
+# scope: I one language, M a group of close ones, S special. kind: L living, E extinct, A ancient, H historical, C
+# constructed, S special.
+pack_api = "v1"
+area = "linguistics"
+title = "Languages"
+
+[[tables]]
+id = "iso_639_languages"
+title = "Codes of the languages of the world (ISO 639-3)"
+version = 1
+key = ["code"]
+
+[tables.source]
+url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
+format = "csv"
+delimiter = "\t"
+
+[[tables.columns]]
+name = "code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "scope"
+type = "text"
+required = true
+[[tables.columns]]
+name = "kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "code_639_1"
+type = "text"
+[[tables.columns]]
+name = "code_639_2"
+type = "text"
+
+[tables.checks]
+min_rows = 7000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "SIL International"
+licence = "free use under the terms of the ISO 639-3 registration authority"
+licence_url = "https://iso639-3.sil.org/code_tables/download_tables"
+dataset = "https://iso639-3.sil.org/"

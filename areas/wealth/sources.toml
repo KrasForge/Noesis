@@ -1,0 +1,58 @@
+# household_group: B50 is the poorer half, D10 the richest tenth. The other codes are those of the ECB.
+pack_api = "v1"
+area = "wealth"
+title = "Wealth"
+
+[[tables]]
+id = "ecb_household_wealth"
+title = "How the wealth of households is distributed, quarterly (ECB Distributional Wealth Accounts)"
+version = 1
+key = ["series", "quarter"]
+
+[tables.source]
+url = "https://data-api.ecb.europa.eu/service/data/DWA?format=csvdata&detail=dataonly&startPeriod=2023-Q1"
+format = "csv"
+timeout_s = 400
+
+[[tables.columns]]
+name = "series"
+type = "text"
+required = true
+[[tables.columns]]
+name = "quarter"
+type = "date"
+required = true
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "instrument"
+type = "text"
+required = true
+[[tables.columns]]
+name = "household_group"
+type = "text"
+required = true
+[[tables.columns]]
+name = "unit"
+type = "text"
+required = true
+[[tables.columns]]
+name = "value"
+type = "number"
+unit = "as in unit"
+
+[tables.checks]
+event_time = "quarter"
+min_rows = 200000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "European Central Bank"
+licence = "free reuse with the source"
+licence_url = "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html"
+dataset = "https://data.ecb.europa.eu/data/datasets/DWA"

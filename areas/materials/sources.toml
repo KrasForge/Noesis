@@ -1,0 +1,84 @@
+# 118 elements.
+pack_api = "v1"
+area = "materials"
+title = "Chemical elements"
+
+[[tables]]
+id = "pubchem_elements"
+title = "The chemical elements and their properties (PubChem)"
+version = 1
+key = ["atomic_number"]
+
+[tables.source]
+url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV"
+format = "csv"
+
+[[tables.columns]]
+name = "atomic_number"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "symbol"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "atomic_weight"
+type = "number"
+required = true
+unit = "unified atomic mass unit"
+[[tables.columns]]
+name = "configuration"
+type = "text"
+[[tables.columns]]
+name = "electronegativity"
+type = "number"
+unit = "Pauling scale"
+[[tables.columns]]
+name = "radius"
+type = "number"
+unit = "picometre"
+[[tables.columns]]
+name = "ionization_energy"
+type = "number"
+unit = "electronvolt"
+[[tables.columns]]
+name = "electron_affinity"
+type = "number"
+unit = "electronvolt"
+[[tables.columns]]
+name = "state"
+type = "text"
+[[tables.columns]]
+name = "melting_point"
+type = "number"
+unit = "kelvin"
+[[tables.columns]]
+name = "boiling_point"
+type = "number"
+unit = "kelvin"
+[[tables.columns]]
+name = "density"
+type = "number"
+unit = "gram per cubic centimetre"
+[[tables.columns]]
+name = "kind"
+type = "text"
+[[tables.columns]]
+name = "discovered"
+type = "text"
+
+[tables.checks]
+min_rows = 118
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "National Center for Biotechnology Information"
+licence = "public domain (U.S. Government)"
+dataset = "https://pubchem.ncbi.nlm.nih.gov/periodic-table/"

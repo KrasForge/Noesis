@@ -1,0 +1,66 @@
+# Published AI models. `entry` tells apart models that Epoch lists twice.
+pack_api = "v1"
+area = "ai_models"
+title = "AI models"
+
+[[tables]]
+id = "epoch_ai_models"
+title = "AI models: who made them, when, parameters and training compute (Epoch AI)"
+version = 1
+key = ["model", "entry"]
+
+[tables.source]
+url = "https://epoch.ai/data/all_ai_models.csv"
+format = "csv"
+
+[[tables.columns]]
+name = "model"
+type = "text"
+required = true
+[[tables.columns]]
+name = "organization"
+type = "text"
+[[tables.columns]]
+name = "published_on"
+type = "date"
+[[tables.columns]]
+name = "entry"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "country"
+type = "text"
+[[tables.columns]]
+name = "domain"
+type = "text"
+[[tables.columns]]
+name = "parameters"
+type = "number"
+unit = "parameters"
+[[tables.columns]]
+name = "training_compute"
+type = "number"
+unit = "floating point operations"
+[[tables.columns]]
+name = "confidence"
+type = "text"
+[[tables.columns]]
+name = "accessibility"
+type = "text"
+[[tables.columns]]
+name = "link"
+type = "text"
+may_contain = ["secrets"]
+
+[tables.checks]
+min_rows = 2500
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "Epoch AI"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://epoch.ai/data/ai-models"
