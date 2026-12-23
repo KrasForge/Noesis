@@ -17,7 +17,7 @@ from .kb.text import sha256
 from .packs import Pack, Packs
 from .settings import Settings
 from .times import AsOf
-from .verifier import engine
+from .verifier import bundle, engine
 from .verifier.spans import check_span, cite
 
 MAX_LIMIT = 200
@@ -136,9 +136,18 @@ class Service:
         valid_at: str | None = None,
         recorded_at: str | None = None,
         evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
         caller: str = "local",
     ) -> engine.Evidence:
         as_of, pack = AsOf.of(valid_at, recorded_at), self.packs.get(area) if area else None
+        if quantity is not None:
+            if pack is None:
+                raise NoesisError("invalid_quantity", "a quantity needs the area of its dataset")
+            if evidence:
+                raise NoesisError(
+                    "invalid_evidence", "a claim is checked against a table or against documents, not both"
+                )
+            return engine.verify_figure(self.federation, pack, claim, as_of, quantity)
         return engine.verify(
             self.warehouse, claim, as_of, area=area, min_origins=self._least(pack), evidence=evidence, caller=caller
         )
@@ -150,9 +159,10 @@ class Service:
         valid_at: str | None = None,
         recorded_at: str | None = None,
         evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
         caller: str = "local",
     ) -> dict[str, Any]:
-        answer = self.evidence(claim, area, valid_at, recorded_at, evidence, caller).answer
+        answer = self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller).answer
         if answer["ledger"]["contradictions"]:
             sides = {stance: found["clusters"] for stance, found in answer["origins"].items()}
             self.control.propose(
@@ -231,6 +241,20 @@ class Service:
             "to": found[1] and found[1].as_dict(),
             "diff": list(difflib.unified_diff(old, new, "from", "to", lineterm="", n=1)),
         }
+
+    def export_evidence_bundle(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
+        caller: str = "local",
+    ) -> dict[str, Any]:
+        made = bundle.make(self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller))
+        bundle.verify(made)  # what cannot be checked offline is not handed out
+        return made
 
     # Matching, reviews and monitors
 

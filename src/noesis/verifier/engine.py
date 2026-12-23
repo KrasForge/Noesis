@@ -1,25 +1,31 @@
 """From a claim to SUPPORTED, REFUTED or ABSTAIN (NOESIS-INV-02).
 
-``conclude`` does it, from nothing but the evidence it is given. ``verify`` collects that evidence from the warehouse.
+``conclude`` does it, from nothing but the evidence it is given. ``verify`` collects that evidence from the warehouse and
+the tables; ``bundle.verify`` calls ``conclude`` again on what a bundle has in it and expects the same answer.
 
 There is a verdict only if evidence of at least ``min_origins`` independent origins says the same, and none says otherwise.
-Sources that disagree are listed, and the answer is ABSTAIN.
+Sources that disagree are listed, and the answer is ABSTAIN. A published figure is a source of its own: for it the interval
+decides, and ``min_origins`` does not apply.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from ..errors import NoesisError
+from ..federation import Federation
 from ..kb.search import Hit, search
 from ..kb.store import _FIELDS, LISTED, VISIBLE, Publication, Warehouse, publication
 from ..kb.text import sha256
 from ..origins import graph
+from ..packs import Pack
 from ..times import AsOf
+from . import quantity as quantities
 from . import statement
 from .spans import check_span, check_time, cite
 
@@ -46,10 +52,12 @@ def conclude(
     publications: Mapping[str, Publication],
     lineage: Sequence[Publication],
     bodies: Mapping[str, str],
+    table: dict[str, Any] | None = None,
     gaps: Iterable[str] = (),
 ) -> dict[str, Any]:
     """Check every citation, count origins, decide."""
     missing = list(gaps)
+    verdict: quantities.Verdict
     sides: dict[str, graph.Origins] = {}
     for one in citations:
         source = publications.get(one["pub_id"])
@@ -71,7 +79,11 @@ def conclude(
             quotes.setdefault(one["pub_id"], []).append(one["quote"])
         sides[stance] = graph.trace([publications[key] for key in quotes], bodies, quotes, lineage)
     yes, no = sides["supports"].effective, sides["refutes"].effective
-    if missing:
+    if table is not None:
+        verdict, reason = quantities.judge(table["figure"], table["comparison"], table["value"])
+        if verdict == "ABSTAIN":
+            missing.append(reason)
+    elif missing:
         verdict, reason = "ABSTAIN", missing[0]
     elif yes and no:
         verdict, reason = "ABSTAIN", f"the sources disagree: {yes} independent origins for it, {no} against"
@@ -95,9 +107,9 @@ def conclude(
         "as_of": as_of.as_dict(),
         "area": area,
         "min_independent_origins": min_origins,
-        "effective_origins": max(yes, no),
+        "effective_origins": max(yes, no) if table is None else 1,
         "citations": [one for one in citations if one["stance"]],
-        "table": None,
+        "table": table,
         "origins": {stance: found.as_dict() for stance, found in sides.items()},
         "ledger": {
             "contradictions": [
@@ -244,3 +256,42 @@ def _given(
         raise NoesisError("unrelated_evidence", "the sentence has less than half of the words of the claim")
     by = statement.METHOD if judged else f"caller:{caller}"
     return source, cite(source, given["start_char"], given["end_char"], said, given["stance"], by)
+
+
+def verify_figure(federation: Federation, pack: Pack, claim: str, as_of: AsOf, quantity: Mapping[str, Any]) -> Evidence:
+    """Check a number against a published table. ``quantity`` names the row and says what is claimed about it."""
+    claim = _claim(claim)
+    if not {"dataset", "where", "value"} <= set(quantity) or set(quantity) - {
+        "dataset",
+        "where",
+        "value",
+        "comparison",
+        "snapshot_id",
+    }:
+        raise NoesisError(
+            "invalid_quantity", "quantity has dataset, where, value, and maybe comparison and snapshot_id"
+        )
+    if not isinstance(quantity["where"], Mapping):
+        raise NoesisError("invalid_quantity", "where is {column: value} and names one row")
+    value, comparison = str(quantity["value"]), str(quantity.get("comparison", "equals"))
+    quantities.stated(value)
+    if not re.search(rf"(?<![\d.,]){re.escape(value.lstrip('+-'))}(?![\d]|[.,]\d)", claim):
+        raise NoesisError(
+            "claim_mismatch", f"the claim does not mention {value}; the verdict would be about something else"
+        )
+    table = federation.table(pack, str(quantity["dataset"]), as_of, quantity.get("snapshot_id"))
+    found = federation.figure(table, quantity["where"], as_of)
+    checked = {
+        "where": dict(quantity["where"]),
+        "comparison": comparison,
+        "value": value,
+        "figure": found["figure"],
+        "row": found["row"],
+        "citation": found["citation"],
+        "statistics": _plain(table.dataset.statistics),
+    }
+    return Evidence(conclude(claim, as_of, pack.area, pack.min_origins or 1, [], {}, [], {}, table=checked), (), (), {})
+
+
+def _plain(value: Any) -> Any:
+    return json.loads(json.dumps(value))

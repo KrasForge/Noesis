@@ -380,6 +380,39 @@ class Federation:
             "columns_removed": [n for n in known[0] if n not in known[1]],
         }
 
+    def figure(self, table: Table, where: Mapping[str, Any], as_of: AsOf | None = None) -> dict[str, Any]:
+        """One row, and what the pack says about its uncertainty. The names are those of ``verifier.quantity``."""
+        spec = table.dataset.statistics
+        if spec is None:
+            raise NoesisError(
+                "no_statistics", f"{table.dataset.id} does not say which column is a figure ([datasets.statistics])"
+            )
+        if not where:
+            raise NoesisError("invalid_query", "say which row the claim is about")
+        filters = [{"column": name, "op": "eq", "value": value} for name, value in where.items()]
+        latest = [f"-{table.dataset.recorded_column}"] if table.dataset.recorded_column else []
+        found = self.query(table, filters=filters, order_by=latest, limit=2, as_of=as_of)
+        if not found["rows"]:
+            raise NoesisError("no_such_row", f"{table.dataset.id} has no row with {dict(where)} that was known then")
+        names = [column["name"] for column in found["columns"]]
+        rows = [dict(zip(names, row, strict=True)) for row in found["rows"]]
+        same = [name for name in table.dataset.key if name != table.dataset.recorded_column]
+        if len(rows) > 1 and (not latest or [rows[0][n] for n in same] != [rows[1][n] for n in same]):
+            raise NoesisError("ambiguous_row", f"{found['total']} rows fit; name all of the key: {', '.join(same)}")
+        figure: dict[str, Any] = {"snapshot_id": table.snapshot_id}
+        for name, source in spec.items():
+            if isinstance(source, Mapping):
+                figure[name] = source["is"]
+            elif source not in rows[0]:
+                raise NoesisError(
+                    "unknown_column", f"pack.toml names the column {source}, which {table.dataset.id} does not have"
+                )
+            else:
+                figure[name] = rows[0][source]
+        if "unit" not in figure and spec["value"] in table.units:
+            figure["unit"] = table.units[spec["value"]]
+        return {"figure": figure, "row": rows[0], "citation": table.citation()}
+
 
 def _condition(one: Mapping[str, Any], column: Any) -> tuple[str, list[Any]]:
     """{"column": ..., "op": eq|ne|lt|le|gt|ge|in|contains|is_null, "value": ...} as SQL with parameters."""

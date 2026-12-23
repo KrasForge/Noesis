@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import copy
 import json
 
 import pytest
-from support import CLAIM, REPORTS, article, two_reports
+from support import CLAIM, REPORTS, article, publish, two_reports
 
 from noesis.errors import NoesisError
 from noesis.kb.store import Document
-from noesis.verifier import statement
+from noesis.verifier import bundle, statement
+from noesis.verifier.engine import identify
 
 RELEASE = ("Acme Corp today announced a milestone for its customers in all of Europe. Acme acquired Beta in 2024. "
            "The combined company will employ four thousand people at nine sites, the chief executive said.")
@@ -19,6 +21,9 @@ def refused(code, call, *args, **more):
     with pytest.raises(NoesisError) as error:
         call(*args, **more)
     assert error.value.code == code, error.value
+
+
+# Offsets (INV-01)
 
 
 def sentence(service):
@@ -46,6 +51,9 @@ def test_offsets_count_characters_not_bytes(service):
     assert "\r" not in body and "e\u0301" not in body
     refused("quote_digest_mismatch", service.get_citation_span, one.pub_id, len(body[:hit["start_char"]].encode()),
             len(body[:hit["end_char"]].encode()) - 9, hit["quote_sha256"])
+
+
+# Time (INV-04)
 
 
 def test_nothing_from_after_the_cutoff_counts(service):
@@ -98,6 +106,9 @@ def test_corrections_and_withdrawals_count(service):
     assert first.pub_id not in json.dumps(answer)
     service.warehouse.withdraw("paper1")
     assert service.verify_claim(CLAIM)["effective_origins"] == 1
+
+
+# Origins (INV-03)
 
 
 def test_five_reprints_are_one_origin(service):
@@ -155,6 +166,9 @@ def test_independent_reports_are_counted(service):
     assert (answer["verdict"], answer["effective_origins"]) == ("SUPPORTED", 2)
 
 
+# Verdicts (INV-02)
+
+
 @pytest.mark.parametrize("sentence", [
     "Beta acquired Acme in 2024.", "Acme was acquired by Beta in 2024.", "Acme acquired a stake in Beta in 2024.",
     "Acme allegedly acquired Beta in 2024.", "Acme denied that it acquired Beta in 2024.", "Has Acme acquired Beta in 2024?",
@@ -187,9 +201,107 @@ def test_the_caller_cannot_turn_a_sentence_around(service):
     refused("invalid_evidence", service.verify_claim, CLAIM, evidence=[given])
 
 
+# Figures (INV-05)
+
+FIGURE = {"dataset": "survey", "where": {"region": "north", "year": 2024}}
+
+
+def test_a_bare_number_is_refused(service):
+    claim = "43.2 percent of the households in the north have a garden."
+    good = service.verify_claim(claim, "demo", quantity=FIGURE | {"value": "43.2"})
+    assert good["verdict"] == "SUPPORTED" and good["table"]["figure"]["n"] == 1300
+    bare = service.verify_claim(claim, "demo", quantity=FIGURE | {"dataset": "bare", "value": "43.2"})
+    assert bare["verdict"] == "ABSTAIN"
+    for name in ("low", "high", "level", "n", "estimator", "unit"):
+        assert name in bare["reason"]
+
+
+@pytest.mark.parametrize("broken", ["NULL AS ci_low", "50.0 AS ci_low", "0 AS sample", "'nan'::DOUBLE AS ci_high"])
+def test_a_broken_interval_is_no_interval(service, tmp_path, broken):
+    name = broken.rpartition(" ")[2]
+    from support import SURVEY
+
+    publish(tmp_path / "metron", "survey", f"SELECT * REPLACE ({broken}) FROM ({SURVEY})", "2025-02-01T00:00:00")
+    answer = service.verify_claim("It is 43.2 percent.", "demo", quantity=FIGURE | {"value": "43.2"})
+    assert answer["verdict"] == "ABSTAIN", name
+
+
+@pytest.mark.parametrize(("value", "comparison", "verdict"), [
+    ("43", "equals", "SUPPORTED"), ("44.0", "equals", "ABSTAIN"), ("50", "equals", "REFUTED"), ("40", "above", "SUPPORTED"),
+    ("43", "above", "ABSTAIN"), ("46", "above", "REFUTED"), ("46", "below", "SUPPORTED"), ("41", "below", "REFUTED"),
+])
+def test_the_interval_decides(service, value, comparison, verdict):
+    quantity = FIGURE | {"value": value, "comparison": comparison}
+    assert service.verify_claim(f"The share is {value} percent.", "demo", quantity=quantity)["verdict"] == verdict
+
+
+def test_a_verdict_is_only_about_what_the_claim_says(service):
+    refused("claim_mismatch", service.verify_claim, "The moon is made of cheese.", "demo", quantity=FIGURE | {"value": "43.2"})
+    refused("claim_mismatch", service.verify_claim, "It is 143.25 percent.", "demo", quantity=FIGURE | {"value": "43.2"})
+    refused("ambiguous_row", service.verify_claim, "It is 43.2.", "demo",
+            quantity={"dataset": "survey", "where": {"region": "north"}, "value": "43.2"})
+
+
 def test_a_changed_table_is_refused(service, tmp_path):
     file = next((tmp_path / "metron" / "survey").rglob("data.parquet"))
     data = bytearray(file.read_bytes())
     data[len(data) // 2] ^= 1
     file.write_bytes(data)
     refused("table_digest_mismatch", service.query_area_tables, "demo", "survey")
+
+
+# Bundles
+
+
+def seal(made):
+    """What a forger does: change the content and make the digest fit again."""
+    body = {key: value for key, value in made["answer"].items() if key != "answer_id"}
+    made["answer"] = body | {"answer_id": identify(body)}
+    return {**(rest := {k: v for k, v in made.items() if k != "bundle_sha256"}), "bundle_sha256": identify(rest)}
+
+
+def test_forged_bundles_are_refused(service):
+    two_reports(service)
+    good = service.export_evidence_bundle(CLAIM)
+    assert bundle.verify(good)["verdict"] == "SUPPORTED"
+    assert bundle.verify(seal(copy.deepcopy(good)))["valid"]
+
+    def forged(change):
+        made = copy.deepcopy(good)
+        change(made)
+        return seal(made)
+
+    def quote(made):
+        made["answer"]["citations"][0]["quote"] = "Acme bought everything."
+
+    changes = {
+        "verdict": lambda m: m["answer"].update(verdict="REFUTED"),
+        "claim": lambda m: m["answer"].update(claim="Acme acquired Gamma in 2024."),
+        "origins": lambda m: m["answer"].update(effective_origins=7),
+        "threshold": lambda m: m["answer"].update(min_independent_origins=9),
+        "offset": lambda m: m["answer"]["citations"][0].update(start_char=m["answer"]["citations"][0]["start_char"] + 1),
+        "quote": quote,
+        "text": lambda m: m["documents"][0].update(text=m["documents"][0]["text"] + "!"),
+        "cutoff": lambda m: m["answer"]["as_of"].update(recorded_at="2020-01-01T00:00:00.000000Z"),
+        "missing document": lambda m: m["documents"].pop(),
+        "same publisher": lambda m: [p.update(publisher="One Paper") for p in m["publications"]],
+        "extra field": lambda m: m["answer"].update(note="trust me"),
+    }
+    for name, change in changes.items():
+        with pytest.raises(NoesisError):
+            bundle.verify(forged(change))
+            pytest.fail(name)
+    damaged = copy.deepcopy(good)
+    damaged["created_at"] = "2020"
+    refused("bundle_digest_mismatch", bundle.verify, damaged)
+
+
+def test_a_forged_figure_is_refused(service):
+    good = service.export_evidence_bundle("The share is 43.2 percent.", "demo", quantity=FIGURE | {"value": "43.2"})
+    assert bundle.verify(good)["verdict"] == "SUPPORTED"
+    for change in (lambda t: t["figure"].update(value=50.0), lambda t: t["figure"].update(n=99999), lambda t: t["where"].update(year=2023),
+                   lambda t: t["figure"].update(snapshot_id="other"), lambda t: t.update(value="50")):
+        made = copy.deepcopy(good)
+        change(made["answer"]["table"])
+        with pytest.raises(NoesisError):
+            bundle.verify(seal(made))
