@@ -295,9 +295,14 @@
             "html"
           ],
           "parser": "xhtml-paragraphs",
-          "max_items": 2
-        }
+          "max_items": 3
+        },
+        "page_size": 500
       }
+    },
+    "budgets": {
+      "max_results": 500,
+      "max_pages": 10
     }
   }
 }

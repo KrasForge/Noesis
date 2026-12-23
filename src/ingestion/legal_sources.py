@@ -444,6 +444,9 @@ class CellarLegalAdapter(_LegalAdapter):
                 continue
             url = "https://" + str(fields["item"]).split("://", 1)[-1]
             status, raw = self._get(url, headers={"Accept": "application/xhtml+xml, text/html"})
+            if status == 406:  # a picture of the document: listed like the text, but not available as text
+                fields["text_status"] = "not_text"
+                continue
             outcome = {"item": fields["item"], "status": status, "response_sha256": hashlib.sha256(raw).hexdigest(),
                        "bytes": len(raw)}
             fetched.append(outcome)
