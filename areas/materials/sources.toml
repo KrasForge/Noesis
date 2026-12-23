@@ -1,7 +1,7 @@
-# 118 elements.
+# The elements, measured properties of steels and titanium alloys, and computed ones of crystals.
 pack_api = "v1"
 area = "materials"
-title = "Chemical elements"
+title = "Elements and materials"
 
 [[tables]]
 id = "pubchem_elements"
@@ -82,3 +82,290 @@ every_minutes = 43200
 publisher = "National Center for Biotechnology Information"
 licence = "public domain (U.S. Government)"
 dataset = "https://pubchem.ncbi.nlm.nih.gov/periodic-table/"
+
+[[tables]]
+id = "steel_properties"
+title = "Measured strength, hardness and toughness of steels, from 945 articles"
+version = 1
+key = ["id"]
+
+# Read out of the articles by a language model; the authors found 3.7 % errors in 2,414 values. origin says if a value was measured there or cited.
+[tables.source]
+connector = "connector.py"
+address = "https://zenodo.org/api/records/24231683/files/steel_pp_v1_data.zip/content"
+dataset = "steel_properties"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "state_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "material"
+type = "text"
+required = true
+[[tables.columns]]
+name = "steel_class"
+type = "text"
+[[tables.columns]]
+name = "composition"
+type = "text"
+[[tables.columns]]
+name = "composition_kind"
+type = "text"
+[[tables.columns]]
+name = "processing"
+type = "text"
+[[tables.columns]]
+name = "heat_treatment"
+type = "text"
+[[tables.columns]]
+name = "test_temperature"
+type = "text"
+[[tables.columns]]
+name = "specimen"
+type = "text"
+[[tables.columns]]
+name = "tier"
+type = "text"
+required = true
+[[tables.columns]]
+name = "property"
+type = "text"
+required = true
+[[tables.columns]]
+name = "value"
+type = "number"
+required = true
+[[tables.columns]]
+name = "unit"
+type = "text"
+[[tables.columns]]
+name = "value_mpa"
+type = "number"
+unit = "megapascal"
+[[tables.columns]]
+name = "statistic"
+type = "text"
+[[tables.columns]]
+name = "origin"
+type = "text"
+required = true
+[[tables.columns]]
+name = "test_method"
+type = "text"
+[[tables.columns]]
+name = "doi"
+type = "text"
+required = true
+[[tables.columns]]
+name = "published"
+type = "text"
+[[tables.columns]]
+name = "found_in"
+type = "text"
+
+[tables.checks]
+min_rows = 18000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Zenodo record 24231683"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://doi.org/10.5281/zenodo.24231683"
+
+[[tables]]
+id = "titanium_alloys"
+title = "Measured mechanical properties of titanium alloys (dax-ti)"
+version = 1
+key = ["id"]
+
+# A negative elongation comes from a compression test.
+[tables.source]
+connector = "connector.py"
+address = "https://zenodo.org/api/records/5727737/files/dax-ti-static.csv/content"
+dataset = "titanium_alloys"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "id"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "alloy"
+type = "text"
+required = true
+[[tables.columns]]
+name = "formula"
+type = "text"
+required = true
+[[tables.columns]]
+name = "condition"
+type = "text"
+[[tables.columns]]
+name = "main_phase"
+type = "text"
+[[tables.columns]]
+name = "second_phase"
+type = "text"
+[[tables.columns]]
+name = "third_phase"
+type = "text"
+[[tables.columns]]
+name = "grain_size"
+type = "number"
+unit = "micrometre"
+[[tables.columns]]
+name = "oxygen"
+type = "number"
+unit = "weight parts per million"
+[[tables.columns]]
+name = "youngs_modulus"
+type = "number"
+unit = "gigapascal"
+[[tables.columns]]
+name = "yield_strength"
+type = "number"
+unit = "megapascal"
+[[tables.columns]]
+name = "tensile_strength"
+type = "number"
+unit = "megapascal"
+[[tables.columns]]
+name = "elongation"
+type = "number"
+unit = "percent"
+[[tables.columns]]
+name = "hardness"
+type = "number"
+unit = "Vickers"
+[[tables.columns]]
+name = "molybdenum_equivalent"
+type = "number"
+unit = "percent"
+[[tables.columns]]
+name = "doi"
+type = "text"
+
+[tables.checks]
+min_rows = 280
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Zenodo record 5727737"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://doi.org/10.5281/zenodo.5727737"
+
+[[tables]]
+id = "jarvis_materials"
+title = "Computed properties of crystalline materials (JARVIS-DFT)"
+version = 1
+key = ["jid"]
+
+# Computed with density functional theory, not measured. Some moduli and Poisson ratios are impossible (below 0, or -400):
+# they are as published, so filter them. The connector takes the newest file of the record.
+[tables.source]
+connector = "connector.py"
+address = "https://api.figshare.com/v2/articles/6815699"
+dataset = "jarvis_materials"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "jid"
+type = "text"
+required = true
+[[tables.columns]]
+name = "formula"
+type = "text"
+required = true
+[[tables.columns]]
+name = "spacegroup_number"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "spacegroup"
+type = "text"
+required = true
+[[tables.columns]]
+name = "crystal_system"
+type = "text"
+required = true
+[[tables.columns]]
+name = "dimensionality"
+type = "text"
+[[tables.columns]]
+name = "functional"
+type = "text"
+required = true
+[[tables.columns]]
+name = "density"
+type = "number"
+required = true
+unit = "gram per cubic centimetre"
+[[tables.columns]]
+name = "formation_energy"
+type = "number"
+required = true
+unit = "electronvolt per atom"
+[[tables.columns]]
+name = "energy_above_hull"
+type = "number"
+unit = "electronvolt per atom"
+[[tables.columns]]
+name = "band_gap"
+type = "number"
+unit = "electronvolt"
+[[tables.columns]]
+name = "band_gap_mbj"
+type = "number"
+unit = "electronvolt"
+[[tables.columns]]
+name = "bulk_modulus"
+type = "number"
+unit = "gigapascal"
+[[tables.columns]]
+name = "shear_modulus"
+type = "number"
+unit = "gigapascal"
+[[tables.columns]]
+name = "poisson_ratio"
+type = "number"
+[[tables.columns]]
+name = "magnetic_moment"
+type = "number"
+unit = "Bohr magneton"
+[[tables.columns]]
+name = "superconducting_temperature"
+type = "number"
+unit = "kelvin"
+[[tables.columns]]
+name = "reference"
+type = "text"
+
+[tables.checks]
+min_rows = 90000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "National Institute of Standards and Technology"
+licence = "NIST data: no copyright in the United States (17 U.S.C. 105)"
+licence_url = "https://www.nist.gov/open/license"
+dataset = "https://jarvis.nist.gov/"
