@@ -1,0 +1,73 @@
+"""Settings, all from ``NOESIS_*`` environment variables. The profiles are in deploy/compose/.env.*."""
+
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from .errors import NoesisError
+
+_MEMORY = re.compile(r"[1-9][0-9]*(MB|GB)")
+
+
+@dataclass(frozen=True)
+class Settings:
+    home: Path
+    packs: Path
+    metron: Path
+    cold: Path
+    memory: str = "2GB"
+    threads: int = 3
+    min_origins: int = 2
+    tick_seconds: float = 30.0
+    host: str = "127.0.0.1"
+    port: int = 8101
+    areas: str = ""  # NOESIS_AREAS, as src/areas.py reads it
+
+    @property
+    def warehouse(self) -> Path:
+        return self.home / "local_warehouse.duckdb"
+
+    @property
+    def control(self) -> Path:
+        return self.home / "control_state.sqlite"
+
+    @property
+    def artifacts(self) -> Path:
+        return self.home / "artifacts"
+
+    @classmethod
+    def load(cls, environment: Mapping[str, str] | None = None) -> Settings:
+        env = os.environ if environment is None else environment
+
+        def text(name: str, default: str) -> str:
+            return env.get(f"NOESIS_{name}", "").strip() or default
+
+        def number(name: str, default: str, least: float) -> float:
+            try:
+                value = float(text(name, default))
+            except ValueError:
+                value = float("nan")
+            if not least <= value < float("inf"):
+                raise NoesisError("invalid_setting", f"NOESIS_{name} is a number of at least {least:g}")
+            return value
+
+        memory = text("DUCKDB_MEM", "2GB").upper()
+        if not _MEMORY.fullmatch(memory):
+            raise NoesisError("invalid_setting", "NOESIS_DUCKDB_MEM is a size like 2GB or 512MB")
+        return cls(
+            home=Path(text("HOME", "data/engine")).expanduser(),
+            packs=Path(text("PACKS_ROOT", "/srv/packs")).expanduser(),
+            metron=Path(text("METRON_ROOT", "/srv/data/metron")).expanduser(),
+            cold=Path(text("COLD_ROOT", "/srv/data/cold")).expanduser(),
+            memory=memory,
+            threads=int(number("DUCKDB_THREADS", "3", 1)),
+            min_origins=int(number("MIN_ORIGINS", "2", 1)),
+            tick_seconds=number("TICK_SECONDS", "30", 0.05),
+            host=text("MCP_HOST", "127.0.0.1"),
+            port=int(number("MCP_PORT", "8101", 1)),
+            areas=text("AREAS", ""),
+        )
