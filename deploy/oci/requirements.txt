@@ -3,7 +3,7 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 
 fastapi>=0.109.1,<1.0.0
-starlette>=0.40.0,<1.0.0
+starlette>=1.10.0,<2.0.0
 uvicorn>=0.23.0,<1.0.0
 pydantic[email]>=2.0.0,<3.0.0
 python-multipart>=0.0.9
@@ -16,7 +16,7 @@ jsonschema>=4.23.0,<5.0.0
 duckdb>=1.0.0,<2.0.0
 
 torch==2.14.0+cpu
-transformers>=4.48.0,<5.0.0
+transformers>=5.25.0,<6.0.0
 tokenizers>=0.21.0
 sentencepiece>=0.2.0
 scikit-learn>=1.5.0
@@ -30,7 +30,7 @@ redis>=5.0.0
 prometheus-client>=0.20.0
 psutil>=6.0.0
 python-dateutil>=2.9.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 requests>=2.32.0
 PyJWT>=2.9.0
 email-validator>=2.2.0
