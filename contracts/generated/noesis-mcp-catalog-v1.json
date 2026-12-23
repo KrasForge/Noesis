@@ -2172,6 +2172,17 @@
             "default": false,
             "type": "boolean"
           },
+          "from_visit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "intent": {
             "default": "Explore related evidence",
             "type": "string"
@@ -21357,7 +21368,7 @@
     },
     {
       "cost_class": "medium",
-      "description": "Visit or save a public page in Exploration; live extraction needs intake fetch scope.",
+      "description": "Visit or save a public page in Exploration; live extraction needs intake fetch scope.\n\nPass from_visit_id (an earlier trail visit) to record which page led here.",
       "id": "noesis-knowledge-engine.capture_exploration_page",
       "input_schema": {
         "additionalProperties": false,
@@ -21382,6 +21393,17 @@
           "fetch_readable": {
             "default": false,
             "type": "boolean"
+          },
+          "from_visit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "namespace": {
             "type": "string"
@@ -56013,6 +56035,17 @@
           },
           "expected_revision": {
             "type": "integer"
+          },
+          "from_visit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "item_id": {
             "type": "string"
