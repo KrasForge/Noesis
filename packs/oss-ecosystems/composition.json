@@ -63,7 +63,7 @@
     "source_packs": [
       {
         "pack_id": "oss-ecosystems",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "range": "^1.0.0"
       }
     ]

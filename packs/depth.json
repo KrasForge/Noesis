@@ -10,24 +10,6 @@
         "Armed Conflict Location"
       ]
     },
-    "aerospace-corporation": {
-      "name": "The Aerospace Corporation",
-      "match": [
-        "The Aerospace Corporation"
-      ]
-    },
-    "allianz": {
-      "name": "Allianz SE",
-      "match": [
-        "Allianz SE"
-      ]
-    },
-    "anses": {
-      "name": "Anses",
-      "match": [
-        "Anses"
-      ]
-    },
     "archive-of-formal-proofs": {
       "name": "Archive of Formal Proofs",
       "match": [
@@ -125,12 +107,6 @@
         "Die Bundeswahlleiterin"
       ]
     },
-    "capatronic": {
-      "name": "Capatronic GmbH",
-      "match": [
-        "Capatronic GmbH"
-      ]
-    },
     "catalogue-of-life": {
       "name": "Catalogue of Life",
       "match": [
@@ -166,12 +142,6 @@
       "match": [
         "European Forest Fire Information System",
         "Global Flood Awareness System"
-      ]
-    },
-    "council-of-europe": {
-      "name": "Council of Europe",
-      "match": [
-        "Council of Europe"
       ]
     },
     "courtlistener": {
@@ -265,12 +235,6 @@
         "European Union Aviation Safety Agency"
       ]
     },
-    "echa": {
-      "name": "European Chemicals Agency",
-      "match": [
-        "European Chemicals Agency"
-      ]
-    },
     "ecmwf": {
       "name": "ECMWF (Copernicus Climate Change Service, ERA5)"
     },
@@ -296,12 +260,6 @@
       "name": "European Insurance and Occupational Pensions Authority (EIOPA)",
       "match": [
         "European Insurance and Occupational Pensions Authority"
-      ]
-    },
-    "eu-tax-observatory": {
-      "name": "EU Tax Observatory",
-      "match": [
-        "EU Tax Observatory"
       ]
     },
     "eiti": {
@@ -389,16 +347,16 @@
         "ESA DISCOSweb"
       ]
     },
-    "eter": {
-      "name": "European Tertiary Education Register (ETER)",
-      "match": [
-        "European Tertiary Education Register"
-      ]
-    },
     "etherscan": {
       "name": "Etherscan",
       "match": [
         "Etherscan"
+      ]
+    },
+    "eu-tax-observatory": {
+      "name": "EU Tax Observatory",
+      "match": [
+        "EU Tax Observatory"
       ]
     },
     "european-central-bank": {
@@ -411,12 +369,6 @@
       "name": "European Commission",
       "match": [
         "European Commission"
-      ]
-    },
-    "european-parliament": {
-      "name": "European Parliament",
-      "match": [
-        "European Parliament"
       ]
     },
     "europeana": {
@@ -511,12 +463,6 @@
       "name": "football-data.org",
       "match": [
         "football-data.org"
-      ]
-    },
-    "ftc": {
-      "name": "U.S. Federal Trade Commission",
-      "match": [
-        "U.S. Federal Trade Commission"
       ]
     },
     "gbif": {
@@ -784,6 +730,12 @@
         "MITRE"
       ]
     },
+    "munich-re": {
+      "name": "Munich Re",
+      "match": [
+        "Munich Re"
+      ]
+    },
     "myetherwallet-lists": {
       "name": "MyEtherWallet ethereum-lists contributors",
       "match": [
@@ -888,18 +840,6 @@
       ],
       "derived_from": "ecmwf"
     },
-    "open-ownership": {
-      "name": "Open Ownership",
-      "match": [
-        "Open Ownership"
-      ]
-    },
-    "opencorporates": {
-      "name": "OpenCorporates",
-      "match": [
-        "OpenCorporates"
-      ]
-    },
     "open-source-vulnerabilities": {
       "name": "Open Source Vulnerabilities (OSV)",
       "match": [
@@ -916,6 +856,12 @@
       "name": "OpenAQ",
       "match": [
         "OpenAQ"
+      ]
+    },
+    "opencorporates": {
+      "name": "OpenCorporates",
+      "match": [
+        "OpenCorporates"
       ]
     },
     "openfootball": {
@@ -997,12 +943,6 @@
         "RCSB Protein Data Bank"
       ]
     },
-    "registrar-consultant-lobbyists": {
-      "name": "Office of the Registrar of Consultant Lobbyists",
-      "match": [
-        "Office of the Registrar of Consultant Lobbyists"
-      ]
-    },
     "reliefweb-ocha": {
       "name": "UN OCHA (ReliefWeb, Humanitarian Data Exchange)",
       "match": [
@@ -1038,12 +978,6 @@
       "name": "crates.io (Rust Foundation)",
       "match": [
         "crates.io"
-      ]
-    },
-    "sackmann": {
-      "name": "Jeff Sackmann / Tennis Abstract",
-      "match": [
-        "Jeff Sackmann"
       ]
     },
     "sec": {
@@ -1209,10 +1143,10 @@
         "US Census Bureau"
       ]
     },
-    "us-doj": {
-      "name": "U.S. Department of Justice",
+    "us-house-clerk": {
+      "name": "Office of the Clerk, U.S. House of Representatives",
       "match": [
-        "U.S. Department of Justice"
+        "Office of the Clerk, U.S. House"
       ]
     },
     "us-senate": {
@@ -1239,12 +1173,6 @@
       "name": "Verkehrsverbund Berlin-Brandenburg",
       "match": [
         "Verkehrsverbund Berlin-Brandenburg"
-      ]
-    },
-    "voltaria": {
-      "name": "Voltaria Components Ltd",
-      "match": [
-        "Voltaria Components"
       ]
     },
     "wcpfc": {
@@ -1346,7 +1274,7 @@
         "unoosa-registration-documents",
         "esa-discos-objects",
         "esa-discos-reentries",
-        "aerospace-reentries"
+        "gcat-reentries"
       ]
     },
     "astronomy.space-weather": {
@@ -1357,14 +1285,11 @@
     "chemicals.substances": {
       "sources": [
         "pubchem-compounds",
-        "echa-clp-classifications",
-        "echa-reach-lists",
         "comptox-toxval"
       ]
     },
     "clinical.core": {
       "sources": [
-        "ctgov-trial-history",
         "ctgov-question-search",
         "ctis-trials",
         "euctr-trials",
@@ -1397,7 +1322,6 @@
       "sources": [
         "medicines-ema-epar",
         "medicines-dailymed-spl",
-        "medicines-fda-dsc",
         "ema-medicines",
         "openfda-products",
         "medicines-drugsfda-submissions"
@@ -1547,7 +1471,6 @@
         "uba-berlin",
         "entsoe-de-lu",
         "smard-de",
-        "eea-industry-berlin",
         "eu-ets-berlin",
         "open-meteo-archive-berlin",
         "open-meteo-forecast-berlin",
@@ -1558,7 +1481,6 @@
       "sources": [
         "eurostat-waste",
         "eurostat-circular-economy",
-        "eea-industry-waste-transfers",
         "oecd-municipal-waste"
       ]
     },
@@ -1627,7 +1549,7 @@
         "infrastructure-gppd-deu",
         "infrastructure-gem-coal-plants-de",
         "infrastructure-gem-gas-pipelines-de",
-        "infrastructure-gem-lng-terminals-us",
+        "infrastructure-gem-lng-terminals-de",
         "infrastructure-osm-lusatia",
         "infrastructure-eia-power-plants-socal",
         "infrastructure-eia-lng-terminals-gulf",
@@ -1675,7 +1597,6 @@
         "cellar-gdpr-deu",
         "cellar-gdpr-eng",
         "cellar-c362-14-deu",
-        "berlin-law-publications",
         "cellar-product-safety-acts-eng"
       ]
     },
@@ -1721,8 +1642,7 @@
     "legal.treaties": {
       "sources": [
         "untc-treaty-status",
-        "eu-cellar-agreements",
-        "coe-treaty-office"
+        "eu-cellar-agreements"
       ]
     },
     "linguistics.languoids": {
@@ -1758,7 +1678,7 @@
     "market.insurance": {
       "sources": [
         "eiopa-insurance-statistics",
-        "insurer-sfcr-allianz",
+        "insurer-sfcr-munich-re",
         "naic-market-share-reports",
         "florida-oir-catastrophe-claims",
         "noaa-ncei-billion-dollar-disasters"
@@ -1829,7 +1749,6 @@
       "sources": [
         "dsa-sor-dumps",
         "meta-ad-library-political",
-        "google-political-ads",
         "lumen-notices"
       ]
     },
@@ -1859,10 +1778,7 @@
     "ownership.competition": {
       "sources": [
         "ec-competition-cases",
-        "eu-state-aid-tam",
-        "uk-cma-cases",
-        "us-ftc-cases",
-        "us-doj-atr-cases"
+        "uk-cma-cases"
       ]
     },
     "ownership.core": {
@@ -1870,7 +1786,6 @@
         "gleif-level2",
         "companies-house",
         "sec-edgar-ownership",
-        "open-ownership-bods",
         "icij-offshore-leaks"
       ]
     },
@@ -1925,7 +1840,7 @@
       "sources": [
         "de-bundeswahlleiterin-btw-results",
         "de-berlin-agh-results",
-        "gb-electoral-commission-ge-results",
+        "uk-parliament-ge-results",
         "us-mit-election-lab-countypres"
       ]
     },
@@ -1933,7 +1848,7 @@
       "sources": [
         "us-congress-gov-bills",
         "us-congress-gov-house-votes",
-        "us-senate-roll-calls",
+        "us-house-roll-calls",
         "us-govinfo-bills",
         "us-govinfo-billstatus",
         "uk-parliament-bills",
@@ -1946,9 +1861,7 @@
       "sources": [
         "eu-transparency-register",
         "de-lobbyregister",
-        "ep-mep-meetings",
         "ec-meetings",
-        "uk-consultant-lobbyists",
         "us-senate-lda"
       ]
     },
@@ -1969,10 +1882,7 @@
       ]
     },
     "products.components": {
-      "sources": [
-        "bmecat-capatronic-mlcc",
-        "bmecat-voltaria-mlcc"
-      ]
+      "none": "its only source was removed on 2026-12-23: the declared BMEcat catalogues came from invented suppliers; an operator can still import a real one"
     },
     "products.core": {
       "sources": [
@@ -1983,8 +1893,7 @@
     "products.food": {
       "sources": [
         "off-food-products",
-        "fdc-foods",
-        "ciqual-composition"
+        "fdc-foods"
       ]
     },
     "products.safety": {
@@ -2004,7 +1913,6 @@
     "science.education-statistics": {
       "sources": [
         "ipeds-institution-statistics",
-        "eter-institution-statistics",
         "unesco-uis-education-indicators",
         "oecd-eag-education-indicators",
         "eurostat-rd-statistics"
@@ -2125,10 +2033,7 @@
       ]
     },
     "sports.tennis": {
-      "sources": [
-        "sackmann-atp-matches",
-        "sackmann-wta-matches"
-      ]
+      "none": "its only source was removed on 2026-12-23: the Sackmann match files are no longer published"
     },
     "technology.ai-models": {
       "sources": [

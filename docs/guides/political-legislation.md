@@ -29,7 +29,7 @@ each with `legislation.live_verification: unverified-live`:
 | --- | --- | --- |
 | `us-congress-gov-bills` | congress.gov API v3 | bill (`us-bill:<congress>-<type>-<number>`) with actions verbatim, sponsor, cosponsors (join and withdrawal dates), public-law citations, labelled CRS summaries |
 | `us-congress-gov-house-votes` | congress.gov (House votes) | roll call with positions by bioguide ID |
-| `us-senate-roll-calls` | senate.gov LIS XML | roll call with positions by LIS member id |
+| `us-house-roll-calls` | Clerk of the House XML (no key) | roll call with positions by bioguide ID |
 | `us-govinfo-bills` | GovInfo BILLS | text version: package id, version code, issue date, content hash, locator |
 | `us-govinfo-billstatus` | GovInfo BILLSTATUS | the BILLSTATUS record, a separate source assertion |
 | `uk-parliament-bills` | UK Bills API | bill (`uk-bill:<id>`, sessions beside it), sponsors, stages with sittings, publications |

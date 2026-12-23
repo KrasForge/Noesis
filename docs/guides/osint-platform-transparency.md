@@ -26,7 +26,7 @@ ranges into point estimates.
    `platform.subscriptions` and `platform.source-acquisition`. Elections,
    campaign finance, lobbying and Corporate Ownership are never required; their
    links degrade to an `unavailable` report when absent.
-2. Install the separate `osint-platform-transparency` 1.0.0 source pack
+2. Install the separate `osint-platform-transparency` 1.1.0 source pack
    (`config/source_packs/osint-platform-transparency.json`), accept the
    licences of its sources and declare the bounded units in each source's
    `platform_transparency.selection`:
@@ -34,8 +34,6 @@ ranges into point estimates.
    - `meta-ad-library-political` - a page id, reached countries, a delivery
      window of at most 366 days and optionally an elections id; needs
      `NOESIS_META_AD_LIBRARY_TOKEN` (identity-confirmed account);
-   - `google-political-ads` - up to 20 advertiser ids (`AR…`) and the mapping
-     of Google's published election labels to elections ids;
    - `lumen-notices` - a recipient platform and at most 92 days; needs a
      Lumen researcher token `NOESIS_LUMEN_API_TOKEN`. **This deployment has no
      researcher access**: the source is `gated-not-granted`, a run without the
@@ -43,7 +41,10 @@ ranges into point estimates.
      as degraded.
 3. Run the sources explicitly; nothing polls in the background.
 
-All four sources are `unverified-live` (Lumen: `gated-not-granted`) until the
+The Google bundle left the pack on 2026-12-23: its file is larger than the
+250 MB limit. The reader stays for an operator's own source.
+
+All three sources are `unverified-live` (Lumen: `gated-not-granted`) until the
 dated live run (#2650). Offline coverage is not live coverage.
 
 ## What is stored (`src/kb/platform_transparency_records.py`)

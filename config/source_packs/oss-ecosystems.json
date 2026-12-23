@@ -1,6 +1,6 @@
 {
   "pack_id": "oss-ecosystems",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Open-source Software Ecosystems: release, yank, deprecation and unpublish history, declared dependencies, licence declarations with SPDX normalisation, organisation-level publishers and repository links from PyPI, npm, crates.io and Maven Central, deps.dev as a second attributed source, pinned SPDX License List releases and Software Heritage archive provenance. Explicit package lists only; no maintainer or contributor data and no quality, popularity or trust verdicts. Source audit: docs/development/oss-ecosystems-evidence/source-audit.md.",
   "domains": [
     "oss-ecosystems"
@@ -251,7 +251,7 @@
       "fixture": {
         "path": "tests/fixtures/source_packs/oss-maven-central.json",
         "sha256": "6ffc02a7a217a7761ae24e629afbe7d028556ffd032c4b07a1b3e284a3572598",
-        "expected_output_hash": "53c27ecd4bea05cddf73af712ced532a51a20c233b9cf48bf5b232086af761a5"
+        "expected_output_hash": "418ccd4153332f10316ea5fd5d085275a29cd6aff7b7b919facd44dca6f7dae2"
       }
     },
     {

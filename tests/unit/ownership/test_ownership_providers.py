@@ -25,6 +25,7 @@ from src.ingestion.ownership_providers import (
 from src.ingestion.source_packs import SourcePackConformance, SourcePackError
 from src.kb.ownership_bundle import load_source_pack
 from src.kb.ownership_store import OwnershipError, OwnershipStore, record_id
+from tests.unit.former_sources import with_former
 from tests.unit.ownership import harness
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,7 +33,7 @@ REQUIRED = {"status", "documentation", "access", "authentication"}
 
 
 def source(source_id):
-    return copy.deepcopy(next(s for s in load_source_pack()["sources"] if s["source_id"] == source_id))
+    return copy.deepcopy(next(s for s in with_former(load_source_pack())["sources"] if s["source_id"] == source_id))
 
 
 def adapter(source_id, *, secret=FIXTURE_SECRET, pages=None, fixture=None):
@@ -90,25 +91,22 @@ def test_live_verification_is_honest_and_the_pack_declares_it_per_source():
         assert LIVE_VERIFICATION[provider]["status"] == "unverified-live"
     assert LIVE_VERIFICATION["hmlr-ocod"]["status"] == "not-implemented"
     pack = load_source_pack()
-    # The optional competition feature's five sources (#2217) state theirs under "competition".
+    # The optional competition feature's two sources (#2217) state theirs under "competition".
     assert {s["source_id"]: (s.get("ownership") or s["competition"])["live_verification"]
             for s in pack["sources"]} == {
         "gleif-level2": "unverified-live", "companies-house": "unverified-live",
         "sec-edgar-ownership": "unverified-live", "sec-edgar-holdings": "unverified-live",  # #2883
-        "open-ownership-bods": "unverified-live",
-        "companies-house-roe": "unverified-live", "open-ownership-bods-dk": "unverified-live",
-        "open-ownership-bods-sk": "unverified-live", "opencorporates-companies": "unverified-live",
-        "ec-competition-cases": "unverified-live", "eu-state-aid-tam": "unverified-live",
-        "uk-cma-cases": "unverified-live", "us-ftc-cases": "unverified-live", "us-doj-atr-cases": "unverified-live",
+        "companies-house-roe": "unverified-live", "opencorporates-companies": "unverified-live",
+        "ec-competition-cases": "unverified-live", "uk-cma-cases": "unverified-live",
         "icij-offshore-leaks": "unverified-live"}
 
 
 @pytest.mark.skipif(not areas.has("procurement"), reason="needs the areas of noesis-packs")
 def test_offline_conformance_of_every_pinned_fixture():
     result = SourcePackConformance(ROOT).offline(load_source_pack())
-    # Four registry sources, the SEC holdings source (#2883), the competition feature's five (#2217), the
-    # further registers' four (#2886, #2887) and the ICIJ extract (#2888).
-    assert result["valid"] and result["coverage"] == {"configured": 15, "verified": 15}
+    # Three registry sources, the SEC holdings source (#2883), the competition feature's two (#2217), the
+    # further registers' two (#2886, #2887) and the ICIJ extract (#2888).
+    assert result["valid"] and result["coverage"] == {"configured": 9, "verified": 9}
     for name in ("gleif-level2.json", "companies-house.json", "sec-edgar.json", "open-ownership-bods.json"):
         assert harness.load(name)["authored"] is True
 

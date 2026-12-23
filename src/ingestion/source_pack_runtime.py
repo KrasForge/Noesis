@@ -534,11 +534,18 @@ class HTTPSPageAdapter:
         timeout: float,
         max_bytes: int = 20_000_000,
         redirect_hosts: Sequence[str] = (),
+        json_body: Any = None,
     ) -> Mapping[str, Any]:
         query = urllib.parse.urlencode(params)
         target = url + ("?" + query if query else "")
+        data = None
+        if json_body is not None:  # some lookup services (the MPC's) read their query from the body of a GET
+            data = json.dumps(json_body).encode()
+            headers = {**headers, "Content-Type": "application/json"}
         # Several statistics offices refuse the default "Python-urllib".
-        request = urllib.request.Request(target, headers={"User-Agent": USER_AGENT, **headers}, method="GET")
+        request = urllib.request.Request(
+            target, data=data, headers={"User-Agent": USER_AGENT, **headers}, method="GET"
+        )
 
         class PublicSameHostRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, response_headers, newurl):

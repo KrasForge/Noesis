@@ -1,7 +1,7 @@
 {
   "pack_id": "climate-environment-waste",
-  "version": "1.0.0",
-  "description": "Climate and Environment waste and circular-economy sources for the optional waste features (environment.waste, #2740): Eurostat waste generation and treatment (biennial), Eurostat circular-economy indicators as published, EEA Industrial Reporting off-site waste transfers for the environment.core Berlin facilities, and OECD municipal waste. Every source is unverified-live until a dated run (WC13, #2810); no nowcasting, filled years, blending of Eurostat, OECD and EEA figures, summed facility transfers, own rates or derived indicators.",
+  "version": "1.1.0",
+  "description": "Climate and Environment waste and circular-economy sources for the optional waste features (environment.waste, #2740): Eurostat waste generation and treatment (biennial), Eurostat circular-economy indicators as published, and OECD municipal waste. Every source is unverified-live until a dated run (WC13, #2810); no nowcasting, filled years, blending of Eurostat and OECD figures, own rates or derived indicators.",
   "domains": [
     "environment"
   ],
@@ -427,97 +427,6 @@
         "path": "tests/fixtures/source_packs/environment-waste-eurostat-cei.json",
         "sha256": "37fab13500f638617db34a69af72f68d85eae14a9245a09240061c9294d3ff4e",
         "expected_output_hash": "44536fbf52c9b8fd22ed208dbfee343d9a3f3422754ae6ac400de7eb3ba640b8"
-      }
-    },
-    {
-      "source_id": "eea-industry-waste-transfers",
-      "connector": "waste",
-      "endpoint": "https://discodata.eea.europa.eu/sql",
-      "publisher": "European Environment Agency (Industrial Reporting under the IED and E-PRTR)",
-      "scope": "Off-site waste transfers (hazardous or non-hazardous, recovery or disposal, domestic or transboundary, tonnes and method code) for the environment.core Berlin facility selection and one reporting year, one pinned Discodata query selecting no operator, parent-company, address, contact or authority column; at most 500 rows (nrOfHits), a full page recorded as truncated (operator must verify the table and column names)",
-      "license": {
-        "id": "cc-by-4.0",
-        "terms_url": "https://www.eea.europa.eu/en/legal-notice",
-        "redistribution": "EEA standard re-use policy with attribution, citing the dataset version (verify)"
-      },
-      "update_cadence": "yearly publication; member states correct past reporting years",
-      "temporal_semantics": "the dataset version the EEA states dates the acquisition, else the retrieval time (labelled retrieval_time); a changed row for a past reporting year is a new vintage",
-      "auth": {
-        "kind": "none"
-      },
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 500,
-        "max_bytes": 2000000,
-        "max_pages": 1
-      },
-      "waste": {
-        "namespace": "environment",
-        "provider": "eea-industry-waste-transfers",
-        "format": "eea-waste-transfers-json",
-        "live_verification": "unverified-live",
-        "documents": [
-          {
-            "label": "EEA Industrial Reporting off-site waste transfers, Berlin facility selection, reporting year 2096",
-            "selection": {
-              "country": "DE",
-              "city": "Berlin",
-              "reporting_year": 2096,
-              "limit": 500,
-              "facility_selection": "environment.core eea-industry"
-            },
-            "definition": {
-              "source_text": "Off-site transfers of hazardous and non-hazardous waste per facility and reporting year, by recovery (R) or disposal (D) and domestic or transboundary, in tonnes with the method code (verify the column names)",
-              "scope": "facilities of the environment.core Berlin selection, one reporting year",
-              "methodology_notes": [
-                "Facilities report only above the E-PRTR thresholds (verify); an absent row is not zero",
-                "Transfers are never summed into national totals"
-              ]
-            },
-            "references": [
-              {
-                "kind": "dataset",
-                "scheme": "eea-industrial-reporting",
-                "identifier": "industrial-reporting-ied-eprtr",
-                "url": "https://industry.eea.europa.eu/",
-                "relation": "published_in"
-              },
-              {
-                "kind": "standard",
-                "scheme": "celex",
-                "identifier": "32006R0166",
-                "relation": "defined_by",
-                "locator": "Regulation (EC) No 166/2006 (E-PRTR), reporting thresholds (verify the successor regime)"
-              },
-              {
-                "kind": "pollutant",
-                "scheme": "cas",
-                "identifier": "7439-97-6",
-                "relation": "cites",
-                "locator": "E-PRTR pollutant list entry, mercury and compounds (as Hg) (fixture citation; verify)"
-              }
-            ]
-          }
-        ]
-      },
-      "mapping": {
-        "target_schema": "noesis-waste-record-v2",
-        "version": "2.0.0"
-      },
-      "extractor_versions": [
-        "waste:1.0.0"
-      ],
-      "operations": [
-        "release"
-      ],
-      "health": {
-        "required": false,
-        "max_staleness_s": 31536000
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/environment-waste-eea-transfers.json",
-        "sha256": "e711ebd540551a26a78d9046db8777d14bb3608feff03a9e411a99bf96f839a6",
-        "expected_output_hash": "1e4faddeb6e13edfc27f109fa8935ec4e5291e08abb01ccc7e7f8e1d2500a1bc"
       }
     },
     {

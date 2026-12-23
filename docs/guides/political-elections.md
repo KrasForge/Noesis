@@ -16,7 +16,7 @@ outcomes, aggregates polls into one number or reads news framing as a cause.
 | Piece | Where |
 | --- | --- |
 | Source audit and access decisions (four `unverified-live` result providers; ParlGov, wahlrecht.de and the daten.berlin.de catalogue `not-implemented`) | `docs/roadmaps/political-elections-source-audit.md`, `PROVIDER_CONTRACTS` in `src/ingestion/election_sources.py` |
-| Result acquisition (`election-results` connector) | `de-bundeswahlleiterin-btw-results`, `de-berlin-agh-results`, `gb-electoral-commission-ge-results`, `us-mit-election-lab-countypres` in `config/source_packs/political.json` (1.2.0) |
+| Result acquisition (`election-results` connector) | `de-bundeswahlleiterin-btw-results`, `de-berlin-agh-results`, `uk-parliament-ge-results`, `us-mit-election-lab-countypres` in `config/source_packs/political.json` (1.2.0) |
 | Record owner (`noesis-election-record-v1`) | `src/kb/elections.py` (releases, elections, constituencies, contests, candidate-or-list records, append-only result vintages) |
 | Poll series | `src/kb/elections_polls.py` over the existing polls connector (`poll_source.py`, `poll_to_series`, `ObservationStore`) |
 | Identity and assertions | `src/kb/elections_identity.py` (the ownership identity state machine; entity identity decisions; dated succession and redistricting assertions) |

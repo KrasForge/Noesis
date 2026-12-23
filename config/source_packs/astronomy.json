@@ -1,6 +1,6 @@
 {
   "pack_id": "astronomy-and-space",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Astronomy and Space sources for the Astronomy pack: MPC designations, identifications and MPCORB orbits, JPL SBDB solutions and Sentry listings (quoted), NASA Exoplanet Archive dispositions per table, GCAT and CelesTrak SATCAT launches and objects, and NOAA SWPC alerts. Bounded to declared objects, hosts, years and codes; published values quoted, never computed. Plus the space-object registration feature (#2224): UNOOSA Online Index entries and UN registration documents (symbol, locator, language, verbatim), ESA DISCOS under its account terms (permitted subset, never redistributed) and Aerospace Corporation re-entry predictions and confirmed reports, each as published.",
   "domains": [
     "astronomy"
@@ -798,16 +798,16 @@
       }
     },
     {
-      "source_id": "aerospace-reentries",
-      "publisher": "The Aerospace Corporation, reentry predictions (CORDS)",
-      "endpoint": "https://aerospace.org/reentries",
-      "scope": "Per-object re-entry pages of declared objects: every published prediction row and the confirmed report through declared columns (operator must verify the page layout)",
+      "source_id": "gcat-reentries",
+      "publisher": "GCAT (Jonathan C. McDowell), standard satellite catalogue",
+      "endpoint": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
+      "scope": "Catalogued objects whose re-entry falls in the declared years, with the re-entry date as stated and its uncertainty mark",
       "license": {
-        "id": "aerospace-terms",
-        "terms_url": "https://aerospace.org/terms-use",
-        "redistribution": "cite with attribution; no page mirroring (operator must verify)"
+        "id": "cc-by-4.0",
+        "terms_url": "https://planet4589.org/space/gcat/",
+        "redistribution": "CC BY 4.0, credit Jonathan C. McDowell, General Catalog of Artificial Space Objects"
       },
-      "temporal_semantics": "each row's prediction (issue) time orders the object's re-entry revisions; the confirmed report supersedes predictions without deleting them",
+      "temporal_semantics": "the catalogue's update stamp orders the object's re-entry revisions",
       "connector": "astronomy-registration",
       "mapping": {
         "target_schema": "noesis-astronomy-registration-record-v1",
@@ -817,32 +817,32 @@
         "astronomy-registration:1.0.0"
       ],
       "budgets": {
-        "timeout_ms": 30000,
+        "timeout_ms": 110000,
         "max_results": 500,
-        "max_bytes": 5000000,
+        "max_bytes": 60000000,
         "max_pages": 10
       },
       "astronomy_registration": {
         "namespace": "astronomy",
-        "provider": "aerospace-reentry",
-        "format": "aerospace-reentry-html",
-        "objects": [
-          "99999"
-        ],
+        "provider": "gcat",
+        "format": "gcat-satcat-tsv",
         "documents": [
           {
-            "label": "Aerospace reentry page, NORAD 99999 (verify)",
-            "url": "https://aerospace.org/reentries/99999",
-            "object": {
-              "norad": "99999"
-            }
+            "label": "GCAT standard satellite catalogue (satcat.tsv)",
+            "url": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv"
           }
-        ]
+        ],
+        "years": [
+          "2026"
+        ],
+        "columns": {
+          "type": "R"
+        }
       },
       "fixture": {
-        "path": "tests/fixtures/source_packs/astronomy-registration-aerospace.json",
-        "sha256": "56649bc18518e43a1fedb9ae2a89053c03eeee57d5196c21a7a12ef73cee6585",
-        "expected_output_hash": "451d7fba93297f1d0701562b9772f5c609677562f168a2f53cf31992f5c21fc5"
+        "path": "tests/fixtures/source_packs/astronomy-registration-gcat-reentries.json",
+        "sha256": "2cb52ce3772f65190c48c8694264a936458c287e5d47d4f95af57536f21dc9d8",
+        "expected_output_hash": "731f13b8373a413554208bd5d6606dde696ee038bfcf5061cca89b2e54066ecd"
       }
     }
   ]

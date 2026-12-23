@@ -154,8 +154,9 @@ def test_all_production_packs_validate_against_contract() -> None:
     # (#2886, #2887),
     # plus the Society wealth pack's WID, ECB DWA and Fed DFA sources (#2882),
     # plus the Corporate Ownership offshore-leaks feature's ICIJ Offshore Leaks extract (#2888),
-    # plus the Society wealth pack's ECB HFCS and Bundesbank PHF PDF table sources (#2882).
-    assert sum(len(pack["sources"]) for pack in packs) == 368
+    # plus the Society wealth pack's ECB HFCS and Bundesbank PHF PDF table sources (#2882),
+    # minus the 21 sources whose publication is gone, refuses programs or never existed.
+    assert sum(len(pack["sources"]) for pack in packs) == 347
     schema = json.loads(
         (ROOT / "contracts/schemas/jsonschema/noesis-source-pack-v1.json").read_text()
     )

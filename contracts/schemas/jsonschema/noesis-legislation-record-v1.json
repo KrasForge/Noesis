@@ -7,8 +7,8 @@
   "required": ["contract", "format", "provider", "jurisdiction", "record_kind", "record_key", "bill_key", "bill_link", "native_revision", "title", "locator", "fields"],
   "properties": {
     "contract": {"const": "noesis-legislation-record-v1"},
-    "format": {"enum": ["congress-gov-bill-json", "congress-gov-house-vote-json", "senate-lis-vote-xml", "govinfo-bills-package-json", "govinfo-billstatus-xml", "uk-bills-json", "uk-commons-division-json", "uk-lords-division-json", "uk-hansard-debate-json"]},
-    "provider": {"enum": ["congress-gov", "senate-lis", "govinfo", "uk-bills", "uk-commons-votes", "uk-lords-votes", "uk-hansard"]},
+    "format": {"enum": ["congress-gov-bill-json", "congress-gov-house-vote-json", "senate-lis-vote-xml", "us-house-clerk-vote-xml", "govinfo-bills-package-json", "govinfo-billstatus-xml", "uk-bills-json", "uk-commons-division-json", "uk-lords-division-json", "uk-hansard-debate-json"]},
+    "provider": {"enum": ["congress-gov", "senate-lis", "us-house-clerk", "govinfo", "uk-bills", "uk-commons-votes", "uk-lords-votes", "uk-hansard"]},
     "jurisdiction": {"enum": ["US", "GB"]},
     "record_kind": {"enum": ["us-bill", "us-bill-status", "us-text-version", "us-roll-call", "uk-bill", "uk-stage", "uk-publication", "uk-division", "uk-debate-reference"]},
     "record_key": {"type": "string", "pattern": "^(us-bill|us-bill-status|us-text-version|us-roll-call|uk-bill|uk-stage|uk-publication|uk-division|uk-debate):[A-Za-z0-9-]+$"},

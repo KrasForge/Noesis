@@ -1,7 +1,7 @@
 {
  "pack_id": "osint-platform-transparency",
- "version": "1.0.0",
- "description": "Platform transparency records for the Osint pack's optional platform-transparency features (#2580): EU DSA Transparency Database statements of reasons, Meta Ad Library and Google political ads, and Lumen takedown notices under researcher access. Records as published with source, record revision and as-of time; spend and impression ranges never converted to point estimates. Audit: docs/development/platform-transparency-evidence/source-audit.md. Every source is unverified-live until a dated run; Lumen is gated (researcher access not granted).",
+ "version": "1.1.0",
+ "description": "Platform transparency records for the Osint pack's optional platform-transparency features (#2580): EU DSA Transparency Database statements of reasons, Meta Ad Library political ads, and Lumen takedown notices under researcher access. Records as published with source, record revision and as-of time; spend and impression ranges never converted to point estimates. Audit: docs/development/platform-transparency-evidence/source-audit.md. Every source is unverified-live until a dated run; Lumen is gated (researcher access not granted).",
  "domains": [
   "osint"
  ],
@@ -164,83 +164,6 @@
     "path": "tests/fixtures/source_packs/osint-platform-transparency-meta-ad-library-political.json",
     "sha256": "86f85f8feb2822bd1a538d3f094a754dc9869268a4a70f58f3c621eb7336977a",
     "expected_output_hash": "950c94bd0787295c5897b47ee955caa154cb801ccc7f47a43166c1fb6de481e7"
-   }
-  },
-  {
-   "connector": "platform-transparency",
-   "mapping": {
-    "target_schema": "noesis-platform-transparency-record-v2",
-    "version": "2.0.0"
-   },
-   "extractor_versions": [
-    "platform-transparency:1.0.0"
-   ],
-   "operations": [
-    "selection"
-   ],
-   "schedule": {
-    "kind": "interval",
-    "interval_s": 604800
-   },
-   "health": {
-    "required": false,
-    "max_staleness_s": 2592000
-   },
-   "update_cadence": "on explicit selection only; nothing is polled in the background",
-   "source_id": "google-political-ads",
-   "endpoint": "https://storage.googleapis.com",
-   "publisher": "Google, Political Advertising Transparency Report",
-   "scope": "advertiser and creative statistics of the declared advertiser ids from the political ads bundle; spend ranges and impression buckets exactly as published; the bundle refresh time on every record; other advertisers never stored",
-   "license": {
-    "id": "google-transparency-report-terms",
-    "terms_url": "https://adstransparency.google.com/political",
-    "redistribution": "reuse with attribution to the Google Political Advertising Transparency Report (operator must verify)"
-   },
-   "temporal_semantics": "date ranges and served timestamps as published; the bundle's data refresh time is the source as-of time; a changed or no-longer-listed ad is a new revision",
-   "budgets": {
-    "timeout_ms": 120000,
-    "max_results": 2100,
-    "max_bytes": 100000000,
-    "max_pages": 1
-   },
-   "auth": {
-    "kind": "none"
-   },
-   "platform_transparency": {
-    "namespace": "global",
-    "provider": "google-political-ads",
-    "format": "google-political-ads-bundle",
-    "minimisation": "platform-transparency-minimisation-v1",
-    "live_verification": "unverified-live",
-    "decision": "docs/development/platform-transparency-evidence/source-audit.md#decisions",
-    "coverage_decision": "four synthetic advertiser ids (one absent from the bundle) and two election-label mappings",
-    "selection": {
-     "units": [
-      {
-       "advertisers": [
-        "AR10000000000000000001",
-        "AR10000000000000000002",
-        "AR10000000000000000003",
-        "AR10000000000000000004"
-       ],
-       "elections": [
-        {
-         "label_as_published": "US Federal",
-         "election_id": "us-us-president:2099"
-        },
-        {
-         "label_as_published": "UK Parliamentary General Election 2099",
-         "election_id": "gb-general:2099-05-07"
-        }
-       ]
-      }
-     ]
-    }
-   },
-   "fixture": {
-    "path": "tests/fixtures/source_packs/osint-platform-transparency-google-political-ads.json",
-    "sha256": "195dca1bb44357321919851ee9775fa69305308717f99da8f1a4ebfaf20029b3",
-    "expected_output_hash": "d5a2db4fd82a1ba5e0f1b63b137a7326547a30e72fa98184ef0b4b2bcd5affbf"
    }
   },
   {

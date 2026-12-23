@@ -198,7 +198,9 @@ classes carry no regulation and never compare with EPREL's.
 | --- | --- | --- |
 | `eprel-washing-machines`, `eprel-refrigerating-appliances` | `models` | 1–50 EPREL registration numbers (API key as for displays) |
 | `icecat-washing-machines`, `icecat-refrigerating-appliances` | `models` | 1–50 brand + product code or GTIN (category IDs are placeholders until verified live) |
-| `bmecat-capatronic-mlcc` (manufacturer), `bmecat-voltaria-mlcc` (supplier) | `components` | one pinned BMEcat 2005 catalogue, 1–50 `manufacturer` + `mpn` selectors |
+
+No BMEcat catalogue is listed: the two earlier ones named invented suppliers. Add a source with a real
+supplier's catalogue (operation `components`, 1–50 `manufacturer` + `mpn` selectors) to use the reader.
 
 BMEcat catalogues are downloaded once per run from their pinned host (same-host
 redirects only). Price, order and logistic blocks are never read, stored or

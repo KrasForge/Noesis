@@ -147,7 +147,8 @@ Audit: `docs/development/ownership-register-audit.md`.
   managing officers and statements as published (`is_sanctioned` as declared, super-secure owners as a
   reporting exception, trust-held interests as stated; trust details are not public). OCOD is not
   implemented, so dossiers list no UK titles.
-- **BODS publishers** — Denmark CVR (`open-ownership-bods-dk`) and Slovakia RPVS (`open-ownership-bods-sk`)
+- **BODS publishers** — the reader handles Denmark CVR and Slovakia RPVS, but no source is listed since
+  2026-12-23: the published files are larger than the 250 MB limit. Declared sources
   each select their own register source (`ownership.publishers`); other implemented sources in a file are
   counted as `not_selected`. Latvia is recorded as not implemented.
 - **OpenCorporates** — `opencorporates-companies`: aggregator identity and officers; register numbers only

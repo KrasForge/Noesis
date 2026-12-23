@@ -14,7 +14,7 @@ Registers are never merged; conflicting declarations are shown side by side.
 | Piece | Where |
 | --- | --- |
 | Source audit and access decisions (five `unverified-live`, two `not-implemented`) | `docs/roadmaps/political-lobbying-source-audit.md`, `PROVIDER_CONTRACTS` in `src/ingestion/lobbying_sources.py` |
-| Acquisition (`lobbying-register` connector) | `eu-transparency-register`, `de-lobbyregister`, `ep-mep-meetings`, `ec-meetings`, `uk-consultant-lobbyists` in `config/source_packs/political.json` (1.1.0) |
+| Acquisition (`lobbying-register` connector) | `eu-transparency-register`, `de-lobbyregister`, `ec-meetings` in `config/source_packs/political.json` (1.1.0) |
 | Record owner (`noesis-lobbying-record-v1`) | `src/kb/lobbying.py` (exports, entries, append-only register revisions) |
 | Identity review | `src/kb/lobbying_identity.py` (the ownership identity state machine; entity identity decisions, reversible) |
 | Dossier links | `src/kb/lobbying_links.py`; `legislative_dossier_timeline` / `legislative_dossier_dependencies` with `lobbying_namespace` |

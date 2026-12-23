@@ -1,5 +1,8 @@
 # Waste and circular economy: source-contract audit and bounded coverage (WC01)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Tracking: waste and circular economy track #2740 (wave 2 tracker #2736) ·
 recorded 2026-10-03.
 

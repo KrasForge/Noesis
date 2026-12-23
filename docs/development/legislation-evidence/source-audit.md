@@ -1,5 +1,8 @@
 # Legislation: source-contract audit and bounded provider coverage (LT01)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Tracking: #2208 · delivery issue #2388 · recorded 2026-09-29.
 
 This audit sets out, per source, what the Political pack's legislation

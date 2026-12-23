@@ -1,7 +1,7 @@
 {
   "pack_id": "legal-research",
-  "version": "1.5.0",
-  "description": "Bounded EU (CELLAR), German federal court (Rechtsprechung im Internet) and Berlin (gesetze.berlin.de) legal sources for cited legal research, plus the sanctions feature's lists (EU FSF, UN SC, OFAC SLS, UK Sanctions List) and the dual-use Regulation (EU) 2021/821 editions, plus the product-safety acts notices cite (Regulation (EU) 2023/988, Regulation (EC) No 178/2002), plus the federal-statutes feature's bounded statute set from gesetze-im-internet.de (observed versions), rechtsinformationen.bund.de (source-stated versions) and the digital Federal Law Gazette on recht.bund.de (amendment acts). Selected works, published decisions and full list files only; current law is never inferred and no list statement is a screening result, plus the courts feature's CourtListener dockets, docket entries and opinions (parties minimised; dispositions quoted) and the justice-statistics feature's FBI Crime Data Explorer, data.police.uk and Eurostat crime statistics with definitions and vintages (no rankings, safety ratings or risk scores), plus the treaties features' UN Treaty Collection status pages, EU international agreements from CELLAR and Council of Europe treaty charts and declarations (actions, reservations, declarations and objections as published; no legal advice, no inference of obligations or compliance, no interpretation of reservations), plus the enforcement features' SEC litigation releases and administrative proceedings, FCA final notices, EPA ECHO enforcement cases and EDPB Article 60 final decisions (organisational respondents; individuals counted, never named; outcomes and penalties as published; no risk or compliance scoring).",
+  "version": "1.6.0",
+  "description": "Bounded EU (CELLAR), German federal court (Rechtsprechung im Internet) and Berlin (gesetze.berlin.de) legal sources for cited legal research, plus the sanctions feature's lists (EU FSF, UN SC, OFAC SLS, UK Sanctions List) and the dual-use Regulation (EU) 2021/821 editions, plus the product-safety acts notices cite (Regulation (EU) 2023/988, Regulation (EC) No 178/2002), plus the federal-statutes feature's bounded statute set from gesetze-im-internet.de (observed versions), rechtsinformationen.bund.de (source-stated versions) and the digital Federal Law Gazette on recht.bund.de (amendment acts). Selected works, published decisions and full list files only; current law is never inferred and no list statement is a screening result, plus the courts feature's CourtListener dockets, docket entries and opinions (parties minimised; dispositions quoted) and the justice-statistics feature's FBI Crime Data Explorer, data.police.uk and Eurostat crime statistics with definitions and vintages (no rankings, safety ratings or risk scores), plus the treaties features' UN Treaty Collection status pages and EU international agreements from CELLAR (actions, reservations, declarations and objections as published; no legal advice, no inference of obligations or compliance, no interpretation of reservations), plus the enforcement features' SEC litigation releases and administrative proceedings, FCA final notices, EPA ECHO enforcement cases and EDPB Article 60 final decisions (organisational respondents; individuals counted, never named; outcomes and penalties as published; no risk or compliance scoring).",
   "domains": [
     "legal"
   ],
@@ -182,62 +182,6 @@
         "path": "tests/fixtures/source_packs/legal-rii.json",
         "sha256": "e470756be8fab47046bec0c1e059370add5951f4d4a0183d0db87ccba2b5d001",
         "expected_output_hash": "891c9c779ecf19d479de109f262030d52b12410522f190bf9e76bd307ce8028d"
-      }
-    },
-    {
-      "source_id": "berlin-law-publications",
-      "connector": "berlin-law",
-      "publisher": "Land Berlin / juris (gesetze.berlin.de)",
-      "endpoint": "https://gesetze.berlin.de",
-      "scope": "Explicitly selected Berlin laws (juris XML downloads) and rendered judgments",
-      "update_cadence": "irregular; follows GVBl. publications",
-      "auth": {
-        "kind": "none"
-      },
-      "license": {
-        "id": "berlin-official-works",
-        "terms_url": "https://gesetze.berlin.de/",
-        "redistribution": "official legal texts are public-domain official works (§ 5 UrhG); editorial juris material is excluded and portal terms apply (operator must confirm)"
-      },
-      "budgets": {
-        "timeout_ms": 60000,
-        "max_results": 20,
-        "max_bytes": 5000000,
-        "max_pages": 10
-      },
-      "legal": {
-        "namespace": "global",
-        "selection": [
-          {
-            "official_id": "jlr-FIXTUREBEG2019",
-            "format": "juris-xml-zip",
-            "historical": true,
-            "url": "https://gesetze.berlin.de/jportal/bsbeAizDownload/FixG_BE_2019.zip?doc.id=jlr-FIXTUREBEG2019&doc.part=X"
-          },
-          {
-            "official_id": "jlr-FIXTUREBEG2019",
-            "format": "juris-xml-zip",
-            "historical": null,
-            "url": "https://gesetze.berlin.de/jportal/bsbeAizDownload/FixG_BE.zip?doc.id=jlr-FIXTUREBEG2019&doc.part=X"
-          },
-          {
-            "official_id": "NJRE000000001",
-            "format": "rendered-html",
-            "historical": null,
-            "url": "https://gesetze.berlin.de/bsbe/document/NJRE000000001"
-          },
-          {
-            "official_id": "jlr-FIXTUREMISSING",
-            "format": "juris-xml-zip",
-            "historical": null,
-            "url": "https://gesetze.berlin.de/jportal/bsbeAizDownload/Missing.zip?doc.id=jlr-FIXTUREMISSING&doc.part=X"
-          }
-        ]
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/legal-berlin.json",
-        "sha256": "181269befb4bd51ff26cf54ae639fa233ba9133b42b6a94c029830a4cc280e38",
-        "expected_output_hash": "3094e3625636d0ef40779bd59ed634bf7a2e877152bdf73aa6e9b9e3203484a0"
       }
     },
     {
@@ -1201,62 +1145,6 @@
         "path": "tests/fixtures/source_packs/legal-treaties-eu-cellar-agreements.json",
         "sha256": "7308b99ce1b83b719a4da39485562bb76268c8bb44cb03b0987d14a940e413bd",
         "expected_output_hash": "edf9581095826bb1e16d01783df8c1a67d261c455719890505891bea180018f3"
-      }
-    },
-    {
-      "source_id": "coe-treaty-office",
-      "connector": "treaties",
-      "endpoint": "https://www.coe.int",
-      "publisher": "Council of Europe Treaty Office",
-      "scope": "Chart of signatures and ratifications and the reservations, declarations and objections of the declared Council of Europe treaties by CETS/ETS number, member and non-member states as published; denunciations are actions; designated-authority contact details are withheld (TR01)",
-      "license": {
-        "id": "coe-website-terms",
-        "terms_url": "https://www.coe.int/en/web/portal/terms-of-use",
-        "redistribution": "Council of Europe terms: reproduction with the source cited, not for commercial purposes without permission (operator must confirm); treaty texts are linked, never mirrored"
-      },
-      "update_cadence": "as the Treaty Office updates the chart",
-      "temporal_semantics": "signature, ratification, entry-into-force and denunciation dates as published as valid time; the chart's 'Status as of' stamp as the depositary revision",
-      "mapping": {
-        "target_schema": "noesis-treaty-record-v2",
-        "version": "2.0.0"
-      },
-      "extractor_versions": [
-        "treaties:1.0.0"
-      ],
-      "auth": {
-        "kind": "none"
-      },
-      "operations": [
-        "records"
-      ],
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 500,
-        "max_bytes": 5000000,
-        "max_pages": 20
-      },
-      "health": {
-        "required": false,
-        "max_staleness_s": 7776000
-      },
-      "treaties": {
-        "namespace": "global",
-        "provider": "coe-treaty-office",
-        "format": "coe-treaty-html",
-        "minimisation": "treaties-minimisation-v1",
-        "selection": {
-          "treaties": [
-            {
-              "cets": "999"
-            }
-          ]
-        },
-        "live_verification": "unverified-live"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/legal-treaties-coe-treaty-office.json",
-        "sha256": "ae7c1752f7c85adf192d6861fe38fca091a4a3cd1453a7fc5c5f8957c554e2f4",
-        "expected_output_hash": "d8193938898a40d3047fe2c13c031e56eb0c403488e94730fb98c992bb15693d"
       }
     },
     {

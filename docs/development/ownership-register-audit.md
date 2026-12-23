@@ -1,5 +1,8 @@
 # Corporate Ownership: further registers audit (#2885, #2886, #2887)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Audited 2026-11-02 for the Corporate Ownership pack
 (`docs/roadmaps/corporate-ownership-pack-scope.md`). The machine-readable
 outcome is `PROVIDER_CONTRACTS` and `LIVE_VERIFICATION` in
