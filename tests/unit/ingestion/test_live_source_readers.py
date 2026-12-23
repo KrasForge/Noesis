@@ -173,3 +173,20 @@ def test_credentials_do_not_follow_a_redirect_to_another_host(monkeypatch, targe
 
 def test_maven_central_is_read_at_its_current_address():
     assert MavenCentralProvider.registry_url == "https://central.sonatype.com"
+
+
+def test_a_query_can_be_sent_as_the_body_of_a_get(monkeypatch):
+    seen = {}
+
+    class Opener:
+        def open(self, req, timeout=None):
+            seen["request"] = req
+            raise TimeoutError
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *_handlers: Opener())
+    with pytest.raises(SourcePackError):
+        HTTPSPageAdapter._request(url="https://api.example.test/ids", params={}, headers={"Accept": "application/json"},
+                                  timeout=5, json_body={"ids": ["99942"]})
+    request = seen["request"]
+    assert request.get_method() == "GET" and json.loads(request.data) == {"ids": ["99942"]}
+    assert request.get_header("Content-type") == "application/json"

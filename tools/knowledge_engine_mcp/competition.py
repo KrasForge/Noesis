@@ -2,9 +2,8 @@
 
 Registered through :mod:`tools.knowledge_engine_mcp.ownership` (the Corporate
 Ownership pack's tools); acquisition runs through ``acquire_ownership_sources``
-with the ``corporate-ownership`` 1.1.0 competition sources
-(``ec-competition-cases``, ``eu-state-aid-tam``, ``uk-cma-cases``,
-``us-ftc-cases``, ``us-doj-atr-cases``). Coverage is the optional
+with the ``corporate-ownership`` 1.3.0 competition sources
+(``ec-competition-cases``, ``uk-cma-cases``). Coverage is the optional
 ``competition`` feature of the Corporate Ownership bundle (default off).
 
 Exclusions: no prediction of case outcomes, no assessment of market power or

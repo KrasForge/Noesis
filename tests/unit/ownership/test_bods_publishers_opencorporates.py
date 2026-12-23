@@ -33,8 +33,9 @@ def test_each_bods_publisher_keeps_its_own_statements():
     assert all(r["source"]["note"].startswith("Slovakia") for r in sk_records.values())
     assert sk_records["open-ownership:statement:oo-fixture-sk-per-1"]["owner_scoped"] is True
     from src.kb.ownership_bundle import load_source_pack
+    from tests.unit.former_sources import with_former
 
-    bad = next(s for s in load_source_pack()["sources"] if s["source_id"] == "open-ownership-bods-dk")
+    bad = next(s for s in with_former(load_source_pack())["sources"] if s["source_id"] == "open-ownership-bods-dk")
     bad["ownership"]["publishers"] = ["Latvia Register of Enterprises beneficial owners"]
     with pytest.raises(SourcePackError):
         ADAPTERS["bods"](bad, transport=fixture_transport([]), secret=None)

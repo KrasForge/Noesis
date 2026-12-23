@@ -67,7 +67,7 @@
     "source_packs": [
       {
         "pack_id": "products-displays",
-        "version": "1.3.0",
+        "version": "1.4.0",
         "range": "^1.0.0"
       }
     ]

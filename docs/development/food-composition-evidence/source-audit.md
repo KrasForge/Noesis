@@ -1,5 +1,8 @@
 # Food composition and labelling: source contracts, licences and bounded coverage (FC01, #2245)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Parent: #2216 (Products pack expansion). Machine-readable form of every decision below:
 `PROVIDER_CONTRACTS`, `TABLE_DECISIONS`, `LIVE_VERIFICATION` and `BOUNDED_COVERAGE` in
 `src/ingestion/food_composition_sources.py`. Source entries: `config/source_packs/products.json`

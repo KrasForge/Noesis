@@ -1,5 +1,8 @@
 # Treaties and international law: source-contract audit, minimisation decision and bounded coverage (TR01)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Tracking: #2581 · delivery issue #2586 · recorded 2026-09-30.
 
 This audit sets out, per source, what the Legal pack's `legal.treaties`

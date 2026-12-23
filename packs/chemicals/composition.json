@@ -43,7 +43,7 @@
     "source_packs": [
       {
         "pack_id": "chemicals-substances",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "range": "^1.0.0"
       }
     ]

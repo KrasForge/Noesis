@@ -29,7 +29,6 @@ providers are absent. Sources, terms and the minimisation decision:
 | --- | --- | --- |
 | `untc-treaty-status` | UN Treaty Collection status pages | treaty header, participants, signatures and consents (column heading and suffix verbatim), reservations, declarations, objections and notes with anchors |
 | `eu-cellar-agreements` | CELLAR SPARQL (Legal pack CELLAR query) | agreement by CELEX/ELI, language expressions, dates as CELLAR states them, contracting parties, EU acts pointing at it as citations |
-| `coe-treaty-office` | Council of Europe Treaty Office | signatures, ratifications, entry into force per state, denunciations, reservations, declarations and objections |
 
 Every provider is `unverified-live` until a dated live run is recorded (#2645).
 The offline evidence is authored fixtures for fictional treaties and states.

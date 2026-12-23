@@ -1,6 +1,6 @@
 {
   "pack_id": "insurance-supervisory-and-catastrophe-losses",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Insurance supervisory statistics and published catastrophe losses for the Market pack's optional insurance feature: EIOPA insurance statistics per release vintage, insurers' SFCR reports with quoted QRT figures, NAIC under its metadata-only access decision, and catastrophe-loss estimates from publishers cleared by the licence audit (Florida OIR, NOAA NCEI), each publication kept as a publisher revision. Bounded to the audited countries, insurer sample, events and periods; figures as published, never assessments, ratios or loss models.",
   "domains": [
     "market"
@@ -113,13 +113,13 @@
       }
     },
     {
-      "source_id": "insurer-sfcr-allianz",
-      "publisher": "Allianz SE, Solvency and Financial Condition Report (group)",
-      "endpoint": "https://www.allianz.com/",
-      "scope": "Allianz SE group SFCRs for reporting years 2023 and 2024: SCR, eligible own funds and the solvency ratio as reported, quoted from the public QRTs (operator must verify each report URL, which changes yearly, and the publication date; the LEI is read from the report)",
+      "source_id": "insurer-sfcr-munich-re",
+      "publisher": "Munich Re, Solvency and Financial Condition Report (group)",
+      "endpoint": "https://www.munichre.com/",
+      "scope": "Munich Re Group SFCRs for reporting years 2023 and 2024: group SCR, minimum consolidated group SCR and its coverage ratio, quoted from the public QRT tables by their row labels",
       "license": {
         "id": "sfcr-public-disclosure",
-        "terms_url": "https://www.allianz.com/en/info/legal-statement.html",
+        "terms_url": "https://www.munichre.com/",
         "redistribution": "quoted figures with attribution and a link; the report itself is not mirrored"
       },
       "update_cadence": "yearly after the SFCR publication (April-May)",
@@ -135,85 +135,73 @@
         "decimal": ".",
         "insurers": [
           {
-            "name": "Allianz SE",
+            "name": "Munich Re",
             "country": "DE",
             "reporting_level": "group"
           }
         ],
         "figures": [
           {
-            "template": "S.25.01.22",
-            "row": "R0220",
-            "column": "C0100",
-            "label": "Solvency capital requirement",
-            "unit": "EUR thousand",
-            "currency": "EUR",
-            "reporting_level": "group"
-          },
-          {
             "template": "S.23.01.22",
             "row": "R0680",
             "column": "C0010",
-            "label": "Group SCR",
-            "unit": "EUR thousand",
+            "row_label": "Total Group SCR",
+            "label": "Total Group SCR",
+            "unit": "EUR million",
             "currency": "EUR",
             "reporting_level": "group"
           },
           {
             "template": "S.23.01.22",
-            "row": "R0690",
+            "row": "R0610",
             "column": "C0010",
-            "label": "Ratio of eligible own funds to group SCR",
-            "unit": "%",
+            "row_label": "Minimum consolidated Group SCR",
+            "label": "Minimum consolidated Group SCR",
+            "unit": "EUR million",
+            "currency": "EUR",
             "reporting_level": "group"
           },
           {
-            "template": "S.25.01.21",
-            "row": "R0220",
-            "column": "C0100",
-            "label": "Solvency capital requirement",
-            "unit": "EUR thousand",
-            "currency": "EUR",
-            "reporting_level": "solo"
-          },
-          {
-            "template": "S.23.01.01",
-            "row": "R0620",
+            "template": "S.23.01.22",
+            "row": "R0650",
             "column": "C0010",
-            "label": "Ratio of eligible own funds to SCR",
+            "row_label": "Ratio of eligible own funds to minimum consolidated Group SCR",
+            "label": "Ratio of eligible own funds to minimum consolidated Group SCR",
             "unit": "%",
-            "reporting_level": "solo"
+            "reporting_level": "group"
           }
         ],
         "documents": [
           {
-            "label": "Allianz SE group SFCR 2024",
-            "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/sfcr/2024-sfcr-allianz-group.pdf",
+            "label": "Munich Re Group SFCR 2024",
+            "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2024-sfcr/SFCR-Munich-Re-Group-2024.pdf/_jcr_content/renditions/original./SFCR-Munich-Re-Group-2024.pdf",
             "insurer": {
-              "name": "Allianz SE",
+              "name": "Munich Re",
               "reporting_level": "group"
             },
             "reporting_year": 2024,
-            "publication_date": "2025-04-30",
             "language": "en"
           },
           {
-            "label": "Allianz SE group SFCR 2023",
-            "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/sfcr/2023-sfcr-allianz-group.pdf",
+            "label": "Munich Re Group SFCR 2023",
+            "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2023-sfcr/SFCR-Munich-Re-Group-2023.pdf/_jcr_content/renditions/original./SFCR-Munich-Re-Group-2023.pdf",
             "insurer": {
-              "name": "Allianz SE",
+              "name": "Munich Re",
               "reporting_level": "group"
             },
             "reporting_year": 2023,
-            "publication_date": "2024-04-30",
             "language": "en"
           }
         ]
       },
       "fixture": {
-        "path": "tests/fixtures/source_packs/market-insurance-sfcr-allianz.json",
-        "sha256": "ce797c2600e8c2b7b7f3707cbb963255c9b689d3c909023ae77b32fd137293a1",
-        "expected_output_hash": "f771165ebf4c99869179f051fc0c0684d9b625f765c95ffc0a3c94c792c2304e"
+        "path": "tests/fixtures/source_packs/market-insurance-sfcr-munich-re.json",
+        "sha256": "97cf21de9e42ff07f3ed0c34b89ae0b361714d03c5450076d0564b196814062a",
+        "expected_output_hash": "293fe8b7ac92425b84de0ae05c796fce6505e981492a5a2cfd1496bcf38d3160"
+      },
+      "budgets": {
+        "max_bytes": 20000000,
+        "timeout_ms": 60000
       }
     },
     {

@@ -13,11 +13,10 @@ Facts' own scores (Nutri-Score, NOVA, Eco-Score) are excluded at acquisition.
 | --- | --- | --- | --- | --- |
 | Open Food Facts | crowd-sourced | `off-food-products` | product API by GTIN (optional pinned `rev`) | ODbL 1.0 / DbCL 1.0; images CC BY-SA (never mirrored) |
 | USDA FoodData Central | reference | `fdc-foods` | `/fdc/v1/food/{fdcId}`, key `NOESIS_FDC_API_KEY` | public domain (CC0), citation requested |
-| Ciqual (Anses) | reference | `ciqual-composition` | pinned edition archive, selected food codes | Licence Ouverte / Etalab 2.0 |
 
-EFSA, BLS and CoFID are reference-only decisions and Frida is excluded; see
+Ciqual left the pack on 2026-12-23: its old file links are dead. EFSA, BLS and CoFID are reference-only decisions and Frida is excluded; see
 [the source audit](../development/food-composition-evidence/source-audit.md). All sources are in
-`config/source_packs/products.json` (`products-displays` 1.3.0, operation `food`) and are `unverified-live` until
+`config/source_packs/products.json` (`products-displays` 1.4.0, operation `food`) and are `unverified-live` until
 the dated live run (#2302).
 
 **ODbL obligations.** Every Open Food Facts record, answer value and export carries the attribution and

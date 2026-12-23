@@ -1,6 +1,6 @@
 {
  "pack_id": "geospatial-infrastructure",
- "version": "1.0.0",
+ "version": "1.1.0",
  "description": "Critical infrastructure registries for the Geospatial pack's optional infrastructure feature: WRI GPPD power plants, declared Global Energy Monitor tracker releases (non-commercial constraint recorded), bounded OpenStreetMap Overpass extracts (ODbL), EIA energy infrastructure layers and ENTSOG points with firm technical capacity. Assets, status revisions, capacities and owner assertions as published; geometries projected onto the existing geospatial store. Audit: docs/development/infrastructure-evidence/source-audit.md. Every source is unverified-live until a dated run. No vulnerability assessment or valuation.",
  "domains": [
   "geospatial"
@@ -143,39 +143,40 @@
    }
   },
   {
-   "source_id": "infrastructure-gem-lng-terminals-us",
-   "endpoint": "https://globalenergymonitor.org/wp-content/uploads/fixture/ggit-lng-2026-06.csv",
+   "source_id": "infrastructure-gem-lng-terminals-de",
+   "endpoint": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
    "publisher": "Global Energy Monitor",
-   "scope": "Global Gas Infrastructure Tracker LNG terminals in the United States from one declared release file",
+   "scope": "Europe Gas Tracker LNG terminals in Germany from one declared release file, read from its copy on Zenodo",
    "license": {
-    "id": "gem-terms-non-commercial-until-verified",
-    "terms_url": "https://globalenergymonitor.org/about/terms-of-use/",
-    "redistribution": "non-commercial only until verified; wiki notes cited by URL, not copied"
+    "id": "cc-by-4.0",
+    "terms_url": "https://zenodo.org/records/16893480",
+    "redistribution": "CC BY 4.0, credit Global Energy Monitor; the file is a third-party copy of the release"
    },
    "update_cadence": "semi-annual tracker releases",
    "temporal_semantics": "declared tracker release; status changes across releases become dated status revisions",
    "infrastructure": {
     "provider": "gem",
     "namespace": "infrastructure",
-    "access_decision": "acquire an operator-declared tracker release file only (unverified-live)",
-    "live_verification": "unverified-live",
+    "access_decision": "acquire the Europe Gas Tracker release (CC BY 4.0) from its mirror on Zenodo",
+    "live_verification": "verified-live",
     "selection": {
      "tracker": "lng-terminals",
-     "file_url": "https://globalenergymonitor.org/wp-content/uploads/fixture/ggit-lng-2026-06.csv",
+     "file_url": "https://zenodo.org/api/records/16893480/files/Europe-Gas-Tracker-2024-05.xlsx/content",
      "release": {
-      "label": "GGIT June 2026",
-      "released_on": "2026-06-10"
+      "label": "Europe Gas Tracker, May 2024 release (Zenodo mirror of 2025-08-18)",
+      "released_on": "2025-08-18"
      },
      "countries": [
-      "United States"
+      "Germany"
      ],
-     "max_rows": 200
+     "max_rows": 200,
+     "sheet": "LNG terminals - data"
     }
    },
    "fixture": {
-    "path": "tests/fixtures/source_packs/infrastructure-gem-lng-terminals-us.json",
-    "sha256": "1dfb7379175342d500448091699ce3b5bdca8516529726d640c81cb37d61bf6b",
-    "expected_output_hash": "e458c183e00b4bef0c6be02eb03cb1cbce1a7b67075ff6a526346df102b18e01"
+    "path": "tests/fixtures/source_packs/infrastructure-gem-lng-terminals-de.json",
+    "sha256": "049e0df7b981b4063d1115ab4b2b1fa82c2114f9607da4b4487997a5a2cb6823",
+    "expected_output_hash": "b1f12e628aeca398a0f1600d5f47fd899572c79df5706e14045956aeddd0c570"
    }
   },
   {

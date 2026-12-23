@@ -163,7 +163,7 @@ company with ownership, lobbying, donation and public-payment records.
 | GLEIF Level 2 | covered | unverified-live: `source_unavailable` (egress proxy refused CONNECT) |
 | Companies House | covered | unverified-live: `credential_missing` (no API key configured); host unreachable from this runtime |
 | SEC EDGAR | covered | unverified-live: `credential_missing` (no fair-access contact configured); host unreachable from this runtime |
-| Open Ownership BODS | covered (GB PSC source only) | unverified-live: not attempted, no verified dataset path; host unreachable from this runtime |
+| Open Ownership BODS | covered (GB PSC source only) | no source listed since 2026-12-23: the published files exceed the 250 MB limit |
 | OpenCorporates | reused provider (#1483) | as recorded by that provider |
 | Handelsregister, Unternehmensregister, BRIS | not implemented | not implemented |
 

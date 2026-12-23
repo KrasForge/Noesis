@@ -28,7 +28,7 @@ or records why it cannot.
 - **Necessary, not sufficient.** Two publishers can share an origin chain.
   Record-level independence stays with the Evidence Independence Graph.
 
-## Where depth stands (2026-10-07)
+## Where depth stands (2026-12-23)
 
 Counting providers made coverage look thin: 54 of the 72 covered subdomains have
 one provider. Counting publishers shows most of them are not thin.
@@ -36,8 +36,8 @@ one provider. Counting publishers shows most of them are not thin.
 | Depth | Covered subdomains |
 | --- | --- |
 | 1 (thin) | 4 |
-| 2 | 8 |
-| 3–4 | 37 |
+| 2 | 12 |
+| 3–4 | 33 |
 | 5 or more | 23 |
 
 The 17 gaps of the coverage program have no depth yet. A wave 3 track that
@@ -95,6 +95,8 @@ doubtful. The gate keeps this list equal to the computed depth-two subdomains.
 
 | Subdomain | Publishers | Note |
 | --- | --- | --- |
+| _chemistry_ | US NLM (PubChem); US EPA | ECHA refuses automated requests and was removed on 2026-12-23 |
+| _competition_ | European Commission; UK CMA | one per jurisdiction (EU, UK); the US agencies refuse automated requests and were removed on 2026-12-23 |
 | _courts-case-law_ | Free Law Project; Bundesministerium der Justiz | one per jurisdiction (US, DE) |
 | _cultural-heritage_ | Deutsche Digitale Bibliothek; Europeana Foundation | Europeana aggregates national aggregators, DDB among them; origins may be shared |
 | _fact-checks_ | Google (Fact Check Tools, Data Commons); IFCN | IFCN lists signatories and publishes no fact-checks, so fact-check content has one publisher |
@@ -102,4 +104,6 @@ doubtful. The gate keeps this list equal to the computed depth-two subdomains.
 | _industry-business_ | Eurostat; US Census Bureau | one per jurisdiction (EU, US) |
 | _medical-devices_ | FDA; European Commission (EUDAMED) | one per jurisdiction (US, EU) |
 | _trade_ | Eurostat; UN Statistics Division | Comext and Comtrade give reporter and mirror figures; WITS derives from UNSD |
+| _treaties-international-law_ | UN Treaty Section; EU Publications Office | the Council of Europe Treaty Office refuses automated requests and was removed on 2026-12-23 |
+| _waste-circular-economy_ | Eurostat; OECD | the EEA facility transfers were removed on 2026-12-23 while their service was down |
 | _weather_ | Deutscher Wetterdienst; NOAA | one per jurisdiction (DE, US); Open-Meteo derives from DWD |

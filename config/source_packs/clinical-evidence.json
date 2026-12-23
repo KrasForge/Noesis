@@ -1,66 +1,11 @@
 {
   "pack_id": "clinical-evidence",
-  "version": "0.1.4",
-  "description": "Clinical Evidence: registered trials with version history, posted results, EU registry records and regulatory records (openFDA, EMA) for pinned selections. Version 0.1.1 adds public-health surveillance series (RKI open data, WHO GHO, Eurostat health through the SDMX connector, Destatis health through the GENESIS connector) with reporting and reference dates kept apart. Version 0.1.2 adds medicines regulation (EMA EPARs and product information, Drugs@FDA submission history through the openFDA connector, DailyMed SPL versions, FDA Drug Safety Communications). Version 0.1.3 adds health-system capacity indicators (hospital beds, health workforce and expenditure by financing scheme from WHO GHO, OECD Health Statistics through the SDMX connector and Eurostat health care resources and expenditure) with definitions and vintages; existing sources are unchanged. No medical advice, no rankings. Version 0.1.4 adds medical devices (openFDA 510(k), PMA, classification, recall and MAUDE device endpoints, AccessGUDID device identifiers and EUDAMED public actor, device and certificate modules) as versioned device, clearance, approval, recall and adverse-event report records; existing sources are unchanged. Adverse-event report counts are reports, never incidence.",
+  "version": "0.1.5",
+  "description": "Clinical Evidence: registered trials with posted results, EU registry records and regulatory records (openFDA, EMA) for pinned selections. Version 0.1.1 adds public-health surveillance series (RKI open data, WHO GHO, Eurostat health through the SDMX connector, Destatis health through the GENESIS connector) with reporting and reference dates kept apart. Version 0.1.2 adds medicines regulation (EMA EPARs and product information, Drugs@FDA submission history through the openFDA connector, DailyMed SPL versions). Version 0.1.3 adds health-system capacity indicators (hospital beds, health workforce and expenditure by financing scheme from WHO GHO, OECD Health Statistics through the SDMX connector and Eurostat health care resources and expenditure) with definitions and vintages; existing sources are unchanged. No medical advice, no rankings. Version 0.1.4 adds medical devices (openFDA 510(k), PMA, classification, recall and MAUDE device endpoints, AccessGUDID device identifiers and EUDAMED public actor, device and certificate modules) as versioned device, clearance, approval, recall and adverse-event report records; existing sources are unchanged. Adverse-event report counts are reports, never incidence.",
   "domains": [
     "clinical"
   ],
   "sources": [
-    {
-      "mapping": {
-        "target_schema": "noesis-clinical-record-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "clinical-sources:1.0.0"
-      ],
-      "health": {
-        "required": false,
-        "max_staleness_s": 2592000
-      },
-      "source_id": "ctgov-trial-history",
-      "connector": "ctgov",
-      "publisher": "US National Library of Medicine",
-      "endpoint": "https://clinicaltrials.gov/api/v2",
-      "scope": "Pinned ClinicalTrials.gov studies with every registry version and posted results",
-      "update_cadence": "records change when a new registry version is posted",
-      "temporal_semantics": "registry version number and date per revision; observation time recorded separately",
-      "operations": [
-        "records"
-      ],
-      "schedule": {
-        "kind": "interval",
-        "interval_s": 86400
-      },
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 50,
-        "max_bytes": 20000000,
-        "max_pages": 50
-      },
-      "clinical": {
-        "namespace": "clinical",
-        "nct_ids": [
-          "NCT09000001",
-          "NCT09000002"
-        ],
-        "history": true,
-        "max_versions": 20
-      },
-      "license": {
-        "id": "nlm-clinicaltrials-gov-terms",
-        "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions",
-        "redistribution": "US government public-domain data; cite ClinicalTrials.gov and the NCT number"
-      },
-      "auth": {
-        "kind": "none"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/clinical-ctgov-history.json",
-        "sha256": "9e2554eb90c663dd9ec798c839a38d63d04e81a19ca1066ca655eb3aacdeaf31",
-        "expected_output_hash": "403014d52265b8d2bd38ec49b55eda25a561d3549aa977d35dd3fa03d29650b6"
-      }
-    },
     {
       "mapping": {
         "target_schema": "noesis-clinical-record-v1",
@@ -850,59 +795,6 @@
         "path": "tests/fixtures/source_packs/medicines-dailymed-spl.json",
         "sha256": "b2b4e8d133554ef2fcca7362d44831300f71edf25f16a17a86a735f0f430a039",
         "expected_output_hash": "33a115fb1d2b667299355a06f60f107638378b85faeb953b7106ecbc20b2a308"
-      }
-    },
-    {
-      "mapping": {
-        "target_schema": "noesis-clinical-medicines-record-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "medicines-sources:1.0.0"
-      ],
-      "health": {
-        "required": false,
-        "max_staleness_s": 2592000
-      },
-      "source_id": "medicines-fda-dsc",
-      "connector": "medicines",
-      "publisher": "US Food and Drug Administration",
-      "endpoint": "https://www.fda.gov",
-      "scope": "Pinned FDA Drug Safety Communications: issue date, dated updates, named substances and products",
-      "update_cadence": "weekly at most; FDA adds dated updates to the same page",
-      "temporal_semantics": "issue date and update dates as published; each update is a new revision",
-      "operations": [
-        "records"
-      ],
-      "schedule": {
-        "kind": "interval",
-        "interval_s": 604800
-      },
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 50,
-        "max_bytes": 20000000,
-        "max_pages": 50
-      },
-      "medicines": {
-        "namespace": "clinical",
-        "provider": "fda-dsc",
-        "communications": [
-          "/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-adds-warning-about-pancreatitis-noetiglutide-fixture"
-        ]
-      },
-      "license": {
-        "id": "us-government-public-domain",
-        "terms_url": "https://www.fda.gov/about-fda/about-website/website-policies",
-        "redistribution": "US government work; cite FDA and the page URL"
-      },
-      "auth": {
-        "kind": "none"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/medicines-fda-dsc.json",
-        "sha256": "94a424a341787435d49de8328d32190cc6c0c99e95b4e322c0278c9301bfd5e7",
-        "expected_output_hash": "360883905d8cd2ca0ac631b18a05a7138aaf9976993405bb1d9d5db1233852fa"
       }
     },
     {

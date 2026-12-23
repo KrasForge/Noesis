@@ -12,7 +12,7 @@ legality of aid, or gives legal advice.
 
 ## Sources
 
-Five sources in the `corporate-ownership` source pack (1.1.0), connector
+Two sources in the `corporate-ownership` source pack (1.3.0), connector
 `competition`, all `unverified-live` until the dated live run (CS14, #2368).
 The access decisions, reuse terms, rate limits, instruments in and out of
 scope and stable identifiers are in the
@@ -21,10 +21,10 @@ scope and stable identifiers are in the
 | Source | Publisher | Units |
 | --- | --- | --- |
 | `ec-competition-cases` | European Commission case search | declared `M.`, `AT.`, `SA.` case numbers |
-| `eu-state-aid-tam` | State Aid Transparency Award Module | member state + SA measure |
 | `uk-cma-cases` | CMA via the GOV.UK Content API | case slugs |
-| `us-ftc-cases` | FTC legal library | case page slugs |
-| `us-doj-atr-cases` | DOJ Antitrust Division | civil case page slugs (criminal cases declined) |
+
+The State Aid Transparency Award Module, the FTC and the DOJ left the pack on
+2026-12-23: they refuse automated requests or offer only a form.
 
 A default `acquire_ownership_sources` run leaves these sources out unless the
 feature is selected; name them in `source_ids` to acquire them explicitly.

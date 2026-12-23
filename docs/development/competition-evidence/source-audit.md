@@ -1,5 +1,8 @@
 # Competition cases and state aid: source-contract audit and bounded coverage (CS01)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Tracking: #2217 · delivery issue #2312 · recorded 2026-09-30.
 
 This audit sets out, per source, what the Corporate Ownership pack's optional

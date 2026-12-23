@@ -48,7 +48,7 @@ cites are clutter, and a paper that fetches everything invites fishing.
 
   Education sources: `unesco-uis-education-indicators`,
   `oecd-eag-education-indicators`, `eurostat-rd-statistics`,
-  `ipeds-institution-statistics`, `eter-institution-statistics` (pack
+  `ipeds-institution-statistics` (pack
   `primary-scientific-evidence`). AI sources: `huggingface-hub`, `openml`,
   `epoch-ai` (pack `technology-ai-models`).
 - Every education provider is still marked `unverified-live`: no dated live

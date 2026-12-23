@@ -1,0 +1,2077 @@
+{
+  "note": "Declarations of sources that no source pack lists any more, because the publication is gone, refuses programs or was replaced. They only drive the tests of the readers that are still in the code.",
+  "packs": {
+    "chemicals-substances": [
+      {
+        "connector": "substances",
+        "update_cadence": "weekly re-check of the explicit selection; ECHA lists change by dated amendment, PubChem and CompTox records carry their own version or release",
+        "temporal_semantics": "provider-declared dates (ATP application date, list inclusion/amendment/removal date, registration last-updated date, PubChem modification date, ToxValDB release); every distinct payload is an immutable revision; absence from a response never implies removal",
+        "mapping": {
+          "target_schema": "noesis-substance-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "substance-sources:1.0.0"
+        ],
+        "operations": [
+          "substances"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "policy": {
+          "identity_and_status_fields_only": true,
+          "excluded": [
+            "synthesis routes",
+            "preparation or manufacturing methods",
+            "reaction data",
+            "precursors",
+            "bioassay results",
+            "registration dossier contents",
+            "hazard or exposure assessment",
+            "safety advice"
+          ],
+          "no_derived_verdicts": true
+        },
+        "source_id": "echa-clp-classifications",
+        "endpoint": "https://chem.echa.europa.eu",
+        "publisher": "European Chemicals Agency (ECHA CHEM)",
+        "scope": "Harmonised CLP Annex VI classifications (every ATP revision, with its act and dates) and notified C&L inventory aggregates for the explicitly selected ECHA substances and one CLP group entry",
+        "license": {
+          "id": "echa-legal-notice",
+          "terms_url": "https://echa.europa.eu/legal-notice",
+          "redistribution": "reproduction authorised with acknowledgement 'Source: European Chemicals Agency, https://echa.europa.eu/'; no endorsement implied (verify the notice before bulk or commercial reuse)"
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 500,
+          "max_bytes": 2000000,
+          "max_pages": 20
+        },
+        "substances": {
+          "provider": "echa-clp",
+          "namespace": "global",
+          "live_verification": "unverified-live",
+          "selection": [
+            {
+              "echa_id": "100.001.133",
+              "cas": "80-05-7",
+              "ec": "201-245-8",
+              "label": "bisphenol A (ATP 9 reclassification)"
+            },
+            {
+              "echa_id": "100.003.829",
+              "cas": "117-81-7",
+              "ec": "204-211-0",
+              "label": "DEHP"
+            },
+            {
+              "echa_id": "100.000.526",
+              "cas": "64-17-5",
+              "ec": "200-578-6",
+              "label": "ethanol"
+            },
+            {
+              "echa_id": "100.000.304",
+              "cas": "57-50-1",
+              "ec": "200-334-9",
+              "label": "sucrose (no harmonised entry)"
+            },
+            {
+              "index_number": "082-001-00-6",
+              "label": "lead compounds (group entry: no EC or CAS)"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/chemicals-echa-clp.json",
+          "sha256": "c598047bdee60fc4ada04beb5f52d3e98b1c7e754c65a3816b527b7483d064fa",
+          "expected_output_hash": "7e2811ddde7b741ecc0b6f39bb71cbfd05293d5f257730597f911d2e4f7f46d0"
+        },
+        "source_hash": "61627c3153ce0ff45cc6d7dede5b4166e4b6fcb3a35a1a88ac7e56a7753ae4ac"
+      },
+      {
+        "connector": "substances",
+        "update_cadence": "weekly re-check of the explicit selection; ECHA lists change by dated amendment, PubChem and CompTox records carry their own version or release",
+        "temporal_semantics": "provider-declared dates (ATP application date, list inclusion/amendment/removal date, registration last-updated date, PubChem modification date, ToxValDB release); every distinct payload is an immutable revision; absence from a response never implies removal",
+        "mapping": {
+          "target_schema": "noesis-substance-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "substance-sources:1.0.0"
+        ],
+        "operations": [
+          "substances"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "policy": {
+          "identity_and_status_fields_only": true,
+          "excluded": [
+            "synthesis routes",
+            "preparation or manufacturing methods",
+            "reaction data",
+            "precursors",
+            "bioassay results",
+            "registration dossier contents",
+            "hazard or exposure assessment",
+            "safety advice"
+          ],
+          "no_derived_verdicts": true
+        },
+        "source_id": "echa-reach-lists",
+        "endpoint": "https://chem.echa.europa.eu",
+        "publisher": "European Chemicals Agency (ECHA CHEM)",
+        "scope": "REACH registration status (not dossier contents), SVHC Candidate List events, Annex XIV authorisation entries and Annex XVII restriction entries for the explicitly selected ECHA substances",
+        "license": {
+          "id": "echa-legal-notice",
+          "terms_url": "https://echa.europa.eu/legal-notice",
+          "redistribution": "reproduction authorised with acknowledgement 'Source: European Chemicals Agency, https://echa.europa.eu/'; no endorsement implied (verify the notice before bulk or commercial reuse)"
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 500,
+          "max_bytes": 2000000,
+          "max_pages": 20
+        },
+        "substances": {
+          "provider": "echa-reach",
+          "namespace": "global",
+          "live_verification": "unverified-live",
+          "selection": [
+            {
+              "echa_id": "100.001.133",
+              "cas": "80-05-7",
+              "ec": "201-245-8",
+              "label": "bisphenol A: SVHC, Annex XVII entry 66"
+            },
+            {
+              "echa_id": "100.003.829",
+              "cas": "117-81-7",
+              "ec": "204-211-0",
+              "label": "DEHP: SVHC, Annex XIV entry 4, Annex XVII entry 51"
+            },
+            {
+              "echa_id": "100.000.526",
+              "cas": "64-17-5",
+              "ec": "200-578-6",
+              "label": "ethanol: registered, on no list"
+            },
+            {
+              "echa_id": "100.000.304",
+              "cas": "57-50-1",
+              "ec": "200-334-9",
+              "label": "sucrose: registered, on no list"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/chemicals-echa-reach.json",
+          "sha256": "387c57a4d3fce15692193c848ab0f119efbcba88642dde6d761f29ebcbfa34c4",
+          "expected_output_hash": "93e1714861954188b98de3481f74213baa29a69498fc4a0781357e468da710de"
+        },
+        "source_hash": "83e4b57329f2edd35042fffd4977a0b02b60f8dcbdc9653c17292484e0655ef1"
+      }
+    ],
+    "clinical-evidence": [
+      {
+        "mapping": {
+          "target_schema": "noesis-clinical-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "clinical-sources:1.0.0"
+        ],
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "ctgov-trial-history",
+        "connector": "ctgov",
+        "publisher": "US National Library of Medicine",
+        "endpoint": "https://clinicaltrials.gov/api/v2",
+        "scope": "Pinned ClinicalTrials.gov studies with every registry version and posted results",
+        "update_cadence": "records change when a new registry version is posted",
+        "temporal_semantics": "registry version number and date per revision; observation time recorded separately",
+        "operations": [
+          "records"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 50,
+          "max_bytes": 20000000,
+          "max_pages": 50
+        },
+        "clinical": {
+          "namespace": "clinical",
+          "nct_ids": [
+            "NCT09000001",
+            "NCT09000002"
+          ],
+          "history": true,
+          "max_versions": 20
+        },
+        "license": {
+          "id": "nlm-clinicaltrials-gov-terms",
+          "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions",
+          "redistribution": "US government public-domain data; cite ClinicalTrials.gov and the NCT number"
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/clinical-ctgov-history.json",
+          "sha256": "9e2554eb90c663dd9ec798c839a38d63d04e81a19ca1066ca655eb3aacdeaf31",
+          "expected_output_hash": "403014d52265b8d2bd38ec49b55eda25a561d3549aa977d35dd3fa03d29650b6"
+        },
+        "source_hash": "154c2a08866d40acb2adcaab24757203b283c540c1a7034f2936919cc4e5e7f1"
+      },
+      {
+        "mapping": {
+          "target_schema": "noesis-clinical-medicines-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "medicines-sources:1.0.0"
+        ],
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "medicines-fda-dsc",
+        "connector": "medicines",
+        "publisher": "US Food and Drug Administration",
+        "endpoint": "https://www.fda.gov",
+        "scope": "Pinned FDA Drug Safety Communications: issue date, dated updates, named substances and products",
+        "update_cadence": "weekly at most; FDA adds dated updates to the same page",
+        "temporal_semantics": "issue date and update dates as published; each update is a new revision",
+        "operations": [
+          "records"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 50,
+          "max_bytes": 20000000,
+          "max_pages": 50
+        },
+        "medicines": {
+          "namespace": "clinical",
+          "provider": "fda-dsc",
+          "communications": [
+            "/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-adds-warning-about-pancreatitis-noetiglutide-fixture"
+          ]
+        },
+        "license": {
+          "id": "us-government-public-domain",
+          "terms_url": "https://www.fda.gov/about-fda/about-website/website-policies",
+          "redistribution": "US government work; cite FDA and the page URL"
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/medicines-fda-dsc.json",
+          "sha256": "94a424a341787435d49de8328d32190cc6c0c99e95b4e322c0278c9301bfd5e7",
+          "expected_output_hash": "360883905d8cd2ca0ac631b18a05a7138aaf9976993405bb1d9d5db1233852fa"
+        },
+        "source_hash": "180a1c838dc44a37b03e353429c1f5689c7df654c3aa1df1a18ff61b5d881561"
+      }
+    ],
+    "corporate-ownership": [
+      {
+        "update_cadence": "daily at most",
+        "temporal_semantics": "source-stated validity and filing dates kept as stated; observation time recorded separately per record revision",
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 200,
+          "max_bytes": 5000000,
+          "max_pages": 40
+        },
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "source_id": "open-ownership-bods",
+        "connector": "bods",
+        "publisher": "Open Ownership",
+        "endpoint": "https://bods-data.openownership.org",
+        "scope": "Explicitly selected BODS 0.2/0.3 statement files; only sources listed as implemented in the provider contract are projected",
+        "license": {
+          "id": "bods-per-statement-license",
+          "terms_url": "https://www.openownership.org/en/topics/beneficial-ownership-data-standard/",
+          "redistribution": "licence as stated per statement in publicationDetails.license; person statements stay owner-scoped"
+        },
+        "mapping": {
+          "target_schema": "noesis-ownership-part-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "ownership-providers:1.0.0"
+        ],
+        "auth": {
+          "kind": "none"
+        },
+        "operations": [
+          "ownership"
+        ],
+        "ownership": {
+          "namespace": "ownership",
+          "files": [
+            "/fixtures/exampla/gb-psc-statements.json"
+          ],
+          "live_verification": "unverified-live",
+          "publishers": [
+            "GB Persons Of Significant Control Register"
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/ownership/open-ownership-bods.json",
+          "sha256": "a155a62afc7e2ee61a07e4a63b15ec12d71e51b7d7285b1e05548c69b4cbf86e",
+          "expected_output_hash": "e2210fe0978804965e5581651bbd6a7a2d1f1b88cb4fd7e830a1ff305665b399"
+        },
+        "source_hash": "96c4beb329f2be28511e965cec827f7900c1927b3338fd80f5acf86eaec8a49b"
+      },
+      {
+        "update_cadence": "per published dataset release; no more than weekly",
+        "temporal_semantics": "source-stated validity and filing dates kept as stated; observation time recorded separately per record revision",
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 200,
+          "max_bytes": 5000000,
+          "max_pages": 40
+        },
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "source_id": "open-ownership-bods-dk",
+        "connector": "bods",
+        "publisher": "Open Ownership (Danish Central Business Register, CVR)",
+        "endpoint": "https://bods-data.openownership.org",
+        "scope": "Explicitly selected BODS 0.2 statement files republishing the Danish Central Business Register, CVR; only statements whose source is that register are projected (DK)",
+        "license": {
+          "id": "bods-per-statement-license",
+          "terms_url": "https://www.openownership.org/en/topics/beneficial-ownership-data-standard/",
+          "redistribution": "licence as stated per statement in publicationDetails.license; person statements stay owner-scoped"
+        },
+        "mapping": {
+          "target_schema": "noesis-ownership-part-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "ownership-providers:1.0.0"
+        ],
+        "auth": {
+          "kind": "none"
+        },
+        "operations": [
+          "ownership"
+        ],
+        "ownership": {
+          "namespace": "ownership",
+          "files": [
+            "/fixtures/exampla/dk-cvr-statements.json"
+          ],
+          "publishers": [
+            "Denmark Central Business Register (Centrale Virksomhedsregister [CVR])"
+          ],
+          "live_verification": "unverified-live"
+        },
+        "fixture": {
+          "path": "tests/fixtures/ownership/open-ownership-bods-dk.json",
+          "sha256": "949e764c5dec00a167dbaa646f53983e4c914a4de5b534f65ef2031c0d87fb31",
+          "expected_output_hash": "70bd49cd775f6075f8aafa5977f7c85b4f5ee33ec1316c08fe969daf54e1fd1b"
+        },
+        "source_hash": "908da4a8392140b99e5d3e589eb54124926eea379fcaa508acc031f7e140fccf"
+      },
+      {
+        "update_cadence": "per published dataset release; no more than weekly",
+        "temporal_semantics": "source-stated validity and filing dates kept as stated; observation time recorded separately per record revision",
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 200,
+          "max_bytes": 5000000,
+          "max_pages": 40
+        },
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "source_id": "open-ownership-bods-sk",
+        "connector": "bods",
+        "publisher": "Open Ownership (Slovak Register of Public Sector Partners, RPVS)",
+        "endpoint": "https://bods-data.openownership.org",
+        "scope": "Explicitly selected BODS 0.2 statement files republishing the Slovak Register of Public Sector Partners, RPVS; only statements whose source is that register are projected (SK)",
+        "license": {
+          "id": "bods-per-statement-license",
+          "terms_url": "https://www.openownership.org/en/topics/beneficial-ownership-data-standard/",
+          "redistribution": "licence as stated per statement in publicationDetails.license; person statements stay owner-scoped"
+        },
+        "mapping": {
+          "target_schema": "noesis-ownership-part-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "ownership-providers:1.0.0"
+        ],
+        "auth": {
+          "kind": "none"
+        },
+        "operations": [
+          "ownership"
+        ],
+        "ownership": {
+          "namespace": "ownership",
+          "files": [
+            "/fixtures/exampla/sk-rpvs-statements.json"
+          ],
+          "publishers": [
+            "Slovakia Public Sector Partners Register (Register partnerov verejného sektora)"
+          ],
+          "live_verification": "unverified-live"
+        },
+        "fixture": {
+          "path": "tests/fixtures/ownership/open-ownership-bods-sk.json",
+          "sha256": "553afa28f2d3f70a9239a67c938bff26d49c43cb54664fe2791e34ff07f4fed0",
+          "expected_output_hash": "74ef494d66a9910dbe80c1d30729ff417f56f1b75c29b386067e0fed5d324775"
+        },
+        "source_hash": "aec65a0e0790cfef28aed46bf6af0dfd94809c138382ef0d32cb940be1e44bf1"
+      },
+      {
+        "update_cadence": "as the authority publishes; bounded declared selection per run",
+        "temporal_semantics": "award lastModified as the revision stamp; granting date as published; corrections and withdrawals are new revisions; acquisition time recorded separately",
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 100,
+          "max_bytes": 5000000,
+          "max_pages": 20
+        },
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "eu-state-aid-tam",
+        "connector": "competition",
+        "publisher": "European Commission, State Aid Transparency Award Module",
+        "endpoint": "https://webgate.ec.europa.eu/competition/transparency/public",
+        "scope": "Declared member state and SA measure selections of individual state-aid awards: beneficiary name, national identifier and type, granting authority, instrument, objective, amount or range and currency verbatim, granting date and status",
+        "auth": {
+          "kind": "none"
+        },
+        "mapping": {
+          "target_schema": "noesis-competition-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "competition-sources:1.0.0"
+        ],
+        "operations": [
+          "competition"
+        ],
+        "license": {
+          "id": "ec-reuse-2011-833",
+          "terms_url": "https://commission.europa.eu/legal-notice_en",
+          "redistribution": "Commission reuse policy (Decision 2011/833/EU): reuse with acknowledgement"
+        },
+        "competition": {
+          "namespace": "competition",
+          "provider": "eu-tam",
+          "format": "tam-awards-json",
+          "selection": {
+            "measures": [
+              {
+                "member_state": "NL",
+                "sa_number": "SA.99002"
+              },
+              {
+                "member_state": "NL",
+                "sa_number": "SA.99003"
+              }
+            ]
+          },
+          "live_verification": "unverified-live"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/ownership-competition-tam-awards.json",
+          "sha256": "d629363c436d88b78f384d19357d56733e69a956ed5898b7e04e710aa8d2e946",
+          "expected_output_hash": "a34220d62f6f8c2e9a1dc2c8f119e7749502f84c2728829c33d035778dd53fd3"
+        },
+        "source_hash": "b9802a927a6584b6fd48ba8d5091a893ce1890d52ed879f5d0573927fcff55bb"
+      },
+      {
+        "update_cadence": "as the authority publishes; bounded declared selection per run",
+        "temporal_semantics": "article:modified_time as the page revision; timeline dates as published; acquisition time recorded separately",
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 100,
+          "max_bytes": 5000000,
+          "max_pages": 20
+        },
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "us-ftc-cases",
+        "connector": "competition",
+        "publisher": "U.S. Federal Trade Commission (legal library)",
+        "endpoint": "https://www.ftc.gov",
+        "scope": "Declared FTC competition case pages: matter and docket numbers, status and type as published, respondents as named (organisations only), dated case-timeline documents as stages, documents linked",
+        "auth": {
+          "kind": "none"
+        },
+        "mapping": {
+          "target_schema": "noesis-competition-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "competition-sources:1.0.0"
+        ],
+        "operations": [
+          "competition"
+        ],
+        "license": {
+          "id": "us-government-work",
+          "terms_url": "https://www.ftc.gov/site-information/privacy-policy",
+          "redistribution": "US government work, public domain; credit the FTC"
+        },
+        "competition": {
+          "namespace": "competition",
+          "provider": "us-ftc",
+          "format": "ftc-case-html",
+          "selection": {
+            "cases": [
+              {
+                "slug": "exampla-holdings-northwind-widgets"
+              }
+            ]
+          },
+          "live_verification": "unverified-live"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/ownership-competition-ftc-cases.json",
+          "sha256": "d7f9363e5acdbba7438ee510e600f06e2d05ecfb53edc0f5e0f78be98343d386",
+          "expected_output_hash": "f6e61e939d54ba2bfa4ad813a5f993153f52dd0cc48299e01835443a6baac300"
+        },
+        "source_hash": "80e24178350dc43927a85738c5e7698a766b526a3fe44a91e6f41a4a2fb16a38"
+      },
+      {
+        "update_cadence": "as the authority publishes; bounded declared selection per run",
+        "temporal_semantics": "article:modified_time as the page revision; document dates as published; acquisition time recorded separately",
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 100,
+          "max_bytes": 5000000,
+          "max_pages": 20
+        },
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "us-doj-atr-cases",
+        "connector": "competition",
+        "publisher": "U.S. Department of Justice, Antitrust Division",
+        "endpoint": "https://www.justice.gov",
+        "scope": "Declared Antitrust Division civil merger and civil non-merger case pages: case type, open date, defendants as named (organisations only), court docket number as a citation only, dated case documents as stages, documents linked; criminal cases declined",
+        "auth": {
+          "kind": "none"
+        },
+        "mapping": {
+          "target_schema": "noesis-competition-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "competition-sources:1.0.0"
+        ],
+        "operations": [
+          "competition"
+        ],
+        "license": {
+          "id": "us-government-work",
+          "terms_url": "https://www.justice.gov/legalpolicies",
+          "redistribution": "US government work, public domain; credit the Antitrust Division"
+        },
+        "competition": {
+          "namespace": "competition",
+          "provider": "us-doj",
+          "format": "doj-case-html",
+          "selection": {
+            "cases": [
+              {
+                "slug": "us-v-northwind-widgets"
+              }
+            ]
+          },
+          "live_verification": "unverified-live"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/ownership-competition-doj-cases.json",
+          "sha256": "f4f5f4d499bd38b75182779ba81e2f615acf4bcd74e8d20fc776dce3ee34525f",
+          "expected_output_hash": "a165fe4cfa78f9646db75dd45d661090de2f2a97eec67178790454a8279fe7bc"
+        },
+        "source_hash": "5fe5fdbde5a7f51969a574f024959af64b0cd2433392b7bead8418113fbaa076"
+      }
+    ],
+    "legal-research": [
+      {
+        "temporal_semantics": "source-reported dates (document, publication, entry into force, commencement, validity end, decision) as valid time; acquisition time recorded separately; current force is not inferred",
+        "mapping": {
+          "target_schema": "noesis-legal-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "legal-projection:1.0.0",
+          "regional-providers:noesis-native-regional-v1"
+        ],
+        "operations": [
+          "records"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 2592000
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 7776000
+        },
+        "source_id": "berlin-law-publications",
+        "connector": "berlin-law",
+        "publisher": "Land Berlin / juris (gesetze.berlin.de)",
+        "endpoint": "https://gesetze.berlin.de",
+        "scope": "Explicitly selected Berlin laws (juris XML downloads) and rendered judgments",
+        "update_cadence": "irregular; follows GVBl. publications",
+        "auth": {
+          "kind": "none"
+        },
+        "license": {
+          "id": "berlin-official-works",
+          "terms_url": "https://gesetze.berlin.de/",
+          "redistribution": "official legal texts are public-domain official works (§ 5 UrhG); editorial juris material is excluded and portal terms apply (operator must confirm)"
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 20,
+          "max_bytes": 5000000,
+          "max_pages": 10
+        },
+        "legal": {
+          "namespace": "global",
+          "selection": [
+            {
+              "official_id": "jlr-FIXTUREBEG2019",
+              "format": "juris-xml-zip",
+              "historical": true,
+              "url": "https://gesetze.berlin.de/jportal/bsbeAizDownload/FixG_BE_2019.zip?doc.id=jlr-FIXTUREBEG2019&doc.part=X"
+            },
+            {
+              "official_id": "jlr-FIXTUREBEG2019",
+              "format": "juris-xml-zip",
+              "historical": null,
+              "url": "https://gesetze.berlin.de/jportal/bsbeAizDownload/FixG_BE.zip?doc.id=jlr-FIXTUREBEG2019&doc.part=X"
+            },
+            {
+              "official_id": "NJRE000000001",
+              "format": "rendered-html",
+              "historical": null,
+              "url": "https://gesetze.berlin.de/bsbe/document/NJRE000000001"
+            },
+            {
+              "official_id": "jlr-FIXTUREMISSING",
+              "format": "juris-xml-zip",
+              "historical": null,
+              "url": "https://gesetze.berlin.de/jportal/bsbeAizDownload/Missing.zip?doc.id=jlr-FIXTUREMISSING&doc.part=X"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/legal-berlin.json",
+          "sha256": "181269befb4bd51ff26cf54ae639fa233ba9133b42b6a94c029830a4cc280e38",
+          "expected_output_hash": "3094e3625636d0ef40779bd59ed634bf7a2e877152bdf73aa6e9b9e3203484a0"
+        },
+        "source_hash": "973740adef3cb2c3eca537c50213750a873d93dec9e3c9e423a71534926a7989"
+      },
+      {
+        "temporal_semantics": "signature, ratification, entry-into-force and denunciation dates as published as valid time; the chart's 'Status as of' stamp as the depositary revision",
+        "mapping": {
+          "target_schema": "noesis-treaty-record-v2",
+          "version": "2.0.0"
+        },
+        "extractor_versions": [
+          "treaties:1.0.0"
+        ],
+        "operations": [
+          "records"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 2592000
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 7776000
+        },
+        "source_id": "coe-treaty-office",
+        "connector": "treaties",
+        "endpoint": "https://www.coe.int",
+        "publisher": "Council of Europe Treaty Office",
+        "scope": "Chart of signatures and ratifications and the reservations, declarations and objections of the declared Council of Europe treaties by CETS/ETS number, member and non-member states as published; denunciations are actions; designated-authority contact details are withheld (TR01)",
+        "license": {
+          "id": "coe-website-terms",
+          "terms_url": "https://www.coe.int/en/web/portal/terms-of-use",
+          "redistribution": "Council of Europe terms: reproduction with the source cited, not for commercial purposes without permission (operator must confirm); treaty texts are linked, never mirrored"
+        },
+        "update_cadence": "as the Treaty Office updates the chart",
+        "auth": {
+          "kind": "none"
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 500,
+          "max_bytes": 5000000,
+          "max_pages": 20
+        },
+        "treaties": {
+          "namespace": "global",
+          "provider": "coe-treaty-office",
+          "format": "coe-treaty-html",
+          "minimisation": "treaties-minimisation-v1",
+          "selection": {
+            "treaties": [
+              {
+                "cets": "999"
+              }
+            ]
+          },
+          "live_verification": "unverified-live"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/legal-treaties-coe-treaty-office.json",
+          "sha256": "ae7c1752f7c85adf192d6861fe38fca091a4a3cd1453a7fc5c5f8957c554e2f4",
+          "expected_output_hash": "d8193938898a40d3047fe2c13c031e56eb0c403488e94730fb98c992bb15693d"
+        },
+        "source_hash": "081d8fdd3869da81603d06b4f936756d54f4fccd25015acfdc835963b071b6da"
+      }
+    ],
+    "osint-platform-transparency": [
+      {
+        "connector": "platform-transparency",
+        "mapping": {
+          "target_schema": "noesis-platform-transparency-record-v2",
+          "version": "2.0.0"
+        },
+        "extractor_versions": [
+          "platform-transparency:1.0.0"
+        ],
+        "operations": [
+          "selection"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "update_cadence": "on explicit selection only; nothing is polled in the background",
+        "source_id": "google-political-ads",
+        "endpoint": "https://storage.googleapis.com",
+        "publisher": "Google, Political Advertising Transparency Report",
+        "scope": "advertiser and creative statistics of the declared advertiser ids from the political ads bundle; spend ranges and impression buckets exactly as published; the bundle refresh time on every record; other advertisers never stored",
+        "license": {
+          "id": "google-transparency-report-terms",
+          "terms_url": "https://adstransparency.google.com/political",
+          "redistribution": "reuse with attribution to the Google Political Advertising Transparency Report (operator must verify)"
+        },
+        "temporal_semantics": "date ranges and served timestamps as published; the bundle's data refresh time is the source as-of time; a changed or no-longer-listed ad is a new revision",
+        "budgets": {
+          "timeout_ms": 120000,
+          "max_results": 2100,
+          "max_bytes": 100000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "platform_transparency": {
+          "namespace": "global",
+          "provider": "google-political-ads",
+          "format": "google-political-ads-bundle",
+          "minimisation": "platform-transparency-minimisation-v1",
+          "live_verification": "unverified-live",
+          "decision": "docs/development/platform-transparency-evidence/source-audit.md#decisions",
+          "coverage_decision": "four synthetic advertiser ids (one absent from the bundle) and two election-label mappings",
+          "selection": {
+            "units": [
+              {
+                "advertisers": [
+                  "AR10000000000000000001",
+                  "AR10000000000000000002",
+                  "AR10000000000000000003",
+                  "AR10000000000000000004"
+                ],
+                "elections": [
+                  {
+                    "label_as_published": "US Federal",
+                    "election_id": "us-us-president:2099"
+                  },
+                  {
+                    "label_as_published": "UK Parliamentary General Election 2099",
+                    "election_id": "gb-general:2099-05-07"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/osint-platform-transparency-google-political-ads.json",
+          "sha256": "195dca1bb44357321919851ee9775fa69305308717f99da8f1a4ebfaf20029b3",
+          "expected_output_hash": "d5a2db4fd82a1ba5e0f1b63b137a7326547a30e72fa98184ef0b4b2bcd5affbf"
+        },
+        "source_hash": "72750bbf487bec8f9a2fae99905ab68de719329a9784a9ed577aaef55c8b34bc"
+      }
+    ],
+    "official-political-records": [
+      {
+        "connector": "lobbying-register",
+        "scope": "Meetings declared by Members of the European Parliament: official, date, place, capacity, subject, organisations as declared and the procedure reference where given",
+        "update_cadence": "as declared",
+        "temporal_semantics": "meeting dates as valid time; publication and acquisition time recorded separately",
+        "mapping": {
+          "target_schema": "noesis-lobbying-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "lobbying-register:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 20000,
+          "max_bytes": 50000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/political-lobbying-ep-mep-meetings.json",
+          "sha256": "d5f88e227b7452050447684db37d37cdcbfbb94be3a593f1da1e56c7bc1d772f",
+          "expected_output_hash": "1603246a9407713cb50b2b8c9eb16b8e428381abb8219719857529ec595dbdb5"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 1209600
+        },
+        "source_id": "ep-mep-meetings",
+        "endpoint": "https://www.europarl.europa.eu/meps/en/search-meetings/csv",
+        "publisher": "European Parliament",
+        "license": {
+          "id": "europarl-reuse",
+          "terms_url": "https://www.europarl.europa.eu/legal-notice/en/",
+          "redistribution": "reuse with attribution (operator must confirm)"
+        },
+        "operations": [
+          "export"
+        ],
+        "lobbying": {
+          "namespace": "global",
+          "register": "ep-meetings",
+          "format": "ep-meetings-csv"
+        },
+        "source_hash": "8b4d7c2e12696e5f60e0687c7a43368d29c2b41f48ee7e321d6d988c20a46276"
+      },
+      {
+        "connector": "lobbying-register",
+        "scope": "UK Register of Consultant Lobbyists: registrants and the clients declared in each quarterly return",
+        "update_cadence": "quarterly returns",
+        "temporal_semantics": "quarterly return periods and submission dates as valid time; each return is its own revision",
+        "mapping": {
+          "target_schema": "noesis-lobbying-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "lobbying-register:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 20000,
+          "max_bytes": 50000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/political-lobbying-uk-consultant-lobbyists.json",
+          "sha256": "c6856183a9c37e4af6f86af08a44c4a8975cf9b485e34d67dd6213a6c39cc4c8",
+          "expected_output_hash": "1d2921a8927c086197c000cc949300b375709e97cbf0785147c72786a34776fa"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 1209600
+        },
+        "source_id": "uk-consultant-lobbyists",
+        "endpoint": "https://registrarofconsultantlobbyists.org.uk/register/export.csv",
+        "publisher": "Office of the Registrar of Consultant Lobbyists",
+        "license": {
+          "id": "ogl-uk-3.0",
+          "terms_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+          "redistribution": "Open Government Licence v3.0 (operator must confirm)"
+        },
+        "operations": [
+          "export"
+        ],
+        "lobbying": {
+          "namespace": "global",
+          "register": "uk-orcl",
+          "format": "uk-orcl-csv"
+        },
+        "source_hash": "6b8ef0b85e8ade15859d0df8e4de2e340b4cd6fa05b867c491937c7b1ea4af32"
+      },
+      {
+        "connector": "election-results",
+        "scope": "UK general election candidate results per Westminster constituency (ONS codes) as declared by returning officers (operator must verify the per-election file URL and columns)",
+        "update_cadence": "per election",
+        "temporal_semantics": "the HTTP Last-Modified date as publication date (the file states none) and the election day as valid time",
+        "mapping": {
+          "target_schema": "noesis-election-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "election-results:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 5000,
+          "max_bytes": 20000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/political-elections-gb-electoral-commission-ge-results.json",
+          "sha256": "5f4fc5d2816b28283e1d8e560fc6ff80321ee9680c06789a425cd741ee429d98",
+          "expected_output_hash": "90f7768a44d445d027c51ba8cfa7e3fd62ac5d7e095f9f227a77684e2ce72be5"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "gb-electoral-commission-ge-results",
+        "endpoint": "https://www.electoralcommission.org.uk/sites/default/files/electoral-data/ge-2024-candidate-results.csv",
+        "publisher": "The Electoral Commission",
+        "license": {
+          "id": "ogl-uk-3.0",
+          "terms_url": "https://www.electoralcommission.org.uk/privacy-policy/copyright",
+          "redistribution": "Open Government Licence v3.0 (operator must confirm)"
+        },
+        "elections": {
+          "namespace": "global",
+          "provider": "uk-electoral-commission",
+          "format": "gb-ec-candidates-csv",
+          "vintage": "certified",
+          "authority": "constituency returning officers (published by the Electoral Commission)",
+          "election": {
+            "kind": "general",
+            "date": "2024-07-04",
+            "native_id": "ge-2024",
+            "name": "UK Parliamentary general election 2024"
+          },
+          "rules": {
+            "system": "first-past-the-post",
+            "ballots": {
+              "single": "one vote for a constituency candidate; plurality wins"
+            },
+            "certification": "declared by the constituency returning officer",
+            "source_url": "https://www.legislation.gov.uk/ukpga/1983/2/schedule/1"
+          },
+          "geometry": {
+            "gb-ons-pcon": {
+              "provider": "Office for National Statistics",
+              "layer": "PCON_JULY_2024_UK_BFC",
+              "vintage": "pcon2024",
+              "crs": "EPSG:27700",
+              "url": "https://geoportal.statistics.gov.uk/"
+            }
+          }
+        },
+        "operations": [
+          "release"
+        ],
+        "source_hash": "a847d635ea7e4060a8cbbbe588e516c4f06748d4da61fd105fd761c18f82aa0c"
+      },
+      {
+        "connector": "legislation",
+        "scope": "Senate roll-call votes in the declared selection with LIS member ids and positions as published",
+        "update_cadence": "as the provider records actions and votes",
+        "temporal_semantics": "vote date as valid time; modify_date as the revision stamp",
+        "mapping": {
+          "target_schema": "noesis-legislation-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "legislation:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 50,
+          "max_bytes": 5000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/political-legislation-us-senate-roll-calls.json",
+          "sha256": "10a4011c058ee040d10703812a71939131f9b8a7c77dd781980fee8c74377b95",
+          "expected_output_hash": "82b343df85db357287d90b48ab4d1769b87bb9b083254c3a0d7297d9516422d9"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "source_id": "us-senate-roll-calls",
+        "endpoint": "https://www.senate.gov/legislative/LIS/roll_call_votes",
+        "publisher": "United States Senate (LIS roll-call vote XML)",
+        "license": {
+          "id": "us-government-public-domain",
+          "terms_url": "https://www.senate.gov/general/privacy.htm",
+          "redistribution": "public-domain US government work; credit the source (operator must confirm the API terms)"
+        },
+        "operations": [
+          "selection"
+        ],
+        "legislation": {
+          "namespace": "global",
+          "provider": "senate-lis",
+          "format": "senate-lis-vote-xml",
+          "selection": {
+            "votes": [
+              {
+                "congress": 156,
+                "session": 1,
+                "roll": 55
+              }
+            ]
+          },
+          "live_verification": "unverified-live"
+        },
+        "source_hash": "34b59e3b464c9143668c3989a49478293ed21f598e7b69ffbdd248a349f75031"
+      }
+    ],
+    "products-displays": [
+      {
+        "publisher": "Capatronic GmbH (manufacturer BMEcat catalogue)",
+        "temporal_semantics": "catalogue generation date as the provider revision; lifecycle status only as the catalogue publishes it, dated by that generation date; absence from a catalogue never implies discontinuation",
+        "mapping": {
+          "target_schema": "noesis-product-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "product-sources:1.1.0",
+          "products-category-normalization-v1:1.0.0"
+        ],
+        "operations": [
+          "components"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "bmecat-capatronic-mlcc",
+        "connector": "bmecat",
+        "endpoint": "https://data.capatronic.example/bmecat/capatronic-mlcc-2026.xml",
+        "scope": "Explicitly selected parts (manufacturer + MPN) from one pinned BMEcat 2005 catalogue; price, order and logistic blocks are never read",
+        "update_cadence": "per catalogue release; the header generation date orders revisions",
+        "auth": {
+          "kind": "none"
+        },
+        "license": {
+          "id": "bmecat-capatronic-catalogue",
+          "terms_url": "https://data.capatronic.example/bmecat/terms.html",
+          "redistribution": "catalogue published for reuse; storing and redistributing parametric data per the publisher's terms (operator must confirm per catalogue)"
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 20,
+          "max_bytes": 5000000,
+          "max_pages": 50
+        },
+        "product": {
+          "namespace": "global",
+          "market": "EU",
+          "role": "manufacturer",
+          "publisher_id": "capatronic",
+          "category": {
+            "label": "multilayer ceramic capacitors",
+            "provider_category_id": "27-26-01-02"
+          },
+          "documents": {
+            "retain": false,
+            "allowed_hosts": [
+              "data.capatronic.example"
+            ],
+            "media_types": [
+              "application/pdf"
+            ],
+            "max_bytes": 5000000
+          },
+          "selection": [
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX0603X7R104K500",
+              "label": "100 nF X7R 0603 (active)"
+            },
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX0805C0G471J101",
+              "label": "470 pF C0G 0805 (NRND)"
+            },
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX1206X5R106M250",
+              "label": "10 uF X5R 1206 (last time buy)"
+            },
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX0402C0G1R0C500",
+              "label": "1.0 pF C0G 0402 (no lifecycle published)"
+            },
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX9999",
+              "label": "not in the catalogue (not found)"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/products-bmecat-capatronic.json",
+          "sha256": "5af78ba8e24545f21743df32ce98bc4dc3217ffdfef7f223e16927c7d0153d75",
+          "expected_output_hash": "15656feed759648631d189553edf5fc790020895667b119413dca0f47c1080be"
+        },
+        "source_hash": "e9f6c9ce740073a541d8d8b4534690ccb2f322b1448c547ecd68ed2c9ac0a1a0"
+      },
+      {
+        "publisher": "Voltaria Components Ltd (supplier BMEcat catalogue)",
+        "temporal_semantics": "catalogue generation date as the provider revision; lifecycle status only as the catalogue publishes it, dated by that generation date; absence from a catalogue never implies discontinuation",
+        "mapping": {
+          "target_schema": "noesis-product-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "product-sources:1.1.0",
+          "products-category-normalization-v1:1.0.0"
+        ],
+        "operations": [
+          "components"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "bmecat-voltaria-mlcc",
+        "connector": "bmecat",
+        "endpoint": "https://catalogue.voltaria-components.example/bmecat/voltaria-passives.xml",
+        "scope": "Explicitly selected parts (manufacturer + MPN) from one pinned BMEcat 2005 catalogue; price, order and logistic blocks are never read",
+        "update_cadence": "per catalogue release; the header generation date orders revisions",
+        "auth": {
+          "kind": "none"
+        },
+        "license": {
+          "id": "bmecat-voltaria-catalogue",
+          "terms_url": "https://catalogue.voltaria-components.example/bmecat/terms.html",
+          "redistribution": "catalogue published for reuse; storing and redistributing parametric data per the publisher's terms (operator must confirm per catalogue)"
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 20,
+          "max_bytes": 5000000,
+          "max_pages": 50
+        },
+        "product": {
+          "namespace": "global",
+          "market": "EU",
+          "role": "supplier",
+          "publisher_id": "voltaria",
+          "category": {
+            "label": "multilayer ceramic capacitors",
+            "provider_category_id": "27-26-01-02"
+          },
+          "documents": {
+            "retain": false,
+            "allowed_hosts": [
+              "catalogue.voltaria-components.example"
+            ],
+            "media_types": [
+              "application/pdf"
+            ],
+            "max_bytes": 5000000
+          },
+          "selection": [
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX0603X7R104K500",
+              "label": "matched (SKU alias)"
+            },
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX0805C0G471J101",
+              "label": "matched (manufacturer name variant)"
+            },
+            {
+              "manufacturer": "Capatronic",
+              "mpn": "CX1206X5R106M250",
+              "label": "contradicted (rated voltage)"
+            },
+            {
+              "manufacturer": "Othercap",
+              "mpn": "CX0603X7R104K500",
+              "label": "same MPN, other manufacturer"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/products-bmecat-voltaria.json",
+          "sha256": "d5984ed8055a7bb886a43f3853a0052f9fd5f7dee4b8182c22c7aa4c0ad4b59a",
+          "expected_output_hash": "17a3a288bc4d309e1b090396a7d2cf27df0c74f9c6d127ebf1e6e8814e9b7d84"
+        },
+        "source_hash": "cea7b3e33a7ea2747ab11bf6e71d84477e317478a66dcff7d62fba83ee8bde03"
+      },
+      {
+        "publisher": "Anses (Ciqual French food composition table)",
+        "temporal_semantics": "the edition and its publication date are the revision and as-of date; a new edition is a new revision and never deletes the prior one",
+        "mapping": {
+          "target_schema": "noesis-food-composition-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "food-composition-sources:1.0.0"
+        ],
+        "operations": [
+          "food"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2592000
+        },
+        "source_id": "ciqual-composition",
+        "connector": "food-composition",
+        "endpoint": "https://ciqual.anses.fr",
+        "scope": "The Ciqual edition archive, read only for explicitly selected native food codes; constituent codes, INFOODS tagnames where published, values and confidence codes verbatim",
+        "update_cadence": "per table edition (irregular, about every 3 years)",
+        "auth": {
+          "kind": "none"
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 50,
+          "max_bytes": 20000000,
+          "max_pages": 5
+        },
+        "license": {
+          "id": "etalab-2.0",
+          "terms_url": "https://ciqual.anses.fr/#/cms/download/node/20",
+          "redistribution": "Licence Ouverte / Etalab 2.0: reuse with attribution to Anses and the edition (verify the edition's own notice)"
+        },
+        "food_composition": {
+          "provider": "composition-table",
+          "namespace": "global",
+          "live_verification": "unverified-live",
+          "coverage_decision": "Ciqual only (the one table with an acquire decision); two generic foods; EFSA, BLS and CoFID are reference-only and Frida excluded",
+          "selection": [
+            {
+              "table": "ciqual",
+              "edition": "2020",
+              "edition_date": "2020-07-07",
+              "archive": "/cms/sites/default/files/inline-files/XML_2020_07_07.zip",
+              "food_codes": [
+                "13039",
+                "9310",
+                "99999"
+              ],
+              "label": "apple, oat flakes, one absent code"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/products-food-ciqual.json",
+          "sha256": "ad5e7f44f8987441d7a240245fd2f4ce620238b68992a77fca10c63acf5f7615",
+          "expected_output_hash": "a25b823580075b3ffd1e39047ad6d9b6e9138b5c3ef60f253dc0b83e563a2274"
+        },
+        "source_hash": "8e3d4ee547437c193b6bd157538eef8573af0a4ed8faf058ba6c0d4666020f52"
+      }
+    ],
+    "primary-scientific-evidence": [
+      {
+        "connector": "education-statistics",
+        "scope": "Bounded ETER export for declared ETER IDs and one reference year: institution profiles with national and published identifiers, enrolment, academic staff and expenditure with ETER special codes kept as codes (operator must verify the export path, columns and licence)",
+        "update_cadence": "annual data release per reference year",
+        "temporal_semantics": "the declared data-release date is the vintage; the reference year is the period",
+        "mapping": {
+          "target_schema": "noesis-education-statistic-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "education-statistics:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 2592000
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 50,
+          "max_bytes": 20000000,
+          "max_pages": 2
+        },
+        "auth": {
+          "kind": "optional-secret",
+          "secret_ref": "NOESIS_SCIENCE_CONTACT"
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/scientific-education-eter.json",
+          "sha256": "2453c936ed3d6d3597ec31212c63639b4c6774598af3a63248af911503bd7842",
+          "expected_output_hash": "6c208669724ee2ee90137319474af2b8c6524532a2a5cc41e248061a655121c2"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 31536000
+        },
+        "operations": [
+          "release"
+        ],
+        "source_id": "eter-institution-statistics",
+        "endpoint": "https://www.eter-project.com/",
+        "publisher": "European Tertiary Education Register (ETER)",
+        "license": {
+          "id": "eter-terms",
+          "terms_url": "https://www.eter-project.com/",
+          "redistribution": "reuse with attribution to ETER (operator must verify the licence text)"
+        },
+        "education_statistics": {
+          "namespace": "global",
+          "provider": "eter",
+          "format": "eter-csv",
+          "live_verification": "unverified-live",
+          "documents": [
+            {
+              "label": "ETER export, reference year 2098 (DE and FR sample)",
+              "url": "https://www.eter-project.com/data/eter-export-2098.csv",
+              "delimiter": ";",
+              "reference_year": "2098",
+              "eter_ids": [
+                "DE0001",
+                "DE0002",
+                "FR0001"
+              ],
+              "columns": {
+                "id": "ETER_ID",
+                "national_id": "BAS.NATID",
+                "name": "BAS.INSTNAME.ENG",
+                "country": "BAS.COUNTRY",
+                "city": "GEO.CITY",
+                "reference_year": "BAS.REFYEAR",
+                "identifiers": {
+                  "ror": "IDENT.ROR",
+                  "wikidata": "IDENT.WIKIDATA"
+                }
+              },
+              "variables": {
+                "STUD.ISCED5-7.TOTAL": {
+                  "label": "Total students enrolled at ISCED 5-7",
+                  "concept": "enrolment",
+                  "unit": {
+                    "unit": "persons"
+                  },
+                  "isced": {
+                    "level": "5-7"
+                  },
+                  "definition": "Students enrolled at ISCED 5-7, headcount (ETER handbook; verify)"
+                },
+                "STAFF.ACAD.FTE": {
+                  "label": "Academic staff in full-time equivalents",
+                  "concept": "staff",
+                  "unit": {
+                    "unit": "full-time equivalent"
+                  }
+                },
+                "EXP.CURR.TOTAL": {
+                  "label": "Total current expenditure",
+                  "concept": "finance",
+                  "unit": {
+                    "unit": "currency",
+                    "currency": "EUR"
+                  }
+                }
+              },
+              "release": {
+                "stage": "release",
+                "label": "ETER data release 2099-06 (declared; verify)",
+                "published_on": "2099-06-30"
+              }
+            }
+          ]
+        },
+        "source_hash": "283e861c45821be388386c4c26bcddd9b9b92799270093b93bd22f7c7bd2b001"
+      }
+    ],
+    "sports-records": [
+      {
+        "connector": "sports-results",
+        "update_cadence": "daily during a season; pinned repository releases change only when re-pinned",
+        "temporal_semantics": "the source's own publication time (lastUpdated, HTTP Date or the pinned commit date) as publication time and the kickoff as valid time; retrieval time recorded separately",
+        "mapping": {
+          "target_schema": "noesis-sports-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "sports-results:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 20000,
+          "max_bytes": 20000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "policy": {
+          "odds": "never acquired",
+          "person_data": "published participants only",
+          "scraping": "never"
+        },
+        "source_id": "sackmann-atp-matches",
+        "endpoint": "https://raw.githubusercontent.com/JeffSackmann/tennis_atp/0000000000000000000000000000000000000000/atp_matches_2024.csv",
+        "publisher": "Jeff Sackmann / Tennis Abstract",
+        "scope": "ATP tour-level match results for one year at a pinned commit: tournament, round, players, score and surface only (height, handedness, age and nationality columns are never stored); non-commercial use only under CC BY-NC-SA 4.0",
+        "license": {
+          "id": "cc-by-nc-sa-4.0",
+          "terms_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "redistribution": "non-commercial, attribution, share-alike; derived records and exports keep the licence and commercial exports are refused"
+        },
+        "operations": [
+          "release"
+        ],
+        "sports": {
+          "namespace": "global",
+          "provider": "sackmann-tennis",
+          "format": "sackmann-matches-csv",
+          "tour": "atp",
+          "release": {
+            "commit": "0000000000000000000000000000000000000000",
+            "committed_at": "2099-01-20T00:00:00Z"
+          },
+          "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
+          "licence": {
+            "id": "CC-BY-NC-SA-4.0",
+            "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+            "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
+            "non_commercial": true,
+            "share_alike": true
+          }
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/sports-sackmann-atp-matches.json",
+          "sha256": "03c6fbe9937bed73647128cd378b6cfaf63d9d26db5b3a13356c8216e4fe8c96",
+          "expected_output_hash": "d2919804e20d9e18ab7ce38630d56a1c87e9e15dabd28aeb7ace4f07c7cea3fd"
+        },
+        "source_hash": "861262c6c0e669ffca00b48d6efbad90a6bb0a3eac74c2d803c269002dd40daf"
+      },
+      {
+        "connector": "sports-results",
+        "update_cadence": "daily during a season; pinned repository releases change only when re-pinned",
+        "temporal_semantics": "the source's own publication time (lastUpdated, HTTP Date or the pinned commit date) as publication time and the kickoff as valid time; retrieval time recorded separately",
+        "mapping": {
+          "target_schema": "noesis-sports-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "sports-results:1.0.0"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 20000,
+          "max_bytes": 20000000,
+          "max_pages": 1
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "policy": {
+          "odds": "never acquired",
+          "person_data": "published participants only",
+          "scraping": "never"
+        },
+        "source_id": "sackmann-wta-matches",
+        "endpoint": "https://raw.githubusercontent.com/JeffSackmann/tennis_wta/0000000000000000000000000000000000000000/wta_matches_2024.csv",
+        "publisher": "Jeff Sackmann / Tennis Abstract",
+        "scope": "WTA tour-level match results for one year at a pinned commit: tournament, round, players, score and surface only (height, handedness, age and nationality columns are never stored); non-commercial use only under CC BY-NC-SA 4.0",
+        "license": {
+          "id": "cc-by-nc-sa-4.0",
+          "terms_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "redistribution": "non-commercial, attribution, share-alike; derived records and exports keep the licence and commercial exports are refused"
+        },
+        "operations": [
+          "release"
+        ],
+        "sports": {
+          "namespace": "global",
+          "provider": "sackmann-tennis",
+          "format": "sackmann-matches-csv",
+          "tour": "wta",
+          "release": {
+            "commit": "0000000000000000000000000000000000000000",
+            "committed_at": "2099-01-20T00:00:00Z"
+          },
+          "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
+          "licence": {
+            "id": "CC-BY-NC-SA-4.0",
+            "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+            "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
+            "non_commercial": true,
+            "share_alike": true
+          }
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/sports-sackmann-wta-matches.json",
+          "sha256": "a486b41005f1b00d2bb9513a5148cbb079983705138fdb34653ca3b78ca62ae2",
+          "expected_output_hash": "4736f9e035389537afa3d2c7079da2fd2a15e6e084cdde0c46c7b95f9ea63703"
+        },
+        "source_hash": "1c99d68b1442d93b15a5d46ee203df0235fc8fc4f4dfb744fde24a041186a434"
+      }
+    ],
+    "insurance-supervisory-and-catastrophe-losses": [
+      {
+        "connector": "insurance",
+        "update_cadence": "yearly after the SFCR publication (April-May)",
+        "temporal_semantics": "the stated publication or release date as the public clock (end of day, UTC); a missing one falls back to the first observation time, never to the reference period; every publication is a revision and acquisition time is recorded per revision",
+        "mapping": {
+          "target_schema": "noesis-insurance-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "insurance:1.0.0"
+        ],
+        "operations": [
+          "documents"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 2592000
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 5000,
+          "max_bytes": 30000000,
+          "max_pages": 12
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 2678400
+        },
+        "source_id": "insurer-sfcr-allianz",
+        "publisher": "Allianz SE, Solvency and Financial Condition Report (group)",
+        "endpoint": "https://www.allianz.com/",
+        "scope": "Allianz SE group SFCRs for reporting years 2023 and 2024: SCR, eligible own funds and the solvency ratio as reported, quoted from the public QRTs (operator must verify each report URL, which changes yearly, and the publication date; the LEI is read from the report)",
+        "license": {
+          "id": "sfcr-public-disclosure",
+          "terms_url": "https://www.allianz.com/en/info/legal-statement.html",
+          "redistribution": "quoted figures with attribution and a link; the report itself is not mirrored"
+        },
+        "insurance": {
+          "namespace": "market-insurance",
+          "provider": "insurer-sfcr",
+          "access_decision": "in-scope",
+          "format": "sfcr-pdf",
+          "decimal": ".",
+          "insurers": [
+            {
+              "name": "Allianz SE",
+              "country": "DE",
+              "reporting_level": "group"
+            }
+          ],
+          "figures": [
+            {
+              "template": "S.25.01.22",
+              "row": "R0220",
+              "column": "C0100",
+              "label": "Solvency capital requirement",
+              "unit": "EUR thousand",
+              "currency": "EUR",
+              "reporting_level": "group"
+            },
+            {
+              "template": "S.23.01.22",
+              "row": "R0680",
+              "column": "C0010",
+              "label": "Group SCR",
+              "unit": "EUR thousand",
+              "currency": "EUR",
+              "reporting_level": "group"
+            },
+            {
+              "template": "S.23.01.22",
+              "row": "R0690",
+              "column": "C0010",
+              "label": "Ratio of eligible own funds to group SCR",
+              "unit": "%",
+              "reporting_level": "group"
+            },
+            {
+              "template": "S.25.01.21",
+              "row": "R0220",
+              "column": "C0100",
+              "label": "Solvency capital requirement",
+              "unit": "EUR thousand",
+              "currency": "EUR",
+              "reporting_level": "solo"
+            },
+            {
+              "template": "S.23.01.01",
+              "row": "R0620",
+              "column": "C0010",
+              "label": "Ratio of eligible own funds to SCR",
+              "unit": "%",
+              "reporting_level": "solo"
+            }
+          ],
+          "documents": [
+            {
+              "label": "Allianz SE group SFCR 2024",
+              "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/sfcr/2024-sfcr-allianz-group.pdf",
+              "insurer": {
+                "name": "Allianz SE",
+                "reporting_level": "group"
+              },
+              "reporting_year": 2024,
+              "publication_date": "2025-04-30",
+              "language": "en"
+            },
+            {
+              "label": "Allianz SE group SFCR 2023",
+              "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/sfcr/2023-sfcr-allianz-group.pdf",
+              "insurer": {
+                "name": "Allianz SE",
+                "reporting_level": "group"
+              },
+              "reporting_year": 2023,
+              "publication_date": "2024-04-30",
+              "language": "en"
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/market-insurance-sfcr-allianz.json",
+          "sha256": "ce797c2600e8c2b7b7f3707cbb963255c9b689d3c909023ae77b32fd137293a1",
+          "expected_output_hash": "f771165ebf4c99869179f051fc0c0684d9b625f765c95ffc0a3c94c792c2304e"
+        },
+        "source_hash": "643137e7a72665994b212c37c26fdba0bda114daef6b2d0388e66a99f7212ca0"
+      }
+    ],
+    "geospatial-infrastructure": [
+      {
+        "connector": "infrastructure",
+        "mapping": {
+          "target_schema": "noesis-infrastructure-asset-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "infrastructure-sources:1.0.0"
+        ],
+        "operations": [
+          "observe"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 604800
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 500,
+          "max_bytes": 20000000,
+          "max_pages": 4
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 1209600
+        },
+        "source_id": "infrastructure-gem-lng-terminals-us",
+        "endpoint": "https://globalenergymonitor.org/wp-content/uploads/fixture/ggit-lng-2026-06.csv",
+        "publisher": "Global Energy Monitor",
+        "scope": "Global Gas Infrastructure Tracker LNG terminals in the United States from one declared release file",
+        "license": {
+          "id": "gem-terms-non-commercial-until-verified",
+          "terms_url": "https://globalenergymonitor.org/about/terms-of-use/",
+          "redistribution": "non-commercial only until verified; wiki notes cited by URL, not copied"
+        },
+        "update_cadence": "semi-annual tracker releases",
+        "temporal_semantics": "declared tracker release; status changes across releases become dated status revisions",
+        "infrastructure": {
+          "provider": "gem",
+          "namespace": "infrastructure",
+          "access_decision": "acquire an operator-declared tracker release file only (unverified-live)",
+          "live_verification": "unverified-live",
+          "selection": {
+            "tracker": "lng-terminals",
+            "file_url": "https://globalenergymonitor.org/wp-content/uploads/fixture/ggit-lng-2026-06.csv",
+            "release": {
+              "label": "GGIT June 2026",
+              "released_on": "2026-06-10"
+            },
+            "countries": [
+              "United States"
+            ],
+            "max_rows": 200
+          }
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/infrastructure-gem-lng-terminals-us.json",
+          "sha256": "1dfb7379175342d500448091699ce3b5bdca8516529726d640c81cb37d61bf6b",
+          "expected_output_hash": "e458c183e00b4bef0c6be02eb03cb1cbce1a7b67075ff6a526346df102b18e01"
+        },
+        "source_hash": "6aea0b224082fff019b96c7ea7f78880d44343bb9b25c6fa85a3a90c9491ea6c"
+      }
+    ],
+    "astronomy-and-space": [
+      {
+        "connector": "astronomy-registration",
+        "update_cadence": "daily at most",
+        "temporal_semantics": "each row's prediction (issue) time orders the object's re-entry revisions; the confirmed report supersedes predictions without deleting them",
+        "mapping": {
+          "target_schema": "noesis-astronomy-registration-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "astronomy-registration:1.0.0"
+        ],
+        "operations": [
+          "documents"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 500,
+          "max_bytes": 5000000,
+          "max_pages": 10
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 604800
+        },
+        "source_id": "aerospace-reentries",
+        "publisher": "The Aerospace Corporation, reentry predictions (CORDS)",
+        "endpoint": "https://aerospace.org/reentries",
+        "scope": "Per-object re-entry pages of declared objects: every published prediction row and the confirmed report through declared columns (operator must verify the page layout)",
+        "license": {
+          "id": "aerospace-terms",
+          "terms_url": "https://aerospace.org/terms-use",
+          "redistribution": "cite with attribution; no page mirroring (operator must verify)"
+        },
+        "astronomy_registration": {
+          "namespace": "astronomy",
+          "provider": "aerospace-reentry",
+          "format": "aerospace-reentry-html",
+          "objects": [
+            "99999"
+          ],
+          "documents": [
+            {
+              "label": "Aerospace reentry page, NORAD 99999 (verify)",
+              "url": "https://aerospace.org/reentries/99999",
+              "object": {
+                "norad": "99999"
+              }
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/astronomy-registration-aerospace.json",
+          "sha256": "56649bc18518e43a1fedb9ae2a89053c03eeee57d5196c21a7a12ef73cee6585",
+          "expected_output_hash": "451d7fba93297f1d0701562b9772f5c609677562f168a2f53cf31992f5c21fc5"
+        },
+        "source_hash": "1d72190e6d9df0c83f069db3ec0aa585ae2a8606bb17e8f0a8dad5a675dc2afc"
+      }
+    ],
+    "climate-environment-waste": [
+      {
+        "connector": "waste",
+        "update_cadence": "yearly publication; member states correct past reporting years",
+        "temporal_semantics": "the dataset version the EEA states dates the acquisition, else the retrieval time (labelled retrieval_time); a changed row for a past reporting year is a new vintage",
+        "mapping": {
+          "target_schema": "noesis-waste-record-v2",
+          "version": "2.0.0"
+        },
+        "extractor_versions": [
+          "waste:1.0.0"
+        ],
+        "operations": [
+          "release"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 2592000
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 31536000
+        },
+        "budgets": {
+          "timeout_ms": 30000,
+          "max_results": 500,
+          "max_bytes": 2000000,
+          "max_pages": 1
+        },
+        "policy": {
+          "excluded": [
+            "nowcasting",
+            "filled years (biennial odd years stay absent)",
+            "blending Eurostat, OECD and EEA figures",
+            "summing facility transfers into national totals",
+            "own recycling rates, per-capita or material-flow figures",
+            "derived indicators",
+            "forecasts",
+            "operator, parent-company, address, contact and competent-authority fields",
+            "a second facility register"
+          ],
+          "values": "as published, with flags, method codes and release vintages"
+        },
+        "source_id": "eea-industry-waste-transfers",
+        "endpoint": "https://discodata.eea.europa.eu/sql",
+        "publisher": "European Environment Agency (Industrial Reporting under the IED and E-PRTR)",
+        "scope": "Off-site waste transfers (hazardous or non-hazardous, recovery or disposal, domestic or transboundary, tonnes and method code) for the environment.core Berlin facility selection and one reporting year, one pinned Discodata query selecting no operator, parent-company, address, contact or authority column; at most 500 rows (nrOfHits), a full page recorded as truncated (operator must verify the table and column names)",
+        "license": {
+          "id": "cc-by-4.0",
+          "terms_url": "https://www.eea.europa.eu/en/legal-notice",
+          "redistribution": "EEA standard re-use policy with attribution, citing the dataset version (verify)"
+        },
+        "waste": {
+          "namespace": "environment",
+          "provider": "eea-industry-waste-transfers",
+          "format": "eea-waste-transfers-json",
+          "live_verification": "unverified-live",
+          "documents": [
+            {
+              "label": "EEA Industrial Reporting off-site waste transfers, Berlin facility selection, reporting year 2096",
+              "selection": {
+                "country": "DE",
+                "city": "Berlin",
+                "reporting_year": 2096,
+                "limit": 500,
+                "facility_selection": "environment.core eea-industry"
+              },
+              "definition": {
+                "source_text": "Off-site transfers of hazardous and non-hazardous waste per facility and reporting year, by recovery (R) or disposal (D) and domestic or transboundary, in tonnes with the method code (verify the column names)",
+                "scope": "facilities of the environment.core Berlin selection, one reporting year",
+                "methodology_notes": [
+                  "Facilities report only above the E-PRTR thresholds (verify); an absent row is not zero",
+                  "Transfers are never summed into national totals"
+                ]
+              },
+              "references": [
+                {
+                  "kind": "dataset",
+                  "scheme": "eea-industrial-reporting",
+                  "identifier": "industrial-reporting-ied-eprtr",
+                  "url": "https://industry.eea.europa.eu/",
+                  "relation": "published_in"
+                },
+                {
+                  "kind": "standard",
+                  "scheme": "celex",
+                  "identifier": "32006R0166",
+                  "relation": "defined_by",
+                  "locator": "Regulation (EC) No 166/2006 (E-PRTR), reporting thresholds (verify the successor regime)"
+                },
+                {
+                  "kind": "pollutant",
+                  "scheme": "cas",
+                  "identifier": "7439-97-6",
+                  "relation": "cites",
+                  "locator": "E-PRTR pollutant list entry, mercury and compounds (as Hg) (fixture citation; verify)"
+                }
+              ]
+            }
+          ]
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/environment-waste-eea-transfers.json",
+          "sha256": "e711ebd540551a26a78d9046db8777d14bb3608feff03a9e411a99bf96f839a6",
+          "expected_output_hash": "1e4faddeb6e13edfc27f109fa8935ec4e5291e08abb01ccc7e7f8e1d2500a1bc"
+        },
+        "source_hash": "e29e4095d73cd2f7f246895e30ee4df4d950b0d11fac90659ecbe5acccd53b37"
+      }
+    ],
+    "climate-environment": [
+      {
+        "connector": "environment",
+        "temporal_semantics": "provider observation, model or forecast periods as published; kind is explicit per series; acquisition time and provider release time recorded separately as vintages",
+        "mapping": {
+          "target_schema": "noesis-environment-record-v1",
+          "version": "1.0.0"
+        },
+        "extractor_versions": [
+          "environment-providers:1.0.0"
+        ],
+        "operations": [
+          "observe"
+        ],
+        "schedule": {
+          "kind": "interval",
+          "interval_s": 86400
+        },
+        "auth": {
+          "kind": "none"
+        },
+        "budgets": {
+          "timeout_ms": 60000,
+          "max_results": 500,
+          "max_bytes": 20000000,
+          "max_pages": 40
+        },
+        "health": {
+          "required": false,
+          "max_staleness_s": 259200
+        },
+        "source_id": "eea-industry-berlin",
+        "endpoint": "https://discodata.eea.europa.eu/sql",
+        "publisher": "European Environment Agency (Industrial Emissions Portal data)",
+        "scope": "Facilities reported for city Berlin (DE) with reporting-year 2024 releases, one pinned Discodata query",
+        "update_cadence": "yearly publication",
+        "license": {
+          "id": "cc-by-4.0",
+          "terms_url": "https://www.eea.europa.eu/en/legal-notice",
+          "redistribution": "EEA standard re-use policy with attribution"
+        },
+        "environment": {
+          "provider": "eea-industry",
+          "namespace": "environment",
+          "live_verification": "blocked",
+          "selection": {
+            "country": "DE",
+            "city": "Berlin",
+            "reporting_year": 2024,
+            "limit": 500
+          }
+        },
+        "fixture": {
+          "path": "tests/fixtures/source_packs/environment-eea-industry.json",
+          "sha256": "98928e9979c940b1df8bb117e007835750e7d4dc57494ad473e2606a7f6f1439",
+          "expected_output_hash": "7be60b836a87415db65dd63a5b50c23a7e31a31b381fee298bacec5c881fe036"
+        },
+        "source_hash": "d627a4e7234d5bec1b168962648f5c025dd6448794da6e9fb5bd401ef9419a1f"
+      }
+    ]
+  }
+}

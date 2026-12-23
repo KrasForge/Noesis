@@ -67,7 +67,7 @@
     "source_packs": [
       {
         "pack_id": "official-political-records",
-        "version": "1.4.0",
+        "version": "1.5.0",
         "range": "^1.4.0"
       }
     ],

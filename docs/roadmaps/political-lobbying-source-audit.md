@@ -1,5 +1,8 @@
 # Political lobbying: source-contract audit and provider coverage (T01)
 
+> 2026-12-23: some sources audited here left their source packs or were replaced. The current list is in
+> `config/source_packs/` and `packs/*/source_packs/`.
+
 Tracking: #1911 · delivery issue #1925 · recorded 2026-09-27.
 
 This audit fixes, per source, what the Political pack's optional `lobbying`

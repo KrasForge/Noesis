@@ -20,7 +20,7 @@ as omitted and never quoted. FAERS figures remain reporting counts.
 | EMA medicine data and EPARs | `medicines` connector, provider `ema-epar`: the medicines export, the product information (SmPC) and withdrawal public statements for pinned product numbers | EPAR revision number and date; earlier revisions are the ones acquired earlier |
 | Drugs@FDA | the existing `openfda` connector with the `drugsfda-submissions` endpoint (same client, same optional API key, openFDA disclaimer on every record) | one record per submission; marketing status changes kept as history |
 | DailyMed | `medicines` connector, provider `dailymed`: SPL history and current SPL document per pinned set id | one label revision per SPL version, sections keyed by LOINC code |
-| FDA Drug Safety Communications | `medicines` connector, provider `fda-dsc`: pinned communication pages | an update is a new revision of the same record |
+| FDA Drug Safety Communications | `medicines` connector, provider `fda-dsc`: pinned communication pages | an update is a new revision of the same record; no source is listed since 2026-12-23, as the FDA removed the pages |
 | RxNorm (RxNav) | `RxNavClient`, used by identity resolution | the RxNorm release is stored on every match |
 
 Access, terms, attribution, rate limits and the bounded medicine set are recorded

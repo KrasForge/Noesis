@@ -44,7 +44,8 @@ JURISDICTIONS = frozenset({"DE", "EU", "US", "GB"})
 LEGISLATION_SOURCES: dict[str, tuple[str, str]] = {
     "us-congress-gov-bills": ("congress-gov", "US"),
     "us-congress-gov-house-votes": ("congress-gov", "US"),
-    "us-senate-roll-calls": ("senate-lis", "US"),
+    "us-house-roll-calls": ("us-house-clerk", "US"),
+    "us-senate-roll-calls": ("senate-lis", "US"),  # former source; stored records and own declarations keep it
     "us-govinfo-bills": ("govinfo", "US"),
     "us-govinfo-billstatus": ("govinfo", "US"),
     "uk-parliament-bills": ("uk-bills", "GB"),

@@ -1,0 +1,16 @@
+{
+ "captured": false,
+ "note": "Authored for the tests in the shape of the published file; every person, vote, figure, object and terminal is made up. Not live evidence.",
+ "provider": "authored",
+ "scenarios": [
+  "authored-fixture"
+ ],
+ "native_pages": [
+  {
+   "request": "/space/gcat/tsv/cat/satcat.tsv",
+   "status": 200,
+   "body": "#JCAT\tSatcat\tPiece\tType\tName\tDDate\tStatus\n# Updated 2026 Dec  1 1200\nS99901\t99901\t2026-999B\tR2\tFICTSAT stage\t2026 Mar  4 0506?\tR\nS99902\t99902\t2026-999A\tP\tFICTSAT 1\t2026 Mar  5\tR\n",
+   "authored": true
+  }
+ ]
+}

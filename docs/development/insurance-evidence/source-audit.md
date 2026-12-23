@@ -129,7 +129,7 @@ The first observation time is used instead, which is conservative.
 * **Rate limits:** none documented. Declared budget: one report per page, 60 s, 30 MB,
   12 pages per run, monthly at most.
 * **Bounded coverage (named sample):** the group SFCRs of Allianz SE for reporting years 2023 and 2024
-  (`insurer-sfcr-allianz`). The Munich Re and AXA group SFCRs are candidates for an additive pack version.
+  (`insurer-sfcr-allianz`; since 2026-12-23 `insurer-sfcr-munich-re`). The Munich Re and AXA group SFCRs are candidates for an additive pack version.
   The LEI is read from each report **(verify against GLEIF)**. The declaration names the insurer and its
   reporting level only, and a served report that does not name the declared insurer is refused
   (`out_of_scope`).

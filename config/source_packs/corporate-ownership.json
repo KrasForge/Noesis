@@ -1,7 +1,7 @@
 {
   "pack_id": "corporate-ownership",
-  "version": "1.2.0",
-  "description": "Corporate ownership and registries: GLEIF Level 2 relationships and reporting exceptions, UK Companies House profiles, officers, PSC and filing history, SEC EDGAR submissions and beneficial-ownership filing references, and Open Ownership BODS statements, each for explicitly selected identifiers. Handelsregister, Unternehmensregister and BRIS have no supported machine access and are not sources here (see src/ingestion/ownership_providers.py PROVIDER_CONTRACTS). Ownership assertions are what each source states; no beneficial-ownership, sanctions or AML determination is inferred. From 1.1.0 the optional competition feature adds declared European Commission competition cases, EU State Aid Transparency Award Module awards, UK CMA case pages and US FTC and DOJ Antitrust Division actions, recorded as published (no outcome prediction, market-power or aid-compatibility assessment). From 1.2.0 the Register of Overseas Entities (OE numbers: registrable beneficial owners, managing officers and statements as published), Open Ownership BODS statements from the Danish CVR and the Slovak public sector partners register (each publisher its own source) and OpenCorporates company identity and officers for explicitly selected registrations (aggregator, never a register substitute) are added; the daily Companies House PSC snapshot is acquired by the bulk runner (companies-house-psc-snapshot) and HM Land Registry OCOD is recorded as not implemented (see docs/development/ownership-register-audit.md); SEC Form 13F-HR information tables and XML Schedule 13D/13G cover pages are parsed into noesis-ownership-record-v2 assertions (sec-edgar-holdings).",
+  "version": "1.3.0",
+  "description": "Corporate ownership and registries: GLEIF Level 2 relationships and reporting exceptions, UK Companies House profiles, officers, PSC and filing history, SEC EDGAR submissions and beneficial-ownership filing references, each for explicitly selected identifiers. Handelsregister, Unternehmensregister and BRIS have no supported machine access and are not sources here (see src/ingestion/ownership_providers.py PROVIDER_CONTRACTS). Ownership assertions are what each source states; no beneficial-ownership, sanctions or AML determination is inferred. From 1.1.0 the optional competition feature adds declared European Commission competition cases and UK CMA case pages, recorded as published (no outcome prediction, market-power or aid-compatibility assessment). From 1.2.0 the Register of Overseas Entities (OE numbers: registrable beneficial owners, managing officers and statements as published) and OpenCorporates company identity and officers for explicitly selected registrations (aggregator, never a register substitute) are added; the daily Companies House PSC snapshot is acquired by the bulk runner (companies-house-psc-snapshot) and HM Land Registry OCOD is recorded as not implemented (see docs/development/ownership-register-audit.md); SEC Form 13F-HR information tables and XML Schedule 13D/13G cover pages are parsed into noesis-ownership-record-v2 assertions (sec-edgar-holdings).",
   "domains": [
     "corporate-ownership"
   ],
@@ -252,46 +252,6 @@
       }
     },
     {
-      "source_id": "open-ownership-bods",
-      "connector": "bods",
-      "publisher": "Open Ownership",
-      "endpoint": "https://bods-data.openownership.org",
-      "scope": "Explicitly selected BODS 0.2/0.3 statement files; only sources listed as implemented in the provider contract are projected",
-      "license": {
-        "id": "bods-per-statement-license",
-        "terms_url": "https://www.openownership.org/en/topics/beneficial-ownership-data-standard/",
-        "redistribution": "licence as stated per statement in publicationDetails.license; person statements stay owner-scoped"
-      },
-      "mapping": {
-        "target_schema": "noesis-ownership-part-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "ownership-providers:1.0.0"
-      ],
-      "auth": {
-        "kind": "none"
-      },
-      "operations": [
-        "ownership"
-      ],
-      "ownership": {
-        "namespace": "ownership",
-        "files": [
-          "/fixtures/exampla/gb-psc-statements.json"
-        ],
-        "live_verification": "unverified-live",
-        "publishers": [
-          "GB Persons Of Significant Control Register"
-        ]
-      },
-      "fixture": {
-        "path": "tests/fixtures/ownership/open-ownership-bods.json",
-        "sha256": "a155a62afc7e2ee61a07e4a63b15ec12d71e51b7d7285b1e05548c69b4cbf86e",
-        "expected_output_hash": "e2210fe0978804965e5581651bbd6a7a2d1f1b88cb4fd7e830a1ff305665b399"
-      }
-    },
-    {
       "source_id": "companies-house-roe",
       "connector": "companies-house",
       "publisher": "Companies House (UK), Register of Overseas Entities",
@@ -337,88 +297,6 @@
       },
       "update_cadence": "daily at most per selected overseas entity",
       "temporal_semantics": "notified_on/ceased_on and appointment dates as filed; observation time recorded separately per record revision"
-    },
-    {
-      "source_id": "open-ownership-bods-dk",
-      "connector": "bods",
-      "publisher": "Open Ownership (Danish Central Business Register, CVR)",
-      "endpoint": "https://bods-data.openownership.org",
-      "scope": "Explicitly selected BODS 0.2 statement files republishing the Danish Central Business Register, CVR; only statements whose source is that register are projected (DK)",
-      "license": {
-        "id": "bods-per-statement-license",
-        "terms_url": "https://www.openownership.org/en/topics/beneficial-ownership-data-standard/",
-        "redistribution": "licence as stated per statement in publicationDetails.license; person statements stay owner-scoped"
-      },
-      "mapping": {
-        "target_schema": "noesis-ownership-part-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "ownership-providers:1.0.0"
-      ],
-      "auth": {
-        "kind": "none"
-      },
-      "operations": [
-        "ownership"
-      ],
-      "ownership": {
-        "namespace": "ownership",
-        "files": [
-          "/fixtures/exampla/dk-cvr-statements.json"
-        ],
-        "publishers": [
-          "Denmark Central Business Register (Centrale Virksomhedsregister [CVR])"
-        ],
-        "live_verification": "unverified-live"
-      },
-      "fixture": {
-        "path": "tests/fixtures/ownership/open-ownership-bods-dk.json",
-        "sha256": "949e764c5dec00a167dbaa646f53983e4c914a4de5b534f65ef2031c0d87fb31",
-        "expected_output_hash": "70bd49cd775f6075f8aafa5977f7c85b4f5ee33ec1316c08fe969daf54e1fd1b"
-      },
-      "update_cadence": "per published dataset release; no more than weekly"
-    },
-    {
-      "source_id": "open-ownership-bods-sk",
-      "connector": "bods",
-      "publisher": "Open Ownership (Slovak Register of Public Sector Partners, RPVS)",
-      "endpoint": "https://bods-data.openownership.org",
-      "scope": "Explicitly selected BODS 0.2 statement files republishing the Slovak Register of Public Sector Partners, RPVS; only statements whose source is that register are projected (SK)",
-      "license": {
-        "id": "bods-per-statement-license",
-        "terms_url": "https://www.openownership.org/en/topics/beneficial-ownership-data-standard/",
-        "redistribution": "licence as stated per statement in publicationDetails.license; person statements stay owner-scoped"
-      },
-      "mapping": {
-        "target_schema": "noesis-ownership-part-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "ownership-providers:1.0.0"
-      ],
-      "auth": {
-        "kind": "none"
-      },
-      "operations": [
-        "ownership"
-      ],
-      "ownership": {
-        "namespace": "ownership",
-        "files": [
-          "/fixtures/exampla/sk-rpvs-statements.json"
-        ],
-        "publishers": [
-          "Slovakia Public Sector Partners Register (Register partnerov verejného sektora)"
-        ],
-        "live_verification": "unverified-live"
-      },
-      "fixture": {
-        "path": "tests/fixtures/ownership/open-ownership-bods-sk.json",
-        "sha256": "553afa28f2d3f70a9239a67c938bff26d49c43cb54664fe2791e34ff07f4fed0",
-        "expected_output_hash": "74ef494d66a9910dbe80c1d30729ff417f56f1b75c29b386067e0fed5d324775"
-      },
-      "update_cadence": "per published dataset release; no more than weekly"
     },
     {
       "source_id": "opencorporates-companies",
@@ -530,66 +408,6 @@
       }
     },
     {
-      "source_id": "eu-state-aid-tam",
-      "connector": "competition",
-      "publisher": "European Commission, State Aid Transparency Award Module",
-      "endpoint": "https://webgate.ec.europa.eu/competition/transparency/public",
-      "scope": "Declared member state and SA measure selections of individual state-aid awards: beneficiary name, national identifier and type, granting authority, instrument, objective, amount or range and currency verbatim, granting date and status",
-      "update_cadence": "as the authority publishes; bounded declared selection per run",
-      "auth": {
-        "kind": "none"
-      },
-      "mapping": {
-        "target_schema": "noesis-competition-record-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "competition-sources:1.0.0"
-      ],
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 100,
-        "max_bytes": 5000000,
-        "max_pages": 20
-      },
-      "health": {
-        "required": false,
-        "max_staleness_s": 2592000
-      },
-      "operations": [
-        "competition"
-      ],
-      "temporal_semantics": "award lastModified as the revision stamp; granting date as published; corrections and withdrawals are new revisions; acquisition time recorded separately",
-      "license": {
-        "id": "ec-reuse-2011-833",
-        "terms_url": "https://commission.europa.eu/legal-notice_en",
-        "redistribution": "Commission reuse policy (Decision 2011/833/EU): reuse with acknowledgement"
-      },
-      "competition": {
-        "namespace": "competition",
-        "provider": "eu-tam",
-        "format": "tam-awards-json",
-        "selection": {
-          "measures": [
-            {
-              "member_state": "NL",
-              "sa_number": "SA.99002"
-            },
-            {
-              "member_state": "NL",
-              "sa_number": "SA.99003"
-            }
-          ]
-        },
-        "live_verification": "unverified-live"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/ownership-competition-tam-awards.json",
-        "sha256": "d629363c436d88b78f384d19357d56733e69a956ed5898b7e04e710aa8d2e946",
-        "expected_output_hash": "a34220d62f6f8c2e9a1dc2c8f119e7749502f84c2728829c33d035778dd53fd3"
-      }
-    },
-    {
       "source_id": "uk-cma-cases",
       "connector": "competition",
       "publisher": "Competition and Markets Authority (GOV.UK Content API)",
@@ -642,116 +460,6 @@
         "path": "tests/fixtures/source_packs/ownership-competition-cma-cases.json",
         "sha256": "5649bb63f2af930875596519541f919113099de85b5ac5c30b99d0123d6e35ff",
         "expected_output_hash": "2f04603381d46432cdad4833f7e5ce25639c1ade24fad96126120eb7959650fc"
-      }
-    },
-    {
-      "source_id": "us-ftc-cases",
-      "connector": "competition",
-      "publisher": "U.S. Federal Trade Commission (legal library)",
-      "endpoint": "https://www.ftc.gov",
-      "scope": "Declared FTC competition case pages: matter and docket numbers, status and type as published, respondents as named (organisations only), dated case-timeline documents as stages, documents linked",
-      "update_cadence": "as the authority publishes; bounded declared selection per run",
-      "auth": {
-        "kind": "none"
-      },
-      "mapping": {
-        "target_schema": "noesis-competition-record-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "competition-sources:1.0.0"
-      ],
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 100,
-        "max_bytes": 5000000,
-        "max_pages": 20
-      },
-      "health": {
-        "required": false,
-        "max_staleness_s": 2592000
-      },
-      "operations": [
-        "competition"
-      ],
-      "temporal_semantics": "article:modified_time as the page revision; timeline dates as published; acquisition time recorded separately",
-      "license": {
-        "id": "us-government-work",
-        "terms_url": "https://www.ftc.gov/site-information/privacy-policy",
-        "redistribution": "US government work, public domain; credit the FTC"
-      },
-      "competition": {
-        "namespace": "competition",
-        "provider": "us-ftc",
-        "format": "ftc-case-html",
-        "selection": {
-          "cases": [
-            {
-              "slug": "exampla-holdings-northwind-widgets"
-            }
-          ]
-        },
-        "live_verification": "unverified-live"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/ownership-competition-ftc-cases.json",
-        "sha256": "d7f9363e5acdbba7438ee510e600f06e2d05ecfb53edc0f5e0f78be98343d386",
-        "expected_output_hash": "f6e61e939d54ba2bfa4ad813a5f993153f52dd0cc48299e01835443a6baac300"
-      }
-    },
-    {
-      "source_id": "us-doj-atr-cases",
-      "connector": "competition",
-      "publisher": "U.S. Department of Justice, Antitrust Division",
-      "endpoint": "https://www.justice.gov",
-      "scope": "Declared Antitrust Division civil merger and civil non-merger case pages: case type, open date, defendants as named (organisations only), court docket number as a citation only, dated case documents as stages, documents linked; criminal cases declined",
-      "update_cadence": "as the authority publishes; bounded declared selection per run",
-      "auth": {
-        "kind": "none"
-      },
-      "mapping": {
-        "target_schema": "noesis-competition-record-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "competition-sources:1.0.0"
-      ],
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 100,
-        "max_bytes": 5000000,
-        "max_pages": 20
-      },
-      "health": {
-        "required": false,
-        "max_staleness_s": 2592000
-      },
-      "operations": [
-        "competition"
-      ],
-      "temporal_semantics": "article:modified_time as the page revision; document dates as published; acquisition time recorded separately",
-      "license": {
-        "id": "us-government-work",
-        "terms_url": "https://www.justice.gov/legalpolicies",
-        "redistribution": "US government work, public domain; credit the Antitrust Division"
-      },
-      "competition": {
-        "namespace": "competition",
-        "provider": "us-doj",
-        "format": "doj-case-html",
-        "selection": {
-          "cases": [
-            {
-              "slug": "us-v-northwind-widgets"
-            }
-          ]
-        },
-        "live_verification": "unverified-live"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/ownership-competition-doj-cases.json",
-        "sha256": "f4f5f4d499bd38b75182779ba81e2f615acf4bcd74e8d20fc776dce3ee34525f",
-        "expected_output_hash": "a165fe4cfa78f9646db75dd45d661090de2f2a97eec67178790454a8279fe7bc"
       }
     },
     {

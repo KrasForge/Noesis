@@ -51,7 +51,6 @@ limits) were not checked live.
 | --- | --- | --- | --- |
 | `eurostat-waste` | `waste-eurostat` | Germany and France; `env_wasgen` total waste, all NACE activities and households, hazardous and non-hazardous; `env_wastrt` by treatment operation; biennial | SDMX-CSV through the SDMX connector (ESTAT); 2 documents, 60 series |
 | `eurostat-circular-economy` | `waste-eurostat-circular-economy` | Germany and France; `cei_wm011`, `cei_srm030` as published | same path; one document per dataset, 10 series |
-| `eea-industry-waste-transfers` | `waste-eea-transfers` | the `environment.core` Berlin facility selection; one reporting year | EEA Discodata SQL, the `eea-industry` pinned-query pattern; 500 rows (`nrOfHits`), a full page labelled truncated |
 | `oecd-municipal-waste` | `waste-oecd` | Germany (DEU) and France (FRA); municipal waste generated, total | SDMX connector (OECD path, `format=csvfile`); dataflow _verify_; one request per 60 seconds |
 
 ## Records and vintages
