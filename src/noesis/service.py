@@ -17,6 +17,7 @@ from .kb.text import sha256
 from .packs import Pack, Packs
 from .settings import Settings
 from .times import AsOf
+from .verifier import engine
 from .verifier.spans import check_span, cite
 
 MAX_LIMIT = 200
@@ -127,6 +128,37 @@ class Service:
 
     def _least(self, pack: Pack | None) -> int:
         return pack.min_origins if pack and pack.min_origins else self.settings.min_origins
+
+    def evidence(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        caller: str = "local",
+    ) -> engine.Evidence:
+        as_of, pack = AsOf.of(valid_at, recorded_at), self.packs.get(area) if area else None
+        return engine.verify(
+            self.warehouse, claim, as_of, area=area, min_origins=self._least(pack), evidence=evidence, caller=caller
+        )
+
+    def verify_claim(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        caller: str = "local",
+    ) -> dict[str, Any]:
+        answer = self.evidence(claim, area, valid_at, recorded_at, evidence, caller).answer
+        if answer["ledger"]["contradictions"]:
+            sides = {stance: found["clusters"] for stance, found in answer["origins"].items()}
+            self.control.propose(
+                "claim_conflict", area, {answer["claim"]: (1.0, {"claim": answer["claim"], "sides": sides})}
+            )
+        return answer
 
     def get_citation_span(
         self, pub_id: str, start_char: int, end_char: int, quote_sha256: str | None = None, context: int = 200

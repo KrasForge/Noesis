@@ -100,6 +100,16 @@ def test_input_that_is_no_document(service):
     refused("invalid_document", service.warehouse.ingest, Document("Text.", " "))
 
 
+def test_a_paraphrase_can_be_handed_in_and_is_marked(service):
+    text = "Since 2024 the pump maker Beta has belonged to its larger rival Acme."
+    one = service.warehouse.ingest(article(1, text))
+    span = service.get_citation_span(one.pub_id, 0, len(text))
+    given = [{"pub_id": one.pub_id, "start_char": 0, "end_char": len(text), "quote_sha256": span["quote_sha256"], "stance": "supports"}]
+    assert service.verify_claim("Beta belongs to Acme since 2024")["ledger"]["undecided"]
+    answer = service.verify_claim("Beta belongs to Acme since 2024", evidence=given, caller="modulo")
+    assert answer["citations"][0]["judged_by"] == "caller:modulo" and answer["effective_origins"] == 1
+
+
 def test_a_broken_pack_is_set_aside_alone(service, tmp_path):
     assert {one["area"]: one["status"] for one in service.list_areas()["areas"]} == {"demo": "active", "fisheries": "frozen"}
     broken = tmp_path / "packs/areas/broken"

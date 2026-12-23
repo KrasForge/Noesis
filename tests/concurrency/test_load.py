@@ -9,7 +9,7 @@ import os
 import threading
 import time
 
-from support import article, two_reports
+from support import CLAIM, article, two_reports
 
 SECONDS = float(os.environ.get("NOESIS_LOAD_SECONDS", "5"))
 
@@ -36,7 +36,10 @@ def test_nobody_waits_for_a_lock(service):
                 slowest[what] = max(slowest[what], time.monotonic() - start)
 
     def read(number):
-        assert service.search_evidence("Acme pumps contract", limit=5)["hits"]
+        if number % 4:
+            assert service.search_evidence("Acme pumps contract", limit=5)["hits"]
+        else:
+            assert service.verify_claim(CLAIM)["verdict"] == "SUPPORTED"
 
     def write(number):
         service.warehouse.ingest(article(100 + number, f"Report {number}. The pump number {number} was sold to customer {number * 7}. " * 5))
