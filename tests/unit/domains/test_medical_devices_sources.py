@@ -31,7 +31,7 @@ def records(source_id, **kwargs):
 
 def test_sources_are_declared_unverified_live_with_the_minimisation_policy_and_pinned_fixtures():
     manifest = h.manifest()
-    assert manifest["version"] == "0.1.4"
+    assert manifest["version"] == "0.1.5"
     ours = [s for s in manifest["sources"] if s["connector"] == "medical-devices"]
     assert {s["source_id"] for s in ours} == set(h.SOURCES)
     for source in ours:
