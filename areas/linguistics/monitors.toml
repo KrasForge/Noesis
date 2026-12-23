@@ -2,3 +2,23 @@
 asset = "iso_639_languages"
 max_age_hours = 1440
 max_row_delta = 0.02
+
+[[monitors]]
+asset = "glottolog_languages"
+max_age_hours = 1440
+max_row_delta = 0.1
+
+[[monitors]]
+asset = "wals_features"
+max_age_hours = 1440
+max_row_delta = 0.1
+
+[[monitors]]
+asset = "grambank_features"
+max_age_hours = 1440
+max_row_delta = 0.1
+
+[[monitors]]
+asset = "phoible_phonemes"
+max_age_hours = 1440
+max_row_delta = 0.1

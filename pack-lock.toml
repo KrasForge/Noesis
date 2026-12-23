@@ -127,7 +127,7 @@ sha256 = "6e81d5a280aefdf5efe86ead30bd2d0f4fffc4d90b33e3b77a996d89932851a0"
 
 [packs.linguistics]
 status = "active"
-sha256 = "b773f042c9aa098d9036cbbe0b13bae859c30a4c409a60b12ef30c5507f908ba"
+sha256 = "ccdb6288a1bed24b9d2e521e52cbdab5b92a565bd1d76fc7c1d5097db1a515ba"
 
 [packs.lobbying]
 status = "active"
@@ -143,7 +143,7 @@ sha256 = "228de099147a7dd416609c347b1ddcbab2494066159c5204feab8b0020f466dc"
 
 [packs.materials]
 status = "active"
-sha256 = "43286b22ac72e4519d5b0a2709fae263cbc4b6701eccb83b3a83c8db549d3338"
+sha256 = "260a045522ba54f57f280d3c239107c35442a9596f532aa9aca43ed88683e97e"
 
 [packs.mathematics]
 status = "active"
