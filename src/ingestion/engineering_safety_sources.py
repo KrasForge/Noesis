@@ -62,6 +62,7 @@ ID_PATTERNS = {
     "ad_number": re.compile(r"^\d{4}-\d{4}(?:R\d+)?$"),
     "ntsb_number": re.compile(r"^[A-Z]{3}\d{2}[A-Z]{2}\d{3}[A-Z]?$"),
     "recommendation_number": re.compile(r"^[AHMPRI]-\d{2}-\d{1,3}$"),
+    "mkey": re.compile(r"^\d{1,9}$"),
     "investigation": re.compile(r"^[a-z0-9][a-z0-9-]{1,80}$"),
     "report_id": re.compile(r"^[0-9A-Z][0-9A-Z-]{2,30}$"),
     "model_year": re.compile(r"^\d{4}$"),
@@ -69,7 +70,7 @@ ID_PATTERNS = {
 SELECTORS: dict[str, tuple[frozenset[str], ...]] = {
     "faa-ad": (frozenset({"document_number"}),),
     "easa-ad": (frozenset({"ad_number"}),),
-    "ntsb": (frozenset({"ntsb_number"}), frozenset({"recommendation_number"})),
+    "ntsb": (frozenset({"ntsb_number"}), frozenset({"recommendation_number"}), frozenset({"ntsb_number", "mkey"})),
     "csb": (frozenset({"investigation"}),),
     "nhtsa-complaints": (frozenset({"make", "model", "model_year"}),),
     "bfu": (frozenset({"report_id"}),),
@@ -1228,6 +1229,65 @@ def parse_ntsb_case(case: Mapping[str, Any], *, url: str) -> list[tuple[str, dic
     return [("", statement)]
 
 
+def _repoint(value: Any, pointers: Mapping[str, str]) -> Any:
+    """``value`` with every JSON pointer replaced by where the public record states it."""
+    if isinstance(value, Mapping):
+        return {
+            k: pointers.get(v, v) if k == "json_pointer" else _repoint(v, pointers)
+            for k, v in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return type(value)(_repoint(v, pointers) for v in value)
+    return value
+
+
+def parse_ntsb_case_record(record: Mapping[str, Any], *, url: str) -> list[tuple[str, dict]]:
+    """The case record CAROL's public case page reads (``Query/GetCaseRecord/{mkey}``)."""
+    final = record.get("cm_mostRecentReportType") == "Final"
+    vehicles = [v for v in record.get("Vehicles") or [] if isinstance(v, Mapping)]
+    findings, pointers = [], {}
+    for number, vehicle in enumerate(vehicles):
+        pointers[f"/Vehicles/{number}/Operator"] = f"/Vehicles/{number}/OperatorName"
+        for index, finding in enumerate(vehicle.get("Findings") or []):
+            pointers[f"/Findings/{len(findings)}/FindingText"] = f"/Vehicles/{number}/Findings/{index}/FindingText"
+            findings.append({"FindingText": finding.get("FindingText"), "FindingNumber": finding.get("FindingNum")})
+    numbers = [r.get("Srid") for r in record.get("SrData") or [] if isinstance(r, Mapping)]
+    pointers.update({f"/RecommendationNumbers/{i}": f"/SrData/{i}/Srid" for i in range(len(numbers))})
+    case = {
+        "NtsbNumber": record.get("NtsbNo"),
+        "ReportType": record.get("cm_mostRecentReportType"),
+        "ReportDate": str(record.get("OriginalPublishedDate") or "")[:10] if final else None,
+        "ProbableCause": record.get("ProbableCause"),
+        "Findings": findings,
+        "Vehicles": [{**v, "Operator": v.get("OperatorName")} for v in vehicles],
+        "City": record.get("City"),
+        "State": record.get("State"),
+        "Country": record.get("Country"),
+        "EventDate": str(record.get("EventDate") or "")[:10],
+        "Latitude": record.get("cm_Latitude"),
+        "Longitude": record.get("cm_Longitude"),
+        "HighestInjuryLevel": record.get("HighestInjury"),
+        "RecommendationNumbers": numbers,
+    }
+    return _repoint(parse_ntsb_case(case, url=url), pointers)
+
+
+def parse_ntsb_recommendation_record(record: Mapping[str, Any], *, url: str) -> list[tuple[str, dict]]:
+    """The recommendation record CAROL's public page reads (``Query/GetSrRecord/{number}``)."""
+    notations = [n for n in record.get("Notations") or [] if isinstance(n, Mapping)]
+    addressees = [a for a in record.get("Addressees") or [] if isinstance(a, Mapping)]
+    item = {
+        "RecommendationNumber": record.get("Srid"),
+        "RecommendationText": record.get("Subject"),
+        "NtsbNumbers": [n.get("NtsbNumber") for n in notations],
+        "IssueDate": str((notations[0] if notations else {}).get("DateIssued") or "")[:10],
+        "Addressee": addressees[0].get("AddresseeName") if len(addressees) == 1 else None,
+    }
+    pointers = {"/RecommendationText": "/Subject", "/Addressee": "/Addressees/0/AddresseeName"}
+    pointers.update({f"/NtsbNumbers/{i}": f"/Notations/{i}/NtsbNumber" for i in range(len(notations))})
+    return _repoint(parse_ntsb_recommendation(item, url=url), pointers)
+
+
 def parse_ntsb_recommendation(
     item: Mapping[str, Any], *, url: str
 ) -> list[tuple[str, dict]]:
@@ -2282,20 +2342,27 @@ class EngineeringSafetyAdapter:
                 raw,
             )
         if provider == "ntsb":
+            record = base.endswith("/api/Query")
             if "ntsb_number" in unit:
-                url = f"{base}/cases/{unit['ntsb_number']}"
+                url = f"{base}/GetCaseRecord/{unit['mkey']}" if record else f"{base}/cases/{unit['ntsb_number']}"
                 status, raw = self._get(url)
                 if status == 404:
                     return [], 0, "not_found", raw
-                pairs = parse_ntsb_case(self._json(raw), url=url)
+                body = self._json(raw)
+                if record and body is None:
+                    return [], 0, "not_found", raw
+                pairs = (parse_ntsb_case_record if record else parse_ntsb_case)(body, url=url)
                 if pairs[0][1]["native_id"] != unit["ntsb_number"]:
                     raise SourcePackError("schema_drift", "NTSB answered another case")
                 return pairs, 0, "returned", raw
-            url = f"{base}/recommendations/{unit['recommendation_number']}"
+            url = f"{base}/{'GetSrRecord' if record else 'recommendations'}/{unit['recommendation_number']}"
             status, raw = self._get(url)
             if status == 404:
                 return [], 0, "not_found", raw
-            pairs = parse_ntsb_recommendation(self._json(raw), url=url)
+            body = self._json(raw)
+            if record and body is None:
+                return [], 0, "not_found", raw
+            pairs = (parse_ntsb_recommendation_record if record else parse_ntsb_recommendation)(body, url=url)
             if pairs[0][1]["native_id"] != unit["recommendation_number"]:
                 raise SourcePackError(
                     "schema_drift", "NTSB answered another recommendation"

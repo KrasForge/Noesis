@@ -4966,5 +4966,162 @@
         }
       ]
     }
+  },
+  "ntsb-investigations": {
+    "endpoint": "https://data.ntsb.gov/carol-main-public/api/Query",
+    "engineering_safety": {
+      "selection": [
+        {
+          "ntsb_number": "DCA23FA149",
+          "mkey": "106680"
+        },
+        {
+          "ntsb_number": "ERA23LA361",
+          "mkey": "193000"
+        },
+        {
+          "recommendation_number": "A-24-015"
+        }
+      ]
+    }
+  },
+  "eutax-offshore-wealth": {
+    "endpoint": "https://atlas-offshore-world.org",
+    "tax_transparency": {
+      "documents": [
+        {
+          "columns": {
+            "indicator": "indicator",
+            "obs_value": "value"
+          },
+          "definition": {
+            "source_text": "Country level estimates of the total amount of financial wealth held abroad",
+            "notes": [
+              "The Atlas states the baseline values in billions of US dollars"
+            ]
+          },
+          "indicators": {
+            "total": {
+              "concept": "offshore_financial_wealth",
+              "label": "Offshore financial wealth",
+              "unit": {
+                "code": "USD",
+                "label": "US dollars",
+                "multiplier": "9"
+              }
+            },
+            "OFW_GDP": null,
+            "OFW_USD": null
+          },
+          "jurisdictions": {
+            "FRA": "France"
+          },
+          "label": "EU Tax Observatory, Atlas of the Offshore World: offshore financial wealth, Germany, France and the Netherlands",
+          "method": {
+            "label": "Atlas of the Offshore World estimate",
+            "description": "Estimates derived from the fact that globally reported financial liabilities exceed reported assets, as described by the Atlas",
+            "reference": "https://atlas-offshore-world.org/"
+          },
+          "period": {
+            "start": "2019",
+            "end": "2023"
+          },
+          "references": [
+            {
+              "identifier": "https://atlas-offshore-world.org/"
+            }
+          ],
+          "release": {
+            "edition": "Atlas of the Offshore World, data to 2023",
+            "label": "Atlas of the Offshore World, data file of 1 December 2026",
+            "published_on": "2026-12-01"
+          },
+          "url": "https://atlas-offshore-world.org/data/dataset-offshore-financial.csv",
+          "rows": "declared-only",
+          "value_columns": null
+        }
+      ],
+      "live_verification": "verified-live"
+    }
+  },
+  "eutax-billionaire-etr": {
+    "endpoint": "https://taxobservatory.world",
+    "tax_transparency": {
+      "documents": [
+        {
+          "columns": {
+            "jurisdiction": "jurisdiction",
+            "period": "period",
+            "indicator": "indicator",
+            "obs_value": "value"
+          },
+          "definition": {
+            "source_text": "Estimates of effective tax rates by pre-tax income groups and for billionaires; all taxes paid at all levels of government, as a percent of pre-tax income (figure 4.1)",
+            "notes": [
+              "Country figures only; no individual is named",
+              "The reference years are those stated under figure 4.1 of the report",
+              "The Dutch value is an extrapolation without a stated year and is not read",
+              "National income excludes unrealized capital gains but includes the retained earnings of companies"
+            ]
+          },
+          "indicators": {
+            "BETR_I": {
+              "label": "Effective tax rate of billionaires, all taxes, as a share of pre-tax income",
+              "unit": {
+                "code": "SHARE_INCOME",
+                "label": "share of pre-tax income (1 is 100 percent)"
+              }
+            },
+            "BETR_W": null
+          },
+          "jurisdictions": {
+            "USA": "United States",
+            "NLD": null
+          },
+          "label": "EU Tax Observatory, Global Tax Evasion Report 2024, figure 4.1: billionaires' effective tax rates in the United States and France",
+          "method": {
+            "label": "Global Tax Evasion Report 2024, figure 4.1",
+            "description": "Estimates of the national studies cited under the figure, expressed on a harmonized definition of pre-tax income",
+            "reference": "https://www.taxobservatory.eu/publication/global-tax-evasion-report-2024/"
+          },
+          "period": {
+            "start": "2016",
+            "end": "2018"
+          },
+          "references": [
+            {
+              "identifier": "https://www.taxobservatory.eu/publication/global-tax-evasion-report-2024/"
+            }
+          ],
+          "release": {
+            "edition": "Global Tax Evasion Report 2024",
+            "label": "Global Tax Evasion Report 2024, figure data as published on 1 January 2024",
+            "published_on": "2024-01-01"
+          },
+          "url": "https://taxobservatory.world/www-site/uploads/2023/10/figures-online.zip",
+          "workbook": {
+            "member": "4-progressivity.xlsx",
+            "sheet": "datafig4.1",
+            "row": "Billionaires",
+            "indicator": "BETR_I",
+            "heading_row": "Bozio et al. (2020)",
+            "cells": [
+              {
+                "heading": "Piketty, Saez, Zucman (2018) updated 2020",
+                "jurisdiction": "USA",
+                "period": "2018"
+              },
+              {
+                "heading": "Bozio et al. (2020)",
+                "jurisdiction": "FRA",
+                "period": "2016"
+              }
+            ]
+          },
+          "value_columns": null
+        }
+      ],
+      "live_verification": "verified-live"
+    }
   }
 }
