@@ -65,7 +65,7 @@ EXCLUSIONS = (
 PROVIDER_HOSTS = {
     "eiti": {"eiti.org"},
     "usgs-mcs": {"www.sciencebase.gov"},
-    "bgs-wms": {"www2.bgs.ac.uk"},
+    "bgs-wms": {"www2.bgs.ac.uk", "ogcapi.bgs.ac.uk"},
 }
 FEATURES = {"eiti": "extractives-eiti", "usgs-mcs": "extractives-usgs", "bgs-wms": "extractives-bgs"}
 
@@ -697,9 +697,24 @@ def parse_usgs(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
                     "withheld_note": "W = withheld to avoid disclosing company proprietary data; never filled"})
 
 
+def _bgs_features(raw: bytes) -> tuple[list[str], list[tuple[int, dict[str, str]]]]:
+    """The rows of the BGS OGC API: one feature per country, commodity, statistic and year."""
+    try:
+        answer = json.loads(raw)
+        features = answer["features"]
+        rows = [{k: "" if v is None else str(v) for k, v in f["properties"].items()} for f in features]
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise ExtractivesFormatError("schema_drift", "the BGS service did not answer with features") from exc
+    if int(answer.get("numberMatched") or 0) > len(rows):
+        raise ExtractivesFormatError("input_limit", "the BGS service has more rows than one page holds")
+    for row in rows:
+        row["year"] = row.get("year", "")[:4]
+    return sorted({k for row in rows for k in row}), list(enumerate(rows, start=1))
+
+
 def parse_bgs(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     """A World Mineral Statistics export: one series per country, statistic and unit, notes as published."""
-    header, rows = _read_csv(raw, document)
+    header, rows = _bgs_features(raw) if document.get("features") else _read_csv(raw, document)
     columns = dict(document["columns"])
     missing = [c for c in columns.values() if c not in header]
     if missing:

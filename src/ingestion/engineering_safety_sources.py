@@ -41,7 +41,7 @@ import hashlib
 import io
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import date
 from html.parser import HTMLParser
 from typing import Any
@@ -486,6 +486,7 @@ class _Blocks(HTMLParser):
         self._row: list[tuple[str, str]] | None = None
         self._cell: list[str] | None = None
         self._cell_tag = ""
+        self._titled = False
         self._href: list[str] = []
 
     def handle_starttag(self, tag, attrs):
@@ -498,8 +499,10 @@ class _Blocks(HTMLParser):
             self._stack.append(tag)
             self._buffer, self._bold, self._other = [], [], False
         elif tag == "tr":
-            self._row = []
+            self._row, self._titled = [], False
         elif tag in {"td", "th"} and self._row is not None:
+            if not self._row and "title" in str(dict(attrs).get("class") or "").split():
+                self._titled = True  # EASA marks its label cells by class
             self._cell, self._cell_tag = [], tag
         elif tag in {"strong", "b"}:
             self._stack.append(tag)
@@ -522,7 +525,8 @@ class _Blocks(HTMLParser):
                         "type": "row",
                         "cells": [c for _, c in self._row],
                         "header": all(t == "th" for t, _ in self._row),
-                        "label_row": len(self._row) == 2 and self._row[0][0] == "th",
+                        "label_row": len(self._row) == 2
+                        and (self._row[0][0] == "th" or self._titled),
                     }
                 )
             self._row = None
@@ -998,7 +1002,7 @@ def parse_faa_document(
 def parse_easa_page(raw: bytes | str, *, url: str, requested: str) -> dict[str, Any]:
     blocks = html_blocks(raw)
     rows = label_rows(blocks)
-    number = _text(rows.get("ad number") or rows.get("ad no."))
+    number = _text(rows.get("ad number") or rows.get("ad no.") or rows.get("number"))
     if not number or not ID_PATTERNS["ad_number"].fullmatch(number):
         raise SourcePackError("schema_drift", "EASA AD page lacks a valid AD number")
     if number != requested:
@@ -1640,6 +1644,23 @@ def _action(value: str) -> str:
     return value.replace("-", "").upper()
 
 
+def _member_lines(raw: bytes, encoding: str) -> Iterator[str]:
+    """The lines of the one file of a zipped publication, read one after another (at most 1 GB)."""
+    import io
+    import zipfile
+
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile as exc:
+        raise SourcePackError("schema_drift", "the publication is not a zip archive") from exc
+    members = [m for m in archive.infolist() if not m.is_dir()]
+    if len(members) != 1 or members[0].file_size > 1_000_000_000:
+        raise SourcePackError("schema_drift", "the archive does not hold one file of a readable size")
+    with archive.open(members[0]) as part:
+        for line in io.TextIOWrapper(part, encoding=encoding, errors="replace", newline="\n"):
+            yield line.rstrip("\r\n")
+
+
 def parse_odi_file(
     raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]
 ) -> tuple[list[tuple[str, dict]], int]:
@@ -1649,11 +1670,12 @@ def parse_odi_file(
         for v in declared["vehicles"]
     ]
     opened_from = parse_date(dict(declared.get("window") or {}).get("opened_from"))
-    text = raw.decode(str(declared.get("encoding") or "utf-8"), "replace")
     url = str(document["url"])
+    encoding = str(declared.get("encoding") or "utf-8")
+    lines = _member_lines(raw, encoding) if url.endswith(".zip") else iter(raw.decode(encoding, "replace").splitlines())
     groups: dict[str, list[tuple[int, dict[str, str]]]] = {}
     out_of_scope = 0
-    for index, line in enumerate(text.splitlines()):
+    for index, line in enumerate(lines):
         if not line.strip():
             continue
         cells = line.split("\t")

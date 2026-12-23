@@ -276,14 +276,18 @@ def parse_smpc_text(text, *, url, product_number):
     lines = str(text or "").splitlines()
     start = next((i for i, line in enumerate(lines) if "SUMMARY OF PRODUCT CHARACTERISTICS" in line.upper()), -1) + 1
     end = next((i for i, line in enumerate(lines) if i >= start and re.match(r"^\s*ANNEX II\b", line)), len(lines))
-    headings = []
+    headings, last = [], ()
     for number in range(start, end):
         line = lines[number].strip()
         top, sub = _SMPC_TOP.match(line), _SMPC_SUB.match(line)
-        if sub:
-            headings.append((number, sub.group(1), sub.group(2).strip()))
-        elif top:
-            headings.append((number, top.group(1), top.group(2).strip()))
+        found = sub or top
+        if not found:
+            continue
+        # An SmPC runs once through sections 1 to 10; doses and later repeats look like headings but break that order.
+        place = tuple(int(part) for part in found.group(1).split("."))
+        if 1 <= place[0] <= 10 and (not headings or place > last):
+            last = place
+            headings.append((number, found.group(1), found.group(2).strip()))
     sections, omitted = [], []
     for position, (number, code, title) in enumerate(headings):
         stop = headings[position + 1][0] if position + 1 < len(headings) else end

@@ -1569,7 +1569,8 @@
         {
           "generic_name": "semaglutide"
         }
-      ]
+      ],
+      "search_field": "active-ingredient"
     }
   },
   "medicines-dailymed-spl": {
@@ -1606,8 +1607,7 @@
       "documents": [
         {
           "label": "GHO incidence of tuberculosis, Germany",
-          "indicator": "MDG_0000000020",
-          "unit": "per 100 000 population per year"
+          "indicator": "MDG_0000000020"
         },
         {
           "label": "GHO tuberculosis, new and relapse cases, Germany",
@@ -1721,6 +1721,12 @@
         {
           "make": "FORD",
           "model": "EXPLORER"
+        }
+      ],
+      "documents": [
+        {
+          "url": "https://static.nhtsa.gov/odi/ffdd/inv/FLAT_INV.zip",
+          "vintage": "2026-12-22"
         }
       ]
     }
@@ -2258,7 +2264,7 @@
   "uk-ec-spending": {
     "budgets": {
       "timeout_ms": 120000,
-      "max_bytes": 60000000
+      "max_bytes": 80000000
     },
     "campaign_finance": {
       "selection": {
@@ -2267,7 +2273,7 @@
             "id": "90",
             "from": "2024-05-01",
             "to": "2024-07-31",
-            "entity_type": "pp"
+            "complete_export": true
           }
         ]
       }
@@ -3099,6 +3105,469 @@
           "series": {
             "base": "December 2003=100"
           }
+        }
+      ]
+    }
+  },
+  "bafin-managers-transactions": {
+    "bafin": {
+      "encoding": "utf-8",
+      "columns": {
+        "aggregate_price": "Durchschnittspreis",
+        "notification_date": "Mitteilungsdatum",
+        "publication_date": "Datum der Aktivierung",
+        "source_id": null,
+        "issuer_lei": null,
+        "person_kind": null,
+        "closely_associated": null,
+        "price": null,
+        "volume": null,
+        "currency": null,
+        "amendment": null,
+        "correction_of": null
+      },
+      "documents": [
+        {
+          "label": "Managers' transactions: SAP SE",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0007164600&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0007164600"
+          ]
+        },
+        {
+          "label": "Managers' transactions: Siemens Aktiengesellschaft",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0007236101&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0007236101"
+          ]
+        },
+        {
+          "label": "Managers' transactions: Allianz SE",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0008404005&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0008404005"
+          ]
+        },
+        {
+          "label": "Managers' transactions: BASF SE",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE000BASF111&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE000BASF111"
+          ]
+        },
+        {
+          "label": "Managers' transactions: Deutsche Telekom AG",
+          "url": "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do?emittentIsin=DE0005557508&6578706f7274=1&zeitraum=0&d-4000784-e=1&emittentButton=Suche+Emittent&emittentName=",
+          "listing": "partial",
+          "issuers": [
+            "DE0005557508"
+          ]
+        }
+      ]
+    }
+  },
+  "bafin-voting-rights": {
+    "bafin": {
+      "encoding": "utf-8",
+      "window": {
+        "from": "2020-01-01"
+      },
+      "columns": {
+        "seat": "Sitz oder Ort",
+        "s33": "§§ 33, 34 WpHG Gesamt",
+        "s38": "§ 38 WpHG Instrumente",
+        "s39": "§ 39 WpHG Summe",
+        "publication_date": "Veröffentlichung nach § 40 Abs. 1 WpHG",
+        "source_id": null,
+        "issuer_isin": null,
+        "issuer_lei": null,
+        "notifier_kind": null,
+        "thresholds": null,
+        "s38_1_1": null,
+        "s38_1_2": null,
+        "previous_s39": null,
+        "event_date": null,
+        "notification_date": null,
+        "correction_of": null,
+        "correction_date": null,
+        "withdrawn": null,
+        "chain": null,
+        "reason": null
+      },
+      "documents": [
+        {
+          "label": "Voting rights: complete list",
+          "url": "https://portal.mvp.bafin.de/database/AnteileInfo/aktiengesellschaft.do?d-3611442-e=1&cmd=zeigeGesamtExport&6578706f7274=1",
+          "listing": "current"
+        }
+      ],
+      "column_names": [
+        "Emittent",
+        "Sitz des Emittenten",
+        "Land des Emittenten",
+        "Meldepflichtiger",
+        "Sitz oder Ort",
+        "Land",
+        "§§ 33, 34 WpHG Gesamt",
+        "§ 38 WpHG Instrumente",
+        "§ 39 WpHG Summe",
+        "Veröffentlichung nach § 40 Abs. 1 WpHG"
+      ]
+    }
+  },
+  "bundesanzeiger-net-short-positions": {
+    "bafin": {
+      "encoding": "utf-8",
+      "delimiter": ",",
+      "issuers": [
+        {
+          "isin": "DE000A2YN900",
+          "name": "TeamViewer SE"
+        },
+        {
+          "isin": "DE0005190003",
+          "name": "Bayerische Motoren Werke Aktiengesellschaft"
+        },
+        {
+          "isin": "DE0006969603",
+          "name": "PUMA SE"
+        },
+        {
+          "isin": "DE000A1PHFF7",
+          "name": "HUGO BOSS AG"
+        },
+        {
+          "isin": "DE000TUAG505",
+          "name": "TUI AG"
+        }
+      ],
+      "session_page": "https://www.bundesanzeiger.de/pub/de/nlp?0"
+    }
+  },
+  "bafin-company-database": {
+    "bafin": {
+      "encoding": "utf-8",
+      "bafin_ids": [
+        "10100003",
+        "10100005",
+        "10145827"
+      ],
+      "columns": {
+        "bafin_id": "BAFIN-ID",
+        "name": "NAME",
+        "place": "ORT",
+        "country": "LAND",
+        "entity_type": "GATTUNG",
+        "licence": "ERLAUBNISSE/ZULASSUNG/TÄTIGKEITEN",
+        "licence_start": "ERTEILUNGSDATUM",
+        "licence_end": "ENDE AM",
+        "licence_status": null
+      },
+      "documents": [
+        {
+          "label": "Company database: Deutsche Bank",
+          "url": "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&institutId=10100003&institutName=&sucheButtonInstitut=Suche&d-4012550-e=1",
+          "listing": "partial"
+        },
+        {
+          "label": "Company database: Commerzbank",
+          "url": "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&institutId=10100005&institutName=&sucheButtonInstitut=Suche&d-4012550-e=1",
+          "listing": "partial"
+        },
+        {
+          "label": "Company database: N26 Bank",
+          "url": "https://portal.mvp.bafin.de/database/InstInfo/sucheForm.do?6578706f7274=1&institutId=10145827&institutName=&sucheButtonInstitut=Suche&d-4012550-e=1",
+          "listing": "partial"
+        }
+      ]
+    }
+  },
+  "rki-tuberkulose-meldedaten": {
+    "surveillance": {
+      "documents": [
+        {
+          "label": "RKI Influenzafälle in Deutschland, release 2026-12-17",
+          "repository": "robert-koch-institut/Influenzafaelle_in_Deutschland",
+          "tag": "2026-12-17",
+          "path": "IfSG_Influenzafaelle.tsv",
+          "delimiter": "\t",
+          "published_on": "2026-12-17",
+          "aggregated_by_reporting_period": true,
+          "condition": {
+            "code": "Influenza",
+            "label": "Influenza"
+          },
+          "indicator": {
+            "code": "Fallzahl",
+            "label": "Anzahl der Fälle",
+            "definition_locator": "https://github.com/robert-koch-institut/Influenzafaelle_in_Deutschland#readme"
+          },
+          "columns": {
+            "reference_date": "Meldewoche",
+            "geography": "Region_Id",
+            "figure": "Fallzahl",
+            "reporting_date": null,
+            "reference_known": null
+          },
+          "geography": {
+            "level": "land",
+            "code_list_version": "2026-12-17"
+          },
+          "interval": "week",
+          "case_definitions": null,
+          "delay_note": null,
+          "citations": null
+        }
+      ]
+    }
+  },
+  "clinical-devices-eudamed-actors": {
+    "medical_devices": {
+      "selection": {
+        "actors": [
+          {
+            "srn": "IT-MF-000010174",
+            "api": "public-search"
+          },
+          {
+            "srn": "DE-MF-000006413",
+            "api": "public-search"
+          }
+        ]
+      }
+    }
+  },
+  "clinical-devices-eudamed-certificates": {
+    "medical_devices": {
+      "selection": {
+        "certificates": [
+          {
+            "certificate_number": "Z-25-052-S-IX-E",
+            "notified_body": "0633",
+            "api": "public-search"
+          }
+        ]
+      }
+    }
+  },
+  "eu-ets-berlin": {
+    "environment": {
+      "selection": {
+        "export_url": "https://climate.ec.europa.eu/document/download/53018483-62b3-499e-9ab9-b4a831cc44f4_en?filename=verified_emissions_2025_en.xlsx",
+        "installations": [
+          "DE_1181",
+          "DE_1211",
+          "DE_1711",
+          "DE_1765"
+        ],
+        "released_at": null
+      }
+    }
+  },
+  "uba-berlin": {
+    "endpoint": "https://luftdaten.umweltbundesamt.de/api/air-data/v3",
+    "environment": {
+      "selection": {
+        "service": "luftdaten"
+      }
+    }
+  },
+  "bgs-world-mineral-statistics": {
+    "endpoint": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics",
+    "extractives": {
+      "documents": [
+        {
+          "columns": {
+            "commodity": "bgs_commodity_trans",
+            "country": "country_trans",
+            "note": "concat_figure_notes_text",
+            "quantity": "quantity",
+            "statistic": "bgs_statistic_type_trans",
+            "unit": "units",
+            "year": "year"
+          },
+          "commodity": {
+            "code": "copper",
+            "definition": {
+              "reference": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+              "text": "Mine production of copper"
+            },
+            "label": "Copper"
+          },
+          "commodity_as_published": "copper, mine",
+          "countries": {
+            "Chile": {
+              "iso2": "CL",
+              "m49": "152"
+            }
+          },
+          "label": "BGS World Mineral Statistics: copper mine production, Chile",
+          "statistics": {
+            "Production": "production"
+          },
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=CL&bgs_commodity_trans=copper,%20mine",
+          "features": true,
+          "release": {
+            "label": "BGS World Mineral Statistics, data to 2024",
+            "published_on": "2026-01-01"
+          }
+        },
+        {
+          "columns": {
+            "commodity": "bgs_commodity_trans",
+            "country": "country_trans",
+            "note": "concat_figure_notes_text",
+            "quantity": "quantity",
+            "statistic": "bgs_statistic_type_trans",
+            "unit": "units",
+            "year": "year"
+          },
+          "commodity": {
+            "code": "copper",
+            "definition": {
+              "reference": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+              "text": "Mine production of copper"
+            },
+            "label": "Copper"
+          },
+          "commodity_as_published": "copper, mine",
+          "countries": {
+            "Germany": {
+              "iso2": "DE",
+              "m49": "276"
+            },
+            "German Federal Republic": {
+              "iso2": "DE",
+              "m49": "276"
+            }
+          },
+          "label": "BGS World Mineral Statistics: copper mine production, Germany",
+          "statistics": {
+            "Production": "production"
+          },
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=DE&bgs_commodity_trans=copper,%20mine",
+          "features": true,
+          "release": {
+            "label": "BGS World Mineral Statistics, data to 2024",
+            "published_on": "2026-01-01"
+          }
+        },
+        {
+          "columns": {
+            "commodity": "bgs_commodity_trans",
+            "country": "country_trans",
+            "note": "concat_figure_notes_text",
+            "quantity": "quantity",
+            "statistic": "bgs_statistic_type_trans",
+            "unit": "units",
+            "year": "year"
+          },
+          "commodity": {
+            "code": "copper",
+            "definition": {
+              "reference": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+              "text": "Mine production of copper"
+            },
+            "label": "Copper"
+          },
+          "commodity_as_published": "copper, mine",
+          "countries": {
+            "Peru": {
+              "iso2": "PE",
+              "m49": "604"
+            }
+          },
+          "label": "BGS World Mineral Statistics: copper mine production, Peru",
+          "statistics": {
+            "Production": "production"
+          },
+          "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=PE&bgs_commodity_trans=copper,%20mine",
+          "features": true,
+          "release": {
+            "label": "BGS World Mineral Statistics, data to 2024",
+            "published_on": "2026-01-01"
+          }
+        }
+      ]
+    }
+  },
+  "iccat-vessel-lists": {
+    "budgets": {
+      "max_bytes": 10000000
+    },
+    "fisheries": {
+      "coverage_decision": "flags GHA, EU-IRL and SEN of the export of active vessels; ICCAT publishes its IUU list as a document only",
+      "selection": [
+        {
+          "list": "authorised-vessels",
+          "publication": "active-export",
+          "flags": [
+            "GHA",
+            "EU-IRL",
+            "SEN"
+          ],
+          "label": "ICCAT Record of Vessels: Ghana, Ireland and Senegal"
+        }
+      ]
+    }
+  },
+  "wcpfc-vessel-lists": {
+    "fisheries": {
+      "coverage_decision": "flag Spain on the register; the WCPFC's IUU entries are in the combined list",
+      "selection": [
+        {
+          "list": "authorised-vessels",
+          "publication": "browse-table",
+          "flag_id": "66",
+          "flags": [
+            "Spain"
+          ],
+          "label": "WCPFC Record of Fishing Vessels: Spain"
+        }
+      ]
+    }
+  },
+  "iotc-vessel-lists": {
+    "fisheries": {
+      "coverage_decision": "the IUU list whole; the register of authorised vessels is an interactive service only",
+      "selection": [
+        {
+          "list": "iuu-vessels",
+          "publication": "list-pdf",
+          "path": "/sites/default/files/documents/compliance/vessel_lists/IUU%20lists/IOTC_IUU_Vessels_List_20260515%28E%2BF%29.pdf",
+          "label": "IOTC IUU Vessel List of 15 May 2026"
+        }
+      ]
+    }
+  },
+  "combined-iuu-vessel-list": {
+    "budgets": {
+      "max_pages": 5
+    },
+    "fisheries": {
+      "coverage_decision": "three named vessels, one page each",
+      "selection": [
+        {
+          "list": "iuu-vessels",
+          "publication": "vessel-page",
+          "vessel": "f37ba14a-2da6-4abe-888f-c2553ae4668f",
+          "label": "ABDI BABA 1"
+        },
+        {
+          "list": "iuu-vessels",
+          "publication": "vessel-page",
+          "vessel": "430d1639-2965-42a6-b232-cc74f5271a59",
+          "label": "ABISHAK PUTHA 3"
+        },
+        {
+          "list": "iuu-vessels",
+          "publication": "vessel-page",
+          "vessel": "de465d79-024d-4a11-a279-1696eba6ea40",
+          "label": "ABUNDANT 1"
         }
       ]
     }

@@ -72,3 +72,47 @@ def rows(book: zipfile.ZipFile, sheet: str) -> list[list[str]]:
                 cells[at] = strings[int(value.text)] if cell.get("t") == "s" else value.text or ""
         found.append(cells)
     return found
+
+
+def iter_rows(book: zipfile.ZipFile, sheet: str) -> Iterator[list[str]]:
+    """The rows of a large sheet one after another, without holding the sheet in memory."""
+    from defusedxml.ElementTree import iterparse
+
+    links = {node.get("Id"): node.get("Target") for node in _all(_part(book, "xl/_rels/workbook.xml.rels"), "Relationship")}
+    target = next((links.get(node.get(_R_ID)) for node in _all(_part(book, "xl/workbook.xml"), "sheet")
+                   if node.get("name") == sheet), None)
+    if target is None:
+        raise WorkbookError(f"workbook has no sheet {sheet!r}")
+    name = target.lstrip("/") if target.startswith("/") else posixpath.normpath(posixpath.join("xl", target))
+    strings: list[str] = []
+    if "xl/sharedStrings.xml" in book.namelist():
+        with book.open("xl/sharedStrings.xml") as part:
+            for _, node in iterparse(part, forbid_entities=True, forbid_external=True):
+                if node.tag.endswith("}si"):
+                    strings.append(_joined(node))
+                    node.clear()
+    if book.getinfo(name).file_size > 2 * MAX_PART_BYTES:
+        raise WorkbookError(f"workbook part {name} is too large")
+    with book.open(name) as part:
+        parents = []
+        for event, node in iterparse(part, events=("start", "end"), forbid_entities=True, forbid_external=True):
+            tag = node.tag.rsplit("}", 1)[-1]
+            if event == "start":
+                if tag == "sheetData":
+                    parents.append(node)
+                continue
+            if tag != "row":
+                continue
+            row: list[str] = []
+            for cell in node:
+                reference = cell.get("r")
+                column = _column(reference) if reference else len(row)
+                row.extend([""] * (column + 1 - len(row)))
+                kind, value = cell.get("t"), next((c.text for c in cell if c.tag.endswith("}v")), None)
+                if kind == "inlineStr":
+                    row[column] = _joined(cell)
+                elif value is not None:
+                    row[column] = strings[int(value)] if kind == "s" else value
+            yield row
+            for parent in parents:
+                parent.clear()

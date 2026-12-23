@@ -676,9 +676,51 @@ def _eudamed_version(item: Mapping[str, Any]) -> tuple[str | None, str]:
     return version, order
 
 
+def _eudamed_code(value: Any) -> str | None:
+    """The public search states coded values as ``{"code": "refdata.risk-class.class-i"}``: the last part names it."""
+    if isinstance(value, Mapping):
+        value = str(value.get("code") or "").rsplit(".", 1)[-1]
+    return _clean(value)
+
+
+def _eudamed_search(payload: Any, kind: str, limit: int) -> Any:
+    """The public search's items under the names the item documents use; person and contact data stays out."""
+    items = payload.get("content") if isinstance(payload, Mapping) else None
+    if not isinstance(items, list):
+        raise MedicalDeviceFormatError("schema_drift", "the EUDAMED search answered without a content list")
+    if int(payload.get("totalElements") or 0) > limit:
+        raise MedicalDeviceFormatError("input_limit", "the EUDAMED search has more items than one page holds")
+    items = [i for i in items if isinstance(i, Mapping)]
+    if kind == "actor":
+        return {"content": [{"srn": i.get("eudamedIdentifier"), "name": i.get("name"),
+                             "actorType": _eudamed_code(i.get("actorType")), "countryIso2Code": i.get("countryIso2Code"),
+                             "actorStatus": _eudamed_code(i.get("actorStatus")), "city": i.get("cityName"),
+                             "versionNumber": i.get("versionNumber"), "lastUpdateDate": i.get("lastUpdateDate")}
+                            for i in items if i.get("latestVersion", True)]}
+    if kind == "certificate":
+        return {"content": [{**{k: i.get(k) for k in ("certificateNumber", "issueDate", "startingValidityDate",
+                                                      "expiryDate", "versionNumber", "lastUpdateDate")},
+                             "notifiedBodyNumber": i.get("notifiedBodySrn"), "manufacturerSrn": i.get("actorSrn"),
+                             "certificateType": _eudamed_code(i.get("certificateType")),
+                             "certificateStatus": _eudamed_code(i.get("certificateStatus"))}
+                            for i in items if i.get("latestVersion", True)]}
+    devices: dict[str, dict[str, Any]] = {}
+    for i in items:
+        entry = devices.setdefault(str(i.get("basicUdi")), {
+            "basicUdi": i.get("basicUdi"), "manufacturerSrn": i.get("manufacturerSrn"),
+            "authorisedRepresentativeSrn": i.get("authorisedRepresentativeSrn"),
+            "deviceName": i.get("deviceName"), "deviceModel": i.get("deviceModel"),
+            "riskClass": _eudamed_code(i.get("riskClass")), "udiDis": [], "versionNumber": None})
+        entry["udiDis"].append({"primaryDi": i.get("primaryDi"), "tradeName": i.get("tradeName"),
+                                "deviceStatus": _eudamed_code(i.get("deviceStatusType"))})
+    return {"content": list(devices.values())}
+
+
 def parse_eudamed_actor(responses: Mapping[str, bytes], unit: Mapping[str, Any]) -> list[dict[str, Any]]:
     srn = unit["srn"]
     payload = _json(responses["actor"])
+    if unit.get("api") == "public-search":
+        payload = _eudamed_search(payload, "actor", 25)
     locator = f"https://ec.europa.eu/tools/eudamed/#/screen/search-eo/{srn}"
     content = payload.get("content") if isinstance(payload, Mapping) else None
     if not content:
@@ -702,6 +744,8 @@ def parse_eudamed_actor(responses: Mapping[str, bytes], unit: Mapping[str, Any])
 def parse_eudamed_device(responses: Mapping[str, bytes], unit: Mapping[str, Any]) -> list[dict[str, Any]]:
     basic = unit["basic_udi_di"]
     payload = _json(responses["device"])
+    if unit.get("api") == "public-search":
+        payload = _eudamed_search(payload, "device", 100)
     locator = f"https://ec.europa.eu/tools/eudamed/#/screen/search-device/{basic}"
     content = payload.get("content") if isinstance(payload, Mapping) else None
     if not content:
@@ -732,6 +776,8 @@ def parse_eudamed_device(responses: Mapping[str, bytes], unit: Mapping[str, Any]
 def parse_eudamed_certificate(responses: Mapping[str, bytes], unit: Mapping[str, Any]) -> list[dict[str, Any]]:
     number, nb = unit["certificate_number"], unit["notified_body"]
     payload = _json(responses["certificate"])
+    if unit.get("api") == "public-search":
+        payload = _eudamed_search(payload, "certificate", 25)
     locator = f"https://ec.europa.eu/tools/eudamed/#/screen/search-certificate/{nb}/{number}"
     content = payload.get("content") if isinstance(payload, Mapping) else None
     if not content:
@@ -828,9 +874,18 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict
     if fmt == "gudid-device-json":
         return {"device": ("/api/v3/devices/lookup.json", {"di": unit["di"]})}
     if fmt == "eudamed-actor-json":
+        if unit.get("api") == "public-search":
+            return {"actor": ("/api/eos", {"srn": unit["srn"], "page": 0, "pageSize": 25, "size": 25,
+                                           "languageIso2Code": "en"})}
         return {"actor": ("/api/actors", {"srn": unit["srn"]})}
     if fmt == "eudamed-device-json":
+        if unit.get("api") == "public-search":
+            return {"device": ("/api/devices/udiDiData", {"basicUdi": unit["basic_udi_di"], "page": 0, "pageSize": 100,
+                                                          "size": 100, "iso2Code": "en", "languageIso2Code": "en"})}
         return {"device": ("/api/devices/basicUdiData", {"basicUdi": unit["basic_udi_di"]})}
+    if fmt == "eudamed-certificate-json" and unit.get("api") == "public-search":
+        return {"certificate": ("/api/certificates/search", {"certificateNumber": unit["certificate_number"], "page": 0,
+                                                             "pageSize": 25, "size": 25, "languageIso2Code": "en"})}
     if fmt == "eudamed-certificate-json":
         return {"certificate": ("/api/certificates", {"certificateNumber": unit["certificate_number"],
                                                       "notifiedBody": unit["notified_body"]})}

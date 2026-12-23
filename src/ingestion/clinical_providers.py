@@ -1335,6 +1335,8 @@ class OpenfdaAdapter(_ClinicalAdapter):
     def _item(self, name):
         endpoints = set(self.config["endpoints"])
         search_label = f'openfda.generic_name:"{name}"'
+        if self.config.get("search_field") == "active-ingredient":  # the drugsfda file states no openfda names
+            search_label = f'products.active_ingredients.name:"{name.upper()}"'
         records, outcome = [], "returned"
         if "label" in endpoints:
             status, raw = self._get(self._url("/drug/label.json", [("search", search_label),

@@ -786,7 +786,7 @@ def rki_url(document: Mapping[str, Any]) -> str:
         )
     if (
         not re.fullmatch(r"[A-Za-z0-9_.-]+", tag)
-        or not re.fullmatch(r"[A-Za-z0-9_./-]+\.csv", path)
+        or not re.fullmatch(r"[A-Za-z0-9_./-]+\.[ct]sv", path)
         or ".." in path
     ):
         raise SurveillanceFormatError(
@@ -797,7 +797,10 @@ def rki_url(document: Mapping[str, Any]) -> str:
 
 def parse_rki(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
     columns = dict(document.get("columns") or {})
-    for role in ("reporting_date", "reference_date", "geography", "figure"):
+    # Weekly aggregates state one week only: the week the case was reported in is what the figure refers to.
+    roles = [r for r in ("reporting_date", "reference_date", "geography", "figure")
+             if r != "reporting_date" or not document.get("aggregated_by_reporting_period")]
+    for role in roles:
         if not columns.get(role):
             raise SurveillanceFormatError(
                 "invalid_declaration", f"the RKI layout names its {role} column"
@@ -807,9 +810,7 @@ def parse_rki(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
         raise SurveillanceFormatError("schema_drift", "the release has no rows")
     dimension_columns = dict(columns.get("dimensions") or {})
     known = columns.get("reference_known")
-    needed = [
-        columns[r] for r in ("reporting_date", "reference_date", "geography", "figure")
-    ]
+    needed = [columns[r] for r in roles]
     needed += list(dimension_columns) + ([known] if known else [])
     missing = [c for c in needed if c not in rows[0]]
     if missing:
@@ -839,7 +840,7 @@ def parse_rki(raw: bytes, *, document: Mapping[str, Any]) -> dict[str, Any]:
             name: str(row[column]).strip()
             for column, name in sorted(dimension_columns.items())
         }
-        reporting_text = str(row[columns["reporting_date"]]).strip()
+        reporting_text = str(row[columns["reporting_date"]]).strip() if "reporting_date" in roles else ""
         reference_text = str(row[columns["reference_date"]]).strip()
         reporting = normalise_period(reporting_text)
         reference = normalise_period(reference_text)
