@@ -1,4 +1,0 @@
-[[monitors]]
-asset = "bundesliga_matches"
-max_age_hours = 24
-max_row_delta = 0.05

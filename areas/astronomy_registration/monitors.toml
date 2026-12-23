@@ -1,4 +1,0 @@
-[[monitors]]
-asset = "gcat_satellites"
-max_age_hours = 336
-max_row_delta = 0.1
