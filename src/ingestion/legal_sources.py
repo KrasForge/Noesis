@@ -200,7 +200,8 @@ def _statute_selection(selection: Mapping[str, Any], *, require: bool = True) ->
         known = FEDERAL_STATUTE_SET.get(jurabk, {})
         output.append({"jurabk": jurabk, "gii_path": statute.get("gii_path") or known.get("gii_path"),
                        "names": list(statute.get("names") or known.get("names") or []),
-                       "title": statute.get("title") or known.get("title"), "eli_work": statute.get("eli_work")})
+                       "title": statute.get("title") or known.get("title"), "eli_work": statute.get("eli_work"),
+                       "stated_as": statute.get("stated_as")})
     return output
 
 
@@ -663,7 +664,8 @@ class GiiStatuteAdapter(_FederalAdapter):
                 item = by_path.get(str(statute["gii_path"]).casefold())
                 if item is not None:
                     self._same_host(item["link"])  # a link to another host is refused, never followed
-                queue.append({"jurabk": statute["jurabk"], "link": item["link"] if item else None})
+                queue.append({"jurabk": statute["jurabk"], "link": item["link"] if item else None,
+                              **({"stated_as": statute["stated_as"]} if statute["stated_as"] else {})})
             info = {"toc_sha256": hashlib.sha256(raw).hexdigest(), "toc_items": len(toc),
                     "selected": len(queue), "in_toc": sum(1 for q in queue if q["link"])}
             return self._page([], {"queue": queue, "i": 0}, len(raw), {"status": status, "toc": info})
@@ -685,7 +687,8 @@ class GiiStatuteAdapter(_FederalAdapter):
         if status >= 400:
             raise SourcePackError("schema_drift", f"gii statute download returned HTTP {status}")
         try:
-            record = parse_gii_statute(raw, source_url=url, jurabk=entry["jurabk"])
+            record = parse_gii_statute(raw, source_url=url, jurabk=entry["jurabk"],
+                                       stated_as=entry.get("stated_as"))
         except (FormatError, zipfile.BadZipFile) as exc:
             raise (_format_error(exc) if isinstance(exc, FormatError)
                    else SourcePackError("schema_drift", "statute download is not a valid archive")) from exc

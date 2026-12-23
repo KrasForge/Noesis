@@ -30,6 +30,27 @@ of registered lobbyists, Google's declared EU lobbying costs, and the number of 
 | `us-senate-lda` | – | does not work: the server closed this address |
 | `us-senate-roll-calls` | – | does not work: the Senate blocks automated requests |
 
+## Law: Germany and the European Union
+
+Checked on 23 December 2026. None of these needs a key.
+
+| Source | Records | Result |
+|---|---|---|
+| `gii-federal-statutes` | 11 | works: BGB, HGB, GmbHG, AktG, WpHG, KWG, VwVfG, GG, ZPO, InsO and VwGO in full |
+| `rii-federal-decisions` | 6 | works: one recent decision each of six federal courts; a download that also has pictures is refused |
+| `cellar-gdpr-deu`, `cellar-gdpr-eng` | 8 | works: consolidated GDPR with its text |
+| `cellar-c362-14-deu` | 4 | works: ruling with its text |
+| `cellar-sanctions-acts-eng` | 7 | works |
+| `cellar-product-safety-acts-eng` | 2 | in part: Regulation 178/2002 with its text; 2023/988 is not returned |
+| `edpb-art60-final-decisions` | 2 | works |
+| `bgbl-federal-promulgations` | – | does not work: the gazette publishes PDF, and the connector expects XML |
+| `ris-federal-statute-versions` | – | does not work: the portal, still a test version, changed its answers |
+| `berlin-law-publications` | – | does not work: the list names invented documents |
+| `cellar-dual-use-2021-821` | – | does not work: Cellar refuses the requested format |
+| `eu-cellar-agreements` | – | does not work: the list names an agreement that Cellar does not have |
+
+Sections of BGB, GG, KWG, ZPO and InsO were compared with the pages of gesetze-im-internet.de.
+
 ## Technology: vulnerabilities
 
 | Source | Records | Result |

@@ -172,5 +172,132 @@
       },
       "reference_attributes": null
     }
+  },
+  "gii-federal-statutes": {
+    "legal": {
+      "selection": {
+        "statutes": [
+          {
+            "jurabk": "BGB",
+            "gii_path": "bgb"
+          },
+          {
+            "jurabk": "HGB",
+            "gii_path": "hgb"
+          },
+          {
+            "jurabk": "GmbHG",
+            "gii_path": "gmbhg"
+          },
+          {
+            "jurabk": "AktG",
+            "gii_path": "aktg"
+          },
+          {
+            "jurabk": "WpHG",
+            "gii_path": "wphg"
+          },
+          {
+            "jurabk": "KWG",
+            "gii_path": "kredwg",
+            "stated_as": "KredWG"
+          },
+          {
+            "jurabk": "VwVfG",
+            "gii_path": "vwvfg"
+          },
+          {
+            "jurabk": "GG",
+            "gii_path": "gg"
+          },
+          {
+            "jurabk": "ZPO",
+            "gii_path": "zpo"
+          },
+          {
+            "jurabk": "InsO",
+            "gii_path": "inso"
+          },
+          {
+            "jurabk": "VwGO",
+            "gii_path": "vwgo"
+          }
+        ]
+      }
+    }
+  },
+  "rii-federal-decisions": {
+    "legal": {
+      "selection": {
+        "index": null,
+        "decisions": [
+          "KORE621282026",
+          "KVRE467392601",
+          "WBRE202600694",
+          "KSRE133451215",
+          "STRE202650195",
+          "KARE600072771"
+        ]
+      }
+    }
+  },
+  "cellar-gdpr-deu": {
+    "legal": {
+      "selection": {
+        "celex": [
+          "02016R0679-20160504"
+        ],
+        "text": {
+          "formats": [
+            "xhtml"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
+  },
+  "cellar-gdpr-eng": {
+    "legal": {
+      "selection": {
+        "celex": [
+          "02016R0679-20160504"
+        ],
+        "text": {
+          "formats": [
+            "xhtml"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
+  },
+  "cellar-c362-14-deu": {
+    "legal": {
+      "selection": {
+        "text": {
+          "formats": [
+            "xhtml"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
+  },
+  "cellar-product-safety-acts-eng": {
+    "legal": {
+      "selection": {
+        "text": {
+          "formats": [
+            "xhtml",
+            "html"
+          ],
+          "parser": "xhtml-paragraphs",
+          "max_items": 2
+        }
+      }
+    }
   }
 }

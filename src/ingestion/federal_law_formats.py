@@ -310,8 +310,14 @@ def _content_paragraphs(node) -> list[str]:
     return [p for p in output if p]
 
 
-def parse_gii_statute(raw: bytes, *, source_url: str, jurabk: str) -> dict[str, Any]:
-    """One observed statute version from a gii ``dokumente`` XML (the selected ``jurabk`` must match)."""
+def parse_gii_statute(
+    raw: bytes, *, source_url: str, jurabk: str, stated_as: str | None = None
+) -> dict[str, Any]:
+    """One observed statute version from a gii ``dokumente`` XML (the selected ``jurabk`` must match).
+
+    ``stated_as`` is the abbreviation in the file where it is not the one that is cited: the Banking Act is cited as
+    KWG, and its file says KredWG. The record gets the cited one, so that citations find it.
+    """
     xml = unzip_single_xml(raw)
     root = _xml(xml)
     if _local(root.tag) != "dokumente":
@@ -323,11 +329,13 @@ def parse_gii_statute(raw: bytes, *, source_url: str, jurabk: str) -> dict[str, 
     if header is None:
         raise FormatError("schema_drift", "statute header norm has no metadata")
     stated_jurabk = _text(header.findtext("jurabk"))
-    if statute_key(stated_jurabk) != statute_key(jurabk):
+    if statute_key(stated_jurabk) != statute_key(stated_as or jurabk):
         raise FormatError(
             "source_identity",
-            f"statute download states jurabk {stated_jurabk!r}, not {jurabk!r}",
+            f"statute download states jurabk {stated_jurabk!r}, not {stated_as or jurabk!r}",
         )
+    if stated_as:
+        stated_jurabk = jurabk
     doknr = _text(root.get("doknr") or norms[0].get("doknr"))
     stand = []
     for item in header.findall("standangabe"):

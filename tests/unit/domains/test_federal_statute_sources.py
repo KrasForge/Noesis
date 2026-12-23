@@ -242,6 +242,21 @@ def test_gii_adapter_pages_one_statute_per_page_with_outcomes():
     assert receipts[2]["reason"] == "not_in_toc"
 
 
+def test_a_statute_whose_file_uses_another_abbreviation_is_stored_as_it_is_cited():
+    raw = (F / "gii_mphg_2030-06-01.xml").read_bytes()
+    record = parse_gii_statute(
+        raw, source_url="https://x/mphg/xml.zip", jurabk="MPG", stated_as="MPHG"
+    )
+    assert record["fields"]["jurabk"] == "MPG"
+    assert {s["locator"]["statute"] for s in record["sections"]} == {"MPG"}
+    with pytest.raises(FormatError):
+        parse_gii_statute(raw, source_url="https://x/mphg/xml.zip", jurabk="MPG")
+    item = h.fictional("gii")
+    item["legal"]["selection"]["statutes"][0].update(jurabk="MPG", stated_as="MPHG")
+    records, _ = h.drain("gii", h.gii_pages("2030-03-01"), item)
+    assert records[0]["legal_record"]["fields"]["jurabk"] == "MPG"
+
+
 def test_federal_adapters_fetch_only_from_their_declared_host():
     pages = h.gii_pages("2030-03-01")
     pages[0]["body"] = pages[0]["body"].replace(
