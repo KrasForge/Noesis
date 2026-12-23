@@ -239,6 +239,21 @@ def _in_scope(cospar: str | None, declared: Mapping[str, Any]) -> bool:
 # ------------------------------------------------------------------ UNOOSA index (SO03)
 
 
+def _index_search_row(entry: Any) -> Any:
+    """One answer of the index's search service under the plain field names (``@official`` flags are left out)."""
+    values = entry.get("values") if isinstance(entry, Mapping) else None
+    if not isinstance(values, Mapping):
+        return entry
+    names = {"internationalDesignator": "object.internationalDesignator_s1",
+             "nationalDesignator": "object.nationalDesignator_s1", "objectName": "object.nameOfSpaceObjectO_s1",
+             "stateOfRegistry": "object.launch.stateOfRegistry_s1", "dateOfLaunch": "object.launch.dateOfLaunch_s1",
+             "status": "en#object.status.objectStatus_s1", "function": "object.functionOfSpaceObject_s1",
+             "dateOfDecay": "object.status.dateOfDecay_s1",
+             "registrationDocuments": "object.unRegistration.registrationDocuments.document..document.symbol_s"}
+    registered = {"T": "yes", "F": "no"}.get(str(values.get("object.unRegistration.unRegistered_s1") or ""))
+    return {**{name: values.get(field) for name, field in names.items()}, "unRegistered": registered}
+
+
 def parse_unoosa_index(raw: bytes, declared: Mapping[str, Any], document: Mapping[str, Any]) -> _Result:
     body = _json(raw)
     rows = body.get("results") if isinstance(body, Mapping) else None
@@ -247,6 +262,8 @@ def parse_unoosa_index(raw: bytes, declared: Mapping[str, Any], document: Mappin
     if len(rows) > MAX_ROWS:
         raise RegistrationFormatError("input_limit", "index document exceeds the row limit")
     result = _Result()
+    if document.get("service") == "search":
+        rows = [_index_search_row(row) for row in rows]
     for number, row in enumerate(rows, start=1):
         result.counts["rows"] += 1
         if not isinstance(row, Mapping):

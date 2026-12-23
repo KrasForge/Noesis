@@ -4031,5 +4031,260 @@
         "newest_hours": 336
       }
     }
+  },
+  "us-census-cbp": {
+    "endpoint": "https://www2.census.gov/programs-surveys/cbp/datasets/",
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_bytes": 40000000
+    },
+    "business_statistics": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "County Business Patterns 2023: California, all industries and manufacturing",
+          "year": "2023",
+          "naics_variable": "NAICS2017",
+          "naics_codes": [
+            "00",
+            "31-33"
+          ],
+          "naics_labels": {
+            "00": "Total for all sectors",
+            "31-33": "Manufacturing"
+          },
+          "geography": {
+            "for": "state:06",
+            "scheme": "us-fips-state",
+            "code": "06",
+            "label": "California"
+          },
+          "variables": [
+            "ESTAB",
+            "EMP",
+            "PAYANN"
+          ],
+          "size_class": {
+            "variable": "EMPSZES",
+            "code": "001",
+            "label": "All establishments"
+          },
+          "release": {
+            "published_on": "2025-06-26",
+            "label": "CBP 2023 state file"
+          },
+          "statistical_unit": "establishment",
+          "definition": {
+            "source_text": "County Business Patterns: establishments with paid employees, employment in the pay period including March 12, and annual payroll in thousands of dollars",
+            "scope": "excludes self-employed persons, employees of private households, most government employees and most agricultural production",
+            "methodology_notes": [
+              "Establishments (single physical locations), not enterprises, are the statistical unit",
+              "Employment and payroll are protected by noise infusion, with a noise flag per value"
+            ]
+          },
+          "references": [
+            {
+              "kind": "methodology",
+              "scheme": "census-cbp",
+              "identifier": "https://www.census.gov/programs-surveys/cbp/technical-documentation/methodology.html",
+              "url": "https://www.census.gov/programs-surveys/cbp/technical-documentation/methodology.html",
+              "relation": "documented_in"
+            },
+            {
+              "kind": "terms",
+              "scheme": "census-data-api",
+              "identifier": "https://www.census.gov/data/developers/about/terms-of-service.html",
+              "url": "https://www.census.gov/data/developers/about/terms-of-service.html",
+              "relation": "governed_by"
+            }
+          ],
+          "file": "/programs-surveys/cbp/datasets/2023/cbp23st.zip"
+        }
+      ]
+    }
+  },
+  "celestrak-satcat": {
+    "endpoint": "https://celestrak.org/satcat/records.php",
+    "astronomy": {
+      "documents": [
+        {
+          "label": "CelesTrak SATCAT: objects of the last 30 days",
+          "url": "https://celestrak.org/satcat/records.php?GROUP=last-30-days&FORMAT=CSV"
+        }
+      ]
+    }
+  },
+  "exoplanet-archive-removed": {
+    "endpoint": "https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html",
+    "astronomy": {
+      "hosts": [],
+      "documents": [
+        {
+          "label": "Targets excluded from the archive",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/docs/removed_targets.html",
+          "page": "excluded-targets"
+        }
+      ]
+    }
+  },
+  "us-mit-election-lab-countypres": {
+    "endpoint": "https://raw.githubusercontent.com/MEDSL/county-returns/master/countypres_2000-2016.csv",
+    "budgets": {
+      "max_bytes": 10000000
+    },
+    "elections": {
+      "selection": {
+        "years": [
+          "2016"
+        ]
+      },
+      "published_on": "2020-04-16"
+    }
+  },
+  "unoosa-online-index": {
+    "astronomy_registration": {
+      "years": [
+        "2026",
+        "2025",
+        "2024"
+      ],
+      "documents": [
+        {
+          "label": "UN index of space objects: newest objects of Germany",
+          "url": "https://www.unoosa.org/oosa/osoindex/waxs-search.json?criteria=%7B%22filters%22%3A%20%5B%7B%22fieldName%22%3A%20%22en%23object.launch.stateOrganization_s%22%2C%20%22value%22%3A%20%22Germany%22%7D%5D%2C%20%22startAt%22%3A%200%2C%20%22sortings%22%3A%20%5B%7B%22fieldName%22%3A%20%22object.launch.dateOfLaunch_s1%22%2C%20%22dir%22%3A%20%22desc%22%7D%5D%7D",
+          "service": "search",
+          "listing": "partial"
+        },
+        {
+          "label": "UN index of space objects: newest objects of Austria",
+          "url": "https://www.unoosa.org/oosa/osoindex/waxs-search.json?criteria=%7B%22filters%22%3A%20%5B%7B%22fieldName%22%3A%20%22en%23object.launch.stateOrganization_s%22%2C%20%22value%22%3A%20%22Austria%22%7D%5D%2C%20%22startAt%22%3A%200%2C%20%22sortings%22%3A%20%5B%7B%22fieldName%22%3A%20%22object.launch.dateOfLaunch_s1%22%2C%20%22dir%22%3A%20%22desc%22%7D%5D%7D",
+          "service": "search",
+          "listing": "partial"
+        },
+        {
+          "label": "UN index of space objects: newest objects of France",
+          "url": "https://www.unoosa.org/oosa/osoindex/waxs-search.json?criteria=%7B%22filters%22%3A%20%5B%7B%22fieldName%22%3A%20%22en%23object.launch.stateOrganization_s%22%2C%20%22value%22%3A%20%22France%22%7D%5D%2C%20%22startAt%22%3A%200%2C%20%22sortings%22%3A%20%5B%7B%22fieldName%22%3A%20%22object.launch.dateOfLaunch_s1%22%2C%20%22dir%22%3A%20%22desc%22%7D%5D%7D",
+          "service": "search",
+          "listing": "partial"
+        }
+      ]
+    }
+  },
+  "statistik-bb-bautaetigkeit": {
+    "endpoint": "https://download.statistik-berlin-brandenburg.de",
+    "housing": {
+      "documents": [
+        {
+          "label": "Baugenehmigungen in Berlin 2025 nach Bezirken",
+          "url": "https://download.statistik-berlin-brandenburg.de/ed9a874d0061a3d6/216cedf253ee/SB_F02-01-00_2025j01_BE.xlsx",
+          "number_format": "plain",
+          "units": {
+            "floor_area_permitted": "100 m²"
+          },
+          "workbook": {
+            "sheet": "Baugen. Tab. 6 und 7",
+            "title": "6 Baugenehmigungen im Wohn- und Nichtwohnbau",
+            "year": "2025",
+            "values": {
+              "Wohnungen": {
+                "position": 3,
+                "heading": "insgesamt",
+                "unit": "Anzahl"
+              },
+              "Wohnflaeche": {
+                "position": 4,
+                "heading": "Wohnfläche",
+                "unit": "100 m²"
+              }
+            }
+          }
+        },
+        {
+          "label": "Baufertigstellungen in Berlin 2025 nach Bezirken",
+          "url": "https://download.statistik-berlin-brandenburg.de/12d1e92c6b29295b/318253661eed/SB_F02-02-00_2025j01_BE.xlsx",
+          "number_format": "plain",
+          "units": {
+            "floor_area_completed": "100 m²"
+          },
+          "workbook": {
+            "sheet": "Baufert. Tab. 12 u. 13",
+            "title": "12 Baufertigstellungen im Wohn- und Nichtwohnbau",
+            "year": "2025",
+            "values": {
+              "Wohnungen": {
+                "position": 3,
+                "heading": "insgesamt",
+                "unit": "Anzahl"
+              },
+              "Wohnflaeche": {
+                "position": 4,
+                "heading": "Wohnfläche",
+                "unit": "100 m²"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oecd-eag-education-indicators": {
+    "education_statistics": {
+      "live_verification": "verified-live",
+      "documents": [
+        {
+          "label": "OECD Education at a Glance: expenditure on tertiary institutions as % of GDP",
+          "key": "EXP.DEU+FRA+USA.ISCED11_5T8._T.INST_EDU.DIR_EXP._Z.PT_B1GQ",
+          "params": {
+            "startPeriod": "2015",
+            "endPeriod": "2025"
+          },
+          "indicator": "EXP",
+          "note_attributes": [],
+          "variables": {
+            "EXP": {
+              "label": "Expenditure on tertiary educational institutions as a percentage of GDP",
+              "concept": "education_expenditure",
+              "unit": {
+                "unit": "percent_of_gdp"
+              },
+              "definition": "Direct expenditure for educational institutions from all sources, as a percentage of GDP"
+            },
+            "EXP_INST_GDP": null
+          },
+          "release": {
+            "label": "OECD dataflow DF_UOE_INDIC_FIN_GDP, version 1.0",
+            "published_on": "2023-11-14"
+          }
+        }
+      ]
+    }
+  },
+  "berlin-mietspiegel": {
+    "endpoint": "https://mietspiegel.berlin.de",
+    "housing": {
+      "documents": [
+        {
+          "label": "Berliner Mietspiegel 2026: Mietspiegeltabelle",
+          "url": "https://mietspiegel.berlin.de/wp-content/uploads/2026/05/mietspiegeltabelle2026.pdf",
+          "edition_id": "berliner-mietspiegel-2026",
+          "edition": "Berliner Mietspiegel 2026",
+          "published_on": "2026-05-28",
+          "qualifying_date": "2025-09-01",
+          "qualifying_date_semantics": "Stichtag der ortsüblichen Vergleichsmieten",
+          "valid_from": "2026-05-28",
+          "publication_url": "https://mietspiegel.berlin.de/wp-content/uploads/2026/05/mietspiegel2026.pdf",
+          "page": "Mietspiegeltabelle, eine Seite",
+          "extraction": "text of the published PDF table",
+          "references": [
+            {
+              "scheme": "berlin-amtsblatt",
+              "identifier": "ABl. vom 28.05.2026",
+              "relation": "published_in",
+              "locator": "Bekanntmachung"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

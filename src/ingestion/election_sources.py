@@ -959,7 +959,12 @@ def parse_medsl(
     selection: Mapping[str, Any] | None = None,
     election_dates: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    _, rows, _ = _csv(raw, delimiter=",", required=_MEDSL_REQUIRED)
+    if b'"FIPS"' in raw[:400]:  # the release of 2019: other names for the county, and totals without a voting mode
+        _, rows, _ = _csv(raw, delimiter=",", required=(set(_MEDSL_REQUIRED) - {"county_name", "county_fips", "mode"}) | {"county", "FIPS"})
+        rows = [{**row, "county_name": row["county"], "county_fips": row["FIPS"], "mode": "TOTAL"}
+                for row in ({k: "" if v == "NA" else v for k, v in row.items()} for row in rows)]
+    else:
+        _, rows, _ = _csv(raw, delimiter=",", required=_MEDSL_REQUIRED)
     selection = dict(selection or {})
     years = {str(y) for y in selection.get("years") or []}
     states = {str(s).upper() for s in selection.get("states") or []}
