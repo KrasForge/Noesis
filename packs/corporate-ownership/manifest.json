@@ -44,11 +44,23 @@
           "name": "noesis-ownership-dossier",
           "version": "1.0.0"
         }
+      },
+      {
+        "id": "ownership.competition",
+        "provider": "ownership.competition",
+        "contract": {
+          "name": "noesis-competition-case",
+          "version": "1.0.0"
+        }
       }
     ],
     "providers": [
       {
         "id": "ownership.core",
+        "version": "1.0.0"
+      },
+      {
+        "id": "ownership.competition",
         "version": "1.0.0"
       }
     ],
@@ -127,10 +139,10 @@
       "infer beneficial ownership",
       "make sanctions or AML determinations",
       "merge entities automatically",
-      "scrape registers whose terms or access forbid it"
+      "scrape registers whose terms or access forbid it",
+      "treat presence in a leak dataset as evidence of wrongdoing"
     ]
   },
-  "content_hash": "sha256:b9e13d185206e77a2000699fb9b3eeb0e33ca20ca57232e6fc2f9b4c71b983f5",
   "optional_features": [
     {
       "id": "bafin-voting-rights",
@@ -162,6 +174,87 @@
           "reason": "the assertions answer ownership-graph queries beside register-sourced ownership"
         }
       ]
+    },
+    {
+      "id": "competition",
+      "default": false,
+      "description": "Competition cases and state aid: European Commission merger, antitrust and state-aid cases, UK CMA cases and US FTC and DOJ Antitrust Division actions with append-only stages, parties and decision documents as published, and EU State Aid Transparency Award Module awards; parties and beneficiaries reach ownership entities only through reviewed identity matches, legal acts and related cases are linked by exact citation, and cases for a company or its group, stage history and aid for a beneficiary are answered as of a date with subscription monitors. No outcome prediction, no market-power or aid-compatibility assessment and no legal advice. (Market cannot consume this feature: Corporate Ownership already depends on market.lei, so a Market feature requiring it would be a bundle cycle; Market reaches it through the Corporate Ownership bundle.)",
+      "requires": [
+        {
+          "capability": "ownership.competition",
+          "contract": "noesis-competition-case",
+          "range": "^1.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "ownership.records",
+          "contract": "noesis-ownership-record",
+          "range": "^1.0.0",
+          "reason": "competition records are persisted through the one ownership record store"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "parties and beneficiaries are matched through the reviewable identity state machine"
+        },
+        {
+          "capability": "ownership.graph",
+          "contract": "noesis-ownership-graph",
+          "range": "^1.0.0",
+          "reason": "group expansion reads the ownership graph as of the query date"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "accepted and reverted matches are entity identity decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "company, case, beneficiary and authority monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "cases and awards are acquired through the corporate-ownership source pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "offshore-leaks",
+      "default": false,
+      "description": "ICIJ Offshore Leaks Database (Offshore Leaks, Panama, Paradise, Pandora Papers, Bahamas Leaks) as Corporate Ownership records: bounded selections of entity, officer and intermediary nodes with officer and intermediary roles quoting ICIJ's relationship labels verbatim, cited to the leak dataset and node id. Natural persons stay owner-scoped unless person-research mode is on; ICIJ's own same_as/similar links and registry matches are reviewable identity candidates only. Every record and dossier section carries ICIJ's caveat that inclusion does not imply illegal or improper conduct. Leak roles are never ownership or control assertions, and no wrongdoing, AML or sanctions verdict is produced.",
+      "requires": [
+        {
+          "capability": "ownership.records",
+          "contract": "noesis-ownership-record",
+          "range": "^1.0.0",
+          "reason": "leak-dataset records are written through the one ownership record owner"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "ICIJ links and registry matches are offered to the reviewable identity state machine"
+        },
+        {
+          "capability": "ownership.dossier",
+          "contract": "noesis-ownership-dossier",
+          "range": "^1.0.0",
+          "reason": "the offshore-links section is part of the ownership dossier"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "extracts are acquired through the corporate-ownership source pack runtime and the bulk runner"
+        }
+      ]
     }
-  ]
+  ],
+  "content_hash": "sha256:254754298227a45ebefea7c0034b4ab5caf5105df8370cc04d27e026b06ffe3c"
 }

@@ -1,0 +1,37 @@
+# Invented data. The tests make the tables themselves; nothing from noesis-packs or Metron is needed.
+pack_api = "v1"
+area = "demo"
+title = "Demo"
+tier = "B"
+status = "active"
+min_independent_origins = 2
+
+[[datasets]]
+id = "survey"
+title = "Share of households with a garden (invented)"
+key = ["region", "year"]
+valid_column = "year_end"
+
+[datasets.statistics]
+value = "share"
+low = "ci_low"
+high = "ci_high"
+level = { is = 0.95 }
+n = "sample"
+estimator = { is = "weighted mean" }
+unit = { is = "percent" }
+
+[[datasets]]
+id = "bare"
+title = "The same without uncertainty (invented)"
+asset = "survey"
+key = ["region", "year"]
+
+[datasets.statistics]
+value = "share"
+
+[[datasets]]
+id = "vintages"
+title = "A series that is revised (invented)"
+key = ["period", "released_at"]
+recorded_column = "released_at"

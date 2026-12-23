@@ -198,6 +198,7 @@ class SQLKnowledgeAdapter:
         *,
         dialect: str = "duckdb",
         limits: Mapping[str, int] | None = None,
+        freshness: Mapping[str, Any] | None = None,
     ) -> None:
         if dialect not in {"duckdb", "postgresql"}:
             raise FederationError("invalid_source", "SQL dialect must be duckdb or postgresql")
@@ -215,6 +216,7 @@ class SQLKnowledgeAdapter:
             schemas={"tables": sorted(allowed_tables)},
             limits=limits
             or {"max_results": 500, "timeout_ms": 5000, "max_bytes": 2_000_000, "max_cost": 10_000},
+            freshness=freshness,
             consistency="backend-snapshot",
             temporal_support="declared-columns",
         )

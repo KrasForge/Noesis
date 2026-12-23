@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 # Lexicons mirror the lightweight approach used in
-# ``src/scraper/async_pipelines.py::analyze_sentiment``.
+# the old scraper (now in Metron).
 POSITIVE_WORDS = {
     "good",
     "great",

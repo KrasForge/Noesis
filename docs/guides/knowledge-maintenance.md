@@ -114,7 +114,7 @@ are never a production fallback.
 ## Operation and scaling
 
 Run `scripts/knowledge_maintenance_worker.py` without `--once` for a foreground
-worker, or install `deploy/systemd/noesis-maintenance.service`. Configuration is
+worker, or install [`noesis-maintenance.service`](https://github.com/KrasForge/Oikos/blob/main/apps/noesis/host/systemd/noesis-maintenance.service) from Oikos. Configuration is
 in `config/knowledge-maintenance.json`; credentials remain environment-backed
 and are never stored there. Multiple workers may share the warehouse. Durable
 leases, owner IDs, and monotonically increasing fencing tokens prevent two

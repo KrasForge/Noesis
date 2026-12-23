@@ -1,7 +1,7 @@
 {
   "pack_id": "products-displays",
-  "version": "1.2.0",
-  "description": "EU-market electronic displays, household washing machines and refrigerating appliances from Open Icecat (brand-authorised content) and the EPREL public API (supplier registrations), and multilayer ceramic capacitors from manufacturer and supplier BMEcat catalogues, each bounded to an explicit model or part selection, plus product safety notices and recalls (EU Safety Gate, CPSC, NHTSA, RASFF) bounded to explicit notice numbers. No provider is independent testing, and a notice is what its authority published, never a verdict.",
+  "version": "1.4.0",
+  "description": "EU-market electronic displays, household washing machines and refrigerating appliances from Open Icecat (brand-authorised content) and the EPREL public API (supplier registrations), each bounded to an explicit model selection, plus product safety notices and recalls (EU Safety Gate, CPSC, NHTSA, RASFF) bounded to explicit notice numbers. No provider is independent testing, and a notice is what its authority published, never a verdict. Food composition and labelling comes from Open Food Facts crowd-sourced records under the ODbL and USDA FoodData Central as reference records, bounded to explicit GTINs and FDC IDs. No nutrition score, ranking or diet advice.",
   "domains": [
     "products"
   ],
@@ -671,162 +671,145 @@
       }
     },
     {
-      "source_id": "bmecat-capatronic-mlcc",
-      "connector": "bmecat",
-      "publisher": "Capatronic GmbH (manufacturer BMEcat catalogue)",
-      "endpoint": "https://data.capatronic.example/bmecat/capatronic-mlcc-2026.xml",
-      "scope": "Explicitly selected parts (manufacturer + MPN) from one pinned BMEcat 2005 catalogue; price, order and logistic blocks are never read",
-      "update_cadence": "per catalogue release; the header generation date orders revisions",
-      "temporal_semantics": "catalogue generation date as the provider revision; lifecycle status only as the catalogue publishes it, dated by that generation date; absence from a catalogue never implies discontinuation",
-      "operations": [
-        "components"
-      ],
+      "source_id": "off-food-products",
+      "connector": "food-composition",
+      "mapping": {
+        "target_schema": "noesis-food-composition-record-v1",
+        "version": "1.0.0"
+      },
       "extractor_versions": [
-        "product-sources:1.1.0",
-        "products-category-normalization-v1:1.0.0"
+        "food-composition-sources:1.0.0"
       ],
+      "operations": [
+        "food"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "publisher": "Open Food Facts",
+      "endpoint": "https://world.openfoodfacts.org",
+      "scope": "Explicitly selected food products by GTIN (optionally a pinned OFF revision) from the Open Food Facts product API; ingredients, allergen and trace tags, nutriments and label tags as published with OFF data-quality flags; OFF-computed scores and images are excluded",
+      "update_cadence": "continuous crowd-sourced edits; weekly re-check of the pinned GTIN list",
+      "temporal_semantics": "OFF product rev (integer) orders revisions, last_modified_t is the as-of date; retrieval time recorded separately; each distinct OFF revision is a label revision",
       "auth": {
         "kind": "none"
       },
-      "license": {
-        "id": "bmecat-capatronic-catalogue",
-        "terms_url": "https://data.capatronic.example/bmecat/terms.html",
-        "redistribution": "catalogue published for reuse; storing and redistributing parametric data per the publisher's terms (operator must confirm per catalogue)"
-      },
       "budgets": {
         "timeout_ms": 30000,
-        "max_results": 20,
-        "max_bytes": 5000000,
+        "max_results": 5,
+        "max_bytes": 2000000,
         "max_pages": 50
       },
-      "product": {
+      "license": {
+        "id": "odbl-1.0",
+        "terms_url": "https://world.openfoodfacts.org/terms-of-use",
+        "redistribution": "ODbL 1.0 (database) and DbCL 1.0 (contents): attribution on every record and export; a publicly used derived database is shared alike under the ODbL; OFF-derived records stay separable; images (CC BY-SA) are never mirrored"
+      },
+      "food_composition": {
+        "provider": "open-food-facts",
         "namespace": "global",
-        "market": "EU",
-        "role": "manufacturer",
-        "publisher_id": "capatronic",
-        "category": {
-          "label": "multilayer ceramic capacitors",
-          "provider_category_id": "27-26-01-02"
-        },
-        "documents": {
-          "retain": false,
-          "allowed_hosts": [
-            "data.capatronic.example"
-          ],
-          "media_types": [
-            "application/pdf"
-          ],
-          "max_bytes": 5000000
-        },
+        "live_verification": "unverified-live",
+        "coverage_decision": "three GTINs of the bounded list plus one unknown barcode; one pinned earlier revision to show label history",
         "selection": [
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX0603X7R104K500",
-            "label": "100 nF X7R 0603 (active)"
+            "gtin": "4000000000105",
+            "rev": 4,
+            "label": "frozen chicken kebab, earlier label revision"
           },
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX0805C0G471J101",
-            "label": "470 pF C0G 0805 (NRND)"
+            "gtin": "4000000000105",
+            "label": "frozen chicken kebab, current revision"
           },
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX1206X5R106M250",
-            "label": "10 uF X5R 1206 (last time buy)"
+            "gtin": "4000000000150",
+            "label": "yoghurt (no notice on record)"
           },
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX0402C0G1R0C500",
-            "label": "1.0 pF C0G 0402 (no lifecycle published)"
+            "gtin": "0071000000208",
+            "label": "cereal bar (also FDC Branded as UPC-A)"
           },
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX9999",
-            "label": "not in the catalogue (not found)"
+            "gtin": "4000000000204",
+            "label": "barcode unknown to OFF"
           }
         ]
       },
       "fixture": {
-        "path": "tests/fixtures/source_packs/products-bmecat-capatronic.json",
-        "sha256": "5af78ba8e24545f21743df32ce98bc4dc3217ffdfef7f223e16927c7d0153d75",
-        "expected_output_hash": "15656feed759648631d189553edf5fc790020895667b119413dca0f47c1080be"
+        "path": "tests/fixtures/source_packs/products-food-off.json",
+        "sha256": "5dbf811beea96286acec20ae954d34e2d5624391d72524162644e3bcd7820942",
+        "expected_output_hash": "3804aead50c1aa487999bdd4e602fce7130ef8663db73ea83250cfb67b3584e7"
       }
     },
     {
-      "source_id": "bmecat-voltaria-mlcc",
-      "connector": "bmecat",
-      "publisher": "Voltaria Components Ltd (supplier BMEcat catalogue)",
-      "endpoint": "https://catalogue.voltaria-components.example/bmecat/voltaria-passives.xml",
-      "scope": "Explicitly selected parts (manufacturer + MPN) from one pinned BMEcat 2005 catalogue; price, order and logistic blocks are never read",
-      "update_cadence": "per catalogue release; the header generation date orders revisions",
-      "temporal_semantics": "catalogue generation date as the provider revision; lifecycle status only as the catalogue publishes it, dated by that generation date; absence from a catalogue never implies discontinuation",
-      "operations": [
-        "components"
-      ],
-      "extractor_versions": [
-        "product-sources:1.1.0",
-        "products-category-normalization-v1:1.0.0"
-      ],
-      "auth": {
-        "kind": "none"
+      "source_id": "fdc-foods",
+      "connector": "food-composition",
+      "mapping": {
+        "target_schema": "noesis-food-composition-record-v1",
+        "version": "1.0.0"
       },
-      "license": {
-        "id": "bmecat-voltaria-catalogue",
-        "terms_url": "https://catalogue.voltaria-components.example/bmecat/terms.html",
-        "redistribution": "catalogue published for reuse; storing and redistributing parametric data per the publisher's terms (operator must confirm per catalogue)"
+      "extractor_versions": [
+        "food-composition-sources:1.0.0"
+      ],
+      "operations": [
+        "food"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "publisher": "USDA Agricultural Research Service (FoodData Central)",
+      "endpoint": "https://api.nal.usda.gov",
+      "scope": "Explicitly selected FoodData Central foods by FDC ID (Branded, Foundation, SR Legacy, Survey); nutrient numbers, units, derivation codes and label nutrients as published",
+      "update_cadence": "FDC releases (Branded monthly, Foundation twice a year); weekly re-check",
+      "temporal_semantics": "publicationDate orders revisions and is the as-of date; a newer publication of the same FDC ID is a new revision; retrieval time recorded separately",
+      "auth": {
+        "kind": "required-secret",
+        "secret_ref": "NOESIS_FDC_API_KEY"
       },
       "budgets": {
         "timeout_ms": 30000,
-        "max_results": 20,
-        "max_bytes": 5000000,
+        "max_results": 5,
+        "max_bytes": 2000000,
         "max_pages": 50
       },
-      "product": {
+      "license": {
+        "id": "cc0-1.0-usda-fdc",
+        "terms_url": "https://fdc.nal.usda.gov/api-guide",
+        "redistribution": "public domain (CC0 1.0); citation of FoodData Central requested"
+      },
+      "food_composition": {
+        "provider": "fooddata-central",
         "namespace": "global",
-        "market": "EU",
-        "role": "supplier",
-        "publisher_id": "voltaria",
-        "category": {
-          "label": "multilayer ceramic capacitors",
-          "provider_category_id": "27-26-01-02"
-        },
-        "documents": {
-          "retain": false,
-          "allowed_hosts": [
-            "catalogue.voltaria-components.example"
-          ],
-          "media_types": [
-            "application/pdf"
-          ],
-          "max_bytes": 5000000
-        },
+        "live_verification": "unverified-live",
+        "coverage_decision": "two Branded foods (one sharing a GTIN with another brand), one Foundation and one SR Legacy generic food, one unknown FDC ID",
         "selection": [
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX0603X7R104K500",
-            "label": "matched (SKU alias)"
+            "fdc_id": 9990101,
+            "label": "Branded cereal bar"
           },
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX0805C0G471J101",
-            "label": "matched (manufacturer name variant)"
+            "fdc_id": 9990102,
+            "label": "Branded, same GTIN, another brand (identity conflict)"
           },
           {
-            "manufacturer": "Capatronic",
-            "mpn": "CX1206X5R106M250",
-            "label": "contradicted (rated voltage)"
+            "fdc_id": 9990201,
+            "label": "Foundation apple"
           },
           {
-            "manufacturer": "Othercap",
-            "mpn": "CX0603X7R104K500",
-            "label": "same MPN, other manufacturer"
+            "fdc_id": 9990301,
+            "label": "SR Legacy oats"
+          },
+          {
+            "fdc_id": 9990999,
+            "label": "unknown FDC ID"
           }
         ]
       },
       "fixture": {
-        "path": "tests/fixtures/source_packs/products-bmecat-voltaria.json",
-        "sha256": "d5984ed8055a7bb886a43f3853a0052f9fd5f7dee4b8182c22c7aa4c0ad4b59a",
-        "expected_output_hash": "17a3a288bc4d309e1b090396a7d2cf27df0c74f9c6d127ebf1e6e8814e9b7d84"
+        "path": "tests/fixtures/source_packs/products-food-fdc.json",
+        "sha256": "04d49f57529f32bb58abf8e08e94707d4da3499d1c6692fc7a06f304e3d34b06",
+        "expected_output_hash": "3cdb42256b256ea0db1248eaa17d601d8759dc0d1206dcac9b386fab68ba0805"
       }
     }
   ]

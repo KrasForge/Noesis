@@ -51,6 +51,46 @@
           "name": "noesis-cultural-object",
           "version": "1.0.0"
         }
+      },
+      {
+        "id": "science.education-statistics",
+        "provider": "science.education-statistics",
+        "contract": {
+          "name": "noesis-education-statistic-record",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "id": "science.media-metadata",
+        "provider": "science.media-metadata",
+        "contract": {
+          "name": "noesis-media-metadata-record",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "id": "science.media-news-candidates",
+        "provider": "science.media-metadata",
+        "contract": {
+          "name": "noesis-media-metadata-link",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "id": "science.life-sciences",
+        "provider": "science.life-sciences",
+        "contract": {
+          "name": "noesis-lifesci-record",
+          "version": "2.0.0"
+        }
+      },
+      {
+        "id": "science.research-entities",
+        "provider": "science.research-entities",
+        "contract": {
+          "name": "noesis-research-entity-record",
+          "version": "2.0.0"
+        }
       }
     ],
     "providers": [
@@ -64,6 +104,22 @@
       },
       {
         "id": "science.cultural",
+        "version": "1.0.0"
+      },
+      {
+        "id": "science.education-statistics",
+        "version": "1.0.0"
+      },
+      {
+        "id": "science.media-metadata",
+        "version": "1.0.0"
+      },
+      {
+        "id": "science.life-sciences",
+        "version": "1.0.0"
+      },
+      {
+        "id": "science.research-entities",
         "version": "1.0.0"
       }
     ],
@@ -86,18 +142,60 @@
             "boundary_collection": "alkis_bezirke:bezirksgrenzen"
           }
         }
+      },
+      {
+        "id": "science.education-statistics",
+        "description": "Education and research-institution statistics: an institution (ROR id or IPEDS/ETER id) or a country to published statistics with definitions, units, release vintages, comparability notes and linked Science and Funding records",
+        "vocabulary": {
+          "vintage": "a release of a publisher's statistics (IPEDS provisional or final, an ETER or UIS release, an EAG edition, a Eurostat update)",
+          "comparability note": "the publisher's own definition, qualifier, footnote or break-in-series flag, quoted",
+          "ROR match": "an exact identifier match or a reviewed candidate between a source institution and a ROR record"
+        },
+        "workflow_defaults": {
+          "as_of": "the vintage published on or before the requested date; every vintage of a value is listed",
+          "sources": "side by side with their definitions, never merged or averaged",
+          "identity": "exact or accepted ROR matches only"
+        }
+      },
+      {
+        "id": "science.life-sciences",
+        "description": "Life-science reference data: a protein, gene, structure, taxon or compound to the reference records UniProt, NCBI Gene and Taxonomy, RCSB PDB and ChEMBL published, with versions, cross-references, published bioactivity and reviewable cross-source identity",
+        "vocabulary": {
+          "entry version": "a source's own version marker (UniProt entry version, PDB major.minor revision) or a content digest where the source publishes none",
+          "release": "the source release a record was observed in (UniProt YYYY_NN, ChEMBL CHEMBL_NN, a declared NCBI or PDB release)",
+          "cross-reference": "an identifier a source publishes for another database, labelled with the source that asserts it"
+        },
+        "workflow_defaults": {
+          "as_of": "the version in force at the requested release or date; merged or obsolete accessions resolved to successors",
+          "bioactivity": "published values side by side by assay and activity type, never converted or aggregated",
+          "identity": "published identifiers first; only accepted matches carry links"
+        }
+      },
+      {
+        "id": "science.research-entities",
+        "description": "Research entities: an organisation (ROR id) or a researcher (ORCID iD) to cited registry records, ORCID-asserted works and affiliations, related datasets (DataCite) and project participation (CORDIS), each with source, record revision and as-of time",
+        "vocabulary": {
+          "release": "a ROR data dump release; each is a vintage of the organisation records",
+          "ORCID-asserted": "stated in a researcher's public ORCID record; never verified authorship or affiliation",
+          "participation": "a CORDIS participant row reached through an accepted identity match"
+        },
+        "workflow_defaults": {
+          "as_of": "the record revision in force on the requested date; every revision is listed",
+          "identity": "published identifiers before names; accepted matches only",
+          "researchers": "minimised public ORCID fields only, with the researcher scope"
+        }
       }
     ],
     "source_packs": [
       {
         "pack_id": "research-discovery",
-        "version": "1.4.0",
-        "range": "^1.4.0"
+        "version": "1.5.0",
+        "range": "^1.5.0"
       },
       {
         "pack_id": "primary-scientific-evidence",
-        "version": "1.1.0",
-        "range": "^1.1.0"
+        "version": "1.3.0",
+        "range": "^1.2.0"
       }
     ]
   },
@@ -117,6 +215,359 @@
           "capability": "geospatial.place-resolution",
           "contract": "noesis-geospatial-place",
           "range": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "id": "education-statistics",
+      "default": false,
+      "description": "Institution statistics (US IPEDS by UNITID, ETER by ETER ID) and country education and R&D indicators (UNESCO UIS, OECD Education at a Glance and Eurostat R&D through the SDMX connector) with definitions, release vintages and comparability notes, matched to ROR through reviewable identity, linked to Science and Funding records by citation and monitored through subscriptions. No rankings, quality or composite scores and no derived ratios.",
+      "requires": [
+        {
+          "capability": "science.education-statistics",
+          "contract": "noesis-education-statistic-record",
+          "range": "^1.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "economics.knowledge",
+          "contract": "noesis-economic-knowledge",
+          "range": "^1.0.0",
+          "reason": "OECD and Eurostat indicators are acquired through the Economics SDMX handling and follow its release and vintage pattern"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "ROR matches (the src/ingestion/ror.py identity backbone) are reviewable entity identity decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "education monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "statistics are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "media-metadata",
+      "default": false,
+      "description": "Books, music and authority metadata beside Cultural Collections: Open Library, MusicBrainz (CC0 core data), Wikidata, Deutsche Nationalbibliothek and Library of Congress works, editions, recordings, releases, creators and authority links with immutable provider revisions, reviewable identity, citation-only links to cultural objects, as-of answers and monitors. No full text, media content, popularity ranking or rights clearance.",
+      "requires": [
+        {
+          "capability": "science.media-metadata",
+          "contract": "noesis-media-metadata-record",
+          "range": "^1.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "science.cultural-objects",
+          "contract": "noesis-cultural-object",
+          "range": "^1.0.0",
+          "reason": "cultural objects link to works and creators by identifier or provider relation"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "identity reviews and provider redirects are entity-history decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "authority monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "Open Library, MusicBrainz, Wikidata, DNB and LoC sources run through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "media-metadata-news",
+      "default": false,
+      "description": "News entity resolution may use media authority records as reviewable candidates for canonical entities; only reviewed matches become links and no existing entity is re-labelled.",
+      "requires": [
+        {
+          "capability": "science.media-news-candidates",
+          "contract": "noesis-media-metadata-link",
+          "range": "^1.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "science.media-metadata",
+          "contract": "noesis-media-metadata-record",
+          "range": "^1.0.0",
+          "reason": "candidates come from the authority records and their creator matches"
+        },
+        {
+          "capability": "news.articles",
+          "contract": "noesis-news-articles",
+          "range": "^1.0.0",
+          "reason": "News owns the canonical entities the candidates are offered to"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "reviews are entity-history decisions"
+        }
+      ]
+    },
+    {
+      "id": "life-sciences-uniprot",
+      "default": false,
+      "description": "UniProtKB protein entries for a declared bounded accession set: entry and sequence versions, reviewed/unreviewed label, cross-references and citations, inactive (merged, demerged, deleted) entries kept with successors. Chemicals, Clinical and Biodiversity links are optional and reported as provider_absent when those packs are not composed. No biological or clinical inference, no activity prediction, no sequence analysis beyond storage and no personal names.",
+      "requires": [
+        {
+          "capability": "science.life-sciences",
+          "contract": "noesis-lifesci-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "identity reviews and source successions are entity-history decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "life-science monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "life-sciences-ncbi",
+      "default": false,
+      "description": "NCBI Gene and NCBI Taxonomy records for declared Gene and Tax IDs: status with successors, rank, parent and lineage as published per release; optional NCBI API key. Chemicals, Clinical and Biodiversity links are optional and reported as provider_absent when those packs are not composed. No biological or clinical inference, no activity prediction, no sequence analysis beyond storage and no personal names.",
+      "requires": [
+        {
+          "capability": "science.life-sciences",
+          "contract": "noesis-lifesci-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "identity reviews and source successions are entity-history decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "life-science monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "life-sciences-pdb",
+      "default": false,
+      "description": "RCSB PDB entries linked to the bounded proteins: experimental method, resolution, revision history, entity-to-UniProt mappings and obsolete entries with superseding IDs. Chemicals, Clinical and Biodiversity links are optional and reported as provider_absent when those packs are not composed. No biological or clinical inference, no activity prediction, no sequence analysis beyond storage and no personal names.",
+      "requires": [
+        {
+          "capability": "science.life-sciences",
+          "contract": "noesis-lifesci-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "identity reviews and source successions are entity-history decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "life-science monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "life-sciences-chembl",
+      "default": false,
+      "description": "ChEMBL targets, compounds, activities and documents for declared targets per ChEMBL release: activity values with relation, unit and data-validity comment as published, each citing its document. Chemicals, Clinical and Biodiversity links are optional and reported as provider_absent when those packs are not composed. No biological or clinical inference, no activity prediction, no sequence analysis beyond storage and no personal names.",
+      "requires": [
+        {
+          "capability": "science.life-sciences",
+          "contract": "noesis-lifesci-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "identity reviews and source successions are entity-history decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "life-science monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "research-entities-ror",
+      "default": false,
+      "description": "ROR organisations per data dump release (names, status, relationships and successors, external identifiers), matched to CORDIS participants and Corporate Ownership entities through reviewable identity and monitored through subscriptions.",
+      "requires": [
+        {
+          "capability": "science.research-entities",
+          "contract": "noesis-research-entity-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "organisation and participant matches are reviewable entity identity decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "research-entities monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "registry records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "research-entities-orcid",
+      "default": false,
+      "description": "Public ORCID researcher records minimised under the RE01 decision (public name, employments and works as asserted identifiers), linked to papers by asserted DOI only; needs the NOESIS_ORCID_PUBLIC_TOKEN client token and reports itself degraded without it. No rankings, metrics or name disambiguation.",
+      "requires": [
+        {
+          "capability": "science.research-entities",
+          "contract": "noesis-research-entity-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "organisation and participant matches are reviewable entity identity decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "research-entities monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "registry records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "research-entities-datacite",
+      "default": false,
+      "description": "DataCite dataset metadata versions with related identifiers and funding references as published, linked to papers, organisations and projects by identifier.",
+      "requires": [
+        {
+          "capability": "science.research-entities",
+          "contract": "noesis-research-entity-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "organisation and participant matches are reviewable entity identity decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "research-entities monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "registry records are acquired through the source-pack runtime"
+        }
+      ]
+    },
+    {
+      "id": "research-entities-cordis",
+      "default": false,
+      "description": "CORDIS projects with participants (PIC, role) and contributions with currency as published, linked to Funding & grants records by topic or call id and to organisations through accepted matches; never summed across currencies.",
+      "requires": [
+        {
+          "capability": "science.research-entities",
+          "contract": "noesis-research-entity-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own entry points use these operations"
+        },
+        {
+          "capability": "platform.entity-identity",
+          "contract": "noesis-entity-identity-decision",
+          "range": "^1.0.0",
+          "reason": "organisation and participant matches are reviewable entity identity decisions"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "research-entities monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "registry records are acquired through the source-pack runtime"
         }
       ]
     }

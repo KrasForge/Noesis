@@ -165,9 +165,13 @@ def check_assertion(
     series_id: Optional[str] = None,
     as_of: Optional[int] = None,
     threshold: float = DEFAULT_MATCH_THRESHOLD,
+    tolerance: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Check one assertion against the data. Returns an honesty envelope with a
-    three-valued ``verdict``."""
+    three-valued ``verdict``.
+
+    ``tolerance`` is absolute, in the unit of the series. Without it the check
+    uses the spread of the stored vintages, or 5% of the observed value."""
     if not _table_exists(conn, "dataset_observations"):
         return _unverifiable("no dataset observations harvested", assertion)
 
@@ -216,8 +220,11 @@ def check_assertion(
         if target_period is None or obs.get(target_period) is None:
             return _unverifiable("no observation for the claimed period", assertion, series_id)
         observed = obs[target_period]
-        rev_tol = revision_tolerance(conn, series_id, target_period)
-        if rev_tol is not None:
+        rev_tol = revision_tolerance(conn, series_id, target_period) if tolerance is None else None
+        if tolerance is not None:
+            tol = tolerance
+            assumptions.append(f"magnitude tolerance={round(tol, 6)} (given by the caller)")
+        elif rev_tol is not None:
             tol = rev_tol
             assumptions.append(f"magnitude tolerance={round(tol, 6)} (from revision spread)")
         else:
@@ -263,7 +270,7 @@ def check_assertion(
         if p_from is None or p_to is None or obs.get(p_from) is None or obs.get(p_to) is None:
             return _unverifiable("not enough observations to measure movement", assertion, series_id)
         delta = obs[p_to] - obs[p_from]
-        tol = abs(obs[p_from]) * DEFAULT_REL_TOLERANCE
+        tol = abs(obs[p_from]) * DEFAULT_REL_TOLERANCE if tolerance is None else tolerance
         assumptions.append(f"movement {p_from}->{p_to}; delta={round(delta, 6)}")
         if direction == "rose":
             verdict = "supported" if delta > tol else ("contradicted" if delta < -tol else "unverifiable")

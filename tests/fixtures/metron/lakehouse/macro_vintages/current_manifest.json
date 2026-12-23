@@ -1,0 +1,136 @@
+{
+  "asset": "macro_vintages",
+  "contract": "metron-manifest-v1",
+  "current": "20261222T000000-44ea536cdad4",
+  "data": "snapshots/20261222T000000-44ea536cdad4/data.parquet",
+  "history": [
+    {
+      "data_sha256": "bf80de9200325f011cbe20d34e882a09de8711e24e5953e5cfdf92b04b05f337",
+      "recorded_at": "2022-06-01T00:00:00",
+      "rows": 150,
+      "schema": {
+        "columns": [
+          {
+            "name": "series",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "title",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "unit",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "period",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "period_start",
+            "required": true,
+            "type": "date",
+            "unit": null
+          },
+          {
+            "name": "released_at",
+            "required": true,
+            "type": "timestamp",
+            "unit": null
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "number",
+            "unit": null
+          },
+          {
+            "name": "status",
+            "required": false,
+            "type": "text",
+            "unit": null
+          }
+        ],
+        "key": [
+          "series",
+          "period_start",
+          "released_at"
+        ],
+        "version": 1
+      },
+      "snapshot_id": "20220601T000000-5e26b5b5d8e0"
+    },
+    {
+      "data_sha256": "8e2ad2189b3128aa4e42e89bcb7809d3d1223661b021975cdb8926a2cf50394c",
+      "recorded_at": "2026-12-22T00:00:00",
+      "rows": 274,
+      "schema": {
+        "columns": [
+          {
+            "name": "series",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "title",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "unit",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "period",
+            "required": true,
+            "type": "text",
+            "unit": null
+          },
+          {
+            "name": "period_start",
+            "required": true,
+            "type": "date",
+            "unit": null
+          },
+          {
+            "name": "released_at",
+            "required": true,
+            "type": "timestamp",
+            "unit": null
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "number",
+            "unit": null
+          },
+          {
+            "name": "status",
+            "required": false,
+            "type": "text",
+            "unit": null
+          }
+        ],
+        "key": [
+          "series",
+          "period_start",
+          "released_at"
+        ],
+        "version": 1
+      },
+      "snapshot_id": "20261222T000000-44ea536cdad4"
+    }
+  ]
+}

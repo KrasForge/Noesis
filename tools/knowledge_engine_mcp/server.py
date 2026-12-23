@@ -3106,6 +3106,10 @@ def read_workflow_stage(
     )
 
 
+# Installing, running and scheduling source packs, and nothing else that needs the operator.
+SOURCE_PACK_SCOPE = "knowledge:source-packs:manage"
+
+
 @mcp.tool()
 def validate_source_pack(manifest: dict[str, Any]) -> dict:
     """Validate and content-address a deployable source-pack manifest."""
@@ -3128,6 +3132,7 @@ def install_source_pack(manifest: dict[str, Any], enable: bool = False) -> dict:
             manifest, principal_id=_context()[0], enable=enable
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3196,6 +3201,7 @@ def set_source_pack_enabled(pack_id: str, enabled: bool) -> dict:
             pack_id, enabled, principal_id=_context()[0]
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3242,6 +3248,7 @@ def accept_source_pack_license(
             redistribution=redistribution,
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3287,18 +3294,18 @@ def run_source_pack_execution(
         finally:
             _SOURCE_PACK_CANCELLATIONS.pop(preflight["run_id"], None)
 
-    return _safe(operation, write=True)
+    return _safe(operation, write=True, required_scope=SOURCE_PACK_SCOPE)
 
 
 @mcp.tool()
 def cancel_source_pack_run(run_id: str) -> dict:
     """Cooperatively cancel an in-process source-pack run."""
-    if "operator" not in _context()[1]:
+    if not {"operator", SOURCE_PACK_SCOPE} & _context()[1]:
         return {
             "ok": False,
             "error": {
                 "code": "unauthorized",
-                "message": "operator scope is required",
+                "message": f"{SOURCE_PACK_SCOPE} scope is required",
             },
         }
     event = _SOURCE_PACK_CANCELLATIONS.get(run_id)
@@ -3346,6 +3353,7 @@ def retry_source_pack_quarantine(quarantine_ids: list[str]) -> dict:
             quarantine_ids, principal_id=_context()[0]
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -3359,6 +3367,7 @@ def set_source_pack_schedule(
             pack_id, schedule, principal_id=_context()[0], enabled=enabled
         ),
         write=True,
+        required_scope=SOURCE_PACK_SCOPE,
     )
 
 
@@ -8460,6 +8469,31 @@ def resolve_research_package_closure(
 
 
 @mcp.tool()
+def lookup_paper_abstracts(dois: list[str], providers: list[str] | None = None) -> dict:
+    """Look up paper abstracts by DOI (OpenAlex, then Crossref, then Semantic Scholar).
+
+    Each abstract carries the provider it came from; DOIs no provider can supply
+    are listed as missing. Read-only: nothing is stored. At most 200 DOIs.
+    """
+    from src.ingestion.connectors.scholarly.abstracts import PROVIDERS, AbstractBackfill
+
+    def lookup(_conn):
+        if not isinstance(dois, list) or len(dois) > 200:
+            raise ValueError("dois must be a list of at most 200 DOIs")
+        return AbstractBackfill().fetch(dois, providers=tuple(providers or PROVIDERS))
+
+    return _safe(lookup, required_scope="knowledge:read")
+
+
+@mcp.tool()
+def inspect_source_quotas(host: str | None = None) -> dict:
+    """Show free-tier quotas per API host: limits, usage in the current window, reset time, blocks."""
+    from src.ingestion.quota import QuotaLedger
+
+    return _safe(lambda _conn: QuotaLedger().status(host), required_scope="knowledge:read")
+
+
+@mcp.tool()
 def acquire_opencitations(
     identifier: str, direction: str = "references", snapshot_sha256: str | None = None,
     cursor: dict[str, Any] | None = None, page_size: int = 100,
@@ -9014,10 +9048,6 @@ from tools.knowledge_engine_mcp.political_dossiers import (
 
 register_political_dossier_tools(mcp, _safe, lambda: _context())
 
-from tools.knowledge_engine_mcp import economic_releases
-
-economic_releases.register(mcp, _safe, lambda: _context())
-
 from tools.knowledge_engine_mcp.scholarly_families import (
     register as register_paper_family_tools,
 )
@@ -9192,163 +9222,17 @@ from tools.knowledge_engine_mcp.iteration_intake import (
 
 register_intake_iteration_tools(mcp, _intake_safe, _intake_context)
 
-from tools.knowledge_engine_mcp.funding import register as register_funding_tools
+# Every subject area that is switched on (config/areas.json, NOESIS_AREAS, NOESIS_PACKS_DIR).
+from src import areas as _areas
 
-register_funding_tools(mcp, _intake_safe, _intake_context)
+_areas.register_tools(mcp, _intake_safe, _intake_context)
 
-from tools.knowledge_engine_mcp.products import register as register_product_tools
 
-register_product_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.legal import register as register_legal_tools
-
-register_legal_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.cultural import register as register_cultural_tools
-
-register_cultural_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.patents import register as register_patent_tools
-
-register_patent_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.companies import register as register_company_tools
-
-register_company_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.standards import register as register_standards_tools
-
-register_standards_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.transit import register as register_transit_tools
-
-register_transit_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.mathematics import register as register_math_tools
-
-register_math_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.clinical import register as register_clinical_tools
-
-register_clinical_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.ownership import register as register_ownership_tools
-
-register_ownership_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.procurement import (
-    register as register_procurement_tools,
+from tools.knowledge_engine_mcp.web_archives import (
+    register as register_web_archive_tools,
 )
 
-register_procurement_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.environment import (
-    register as register_environment_tools,
-)
-
-register_environment_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.sanctions import (
-    register as register_sanctions_tools,
-)
-
-register_sanctions_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.federal_statutes import (
-    register as register_federal_statute_tools,
-)
-
-register_federal_statute_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.linguistics import (
-    register as register_linguistics_tools,
-)
-
-register_linguistics_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.bafin_notices import (
-    register as register_bafin_notice_tools,
-)
-
-register_bafin_notice_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.engineering_safety import (
-    register as register_engineering_safety_tools,
-)
-
-register_engineering_safety_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.astronomy import (
-    register as register_astronomy_tools,
-)
-
-register_astronomy_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.weather import (
-    register as register_weather_tools,
-)
-
-register_weather_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.lobbying import (
-    register as register_lobbying_tools,
-)
-
-register_lobbying_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.elections import (
-    register as register_election_tools,
-)
-
-register_election_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.public_finance import (
-    register as register_public_finance_tools,
-)
-
-register_public_finance_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.demographics import (
-    register as register_demographic_tools,
-)
-
-register_demographic_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.housing import (
-    register as register_housing_tools,
-)
-
-register_housing_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.vulnerabilities import (
-    register as register_vulnerability_tools,
-)
-
-register_vulnerability_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.development_finance import (
-    register as register_development_finance_tools,
-)
-
-register_development_finance_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.materials import (
-    register as register_materials_tools,
-)
-
-register_materials_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.sports import (
-    register as register_sports_tools,
-)
-
-register_sports_tools(mcp, _intake_safe, _intake_context)
-
-from tools.knowledge_engine_mcp.oss_ecosystems import (
-    register as register_oss_ecosystem_tools,
-)
-
-register_oss_ecosystem_tools(mcp, _intake_safe, _intake_context)
+register_web_archive_tools(mcp, _intake_safe, _intake_context)
 
 
 if __name__ == "__main__":

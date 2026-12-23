@@ -789,7 +789,6 @@ class TestFinalSprintTo80Percent:
             'src.api.routes.enhanced_graph_routes',  # 149 missing
             'src.api.routes.event_timeline_routes',  # 164 missing
             'src.api.routes.sentiment_routes',  # 68 missing (38% -> push higher)
-            'src.api.routes.summary_routes',  # 68 missing (63% -> push higher)
             'src.api.routes.knowledge_graph_routes',  # 67 missing (46% -> push higher)
             'src.api.routes.influence_routes',  # 45 missing (59% -> push higher)
             'src.api.routes.graph_search_routes',  # still needs work

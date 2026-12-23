@@ -1,0 +1,27 @@
+# Builds the image on pull requests. On main, Oikos' publish workflow also pushes, signs and
+# describes it (SBOM); the cluster admits only images published that way.
+name: Image
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [deploy/oci/**, .dockerignore, .github/workflows/image.yml]
+permissions: {}
+jobs:
+  image:
+    permissions: {contents: read, packages: write, id-token: write}
+    uses: KrasForge/Oikos/.github/workflows/publish-image.yml@main
+    with:
+      image: noesis
+      file: deploy/oci/Dockerfile
+      # The API answers on an empty data directory, the MCP servers load, and the areas of
+      # noesis-packs are there.
+      test: |
+        docker run --rm "$IMAGE" python -m src.areas | tee areas.txt
+        grep -q elections areas.txt
+        docker run --rm "$IMAGE" python -c 'import nats, tools.knowledge_engine_mcp.server, tools.noesis_mcp.server'
+        docker run -d --name noesis --cap-drop ALL --security-opt no-new-privileges -p 8000:8000 \
+          -e NOESIS_DB_PATH=/data/noesis.duckdb -e NEURONEWS_DB_PATH=/data/noesis.duckdb -e NEURONEWS_LOG_DIR=/data/logs \
+          -e NOESIS_PACK_REGISTRY=/data/packs -e NOESIS_QUOTA_DB=/data/quota.sqlite -e NOESIS_MCP_HOST=off -e NOESIS_PACKS_ADMIN=off \
+          -e HF_HOME=/models-cache -e JWT_SECRET_KEY=0123456789abcdef0123456789abcdef -e API_KEY_SALT=0123456789abcdef "$IMAGE"
+        curl -fsS --retry 60 --retry-all-errors --retry-delay 2 http://localhost:8000/health || { docker logs noesis | tail -40; exit 1; }

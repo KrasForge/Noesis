@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from src.mcp_host.introspection import list_tools_async
 
 RESEARCH_TOOLS = frozenset({
     "discover_intake_modes",
@@ -29,9 +30,9 @@ async def apply_tool_profile(mcp, profile: str) -> None:
         return
     if profile != "research":
         raise ValueError(f"unknown Noesis MCP tool profile: {profile}")
-    registered = set(await mcp.get_tools())
+    registered = set(await list_tools_async(mcp))
     missing = RESEARCH_TOOLS - registered
     if missing:
         raise RuntimeError(f"research MCP profile is missing tools: {sorted(missing)}")
     for name in registered - RESEARCH_TOOLS:
-        mcp.remove_tool(name)
+        getattr(mcp, "local_provider", mcp).remove_tool(name)  # fastmcp 2 has no local_provider

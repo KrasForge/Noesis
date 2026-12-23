@@ -6,11 +6,11 @@
    "headers": {
     "Content-Type": "application/xml"
    },
-   "request": "/transparencyregister/public/consultation/statistics.do?action=getLobbyistsXml&fileType=NEW",
+   "request": "/transparencyregister/public/files/ODP/download/XML/latest",
    "status": 200
   }
  ],
- "note": "Authored export in the documented eu-tr-xml shape; every organisation, person and reference is fictional.",
+ "note": "Authored file in the shape the publisher really uses (checked against the live file on 2026-12-20); every organisation, person, area and figure is fictional.",
  "provider": "authored",
  "scenarios": [
   "authored-fixture",

@@ -1,7 +1,7 @@
 {
   "pack_id": "climate-environment",
-  "version": "1.0.0",
-  "description": "Climate and Environment sources for one bounded Berlin selection: OpenAQ and Umweltbundesamt air quality, ENTSO-E and SMARD grid records for DE-LU, EEA industrial facilities, EU ETS installations, Open-Meteo reanalysis and forecasts, and DWD station observations. Berlin Umweltatlas layers are delivered as the geospatial-berlin 1.2.0 upgrade. Every source is live-unverified until a dated run; Copernicus/CAMS is not implemented.",
+  "version": "1.1.0",
+  "description": "Climate and Environment sources for one bounded Berlin selection: OpenAQ and Umweltbundesamt air quality, ENTSO-E and SMARD grid records for DE-LU, EU ETS installations, Open-Meteo reanalysis and forecasts, and DWD station observations. Berlin Umweltatlas layers are delivered as the geospatial-berlin 1.2.0 upgrade. Every source is live-unverified until a dated run; Copernicus/CAMS is not implemented.",
   "domains": [
     "environment"
   ],
@@ -187,34 +187,6 @@
         "path": "tests/fixtures/source_packs/environment-smard.json",
         "sha256": "02127ec1c69351ca4fdd41fcab272b4785c27d36e153100a02c32d97216025c1",
         "expected_output_hash": "8b64bd7122a2747b5c8229cb85cb1c0a738df7fa9934d869948193552fcf5ac3"
-      }
-    },
-    {
-      "source_id": "eea-industry-berlin",
-      "endpoint": "https://discodata.eea.europa.eu/sql",
-      "publisher": "European Environment Agency (Industrial Emissions Portal data)",
-      "scope": "Facilities reported for city Berlin (DE) with reporting-year 2024 releases, one pinned Discodata query",
-      "update_cadence": "yearly publication",
-      "license": {
-        "id": "cc-by-4.0",
-        "terms_url": "https://www.eea.europa.eu/en/legal-notice",
-        "redistribution": "EEA standard re-use policy with attribution"
-      },
-      "environment": {
-        "provider": "eea-industry",
-        "namespace": "environment",
-        "live_verification": "blocked",
-        "selection": {
-          "country": "DE",
-          "city": "Berlin",
-          "reporting_year": 2024,
-          "limit": 500
-        }
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/environment-eea-industry.json",
-        "sha256": "98928e9979c940b1df8bb117e007835750e7d4dc57494ad473e2606a7f6f1439",
-        "expected_output_hash": "7be60b836a87415db65dd63a5b50c23a7e31a31b381fee298bacec5c881fe036"
       }
     },
     {

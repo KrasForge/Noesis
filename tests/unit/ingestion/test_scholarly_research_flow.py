@@ -1,4 +1,3 @@
-import asyncio
 import json
 import urllib.error
 
@@ -12,6 +11,8 @@ from src.ingestion.connectors.scholarly.sources import (
     OpenalexConnector,
     SemanticScholarConnector,
 )
+from src.kb.registry import CONFIG_PATH_ENV, DEFAULT_CONFIG_PATH
+from src.mcp_host.introspection import get_tool
 from tools.pipeline_mcp import server
 
 
@@ -35,12 +36,13 @@ def test_crossref_search_ranks_relevance_and_keeps_conference_papers():
         "since": "2010-01-01",
         "until": "2026-09-23",
         "limit": 10,
+        "order": "relevance",
     })).locator
     assert "query.bibliographic=Setun%20ternary%20computer" in url
     assert "sort=score&order=desc" in url
-    assert "type:journal-article" not in url
-    openalex_url = next(OpenalexConnector().discover({"topic": "Setun", "limit": 10})).locator
-    assert "per_page=10" in openalex_url
+    assert "type:proceedings-article" in url
+    openalex_url = next(OpenalexConnector().discover({"topic": "Setun", "limit": 10, "order": "relevance"})).locator
+    assert "per-page=10" in openalex_url
     assert "sort=publication_date" not in openalex_url
 
 
@@ -63,7 +65,7 @@ def test_openalex_restores_indexed_abstract_and_zenodo_searches_by_relevance():
     document = connector.parse(connector.fetch(ref))[0]
     assert document.content == "Setun used balanced ternary logic."
     assert document.metadata["content_coverage"] == "abstract-only"
-    assert "sort=bestmatch" in next(ZenodoConnector().discover("Setun")).locator
+    assert "sort=bestmatch" in next(ZenodoConnector().discover({"topic": "Setun", "order": "relevance"})).locator
 
 
 @pytest.mark.parametrize("connector_type,env_name", [
@@ -167,6 +169,7 @@ def test_harvest_scholarly_previews_then_ingests_papers(tmp_path, monkeypatch):
     db_path = tmp_path / "papers.duckdb"
     duckdb.connect(str(db_path)).close()
     monkeypatch.setattr(server, "_db_path", lambda: str(db_path))
+    monkeypatch.setenv(CONFIG_PATH_ENV, str(DEFAULT_CONFIG_PATH))
 
     connector = CrossrefConnector(
         http_get=lambda url, headers: _crossref_payload(),
@@ -175,7 +178,7 @@ def test_harvest_scholarly_previews_then_ingests_papers(tmp_path, monkeypatch):
     monkeypatch.setattr(
         "src.ingestion.connectors.registry.get_connector", lambda _: connector
     )
-    tool = asyncio.run(server.mcp.get_tools())["harvest_scholarly"].fn
+    tool = get_tool(server.mcp, "harvest_scholarly").fn
     args = {
         "source": "crossref",
         "topic": "Setun ternary computer",
@@ -210,6 +213,7 @@ def test_scholarly_merge_keeps_abstract_and_records_conflicting_dates(tmp_path, 
     db_path = tmp_path / "merged-papers.duckdb"
     duckdb.connect(str(db_path)).close()
     monkeypatch.setattr(server, "_db_path", lambda: str(db_path))
+    monkeypatch.setenv(CONFIG_PATH_ENV, str(DEFAULT_CONFIG_PATH))
     crossref = CrossrefConnector(
         http_get=lambda url, headers: _crossref_payload(),
         dns_resolver=lambda _: ["1.1.1.1"],
@@ -228,7 +232,7 @@ def test_scholarly_merge_keeps_abstract_and_records_conflicting_dates(tmp_path, 
         "src.ingestion.connectors.registry.get_connector",
         lambda source: {"crossref": crossref, "openalex": openalex}[source],
     )
-    tool = asyncio.run(server.mcp.get_tools())["harvest_scholarly"].fn
+    tool = get_tool(server.mcp, "harvest_scholarly").fn
     args = {"topic": "Setun ternary computer", "since": "2000-01-01", "until": "2026-09-23"}
 
     rich = tool(source="crossref", **args)
@@ -292,7 +296,7 @@ def test_harvest_filters_unrelated_provider_hits_and_reports_evidence_gap(monkey
         dns_resolver=lambda _: ["1.1.1.1"],
     )
     monkeypatch.setattr("src.ingestion.connectors.registry.get_connector", lambda _: connector)
-    tool = asyncio.run(server.mcp.get_tools())["harvest_scholarly"].fn
+    tool = get_tool(server.mcp, "harvest_scholarly").fn
     preview = tool(
         source="crossref", topic="Setun ternary computer Soviet",
         since="2010-01-01", until="2026-09-23", limit=1,
@@ -323,7 +327,7 @@ def test_harvest_requires_named_topic_anchor_before_generic_terms(monkeypatch):
         dns_resolver=lambda _: ["1.1.1.1"],
     )
     monkeypatch.setattr("src.ingestion.connectors.registry.get_connector", lambda _: connector)
-    tool = asyncio.run(server.mcp.get_tools())["harvest_scholarly"].fn
+    tool = get_tool(server.mcp, "harvest_scholarly").fn
     preview = tool(
         source="crossref", topic="Lukyanov hydraulic integrator",
         since="2000-01-01", until="2026-09-23", limit=2,

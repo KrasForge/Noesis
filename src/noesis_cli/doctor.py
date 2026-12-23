@@ -42,9 +42,7 @@ _CAPABILITIES = {
         "pytesseract": "pytesseract",
     },
     "orchestration": {
-        "airflow": "apache-airflow",
         "apscheduler": "apscheduler",
-        "dbt": "dbt-core",
         "mlflow": "mlflow",
     },
     "cloud": {"boto3": "boto3", "botocore": "botocore", "redis": "redis"},

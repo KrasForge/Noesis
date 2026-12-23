@@ -222,6 +222,16 @@ def try_import_document_routes():
         return False
 
 
+def try_import_memory_routes():
+    """Try to import the receipt-gated memory ledger route (NOESIS-02)."""
+    try:
+        from src.api.routes import memory_routes
+        _imported_modules['memory_routes'] = memory_routes
+        return True
+    except ImportError:
+        return False
+
+
 def try_import_alert_routes():
     """Try to import real-time alert routes (issue #53)."""
     global ALERT_ROUTES_AVAILABLE
@@ -310,6 +320,8 @@ def try_import_market_routes():
     """Try to import point-in-time market analytics routes."""
     global MARKET_ROUTES_AVAILABLE
     try:
+        import src.domains.market.capabilities  # noqa: F401 - the market area may not be installed
+
         from src.api.routes import market_routes
         _imported_modules['market_routes'] = market_routes
         MARKET_ROUTES_AVAILABLE = True
@@ -431,6 +443,7 @@ def check_all_imports():
     try_import_auth_routes()
     try_import_search_routes()
     try_import_document_routes()
+    try_import_memory_routes()
     try_import_report_routes()
     try_import_alert_routes()
     try_import_argument_routes()
@@ -589,6 +602,9 @@ def include_core_routers(app):
     # Generic routes — always on regardless of domain packs.
     if document_routes:
         app.include_router(document_routes.router)
+    memory_routes = _imported_modules.get('memory_routes')
+    if memory_routes:
+        app.include_router(memory_routes.router)
 
     # News-domain routes — gated behind the news domain pack flag (#520).
     if is_pack_enabled("news"):
@@ -802,8 +818,9 @@ def initialize_app():
     # Add middleware in proper order
     add_waf_middleware_if_available(app)
     add_rate_limiting_middleware_if_available(app)
-    add_api_key_middleware_if_available(app)
+    # The one added last runs first: the API key must be known when RBAC decides.
     add_rbac_middleware_if_available(app)
+    add_api_key_middleware_if_available(app)
     add_cors_middleware(app)
     
     # Include routers
@@ -821,6 +838,11 @@ def initialize_app():
             logging.getLogger(__name__).warning(
                 "Resource monitor could not be started", exc_info=True
             )
+
+    # Outermost, so that a refused request has its span too.
+    from src.monitoring.spans import ServerSpans, api_route, configure
+    configure("noesis")
+    app.add_middleware(ServerSpans, route=api_route, quiet=frozenset({"/health", "/metrics"}))
 
     # Start the MCP host runtime (best-effort): supervised sessions for the
     # repo's tools/*_mcp servers with health surfaced in /api/v1/ui/context.

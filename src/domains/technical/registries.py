@@ -273,7 +273,7 @@ class NpmProvider(PackageRegistryProvider):
 
 
 class MavenCentralProvider(PackageRegistryProvider):
-    ecosystem, registry_url = "maven", "https://search.maven.org"
+    ecosystem, registry_url = "maven", "https://central.sonatype.com"
 
     history_source = "maven-central"
 

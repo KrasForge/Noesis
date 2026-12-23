@@ -13,8 +13,13 @@ try:
 except ImportError:
     PSYCOPG2_AVAILABLE = False
 
+# The evidence engine in src/noesis has its own environment: pytest -c pytest.engine.ini
+collect_ignore = ["engine", "epistemic_sabotage", "concurrency"]
+
 # Set testing environment
 os.environ["TESTING"] = "true"
+# Never count test traffic against the real free-tier quota ledger (src/ingestion/quota.py).
+os.environ.setdefault("NOESIS_QUOTA_DISABLED", "1")
 
 # Only import database setup if dependencies are available
 if PSYCOPG2_AVAILABLE:

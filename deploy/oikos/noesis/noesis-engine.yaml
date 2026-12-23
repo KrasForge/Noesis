@@ -1,0 +1,90 @@
+# Wave 10 of Oikos: the engine beside the older `noesis` Deployment of apps/noesis, in the same namespace.
+# To use it, copy this directory to apps/noesis-engine in KrasForge/Oikos and set the digest. Not applied anywhere yet.
+# It expects from the cluster: the namespace `noesis`, the Secret `noesis-clients` with mcp-tokens.json, and the claims
+# `noesis-packs`, `metron-gold` and `noesis-cold`, which others fill.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: noesis-engine-data
+  namespace: noesis
+  annotations: {argocd.argoproj.io/sync-wave: '10'}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-nvme
+  resources: {requests: {storage: 50Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: noesis-engine
+  namespace: noesis
+  annotations: {argocd.argoproj.io/sync-wave: '10'}
+  labels: {app: noesis-engine, oikos.io/single-writer: 'true'}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}  # DuckDB has one writing process per file (OIKOS-INV-04)
+  selector: {matchLabels: {app: noesis-engine}}
+  template:
+    metadata:
+      labels: {app: noesis-engine, oikos.io/single-writer: 'true'}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+      # Noesis refuses a token file that a group can read, and a secret volume always is.
+      - name: tokens
+        image: ghcr.io/krasforge/noesis-engine
+        command: [sh, -c, 'umask 077 && cp /etc/noesis/clients/mcp-tokens.json /run/noesis/tokens.json']
+        resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 64Mi}}
+        securityContext: &closed
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        volumeMounts:
+        - {name: clients, mountPath: /etc/noesis/clients, readOnly: true}
+        - {name: run, mountPath: /run/noesis}
+      containers:
+      - name: noesis
+        image: ghcr.io/krasforge/noesis-engine
+        ports: [{containerPort: 8101, name: mcp}]
+        env:
+        - {name: NOESIS_AREAS, value: 'labour,housing,vulnerabilities'}
+        - {name: NOESIS_DUCKDB_MEM, value: 8GB}
+        - {name: NOESIS_DUCKDB_THREADS, value: '8'}
+        - {name: NOESIS_MCP_AUTH_TOKENS_FILE, value: /run/noesis/tokens.json}
+        resources: {requests: {cpu: 500m, memory: 4Gi}, limits: {memory: 12Gi}}
+        readinessProbe: {httpGet: &health {path: /health, port: mcp}}
+        startupProbe: {httpGet: *health, periodSeconds: 5, failureThreshold: 60}
+        livenessProbe: {httpGet: *health, periodSeconds: 30}
+        securityContext: *closed
+        volumeMounts:
+        - {name: data, mountPath: /srv/data/noesis}
+        - {name: packs, mountPath: /srv/packs, readOnly: true}
+        - {name: metron, mountPath: /srv/data/metron, readOnly: true}
+        - {name: cold, mountPath: /srv/data/cold, readOnly: true}
+        - {name: run, mountPath: /run/noesis}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - {name: data, persistentVolumeClaim: {claimName: noesis-engine-data}}
+      - {name: packs, persistentVolumeClaim: {claimName: noesis-packs, readOnly: true}}
+      - {name: metron, persistentVolumeClaim: {claimName: metron-gold, readOnly: true}}
+      - {name: cold, persistentVolumeClaim: {claimName: noesis-cold, readOnly: true}}
+      - {name: clients, secret: {secretName: noesis-clients}}
+      - {name: run, emptyDir: {medium: Memory}}
+      - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: noesis-engine
+  namespace: noesis
+  annotations: {argocd.argoproj.io/sync-wave: '10'}
+spec:
+  selector: {app: noesis-engine}
+  ports: [{name: mcp, port: 8101, targetPort: mcp}]

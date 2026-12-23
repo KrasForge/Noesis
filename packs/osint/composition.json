@@ -87,6 +87,192 @@
           "reason": "the section composes the On-chain Observations record owner's cited contract-origin answers"
         }
       ]
+    },
+    {
+      "id": "web-archives",
+      "default": false,
+      "description": "Cited web archive provenance through Memento: captures across archives with archive identity and digest, what a page said on a date and according to which archive, reviewable URL matches and citation pins to an archived capture (platform.web-archives). No bypass of robots, exclusion, paywalls or anti-automation controls",
+      "requires": [
+        {
+          "capability": "platform.web-archives",
+          "contract": "noesis-web-archive-capture",
+          "range": "^1.0.0",
+          "reason": "captures, TimeMap snapshots and pins live in the shared citation preservation store"
+        }
+      ]
+    },
+    {
+      "id": "save-page-now",
+      "default": false,
+      "description": "On-demand Internet Archive captures of cited URLs through Save Page Now: a write operation behind the knowledge:citation:archive-request scope and a per-namespace daily budget; refused URLs are recorded and never retried elsewhere",
+      "requires": [
+        {
+          "capability": "platform.web-archives",
+          "contract": "noesis-web-archive-capture",
+          "range": "^1.0.0"
+        },
+        {
+          "capability": "platform.web-archive-capture",
+          "contract": "noesis-save-page-now-request",
+          "range": "^1.0.0",
+          "reason": "Save Page Now asks the archive to make a new capture"
+        }
+      ]
+    },
+    {
+      "id": "movements",
+      "default": false,
+      "description": "Aircraft and vessel registry records and bounded movement samples under documented licence and volume bounds (docs/security/osint-movements-access.md): FAA and G-INFO registry revisions, OpenSky and open AIS samples for one named identifier and window, GFW port visits, derived calls with coverage caveats, reviewable identity and sanctions citations. Tools served only with NOESIS_OSINT_MOVEMENTS; position-bearing tools also behind the osint-review gate. No real-time tracking, continuous mirroring or movement alerts",
+      "requires": [
+        {
+          "capability": "osint.movements",
+          "contract": "noesis-osint-movement-record",
+          "range": "^1.0.0",
+          "reason": "the feature's own records, answers and tools"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "identifier and organisation matches are reviewed in the shared ownership identity state machine"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "registry, identity and listing monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "movement sources run through the source-pack runtime with receipts"
+        }
+      ]
+    },
+    {
+      "id": "platform-transparency-dsa",
+      "default": false,
+      "description": "EU DSA Transparency Database statements of reasons from declared daily dumps: platform, decision type, ground, content type and automated flags as published; counts only over stored statements with the window and dump versions stated. Every record cites source, record revision and as-of time; reviewable advertiser identity; elections, campaign-finance, lobbying and ownership links degrade when those providers are absent. No user-level profiling, private content, coordination inference or point estimates of ranges",
+      "requires": [
+        {
+          "capability": "osint.platform-transparency",
+          "contract": "noesis-platform-transparency-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own records, answers and tools"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "advertiser and funding-entity matches are reviewed in the shared ownership identity state machine"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "advertiser, election and platform monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "platform-transparency sources run through the source-pack runtime with receipts"
+        }
+      ]
+    },
+    {
+      "id": "platform-transparency-meta",
+      "default": false,
+      "description": "Meta Ad Library political and issue ads for declared pages, countries and windows (NOESIS_META_AD_LIBRARY_TOKEN): advertiser and funding entity as declared, spend and impression ranges as published. Every record cites source, record revision and as-of time; reviewable advertiser identity; elections, campaign-finance, lobbying and ownership links degrade when those providers are absent. No user-level profiling, private content, coordination inference or point estimates of ranges",
+      "requires": [
+        {
+          "capability": "osint.platform-transparency",
+          "contract": "noesis-platform-transparency-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own records, answers and tools"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "advertiser and funding-entity matches are reviewed in the shared ownership identity state machine"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "advertiser, election and platform monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "platform-transparency sources run through the source-pack runtime with receipts"
+        }
+      ]
+    },
+    {
+      "id": "platform-transparency-google",
+      "default": false,
+      "description": "Google political ads for declared advertiser ids from the transparency bundle: published public ids and election labels, spend ranges and impression buckets as published, refresh time per record. Every record cites source, record revision and as-of time; reviewable advertiser identity; elections, campaign-finance, lobbying and ownership links degrade when those providers are absent. No user-level profiling, private content, coordination inference or point estimates of ranges",
+      "requires": [
+        {
+          "capability": "osint.platform-transparency",
+          "contract": "noesis-platform-transparency-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own records, answers and tools"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "advertiser and funding-entity matches are reviewed in the shared ownership identity state machine"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "advertiser, election and platform monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "platform-transparency sources run through the source-pack runtime with receipts"
+        }
+      ]
+    },
+    {
+      "id": "platform-transparency-lumen",
+      "default": false,
+      "description": "Lumen takedown notices under researcher access only (NOESIS_LUMEN_API_TOKEN; access not granted to this deployment, so the source reports gated-not-granted): permitted metadata with Lumen's redactions preserved, returned only with the notices scope. Every record cites source, record revision and as-of time; reviewable advertiser identity; elections, campaign-finance, lobbying and ownership links degrade when those providers are absent. No user-level profiling, private content, coordination inference or point estimates of ranges",
+      "requires": [
+        {
+          "capability": "osint.platform-transparency",
+          "contract": "noesis-platform-transparency-record",
+          "range": "^2.0.0",
+          "reason": "the feature's own records, answers and tools"
+        },
+        {
+          "capability": "ownership.identity",
+          "contract": "noesis-ownership-identity-candidate",
+          "range": "^1.0.0",
+          "reason": "advertiser and funding-entity matches are reviewed in the shared ownership identity state machine"
+        },
+        {
+          "capability": "platform.subscriptions",
+          "contract": "noesis-knowledge-subscription",
+          "range": "^1.0.0",
+          "reason": "advertiser, election and platform monitors are knowledge subscriptions"
+        },
+        {
+          "capability": "platform.source-acquisition",
+          "contract": "noesis-source-acquisition",
+          "range": "^1.0.0",
+          "reason": "platform-transparency sources run through the source-pack runtime with receipts"
+        }
+      ]
     }
   ],
   "contributes": {
@@ -114,11 +300,35 @@
           "name": "noesis-osint-source-infrastructure",
           "version": "1.0.0"
         }
+      },
+      {
+        "id": "osint.movements",
+        "provider": "osint.movements",
+        "contract": {
+          "name": "noesis-osint-movement-record",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "id": "osint.platform-transparency",
+        "provider": "osint.platform-transparency",
+        "contract": {
+          "name": "noesis-platform-transparency-record",
+          "version": "2.0.0"
+        }
       }
     ],
     "providers": [
       {
         "id": "osint.core",
+        "version": "1.0.0"
+      },
+      {
+        "id": "osint.movements",
+        "version": "1.0.0"
+      },
+      {
+        "id": "osint.platform-transparency",
         "version": "1.0.0"
       }
     ],

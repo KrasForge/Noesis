@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from src.ingestion.source_pack_runtime import SourcePackRuntime
-from src.ingestion.source_packs import SourcePackConformance, _load
+from src.ingestion.source_packs import SourcePackConformance, _load, installed_sources
 from src.kb.artifacts import ArtifactGraph
 from src.kb.derived_revisions import (
     DerivedRevisionStore,
@@ -716,12 +716,16 @@ class MaintenanceOrchestrator:
         if not enabled:
             raise MaintenanceError("pack_disabled", "scheduled source pack is disabled")
         adapters = dict(adapter_provider(pack_id)) if adapter_provider else None
+        installed = {source["source_id"] for source in installed_sources(manifest)}
         source_receipts = []
         run_ids = []
         for source in manifest["sources"]:
             if cancelled():
                 raise MaintenanceError("cancelled", "maintenance job was cancelled")
-            required = bool(dict(source.get("health") or {}).get("required", False))
+            # A source of an area that is not installed is reported as skipped; it cannot be required here.
+            required = source["source_id"] in installed and bool(
+                dict(source.get("health") or {}).get("required", False)
+            )
             run_request = {
                 "pack_id": pack_id,
                 "run_key": f"maintenance:{int(job['scheduled_at_ms'])}:{source['source_id']}",
@@ -737,7 +741,7 @@ class MaintenanceOrchestrator:
                 principal_id=principal_id,
                 adapters=None
                 if adapters is None
-                else {source["source_id"]: adapters[source["source_id"]]},
+                else {k: v for k, v in adapters.items() if k == source["source_id"]},
                 secret_resolver=secret_resolver,
                 dns_resolver=dns_resolver,
                 cancelled=cancelled,

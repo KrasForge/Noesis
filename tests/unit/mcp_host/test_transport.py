@@ -8,6 +8,7 @@ import types
 
 import pytest
 
+from src import areas
 from src.mcp_host.transport import (
     HOST_ENV,
     PORT_ENV,
@@ -38,7 +39,7 @@ class _FakeVerifier:
 
 @pytest.fixture()
 def clean_env(monkeypatch):
-    for var in (TRANSPORT_ENV, HOST_ENV, PORT_ENV, TOKEN_ENV, TOKENS_FILE_ENV):
+    for var in (TRANSPORT_ENV, HOST_ENV, PORT_ENV, TOKEN_ENV, TOKENS_FILE_ENV, "NOESIS_MCP_ALLOW_UNAUTHENTICATED"):
         monkeypatch.delenv(var, raising=False)
         monkeypatch.delenv(var.replace("NOESIS_", "NEURONEWS_"), raising=False)
     return monkeypatch
@@ -65,13 +66,35 @@ def test_default_is_stdio(clean_env):
 
 
 def test_http_transport_binds_configured_host_port(clean_env):
+    _install_fake_auth_module(clean_env)
     clean_env.setenv(TRANSPORT_ENV, "http")
     clean_env.setenv(HOST_ENV, "0.0.0.0")
     clean_env.setenv(PORT_ENV, "8123")
+    clean_env.setenv(TOKEN_ENV, "t" * 40)
     mcp = _FakeMCP()
     run_server(mcp)
     assert mcp.run_calls == [{"transport": "http", "host": "0.0.0.0", "port": 8123}]
-    assert mcp.auth is None  # no token -> open (localhost posture is the operator's call)
+    assert mcp.auth is not None
+
+
+def test_http_without_tokens_fails_closed(clean_env):
+    clean_env.setenv(TRANSPORT_ENV, "http")
+    mcp = _FakeMCP()
+    with pytest.raises(TransportConfigError, match="requires"):
+        run_server(mcp)
+    assert mcp.run_calls == []
+
+
+def test_unauthenticated_http_is_an_explicit_loopback_only_opt_in(clean_env):
+    clean_env.setenv(TRANSPORT_ENV, "http")
+    clean_env.setenv("NOESIS_MCP_ALLOW_UNAUTHENTICATED", "1")
+    mcp = _FakeMCP()
+    run_server(mcp)
+    assert mcp.run_calls == [{"transport": "http", "host": "127.0.0.1", "port": 8100}]
+    assert mcp.auth is None
+    clean_env.setenv(HOST_ENV, "0.0.0.0")
+    with pytest.raises(TransportConfigError, match="loopback"):
+        run_server(_FakeMCP())
 
 
 def test_http_defaults_are_localhost_8100(clean_env):
@@ -170,7 +193,7 @@ def test_every_tool_server_uses_run_server():
 
     repo_root = Path(__file__).resolve().parents[3]
     servers = sorted((repo_root / "tools").glob("*_mcp/server.py"))
-    assert len(servers) == 28  # 26 plus tools/onchain_mcp (#2058) and tools/noesis_mcp
+    assert len(servers) == 27 + areas.has("market")  # 26 plus tools/onchain_mcp (#2058) and tools/noesis_mcp
     for server in servers:
         text = server.read_text()
         assert "from src.mcp_host.transport import run_server" in text, server

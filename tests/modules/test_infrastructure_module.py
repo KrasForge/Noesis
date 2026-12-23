@@ -31,16 +31,6 @@ class TestInfrastructureCore:
         except Exception:
             pass
 
-class TestInfrastructureML:
-    """Machine Learning infrastructure testing"""
-    
-    def test_ml_fake_news_detection_coverage(self):
-        """Test ML fake news detection"""
-        try:
-            from src.ml import fake_news_detection
-            assert fake_news_detection is not None
-        except Exception:
-            pass
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

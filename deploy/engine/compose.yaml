@@ -1,0 +1,55 @@
+# Noesis and Metron on one host:
+#   docker compose --env-file .env.compact up -d
+# Create the directories below DATA_DIR first: noesis/ for user 10001, metron/ for user 1000, and cold/.
+name: aristoteles-data
+services:
+  noesis-mcp:
+    build: {context: ../.., dockerfile: deploy/engine/Dockerfile}
+    image: ${NOESIS_IMAGE:-noesis-engine:local}
+    environment:
+      NOESIS_DUCKDB_MEM: ${NOESIS_DUCKDB_MEM:?use --env-file .env.compact or .env.expanded}
+      NOESIS_DUCKDB_THREADS: ${NOESIS_DUCKDB_THREADS:?}
+      NOESIS_AREAS: ${NOESIS_AREAS:-}  # for example labour,housing,vulnerabilities; empty: every area is off
+      NOESIS_MCP_AUTH_TOKENS_FILE: /run/noesis/tokens.json
+    volumes:
+      - ${PACKS_DIR:?a clone of noesis-packs}:/srv/packs:ro
+      - ${DATA_DIR:?}/noesis:/srv/data/noesis
+      - ${DATA_DIR}/metron:/srv/data/metron:ro
+      - ${DATA_DIR}/cold:/srv/data/cold:ro
+      - ${NOESIS_TOKENS:?a token file that only user 10001 can read}:/run/noesis/tokens.json:ro
+    ports: ["127.0.0.1:${NOESIS_PORT:-8101}:8101"]
+    mem_limit: ${NOESIS_MEM_LIMIT:?}
+    memswap_limit: ${NOESIS_MEM_LIMIT}
+    cpus: ${NOESIS_CPUS:?}
+    pids_limit: 256
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 60s
+    restart: unless-stopped
+  # The same service as in Metron's own deploy/compose/compose.yaml, with the volumes shared.
+  metron-worker:
+    image: ${METRON_IMAGE:-metron:local}
+    command: [metron, orchestrate, --every, "${METRON_EVERY_MINUTES:-60}"]
+    environment:
+      METRON_ROOT: /srv/data/metron
+      METRON_PACKS: /srv/packs
+      METRON_ASSETS: ""
+      METRON_PACK_COMMIT: ${METRON_PACK_COMMIT:-}
+      METRON_DUCKDB_MEM: ${METRON_DUCKDB_MEM:?}
+      METRON_THREADS: ${METRON_THREADS:?}
+      METRON_MAX_WORKERS: ${METRON_MAX_WORKERS:?}
+      METRON_PACK_SANDBOX: none  # Bubblewrap does not work in here; mount only packs you trust
+    volumes:
+      - ${PACKS_DIR}:/srv/packs:ro
+      - ${DATA_DIR}/metron:/srv/data/metron
+    mem_limit: ${METRON_MEM_LIMIT:?}
+    memswap_limit: ${METRON_MEM_LIMIT}
+    cpus: ${METRON_CPUS:?}
+    pids_limit: 256
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped

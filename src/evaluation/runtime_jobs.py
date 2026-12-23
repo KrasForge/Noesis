@@ -37,7 +37,6 @@ OPERATIONS = frozenset(
         "reranker-benchmark",
         "nli-benchmark",
         "ner-benchmark",
-        "scrape-fixture",
         "pdf-pymupdf",
         "pdf-docling",
         "pdf-grobid",
@@ -331,27 +330,6 @@ def dispatch(operation, payload):
             "python": sys.version.split()[0],
             "backends": sorted(OPERATIONS - {"health"}),
         }
-    if operation == "scrape-fixture":
-        import ipaddress
-        from urllib.parse import urlsplit
-
-        parsed = urlsplit(payload["url"])
-        if (
-            parsed.scheme != "http"
-            or parsed.username
-            or parsed.password
-            or not ipaddress.ip_address(parsed.hostname).is_loopback
-            or payload["backend"]
-            not in {"scrapy", "playwright", "crawl4ai", "crawlee", "crawlee-adaptive"}
-        ):
-            raise ValueError("only local authored scraping fixtures are permitted")
-        from src.scraper.benchmark_worker import benchmark_one
-
-        output = Path.cwd() / "scrape-output.json"
-        benchmark_one(payload["url"], payload["backend"], output)
-        if output.stat().st_size > 8_000_000:
-            raise ValueError("scraper output budget")
-        return json.loads(output.read_bytes())
     if operation.startswith("retrieval-"):
         from src.evaluation.benchmark_runtime import retrieval_job
 
@@ -369,7 +347,7 @@ def dispatch(operation, payload):
             max_pages=payload.get("max_pages", 250),
         )
     if operation == "zyte-fetch":
-        from src.scraper.zyte_worker import fetch_once
+        from src.ingestion.zyte_worker import fetch_once
 
         return fetch_once(payload)
     if operation == "rapidfuzz":

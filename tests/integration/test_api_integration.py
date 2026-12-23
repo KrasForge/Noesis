@@ -405,7 +405,7 @@ class TestRouteModules:
             'graph_routes', 
             'event_routes',
             'sentiment_routes',
-            'summary_routes',
+           
             'topic_routes',
             'veracity_routes',
             'waf_security_routes'

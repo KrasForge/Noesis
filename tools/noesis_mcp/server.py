@@ -733,6 +733,263 @@ def research(
     return _run(operation)
 
 
+def _with_store(domain: str | None, work):
+    """Run ``work(conn, namespace, caller)`` with the configured principal as an operator, like the tools above."""
+
+    def operation():
+        config, conn = _runtime()
+        try:
+            return work(conn, _domain(config, domain), {"principal_id": config.principal, "scopes": {"operator"}})
+        finally:
+            conn.close()
+
+    return _run(operation)
+
+
+def _dispatch(tool: str, action: str, needs: dict[str, tuple[str, ...]], given: dict[str, Any]) -> str:
+    """The normalized action, once everything it needs is there."""
+    from src.gateway import GatewayError
+
+    name = action.strip().lower()
+    if name not in needs:
+        raise GatewayError("bad_request", f"{tool} action must be one of: {', '.join(needs)}")
+    missing = [key for key in needs[name] if given.get(key) in (None, "", [], {})]
+    if missing:
+        raise GatewayError("bad_request", f"{tool} {name} requires {', '.join(missing)}")
+    return name
+
+
+@mcp.tool()
+def projects(
+    action: str = "list",
+    domain: str | None = None,
+    project_id: str | None = None,
+    request_key: str | None = None,
+    questions: list[str] | None = None,
+    success_criteria: list[str] | None = None,
+    scope: dict[str, list[str]] | None = None,
+    budget: dict[str, int] | None = None,
+    add_links: list[dict[str, Any]] | None = None,
+    status: str | None = None,
+    expected_revision: int | None = None,
+    revision: int | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> dict[str, Any]:
+    """List, inspect, create or revise persistent research projects; status pauses, completes or archives one."""
+
+    def work(conn, namespace, caller):
+        from src.kb.research_projects import ResearchProjectStore
+
+        name = _dispatch(
+            "projects",
+            action,
+            {
+                "list": (),
+                "inspect": ("project_id",),
+                "create": ("request_key", "questions", "success_criteria", "budget"),
+                "revise": ("project_id", "expected_revision"),
+            },
+            {
+                "project_id": project_id,
+                "request_key": request_key,
+                "questions": questions,
+                "success_criteria": success_criteria,
+                "budget": budget,
+                "expected_revision": expected_revision,
+            },
+        )
+        store = ResearchProjectStore(conn)
+        if name == "list":
+            return store.list(namespace, limit=limit, offset=offset, **caller)
+        if name == "inspect":
+            return store.inspect(namespace, project_id, revision=revision, **caller)
+        if name == "create":
+            return store.create(
+                namespace,
+                request_key,
+                questions=questions,
+                success_criteria=success_criteria,
+                scope=scope or {"domains": [namespace], "namespaces": []},
+                budget=budget,
+                **caller,
+            )
+        return store.revise(
+            namespace,
+            project_id,
+            expected_revision,
+            questions=questions,
+            success_criteria=success_criteria,
+            add_links=add_links,
+            status=status,
+            **caller,
+        )
+
+    return _with_store(domain, work)
+
+
+@mcp.tool()
+def reviews(
+    action: str = "list",
+    domain: str | None = None,
+    protocol_id: str | None = None,
+    candidate_id: str | None = None,
+    request_key: str | None = None,
+    protocol: dict[str, Any] | None = None,
+    candidate: dict[str, Any] | None = None,
+    expected_revision: int | None = None,
+    rationale: str | None = None,
+    stage: str | None = None,
+    decision: str | None = None,
+    reason: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> dict[str, Any]:
+    """Run a protocol-based paper review: list, inspect, create, amend, candidates, candidate, add, screen or export."""
+
+    def work(conn, namespace, caller):
+        from src.gateway import GatewayError
+        from src.kb.systematic_reviews import SystematicReviewStore
+
+        name = _dispatch(
+            "reviews",
+            action,
+            {
+                "list": (),
+                "inspect": ("protocol_id",),
+                "create": ("request_key", "protocol"),
+                "amend": ("protocol_id", "expected_revision", "protocol", "rationale"),
+                "candidates": ("protocol_id",),
+                "candidate": ("candidate_id",),
+                "add": ("protocol_id", "expected_revision", "candidate"),
+                "screen": ("candidate_id", "stage", "expected_revision", "decision", "reason"),
+                "export": ("protocol_id",),
+            },
+            {
+                "protocol_id": protocol_id,
+                "candidate_id": candidate_id,
+                "request_key": request_key,
+                "protocol": protocol,
+                "candidate": candidate,
+                "expected_revision": expected_revision,
+                "rationale": rationale,
+                "stage": stage,
+                "decision": decision,
+                "reason": reason,
+            },
+        )
+        store = SystematicReviewStore(conn)
+        if name == "list":
+            return store.protocols(namespace, limit=limit, offset=offset, **caller)
+        if name == "inspect":
+            return store.inspect(namespace, protocol_id, **caller)
+        if name == "create":
+            return store.create(namespace, request_key, protocol, **caller)
+        if name == "amend":
+            return store.amend(namespace, protocol_id, expected_revision, protocol, rationale, **caller)
+        if name == "candidates":
+            return store.list_candidates(namespace, protocol_id, limit=limit, offset=offset, **caller)
+        if name == "candidate":
+            return store.inspect_candidate(namespace, candidate_id, **caller)
+        if name == "add":
+            fields = {
+                "publication_id",
+                "source_revision",
+                "source_namespace",
+                "search_run_id",
+                "study_id",
+                "title",
+                "abstract",
+                "full_text_available",
+            }
+            if set(candidate) != fields:
+                raise GatewayError("bad_request", f"a candidate has exactly: {', '.join(sorted(fields))}")
+            return store.add_candidate(namespace, protocol_id, expected_revision, **candidate, **caller)
+        if name == "screen":
+            return store.screen(namespace, candidate_id, stage, expected_revision, decision, reason, **caller)
+        return store.export(namespace, protocol_id, **caller)
+
+    return _with_store(domain, work)
+
+
+@mcp.tool()
+def citations(
+    action: str = "list",
+    domain: str | None = None,
+    citation_id: str | None = None,
+    snapshot_id: str | None = None,
+    policy_id: str | None = None,
+    source_url: str | None = None,
+    content: str | None = None,
+    media_type: str = "text/html",
+    license_id: str | None = None,
+    locator: dict[str, Any] | None = None,
+    excerpts: list[dict[str, Any]] | None = None,
+    assertion: str | None = None,
+    expected_excerpt: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> dict[str, Any]:
+    """Preserve cited pages and check them again: list, status, snapshot, capture, verify or export."""
+
+    def work(conn, namespace, caller):
+        from src.kb.citation_preservation import CitationPreservationStore
+
+        name = _dispatch(
+            "citations",
+            action,
+            {
+                "list": (),
+                "status": ("citation_id",),
+                "snapshot": ("snapshot_id",),
+                "capture": ("policy_id", "citation_id", "source_url", "content"),
+                "verify": ("citation_id", "snapshot_id", "assertion"),
+                "export": ("citation_id",),
+            },
+            {
+                "citation_id": citation_id,
+                "snapshot_id": snapshot_id,
+                "policy_id": policy_id,
+                "source_url": source_url,
+                "content": content,
+                "assertion": assertion,
+            },
+        )
+        store, scopes = CitationPreservationStore(conn), caller["scopes"]
+        if name == "list":
+            return store.listing(namespace, limit=limit, offset=offset, scopes=scopes)
+        if name == "status":
+            return store.status(namespace, citation_id, limit=limit, scopes=scopes)
+        if name == "snapshot":
+            return store.snapshot(namespace, snapshot_id, scopes=scopes)
+        if name == "capture":
+            return store.capture(
+                namespace,
+                policy_id,
+                citation_id,
+                source_url,
+                content=content,
+                media_type=media_type,
+                license_id=license_id,
+                locator=locator,
+                excerpts=excerpts or [],
+                **caller,
+            )
+        if name == "verify":
+            return store.verify(
+                namespace,
+                citation_id,
+                snapshot_id,
+                assertion,
+                expected_excerpt=expected_excerpt,
+                locator=locator,
+                **caller,
+            )
+        return store.export(namespace, [citation_id], limit=limit, scopes=scopes)
+
+    return _with_store(domain, work)
+
+
 @mcp.tool()
 def export(
     kind: str,

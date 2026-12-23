@@ -1,0 +1,468 @@
+"""What Noesis can do, once, for the MCP server and the command line. Each public method up to ``list_monitor_alerts`` is
+one of the 13 tools."""
+
+from __future__ import annotations
+
+import difflib
+import json
+import logging
+import threading
+from collections.abc import Mapping, Sequence
+from functools import cached_property
+from typing import Any
+
+from . import monitors
+from .control import Control
+from .errors import NoesisError
+from .federation import Federation, Table
+from .kb.search import search
+from .kb.store import Document, Publication, Warehouse
+from .kb.text import sha256
+from .packs import Dataset, Pack, Packs
+from .settings import Settings
+from .times import AsOf
+from .verifier import bundle, engine
+from .verifier.spans import check_span, cite
+
+log = logging.getLogger("noesis")
+MAX_REVIEW, MAX_LIMIT = 10_000, 200
+
+
+def _limit(value: int, most: int = MAX_LIMIT) -> int:
+    if not 1 <= value <= most:
+        raise NoesisError("invalid_query", f"limit is 1 to {most}")
+    return value
+
+
+class Service:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self.packs = Packs(settings.packs, settings.areas)
+        self.federation = Federation(settings)
+
+    @cached_property
+    def warehouse(self) -> Warehouse:
+        return Warehouse(self.settings.warehouse, self.settings.memory, self.settings.threads)
+
+    @cached_property
+    def control(self) -> Control:
+        return Control(self.settings.control)
+
+    def close(self) -> None:
+        for name in ("warehouse", "control"):
+            if name in self.__dict__:
+                getattr(self, name).close()
+
+    # Discovery and tables
+
+    def list_areas(self, status: str | None = None, tier: str | None = None) -> dict[str, Any]:
+        found = [
+            pack.as_dict()
+            for pack in self.packs.all().values()
+            if status in (None, pack.status) and tier in (None, pack.tier)
+        ]
+        listed = {"areas": sorted(found, key=lambda one: str(one["area"])), "count": len(found)}
+        # Not an error: areas of Noesis itself, such as ownership, have no pack. A typing mistake shows up here.
+        missing = sorted(self.packs.wanted - set(self.packs.all()))
+        return listed | ({"wanted_without_pack": missing} if missing else {})
+
+    def describe_area_schema(self, area: str, dataset: str | None = None) -> dict[str, Any]:
+        pack = self.packs.get(area)
+        chosen = [pack.dataset(dataset)] if dataset else list(pack.datasets.values())
+        described = []
+        for one in chosen:
+            entry: dict[str, Any] = {
+                "id": one.id,
+                "title": one.title,
+                "key": list(one.key),
+                "valid_column": one.valid_column,
+                "recorded_column": one.recorded_column,
+                "statistics": dict(one.statistics) if one.statistics else None,
+            }
+            try:
+                table = self.federation.table(pack, one.id)
+                entry |= {
+                    "columns": [
+                        {"name": name, "type": kind, **({"unit": table.units[name]} if name in table.units else {})}
+                        for name, kind in self.federation.columns(table).items()
+                    ],
+                    "citation": table.citation(),
+                }
+            except NoesisError as error:
+                entry["problem"] = {"code": error.code, "message": error.message}
+            described.append(entry)
+        return pack.as_dict() | {
+            "min_independent_origins": self._least(pack),
+            "datasets": described,
+            "matchers": dict(pack.matchers),
+            "monitors": [dict(one) for one in pack.monitors],
+        }
+
+    def query_area_tables(
+        self,
+        area: str,
+        dataset: str,
+        columns: Sequence[str] = (),
+        filters: Sequence[Mapping[str, Any]] = (),
+        order_by: Sequence[str] = (),
+        limit: int = 50,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        snapshot_id: str | None = None,
+    ) -> dict[str, Any]:
+        pack, as_of = self.packs.get(area), AsOf.of(valid_at, recorded_at)
+        table = self.federation.table(pack, dataset, as_of, snapshot_id)
+        found = self.federation.query(
+            table, columns=columns, filters=filters, order_by=order_by, limit=limit, as_of=as_of
+        )
+        return {"area": area, "status": pack.status, "dataset": dataset, "as_of": as_of.as_dict()} | found
+
+    # Evidence
+
+    def search_evidence(
+        self,
+        query: str,
+        area: str | None = None,
+        limit: int = 10,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+    ) -> dict[str, Any]:
+        as_of = AsOf.of(valid_at, recorded_at)
+        hits = search(self.warehouse, query, as_of, area=area, limit=_limit(limit))
+        return {"query": query, "as_of": as_of.as_dict(), "hits": [hit.as_dict() for hit in hits]}
+
+    def _least(self, pack: Pack | None) -> int:
+        return pack.min_origins if pack and pack.min_origins else self.settings.min_origins
+
+    def evidence(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
+        caller: str = "local",
+    ) -> engine.Evidence:
+        as_of, pack = AsOf.of(valid_at, recorded_at), self.packs.get(area) if area else None
+        if quantity is not None:
+            if pack is None:
+                raise NoesisError("invalid_quantity", "a quantity needs the area of its dataset")
+            if evidence:
+                raise NoesisError(
+                    "invalid_evidence", "a claim is checked against a table or against documents, not both"
+                )
+            return engine.verify_figure(self.federation, pack, claim, as_of, quantity)
+        return engine.verify(
+            self.warehouse, claim, as_of, area=area, min_origins=self._least(pack), evidence=evidence, caller=caller
+        )
+
+    def verify_claim(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
+        caller: str = "local",
+    ) -> dict[str, Any]:
+        answer = self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller).answer
+        if answer["ledger"]["contradictions"]:
+            sides = {stance: found["clusters"] for stance, found in answer["origins"].items()}
+            self.control.propose(
+                "claim_conflict", area, {answer["claim"]: (1.0, {"claim": answer["claim"], "sides": sides})}
+            )
+        return answer
+
+    def get_citation_span(
+        self, pub_id: str, start_char: int, end_char: int, quote_sha256: str | None = None, context: int = 200
+    ) -> dict[str, Any]:
+        """With a digest this proves a citation. Without one it reads a passage and returns the digest to cite it."""
+        source = self.warehouse.publication(pub_id)
+        body = self.warehouse.body(source.doc_sha256)
+        if not 0 <= start_char < end_char <= len(body):
+            raise NoesisError(
+                "span_out_of_range", f"[{start_char}, {end_char}) is not inside a document of {len(body)} characters"
+            )
+        if end_char - start_char > 20_000 or not 0 <= context <= 5000:
+            raise NoesisError("invalid_query", "a span has at most 20000 characters, and a context 0 to 5000")
+        digest = quote_sha256 or sha256(body[start_char:end_char])
+        said = check_span(body, source.doc_sha256, start_char, end_char, digest)
+        return cite(source, start_char, end_char, said, None, "none") | {
+            "verified": quote_sha256 is not None,
+            "before": body[max(0, start_char - context) : start_char],
+            "after": body[end_char : end_char + context],
+            "document_chars": len(body),
+        }
+
+    def diff_vintage(
+        self,
+        from_recorded_at: str,
+        to_recorded_at: str | None = None,
+        area: str | None = None,
+        dataset: str | None = None,
+        source_key: str | None = None,
+        filters: Sequence[Mapping[str, Any]] = (),
+        limit: int = 50,
+    ) -> dict[str, Any]:
+        """What changed between two moments, in a table or in a document."""
+        when = AsOf.of(None, from_recorded_at), AsOf.of(None, to_recorded_at)
+        head = {"from_as_of": when[0].as_dict(), "to_as_of": when[1].as_dict()}
+        if when[0].recorded_at > when[1].recorded_at:
+            raise NoesisError("invalid_time", "from_recorded_at is later than to_recorded_at")
+        if source_key and not (area or dataset):
+            return head | {"source_key": source_key} | self._diff_source(source_key, when)
+        if not (area and dataset) or source_key:
+            raise NoesisError("invalid_query", "give area and dataset, or source_key")
+        pack = self.packs.get(area)
+        tables = (self.federation.table(pack, dataset, when[0]), self.federation.table(pack, dataset, when[1]))
+        return (
+            head
+            | {"area": area, "dataset": dataset}
+            | self.federation.diff(tables, when, filters=filters, limit=_limit(limit))
+        )
+
+    def _diff_source(self, source_key: str, when: tuple[AsOf, AsOf]) -> dict[str, Any]:
+        found: list[Publication | None] = []
+        for one in when:
+            there = self.warehouse.publications("source_key = $key", {"key": source_key}, one)
+            found.append(there[0] if there else None)
+        if found == [None, None]:
+            raise NoesisError("unknown_source", f"{source_key!r} was visible at neither time")
+        old, new = [self.warehouse.body(one.doc_sha256).splitlines() if one else [] for one in found]
+        change = (
+            "added"
+            if found[0] is None
+            else "removed"
+            if found[1] is None
+            else "unchanged"
+            if found[0].doc_sha256 == found[1].doc_sha256
+            else "changed"
+        )
+        return {
+            "change": change,
+            "from": found[0] and found[0].as_dict(),
+            "to": found[1] and found[1].as_dict(),
+            "diff": list(difflib.unified_diff(old, new, "from", "to", lineterm="", n=1)),
+        }
+
+    def export_evidence_bundle(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
+        caller: str = "local",
+    ) -> dict[str, Any]:
+        made = bundle.make(self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller))
+        bundle.verify(made)  # what cannot be checked offline is not handed out
+        return made
+
+    # Matching, reviews and monitors
+
+    def run_entity_match(self, area: str, matcher: str | None = None, record_key: str | None = None) -> dict[str, Any]:
+        """Take over what Metron's matcher published: pairs a person should look at go to the review queue."""
+        pack = self.packs.get(area)
+        if pack.status == "frozen":
+            raise NoesisError("frozen_area", f"{area} is frozen: it can be read, but not matched or monitored")
+        if not pack.matchers:
+            raise NoesisError("not_matched", f"{area} has no match.toml")
+        if matcher and matcher not in pack.matchers:
+            raise NoesisError(
+                "unknown_matcher", f"{area} has no matcher {matcher!r}; it has: {', '.join(pack.matchers)}"
+            )
+        return {
+            "area": area,
+            "matchers": [self._matched(pack, one, record_key) for one in ([matcher] if matcher else pack.matchers)],
+        }
+
+    def _published(self, pack: Pack, name: str, key: tuple[str, ...]) -> Table:
+        shadow = Pack(pack.area, pack.status, datasets={name: Dataset(name, name, key, name, "")})
+        return self.federation.table(shadow, name)
+
+    def _matched(self, pack: Pack, matcher: str, record_key: str | None = None) -> dict[str, Any]:
+        review = self._published(pack, f"{matcher}_review", ("left_key", "right_key"))
+        clusters = self._published(pack, f"{matcher}_clusters", ("record_key",))
+        items: dict[str, tuple[float, dict[str, Any]]] = {}
+        with self.federation.open(review) as db:
+            rows = db.execute(
+                "SELECT left_key, right_key, score, evidence FROM t0 ORDER BY score DESC, left_key, right_key "
+                f"LIMIT {MAX_REVIEW + 1}"
+            ).fetchall()
+        for left, right, score, why in rows[:MAX_REVIEW]:
+            items[f"{matcher}:{json.dumps([left, right], ensure_ascii=False)}"] = (
+                float(score),
+                {
+                    "matcher": matcher,
+                    "asset": pack.matchers[matcher],
+                    "left_key": left,
+                    "right_key": right,
+                    "score": float(score),
+                    "evidence": json.loads(why),
+                    "snapshot_id": review.snapshot_id,
+                },
+            )
+        queued = self.control.propose(
+            "entity_match", pack.area, items, complete=None if len(rows) > MAX_REVIEW else f"{matcher}:"
+        )
+        self.control.set_cursor(f"match:{pack.area}:{matcher}", review.snapshot_id)
+        with self.federation.open(clusters) as db:
+            totals = db.execute("SELECT count(*), count(DISTINCT cluster_id) FROM t0").fetchone() or (0, 0)
+            members = (
+                db.execute(
+                    "SELECT record_key FROM t0 WHERE cluster_id IN (SELECT cluster_id FROM t0 WHERE record_key = ?) "
+                    f"ORDER BY 1 LIMIT {MAX_LIMIT}",
+                    [record_key],
+                ).fetchall()
+                if record_key
+                else []
+            )
+        found = {
+            "matcher": matcher,
+            "records": totals[0],
+            "clusters": totals[1],
+            "pairs_to_review": len(items),
+            "queue": queued,
+            "citation": clusters.citation(),
+        }
+        if len(rows) > MAX_REVIEW:
+            found["truncated"] = True
+        return found | ({"cluster_of": {record_key: [row[0] for row in members]}} if record_key else {})
+
+    def list_review_queue(
+        self,
+        area: str | None = None,
+        kind: str | None = None,
+        status: str | None = "open",
+        limit: int = 20,
+        after: int | None = None,
+    ) -> dict[str, Any]:
+        """The queue; or with ``after`` every change since that event, for an inbox that keeps up with it."""
+        if after is not None:
+            return self.control.review_events(after, _limit(limit))
+        return self.control.reviews(
+            area=area, kind=kind, status=None if status == "all" else status, limit=_limit(limit)
+        )
+
+    def resolve_review_item(
+        self, item_id: str, decision: str, note: str | None = None, actor: str = "local"
+    ) -> dict[str, Any]:
+        return self.control.resolve(item_id, decision, actor, note)
+
+    def manage_monitor(
+        self,
+        action: str,
+        monitor_id: str | None = None,
+        kind: str | None = None,
+        area: str | None = None,
+        spec: Mapping[str, Any] | None = None,
+        actor: str = "local",
+    ) -> dict[str, Any]:
+        if action == "list":
+            return {"monitors": self.control.watches(area)}
+        if action == "create":
+            checked = monitors.define(self, kind, area, spec or {})
+            made = self.control.add_watch(str(kind), area, checked, actor)
+            monitors.check(self, made)
+            return self.control.watch(made["id"])
+        if action not in ("pause", "resume", "delete", "run") or not monitor_id:
+            raise NoesisError(
+                "invalid_action", "action is list, create, or with a monitor_id: pause, resume, delete, run"
+            )
+        watch = self.control.watch(monitor_id)
+        if action == "run":
+            return {"monitor_id": monitor_id, "new_alerts": monitors.check(self, watch)}
+        status = {"pause": "paused", "resume": "active", "delete": "deleted"}[action]
+        self.control.set_watch(monitor_id, status)
+        return {"monitor_id": monitor_id, "status": status}
+
+    def list_monitor_alerts(
+        self, after: int = 0, area: str | None = None, monitor_id: str | None = None, limit: int = 50
+    ) -> dict[str, Any]:
+        return self.control.alerts(after=after, area=area, watch=monitor_id, limit=_limit(limit))
+
+    # Work in the background
+
+    def drain(self) -> int:
+        """Take documents from the queue. One that is wrong is marked failed, with the reason."""
+        done = 0
+        while waiting := self.control.waiting():
+            jobs: list[tuple[int, Any]] = []
+            for row in waiting:
+                try:
+                    given = json.loads(row["document"])
+                    at = given.pop("recorded_at", None)
+                    jobs.append(
+                        (
+                            row["sequence"],
+                            self.warehouse.ingest_later(
+                                Document(**given | {"upstream": tuple(given.get("upstream", ()))}), recorded_at=at
+                            ),
+                        )
+                    )
+                except (NoesisError, TypeError, ValueError) as error:
+                    self.control.ingested(row["sequence"], "failed", str(error))
+            for sequence, job in jobs:
+                try:
+                    self.control.ingested(sequence, "done", job.result().pub_id)
+                    done += 1
+                except NoesisError as error:
+                    self.control.ingested(sequence, "failed", str(error))
+        return done
+
+    def tick(self) -> dict[str, int]:
+        """One round of what the server does on its own. A part that fails is logged, and the others still run."""
+        found = {"ingested": 0, "matchers": 0, "alerts": 0}
+
+        def attempt(name: str, what: str, work: Any) -> None:
+            try:
+                found[name] += work()
+            except Exception as error:  # noqa: BLE001 - one bad pack or monitor must not stop the rest
+                log.warning("%s: %s", what, error)
+
+        attempt("ingested", "ingest queue", self.drain)
+        for pack in self.packs.all().values():
+            for matcher in pack.matchers if pack.status == "active" else ():
+                attempt("matchers", f"matcher {matcher}", lambda p=pack, m=matcher: self._take_over(p, m))
+        attempt("alerts", "Metron's alerts", lambda: monitors.from_metron(self))
+        for watch in self.control.watches(active=True):
+            attempt("alerts", f"monitor {watch['id']}", lambda w=watch: monitors.check(self, w))
+        return found
+
+    def _take_over(self, pack: Pack, matcher: str) -> int:
+        """Only if Metron published something new."""
+        try:
+            current = self.federation.manifest(f"{matcher}_review").get("current")
+        except NoesisError as error:
+            if error.code == "not_published":
+                return 0
+            raise
+        if current == self.control.cursor(f"match:{pack.area}:{matcher}"):
+            return 0
+        self._matched(pack, matcher)
+        return 1
+
+
+class Worker(threading.Thread):
+    """Calls ``tick`` again and again until it is stopped."""
+
+    def __init__(self, service: Service) -> None:
+        super().__init__(name="noesis-worker", daemon=True)
+        self.service = service
+        self._stop_now = threading.Event()
+
+    def run(self) -> None:
+        while not self._stop_now.is_set():
+            try:
+                self.service.tick()
+            except Exception:
+                log.exception("the background round failed")
+            self._stop_now.wait(self.service.settings.tick_seconds)
+
+    def stop(self) -> None:
+        self._stop_now.set()
+        if self.is_alive():
+            self.join(timeout=60)

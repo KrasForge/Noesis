@@ -25,6 +25,7 @@ the enforcement of criterion 5.
 | `geolocate_image` (Track C / C4) | Scene geolocation can be misread as person location. | Reasons about the *place in the scene*, never the subject; suggestion-grade, never auto-cited; EXIF-GPS stays file-claimed, not fact. |
 | `chronolocate_image` (OX09, #2049) | Capture-time estimates across someone's photos could reconstruct a routine. | Per image, place-conditioned (a *confirmed* geolocation suggestion or an explicit operator hypothesis), never joins across images; a time band and season window with `verified: false`, queued `cited: false`; EXIF `DateTimeOriginal` shown as file-claimed only; injected shadow estimator, **no default backend**. |
 | `reference_imagery` (OX10, #2050) | Fetching imagery of a place on demand could become monitoring of a private location. | Only for the place of a queued suggestion (or an explicit operator hypothesis attached to one); no free-form coordinate tool on the served surface; one reference per suggestion and kind (no time series); allowlisted, budgeted, key-gated provider with **no default**; references live in the review-queue store and never become citations. |
+| `movement_window`, `movement_calls` (#2221) | Positions and calls of a named aircraft or vessel can become tracking of the person who uses it. | Served only with `NOESIS_OSINT_MOVEMENTS` **and** this gate; one named identifier, a window of at most 92 days, samples only from windows stored within the per-source bounds of [`osint-movements-access.md`](osint-movements-access.md); opted-out and natural-person aircraft refused; purpose logged; no-coverage stated as "no coverage observed", never absence of movement. Named in `MOVEMENT_GATED_TOOLS`. |
 
 `src/osint/investigations.py` names every one of them in `GATED_TOOLS`;
 `is_gated(tool)` returns True for each. They are registered on `tools/osint_mcp/server.py` only
@@ -117,6 +118,19 @@ Passive DNS history has a recorded access decision in
 [`osint-passive-dns-access.md`](osint-passive-dns-access.md) (OX07): no
 provider is adopted, so no adapter ships. Organization-keyed infrastructure
 facts come from RDAP and certificate transparency instead.
+
+## Internet infrastructure tools (checked, not gated)
+
+The Technology bundle's `technology.internet-infrastructure` tools
+(`tools/knowledge_engine_mcp/internet_infrastructure.py`, track #2743) were
+checked against this gate and are **not gated**: they answer RIPEstat,
+PeeringDB, RDAP, crt.sh and CT log list facts for *declared* ASNs, prefixes
+and domains only, refuse IP-keyed, person-keyed and wildcard queries in code,
+never list other networks of an organisation and never store contacts or
+natural persons (audit:
+`docs/development/internet-infrastructure-evidence/source-audit.md`). Any
+undeclared or reverse lookup is out of scope; a later issue that wants one
+goes through this gate and `osint-abuse-analysis.md` first.
 
 Until all five hold, the tools do not ship. This document is the gate; the
 absence test is its enforcement.

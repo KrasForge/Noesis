@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import copy
 import json
 from pathlib import Path
@@ -17,6 +16,7 @@ from src.ingestion.source_packs import (
     replay_native_fixture,
     validate_source_pack,
 )
+from src.mcp_host.introspection import tool_map
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK_DIR = ROOT / "config/source_packs"
@@ -42,19 +42,42 @@ def test_all_production_packs_validate_against_contract() -> None:
     # plus the Sports pack's sports-records pack (#2135),
     # plus the Weather pack's weather-operational pack (#2163),
     # plus the Linguistics pack's linguistics-lexical-typological pack (#2178),
-    # plus the OSS Ecosystems pack (#2192).
-    assert len(packs) == 23
+    # plus the OSS Ecosystems pack (#2192),
+    # plus the Chemicals and Substances pack (#2212),
+    # plus the Natural Hazards pack (#2207),
+    # plus the Energy Systems pack (#2211),
+    # plus the Fisheries and Maritime Activity pack (#2222),
+    # plus the Humanitarian Response and Conflict Events pack (#2206),
+    # plus the Agriculture and Food Systems pack (#2213),
+    # plus the Geospatial infrastructure feature's geospatial-infrastructure pack (#2223),
+    # plus the Economics logistics feature's separate economic-shipping-and-logistics pack (#2229),
+    # plus the Market insurance feature's insurance-supervisory-and-catastrophe-losses pack (#2230),
+    # plus the Economics extractives features' separate economic-extractives pack (#2653),
+    # plus the Society bundle's society-income-distribution pack (#2583),
+    # plus the OSINT platform-transparency features' osint-platform-transparency pack (#2580),
+    # plus the Technology AI models and datasets technology-ai-models pack (#2742),
+    # plus the Society bundle's society-social-protection pack (#2741),
+    # plus the Technology internet-infrastructure features' technology-internet-infrastructure pack (#2743),
+    # plus the Economics tax features' separate economic-tax-transparency pack (#2889),
+    # plus the Society bundle's society-wealth-distribution pack (#2882).
+    assert len(packs) == 40
     assert {domain for pack in packs for domain in pack["domains"]} == {
+        "agrifood",
         "astronomy",
+        "chemicals",
         "clinical",
         "corporate-ownership",
         "economic",
+        "energy",
         "engineering-safety",
+        "fisheries",
         "geospatial",
+        "humanitarian",
         "legal",
         "linguistics",
         "market",
         "materials",
+        "natural-hazards",
         "onchain",
         "osint",
         "oss-ecosystems",
@@ -63,6 +86,7 @@ def test_all_production_packs_validate_against_contract() -> None:
         "products",
         "research",
         "scientific",
+        "society",
         "sports",
         "technical",
         "weather",
@@ -87,8 +111,52 @@ def test_all_production_packs_validate_against_contract() -> None:
     # sources (#2135),
     # plus the Weather pack's nine DWD, MOSMIX, CAP, aviationweather.gov, NWS and Open-Meteo sources (#2163),
     # plus the Linguistics pack's Wikidata, Wiktextract, Glottolog, WALS, CLDR and ISO 639-3 sources (#2178),
-    # plus the OSS Ecosystems pack's four registries, deps.dev, the SPDX License List and Software Heritage (#2192).
-    assert sum(len(pack["sources"]) for pack in packs) == 175
+    # plus the OSS Ecosystems pack's four registries, deps.dev, the SPDX License List and Software Heritage (#2192),
+    # plus the Chemicals and Substances pack's PubChem, ECHA CLP, ECHA REACH and CompTox sources (#2212),
+    # plus the Natural Hazards pack's six hazard sources (#2207),
+    # plus the Economics trade features' Comtrade, Comext and WITS concordance sources (#2210),
+    # plus the Political legislation features' nine US/UK sources and the US LDA register (#2208),
+    # plus the Energy Systems pack's ten ENTSO-E, EIA, Ember, Eurostat and Energy-Charts selections (#2211),
+    # plus the Fisheries pack's GFW, FishStat, ICCAT, WCPFC, IOTC and Combined IUU Vessel List sources (#2222),
+    # plus the Humanitarian pack's ReliefWeb, HDX and UCDP sources and its declined ACLED entry (#2206),
+    # plus the Clinical Evidence medicines feature's four EMA, Drugs@FDA, DailyMed and FDA DSC sources (#2214),
+    # plus the Agriculture and Food Systems pack's FAOSTAT, NASS, PSD, Eurostat and Agri-food portal sources (#2213),
+    # plus the Legal courts and justice-statistics features' CourtListener, FBI CDE, police.uk and Eurostat sources (#2218),
+    # plus the Economics labour-statistics feature's ILOSTAT, OECD, Eurostat LFS and BLS sources (#2219),
+    # plus the Geospatial infrastructure feature's GPPD, GEM, Overpass, EIA and ENTSOG selections (#2223),
+    # plus the Products food feature's Open Food Facts, FoodData Central and Ciqual sources (#2216),
+    # plus the Astronomy space-object registration feature's UNOOSA, DISCOS and Aerospace sources (#2224),
+    # plus the Clinical Evidence health-capacity feature's WHO GHO, OECD Health Statistics and Eurostat sources (#2215),
+    # plus the Science education-statistics feature's IPEDS, ETER, UIS, OECD EAG and Eurostat R&D sources (#2227),
+    # plus the Economics logistics feature's UN/LOCODE, UNCTADstat, Eurostat maritime and BLS freight PPI sources (#2229),
+    # plus the Market insurance feature's EIOPA, SFCR, NAIC (metadata-only), Florida OIR and NCEI sources (#2230),
+    # plus the Corporate Ownership competition feature's EC, TAM, CMA, FTC and DOJ sources (#2217),
+    # plus the OSINT movements feature's FAA, G-INFO, OpenSky, GFW port-visit, open AIS and UNCTAD sources (#2221),
+    # plus the Cultural Collections media-metadata Open Library, MusicBrainz, Wikidata, DNB and LoC sources (#2225),
+    # plus the Political campaign-finance features' six OpenFEC and two Electoral Commission sources (#2209),
+    # plus the Legal treaties features' UNTC, CELLAR agreement and Council of Europe sources (#2581),
+    # plus the News fact-checks features' Google Fact Check Tools, Data Commons ClaimReview and IFCN sources (#2659),
+    # plus the Legal enforcement features' SEC, FCA, EPA ECHO and EDPB Art. 60 sources (#2651),
+    # plus the Economics extractives features' EITI, USGS MCS and BGS World Mineral Statistics sources (#2653),
+    # plus the Science life-sciences UniProt, NCBI Gene, NCBI Taxonomy, RCSB PDB and ChEMBL sources (#2652),
+    # plus the Clinical Evidence medical-devices openFDA, AccessGUDID and EUDAMED sources (#2654),
+    # plus the Science research-entities features' ROR, ORCID, DataCite and CORDIS sources (#2579),
+    # plus the Society income pack's PIP country, PIP regional, EU-SILC and OECD IDD sources (#2583),
+    # plus the OSINT platform-transparency features' DSA, Meta, Google and Lumen sources (#2580),
+    # plus the Economics business-statistics Eurostat STS, business demography and Census CBP sources (#2738),
+    # plus the Technology AI models and datasets Hugging Face Hub, OpenML and Epoch AI sources (#2742),
+    # plus the Society social-protection pack's ESSPROS, SOCX and ILOSTAT SDG 1.3.1 sources (#2741),
+    # plus the Economics tourism-statistics Eurostat occupancy and capacity sources (#2739),
+    # plus the Technology internet-infrastructure RIPEstat, PeeringDB, RDAP, crt.sh and CT log list sources (#2743),
+    # plus the Economics tax-transparency OECD CbCR, OECD rates and two EU Tax Observatory sources (#2889),
+    # plus the Corporate Ownership SEC 13F and Schedule 13D/13G holdings source (#2883),
+    # plus the Corporate Ownership Register of Overseas Entities, Danish and Slovak BODS and OpenCorporates sources
+    # (#2886, #2887),
+    # plus the Society wealth pack's WID, ECB DWA and Fed DFA sources (#2882),
+    # plus the Corporate Ownership offshore-leaks feature's ICIJ Offshore Leaks extract (#2888),
+    # plus the Society wealth pack's ECB HFCS and Bundesbank PHF PDF table sources (#2882),
+    # minus the 21 sources whose publication is gone, refuses programs or never existed.
+    assert sum(len(pack["sources"]) for pack in packs) == 347
     schema = json.loads(
         (ROOT / "contracts/schemas/jsonschema/noesis-source-pack-v1.json").read_text()
     )
@@ -120,7 +188,8 @@ def test_offline_fixtures_are_pinned_and_replay_deterministically() -> None:
         }
         result = gate.offline(manifest, runners=connectors)
         assert result["offline"] and result["valid"]
-        assert result["coverage"]["configured"] == result["coverage"]["verified"]
+        skipped = sum("skipped" in item for item in result["sources"])  # areas that are not installed
+        assert result["coverage"]["configured"] == result["coverage"]["verified"] + skipped
         assert len(seen) == len(result["sources"])
         assert all(item["scenarios"] for item in result["sources"])
 
@@ -307,7 +376,7 @@ def test_upgrade_preview_through_mcp_is_read_only_and_scoped(
     monkeypatch.setattr(server, "_context", lambda: ("reader", scopes))
     candidate = raw("research")
     candidate["version"] = _next_minor(candidate["version"])
-    tools = asyncio.run(server.mcp.get_tools())
+    tools = tool_map(server.mcp)
     preview = tools["preview_source_pack_upgrade"].fn(candidate=candidate)
     assert preview["installed_version"] == raw("research")["version"]
     assert opened == [True]
@@ -349,16 +418,22 @@ def test_secret_readiness_health_redaction_and_domain_coverage(conn) -> None:
     assert "must-not-leak" not in encoded
     coverage = store.coverage()
     assert set(coverage["domains"]) == {
+        "agrifood",
         "astronomy",
+        "chemicals",
         "clinical",
         "corporate-ownership",
         "economic",
+        "energy",
         "engineering-safety",
+        "fisheries",
         "geospatial",
+        "humanitarian",
         "legal",
         "linguistics",
         "market",
         "materials",
+        "natural-hazards",
         "onchain",
         "osint",
         "oss-ecosystems",
@@ -367,6 +442,7 @@ def test_secret_readiness_health_redaction_and_domain_coverage(conn) -> None:
         "products",
         "research",
         "scientific",
+        "society",
         "sports",
         "technical",
         "weather",

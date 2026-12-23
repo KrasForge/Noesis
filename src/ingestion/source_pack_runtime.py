@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol, runtime_checkable
 
+from src import areas
 from src.ingestion.document_store import DocumentStore
 from src.ingestion.source_packs import (
     SUPPORTED_CONNECTORS,
@@ -76,221 +77,21 @@ def _geospatial_projector(conn: Any) -> Any:
     return GeospatialFeatureProjector(conn)
 
 
-def _product_projector(conn: Any) -> Any:
-    from src.kb.products import ProductProjector
-
-    return ProductProjector(conn)
-
-
-def _legal_projector(conn: Any) -> Any:
-    from src.kb.legal import LegalProjector
-
-    return LegalProjector(conn)
-
-
-def _cultural_projector(conn: Any) -> Any:
-    from src.kb.cultural import CulturalProjector
-
-    return CulturalProjector(conn)
-
-
-def _patent_projector(conn: Any) -> Any:
-    from src.kb.patents import PatentProjector
-
-    return PatentProjector(conn)
-
-
-def _lei_projector(conn: Any) -> Any:
-    from src.kb.lei import LeiProjector
-
-    return LeiProjector(conn)
-
-
-def _standards_projector(conn: Any) -> Any:
-    from src.kb.standards import StandardsProjector
-
-    return StandardsProjector(conn)
-
-
-def _transit_projector(conn: Any) -> Any:
-    from src.kb.transit import TransitProjector
-
-    return TransitProjector(conn)
-
-
-def _math_projector(conn: Any) -> Any:
-    from src.kb.mathematics import MathProjector
-
-    return MathProjector(conn)
-
-
-def _clinical_projector(conn: Any) -> Any:
-    from src.kb.clinical_records import ClinicalProjector
-
-    return ClinicalProjector(conn)
-
-
-def _ownership_projector(conn: Any) -> Any:
-    from src.kb.ownership_store import OwnershipProjector
-
-    return OwnershipProjector(conn)
-
-
-def _procurement_projector(conn: Any) -> Any:
-    from src.kb.procurement_notices import ProcurementProjector
-
-    return ProcurementProjector(conn)
-
-
-def _environment_projector(conn: Any) -> Any:
-    from src.kb.environment_store import EnvironmentProjector
-
-    return EnvironmentProjector(conn)
-
-
-def _sanctions_projector(conn: Any) -> Any:
-    from src.kb.sanctions import SanctionsProjector
-
-    return SanctionsProjector(conn)
-
-
-def _lobbying_projector(conn: Any) -> Any:
-    from src.kb.lobbying import LobbyingProjector
-
-    return LobbyingProjector(conn)
-
-
-def _election_projector(conn: Any) -> Any:
-    from src.kb.elections import ElectionProjector
-
-    return ElectionProjector(conn)
-
-
-def _sports_projector(conn: Any) -> Any:
-    from src.kb.sports_store import SportsProjector
-
-    return SportsProjector(conn)
-
-
-def _public_finance_projector(conn: Any) -> Any:
-    from src.kb.public_finance import PublicFinanceProjector
-
-    return PublicFinanceProjector(conn)
-
-
-def _demographic_projector(conn: Any) -> Any:
-    from src.kb.demographics import DemographicProjector
-
-    return DemographicProjector(conn)
-
-
-def _housing_projector(conn: Any) -> Any:
-    from src.kb.housing import HousingProjector
-
-    return HousingProjector(conn)
-
-
-def _surveillance_projector(conn: Any) -> Any:
-    from src.kb.surveillance import SurveillanceProjector
-
-    return SurveillanceProjector(conn)
-
-
-def _product_safety_projector(conn: Any) -> Any:
-    from src.kb.product_safety import ProductSafetyProjector
-
-    return ProductSafetyProjector(conn)
-
-
-def _development_finance_projector(conn: Any) -> Any:
-    from src.kb.development_finance import DevelopmentFinanceProjector
-
-    return DevelopmentFinanceProjector(conn)
-
-
-def _bafin_notice_projector(conn: Any) -> Any:
-    from src.domains.market.bafin_notices import BafinNoticeProjector
-
-    return BafinNoticeProjector(conn)
-
-
-def _engineering_safety_projector(conn: Any) -> Any:
-    from src.kb.engineering_safety_store import EngineeringSafetyProjector
-
-    return EngineeringSafetyProjector(conn)
-
-
-def _materials_projector(conn: Any) -> Any:
-    from src.kb.materials_store import MaterialsProjector
-
-    return MaterialsProjector(conn)
-
-
-def _astronomy_projector(conn: Any) -> Any:
-    from src.kb.astronomy_store import AstronomyProjector
-
-    return AstronomyProjector(conn)
-
-
-def _weather_projector(conn: Any) -> Any:
-    from src.kb.weather_store import WeatherProjector
-
-    return WeatherProjector(conn)
-
-
-def _linguistics_projector(conn: Any) -> Any:
-    from src.kb.linguistics_store import LinguisticsProjector
-
-    return LinguisticsProjector(conn)
-
-
-def _vulnerability_projector(conn: Any) -> Any:
-    from src.kb.vulnerabilities import VulnerabilityProjector
-
-    return VulnerabilityProjector(conn)
-
-
-def _oss_ecosystem_projector(conn: Any) -> Any:
-    from src.kb.oss_ecosystem_store import OssEcosystemProjector
-
-    return OssEcosystemProjector(conn)
-
-
 # Mapping target schemas whose records are also projected into a domain store.
 # A projector receives each committed page before its checkpoint advances and
 # the source outcome afterwards, so replayed pages must project idempotently.
+
+
+def _osint_movement_projector(conn: Any) -> Any:
+    from src.osint.movements import MovementProjector
+
+    return MovementProjector(conn)
+
+
 PROJECTORS: dict[str, Callable[[Any], Any]] = {
     "noesis-geospatial-feature-v1": _geospatial_projector,
-    "noesis-product-record-v1": _product_projector,
-    "noesis-product-safety-notice-v1": _product_safety_projector,
-    "noesis-legal-record-v1": _legal_projector,
-    "noesis-cultural-object-v1": _cultural_projector,
-    "noesis-patent-part-v1": _patent_projector,
-    "noesis-lei-part-v1": _lei_projector,
-    "noesis-standard-catalogue-v1": _standards_projector,
-    "noesis-transit-feed-v1": _transit_projector,
-    "noesis-math-record-v1": _math_projector,
-    "noesis-clinical-record-v1": _clinical_projector,
-    "noesis-ownership-part-v1": _ownership_projector,
-    "noesis-procurement-record-v1": _procurement_projector,
-    "noesis-environment-record-v1": _environment_projector,
-    "noesis-sanctions-record-v1": _sanctions_projector,
-    "noesis-vulnerability-record-v1": _vulnerability_projector,
-    "noesis-lobbying-record-v1": _lobbying_projector,
-    "noesis-election-record-v1": _election_projector,
-    "noesis-public-finance-record-v1": _public_finance_projector,
-    "noesis-demographic-series-v1": _demographic_projector,
-    "noesis-development-finance-record-v1": _development_finance_projector,
-    "noesis-bafin-notice-v1": _bafin_notice_projector,
-    "noesis-astronomy-record-v1": _astronomy_projector,
-    "noesis-weather-record-v1": _weather_projector,
-    "noesis-housing-record-v1": _housing_projector,
-    "noesis-surveillance-record-v1": _surveillance_projector,
-    "noesis-engineering-safety-record-v1": _engineering_safety_projector,
-    "noesis-material-record-v1": _materials_projector,
-    "noesis-sports-record-v1": _sports_projector,
-    "noesis-linguistic-record-v1": _linguistics_projector,
-    "noesis-oss-ecosystem-record-v1": _oss_ecosystem_projector,
+    "noesis-osint-movement-record-v1": _osint_movement_projector,
+    **areas.projectors(),  # the subject areas that are switched on
 }
 
 _DDL = """
@@ -487,13 +288,17 @@ def _validate_redirect(
     initial_url: str,
     redirect_url: str,
     resolver: Callable[[str], Sequence[str]] | None = None,
+    redirect_hosts: Sequence[str] = (),
 ) -> None:
-    """Enforce the live transport policy again for every HTTP redirect."""
+    """Enforce the live transport policy again for every HTTP redirect.
+
+    A redirect stays on the requested host unless the calling adapter names the other host itself
+    (``redirect_hosts``, exact names in reviewed code, never taken from a source declaration)."""
 
     _validate_endpoint(redirect_url, "runtime-redirect")
     initial_host = (urllib.parse.urlparse(initial_url).hostname or "").casefold()
     redirect_host = (urllib.parse.urlparse(redirect_url).hostname or "").casefold()
-    if redirect_host != initial_host:
+    if redirect_host != initial_host and redirect_host not in redirect_hosts:
         raise SourcePackError(
             "network_policy", "cross-host redirects are not permitted"
         )
@@ -601,7 +406,7 @@ def validate_run_request(value: Mapping[str, Any]) -> dict[str, Any]:
     if (
         not 1 <= max_pages <= 100
         or not 1 <= max_results <= 100_000
-        or not 1 <= max_bytes <= 100_000_000
+        or not 1 <= max_bytes <= 250_000_000
         or not 1 <= timeout_ms <= 120_000
         or not 1 <= concurrency <= 16
         or not 0 <= retries <= 3
@@ -669,6 +474,9 @@ def validate_run_request(value: Mapping[str, Any]) -> dict[str, Any]:
     return normalized
 
 
+USER_AGENT = "Noesis/1.0"
+
+
 @dataclass(frozen=True)
 class RuntimePage:
     records: tuple[Mapping[str, Any], ...]
@@ -725,29 +533,57 @@ class HTTPSPageAdapter:
         headers: Mapping[str, str],
         timeout: float,
         max_bytes: int = 20_000_000,
+        redirect_hosts: Sequence[str] = (),
+        json_body: Any = None,
     ) -> Mapping[str, Any]:
         query = urllib.parse.urlencode(params)
         target = url + ("?" + query if query else "")
-        request = urllib.request.Request(target, headers=dict(headers), method="GET")
+        data = None
+        if json_body is not None:  # some lookup services (the MPC's) read their query from the body of a GET
+            data = json.dumps(json_body).encode()
+            headers = {**headers, "Content-Type": "application/json"}
+        # Several statistics offices refuse the default "Python-urllib".
+        request = urllib.request.Request(
+            target, data=data, headers={"User-Agent": USER_AGENT, **headers}, method="GET"
+        )
 
         class PublicSameHostRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, response_headers, newurl):
-                _validate_redirect(url, newurl)
-                return super().redirect_request(
+                _validate_redirect(url, newurl, redirect_hosts=redirect_hosts)
+                following = super().redirect_request(
                     req, fp, code, msg, response_headers, newurl
                 )
+                if following is not None and following.host.casefold() != req.host.casefold():
+                    # Another host never receives credentials or other headers meant for the first one.
+                    for name in [n for n in following.headers if n.casefold() not in {"accept", "user-agent"}]:
+                        following.remove_header(name)
+                return following
 
         opener = urllib.request.build_opener(PublicSameHostRedirect())
+        from src.ingestion import quota
+
+        try:
+            quota.acquire(target)
+        except quota.QuotaDeferred as deferred:
+            # A declared free-tier budget (config/source_quotas.json) is spent:
+            # report it like a provider rate limit so the run is deferred, not failed.
+            raise SourcePackError(
+                "rate_limited",
+                str(deferred),
+                retry_after_ms=max(0, int((deferred.retry_at - time.time()) * 1000)),
+            ) from deferred
         try:
             with opener.open(request, timeout=timeout) as response:
                 content = response.read(max_bytes + 1)
                 if len(content)>max_bytes:
                     raise SourcePackError('response_too_large', 'source response exceeds its byte limit')
+                quota.note_response(target, response.status, dict(response.headers), len(content))
                 return {"status": response.status,"headers": dict(response.headers),"content": content, "final_url": response.geturl()}
         except urllib.error.HTTPError as exc:
             # Preserve status/retry headers without copying an unbounded or
             # sensitive upstream error body into a durable failure receipt.
             try:
+                quota.note_response(target, exc.code, dict(exc.headers or {}))
                 return {'status':exc.code,'headers':dict(exc.headers or {}),'content':b''}
             finally:
                 exc.close()
@@ -967,18 +803,16 @@ class RuntimeAdapterFactory:
         self, builders: Mapping[str, Callable[..., RuntimeSourceAdapter]] | None = None
     ) -> None:
         from src.ingestion.geojson_features import GeoJsonFeatureAdapter
-        from src.ingestion.source_packs import (
-            NATIVE_CONNECTOR_MODULES,
-            native_connector_module,
-        )
+        from src.ingestion.source_packs import NATIVE_CONNECTOR_MODULES
         from src.ingestion.wfs_api import WfsFeatureAdapter
 
         self.builders: dict[str, Callable[..., Any]] = {
             kind: HTTPSPageAdapter for kind in SUPPORTED_CONNECTORS
         }
         self.builders.update({"geojson": GeoJsonFeatureAdapter, "wfs": WfsFeatureAdapter})
+        # A native connector may belong to an area that is not installed, so each is imported when it is used.
         for connector in NATIVE_CONNECTOR_MODULES:
-            self.builders[connector] = native_connector_module(connector).ADAPTERS[connector]
+            self.builders.pop(connector, None)
         self.builders.update(dict(builders or {}))
 
     def compile(
@@ -988,7 +822,14 @@ class RuntimeAdapterFactory:
         transport: Callable[..., Any] | None = None,
         secret: str | None = None,
     ) -> RuntimeSourceAdapter:
+        from src.ingestion.source_packs import (
+            NATIVE_CONNECTOR_MODULES,
+            native_connector_module,
+        )
+
         kind = str(source.get("connector") or "")
+        if kind in NATIVE_CONNECTOR_MODULES and kind not in self.builders:
+            self.builders[kind] = native_connector_module(kind).ADAPTERS[kind]
         if kind not in SUPPORTED_CONNECTORS or kind not in self.builders:
             raise SourcePackError(
                 "unknown_connector", "runtime connector is not allowlisted"
@@ -1120,6 +961,8 @@ class SourcePackRuntime:
         secret_available: Callable[[str], bool] | None = None,
         dns_resolver: Callable[[str], Sequence[str]] | None = None,
     ) -> dict[str, Any]:
+        from src.ingestion.source_packs import installed_sources
+
         normalized = validate_run_request(request)
         manifest, enabled = self._manifest(normalized["pack_id"])
         selected = [
@@ -1163,6 +1006,8 @@ class SourcePackRuntime:
             except (OSError, ValueError, SourcePackError):
                 failures.append("network_policy")
             auth = source["auth"]
+            if not installed_sources({"sources": [source]}):
+                failures.append("area_not_installed")
             secret_ready = auth["kind"] == "none" or bool(
                 secret_available and secret_available(auth.get("secret_ref", ""))
             )
@@ -1254,7 +1099,12 @@ class SourcePackRuntime:
                 )
                 continue
             if fixture.get("native_pages") and source["connector"] in NATIVE_CONNECTOR_MODULES:
-                module = native_connector_module(source["connector"])
+                try:
+                    module = native_connector_module(source["connector"])
+                except SourcePackError as error:
+                    if error.code != "area_not_installed":
+                        raise
+                    continue
                 result[source["source_id"]] = self.factory.compile(
                     source, transport=module.fixture_transport(fixture["native_pages"]),
                     secret=module.FIXTURE_SECRET,
@@ -1271,6 +1121,11 @@ class SourcePackRuntime:
         schema = str(dict(source.get("mapping") or {}).get("target_schema") or "")
         if schema not in self.projectors:
             factory = PROJECTORS.get(schema)
+            off = None if factory else areas.disabled_owner(schema)
+            if off:
+                raise SourcePackError(
+                    "area_disabled", f"the subject area {off!r} is not switched on"
+                )
             self.projectors[schema] = factory(self.conn) if factory else None
         return self.projectors[schema]
 
@@ -1500,9 +1355,12 @@ class SourcePackRuntime:
             if not normalized["source_ids"]
             or source["source_id"] in normalized["source_ids"]
         ]
+        from src.ingestion.source_packs import installed_sources
+
+        # A pack may call a source required whose area is not installed here; only a request can insist on it.
         required = set(normalized["required_sources"]) or {
             source["source_id"]
-            for source in selected
+            for source in installed_sources({"sources": selected})
             if dict(source.get("health") or {}).get("required", False)
         }
         unknown_required = required - {source["source_id"] for source in selected}

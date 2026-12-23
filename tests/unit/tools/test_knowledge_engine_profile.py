@@ -3,6 +3,7 @@ import asyncio
 import pytest
 from fastmcp import FastMCP
 
+from src.mcp_host.introspection import tool_names
 from tools.knowledge_engine_mcp.profiles import RESEARCH_TOOLS, apply_tool_profile
 
 
@@ -16,7 +17,7 @@ def test_research_profile_exposes_only_bounded_workflow_tools():
         mcp.tool(name=name)(fn)
 
     asyncio.run(apply_tool_profile(mcp, "research"))
-    assert set(asyncio.run(mcp.get_tools())) == RESEARCH_TOOLS
+    assert set(tool_names(mcp)) == RESEARCH_TOOLS
 
 
 def test_research_profile_rejects_missing_required_tools():

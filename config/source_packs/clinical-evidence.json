@@ -1,66 +1,11 @@
 {
   "pack_id": "clinical-evidence",
-  "version": "0.1.1",
-  "description": "Clinical Evidence: registered trials with version history, posted results, EU registry records and regulatory records (openFDA, EMA) for pinned selections. Version 0.1.1 adds public-health surveillance series (RKI open data, WHO GHO, Eurostat health through the SDMX connector, Destatis health through the GENESIS connector) with reporting and reference dates kept apart; existing sources are unchanged. No medical advice.",
+  "version": "0.1.5",
+  "description": "Clinical Evidence: registered trials with posted results, EU registry records and regulatory records (openFDA, EMA) for pinned selections. Version 0.1.1 adds public-health surveillance series (RKI open data, WHO GHO, Eurostat health through the SDMX connector, Destatis health through the GENESIS connector) with reporting and reference dates kept apart. Version 0.1.2 adds medicines regulation (EMA EPARs and product information, Drugs@FDA submission history through the openFDA connector, DailyMed SPL versions). Version 0.1.3 adds health-system capacity indicators (hospital beds, health workforce and expenditure by financing scheme from WHO GHO, OECD Health Statistics through the SDMX connector and Eurostat health care resources and expenditure) with definitions and vintages; existing sources are unchanged. No medical advice, no rankings. Version 0.1.4 adds medical devices (openFDA 510(k), PMA, classification, recall and MAUDE device endpoints, AccessGUDID device identifiers and EUDAMED public actor, device and certificate modules) as versioned device, clearance, approval, recall and adverse-event report records; existing sources are unchanged. Adverse-event report counts are reports, never incidence.",
   "domains": [
     "clinical"
   ],
   "sources": [
-    {
-      "mapping": {
-        "target_schema": "noesis-clinical-record-v1",
-        "version": "1.0.0"
-      },
-      "extractor_versions": [
-        "clinical-sources:1.0.0"
-      ],
-      "health": {
-        "required": false,
-        "max_staleness_s": 2592000
-      },
-      "source_id": "ctgov-trial-history",
-      "connector": "ctgov",
-      "publisher": "US National Library of Medicine",
-      "endpoint": "https://clinicaltrials.gov/api/v2",
-      "scope": "Pinned ClinicalTrials.gov studies with every registry version and posted results",
-      "update_cadence": "records change when a new registry version is posted",
-      "temporal_semantics": "registry version number and date per revision; observation time recorded separately",
-      "operations": [
-        "records"
-      ],
-      "schedule": {
-        "kind": "interval",
-        "interval_s": 86400
-      },
-      "budgets": {
-        "timeout_ms": 30000,
-        "max_results": 50,
-        "max_bytes": 20000000,
-        "max_pages": 50
-      },
-      "clinical": {
-        "namespace": "clinical",
-        "nct_ids": [
-          "NCT09000001",
-          "NCT09000002"
-        ],
-        "history": true,
-        "max_versions": 20
-      },
-      "license": {
-        "id": "nlm-clinicaltrials-gov-terms",
-        "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions",
-        "redistribution": "US government public-domain data; cite ClinicalTrials.gov and the NCT number"
-      },
-      "auth": {
-        "kind": "none"
-      },
-      "fixture": {
-        "path": "tests/fixtures/source_packs/clinical-ctgov-history.json",
-        "sha256": "9e2554eb90c663dd9ec798c839a38d63d04e81a19ca1066ca655eb3aacdeaf31",
-        "expected_output_hash": "403014d52265b8d2bd38ec49b55eda25a561d3549aa977d35dd3fa03d29650b6"
-      }
-    },
     {
       "mapping": {
         "target_schema": "noesis-clinical-record-v1",
@@ -678,6 +623,1113 @@
         "path": "tests/fixtures/source_packs/surveillance-destatis-todesursachen-tuberkulose.json",
         "sha256": "16b1d303a6c431bab697ed0b94eaf6c6c1cca1b164225fb896072ca509a61ead",
         "expected_output_hash": "9a8f0cd499ab10e75b60e31fa0c668bdb8386d8f016b898719132487c6cc8275"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-clinical-medicines-record-v1",
+        "version": "1.0.0"
+      },
+      "extractor_versions": [
+        "medicines-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "medicines-ema-epar",
+      "connector": "medicines",
+      "publisher": "European Medicines Agency",
+      "endpoint": "https://www.ema.europa.eu",
+      "scope": "Pinned EMA products: authorisation status and dates, EPAR revision, product information (SmPC) sections and withdrawal public statements",
+      "update_cadence": "daily at most; a new EPAR revision on each procedure affecting the product information",
+      "temporal_semantics": "EPAR revision number and last-updated date per revision; authorisation event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 50,
+        "max_bytes": 20000000,
+        "max_pages": 50
+      },
+      "medicines": {
+        "namespace": "clinical",
+        "provider": "ema-epar",
+        "export_path": "/en/documents/report/medicines-output-medicines_json-report_en.json",
+        "products": [
+          {
+            "product_number": "EMEA/H/C/009001",
+            "product_information_path": "/en/documents/product-information/noetiglu-fixture-epar-product-information_en.pdf"
+          },
+          {
+            "product_number": "EMEA/H/C/009002",
+            "public_statement_path": "/en/documents/public-statement/public-statement-fixturamab-withdrawal-marketing-authorisation-european-union_en.pdf"
+          }
+        ]
+      },
+      "license": {
+        "id": "ema-legal-notice",
+        "terms_url": "https://www.ema.europa.eu/en/about-us/legal-notice",
+        "redistribution": "reproduction authorised provided the source (EMA) is acknowledged"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/medicines-ema-epar.json",
+        "sha256": "fff7aaff47c089f112fd119d87aa9f72be15f29727596594ad08e66c3837558e",
+        "expected_output_hash": "68dcd0091390dd998961c9b7495ac024351778ef18905eb3a0ebbd9d1c328289"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-clinical-medicines-record-v1",
+        "version": "1.0.0"
+      },
+      "extractor_versions": [
+        "medicines-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "medicines-drugsfda-submissions",
+      "connector": "openfda",
+      "publisher": "US Food and Drug Administration (openFDA)",
+      "endpoint": "https://api.fda.gov",
+      "scope": "Pinned products: Drugs@FDA applications, products and every submission (original approval, supplements, labeling revisions) through the existing openFDA provider",
+      "update_cadence": "weekly at most",
+      "temporal_semantics": "submission status date per submission; marketing status as of openFDA meta.last_updated",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 50,
+        "max_bytes": 20000000,
+        "max_pages": 50
+      },
+      "clinical": {
+        "namespace": "clinical",
+        "products": [
+          {
+            "generic_name": "noetiglutide"
+          }
+        ],
+        "endpoints": [
+          "drugsfda-submissions"
+        ]
+      },
+      "license": {
+        "id": "openfda-terms",
+        "terms_url": "https://open.fda.gov/terms/",
+        "redistribution": "openFDA data with its disclaimer; results are unvalidated and not medical advice"
+      },
+      "auth": {
+        "kind": "optional-secret",
+        "secret_ref": "NOESIS_OPENFDA_API_KEY"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/medicines-drugsfda-submissions.json",
+        "sha256": "be1b1aa1214ca3c8c24aa05a89465df03f0fce6af577d0ec4aff4f4396baf6a5",
+        "expected_output_hash": "e29411e387a06df7d0e9f31dab8ca62393efb1d67a2b6d6ec8622622428a54df"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-clinical-medicines-record-v1",
+        "version": "1.0.0"
+      },
+      "extractor_versions": [
+        "medicines-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "medicines-dailymed-spl",
+      "connector": "medicines",
+      "publisher": "US National Library of Medicine (DailyMed)",
+      "endpoint": "https://dailymed.nlm.nih.gov",
+      "scope": "Pinned SPL set ids: version history and the current SPL document with LOINC-coded sections",
+      "update_cadence": "weekly at most; a new SPL version on each label update",
+      "temporal_semantics": "SPL version number and effective time per revision; history published dates; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 50,
+        "max_bytes": 20000000,
+        "max_pages": 50
+      },
+      "medicines": {
+        "namespace": "clinical",
+        "provider": "dailymed",
+        "set_ids": [
+          "9a1f0c3e-0000-4000-8000-000000009001"
+        ]
+      },
+      "license": {
+        "id": "nlm-dailymed-terms",
+        "terms_url": "https://dailymed.nlm.nih.gov/dailymed/about-dailymed.cfm",
+        "redistribution": "public label content; cite DailyMed and the set id; no NLM endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/medicines-dailymed-spl.json",
+        "sha256": "b2b4e8d133554ef2fcca7362d44831300f71edf25f16a17a86a735f0f430a039",
+        "expected_output_hash": "33a115fb1d2b667299355a06f60f107638378b85faeb953b7106ecbc20b2a308"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-surveillance-record-v1",
+        "version": "1.0.0"
+      },
+      "extractor_versions": [
+        "surveillance-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "who-gho-health-capacity",
+      "connector": "health-capacity",
+      "publisher": "World Health Organization (Global Health Observatory)",
+      "endpoint": "https://ghoapi.azureedge.net/api",
+      "scope": "Pinned GHO capacity indicators through the existing GHO OData path: hospital beds (WHS6_102), medical doctors (HWF_0001) and current health expenditure as percent of GDP (GHED_CHEGDP_SHA2011)",
+      "update_cadence": "irregular per indicator",
+      "temporal_semantics": "TimeDim (reference year); Last-Modified or the latest value date as the release clock, labelled; retrieval time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 200,
+        "max_bytes": 20000000,
+        "max_pages": 10
+      },
+      "surveillance": {
+        "namespace": "clinical",
+        "provider": "who-gho",
+        "format": "who-gho-odata",
+        "documents": [
+          {
+            "label": "GHO WHS6_102 (beds, fictional values)",
+            "indicator": "WHS6_102",
+            "capacity_domain": "beds",
+            "condition_label": "Hospital beds",
+            "unit": "per 10 000 population",
+            "kind": "observation",
+            "definition_locator": "https://www.who.int/data/gho/indicator-metadata-registry (indicator WHS6_102; verify)",
+            "case_definitions": [
+              {
+                "key": "WHS6_102",
+                "condition": "WHS6_102",
+                "version": "GHO IMR 2090",
+                "valid_from": "2090",
+                "text": "Hospital beds include inpatient beds available in public, private, general and specialized hospitals and rehabilitation centres (fictional wording of the indicator metadata). Method of estimation: as reported by the country (fictional).",
+                "locator": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/WHS6_102"
+              }
+            ]
+          },
+          {
+            "label": "GHO HWF_0001 (workforce, fictional values)",
+            "indicator": "HWF_0001",
+            "capacity_domain": "workforce",
+            "condition_label": "Health workforce",
+            "unit": "per 10 000 population",
+            "kind": "observation",
+            "definition_locator": "https://www.who.int/data/gho/indicator-metadata-registry (indicator HWF_0001; verify)",
+            "case_definitions": [
+              {
+                "key": "HWF_0001",
+                "condition": "HWF_0001",
+                "version": "GHO IMR 2090",
+                "valid_from": "2090",
+                "text": "Medical doctors include generalist and specialist medical practitioners (ISCO-08 221) (fictional wording of the indicator metadata). Method of estimation: national workforce accounts (fictional).",
+                "locator": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/HWF_0001"
+              }
+            ],
+            "filter": "SpatialDim eq 'DEU'",
+            "denominator": {
+              "text": "total population as cited by the indicator metadata (fictional)"
+            }
+          },
+          {
+            "label": "GHO GHED_CHEGDP_SHA2011 (expenditure, fictional values)",
+            "indicator": "GHED_CHEGDP_SHA2011",
+            "capacity_domain": "expenditure",
+            "condition_label": "Health expenditure",
+            "unit": "percent of GDP",
+            "kind": "observation",
+            "definition_locator": "https://www.who.int/data/gho/indicator-metadata-registry (indicator GHED_CHEGDP_SHA2011; verify)",
+            "case_definitions": [
+              {
+                "key": "GHED_CHEGDP_SHA2011",
+                "condition": "GHED_CHEGDP_SHA2011",
+                "version": "GHO IMR 2090",
+                "valid_from": "2090",
+                "text": "Level of current health expenditure expressed as a percentage of GDP, following the System of Health Accounts 2011 (fictional wording of the indicator metadata). Method of estimation: Global Health Expenditure Database (fictional).",
+                "locator": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/GHED_CHEGDP_SHA2011"
+              }
+            ],
+            "filter": "SpatialDim eq 'DEU'"
+          }
+        ]
+      },
+      "license": {
+        "id": "who-data-terms",
+        "terms_url": "https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions",
+        "redistribution": "WHO data terms; attribution, non-commercial for CC BY-NC-SA IGO data (verify)"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/health-capacity-who-gho-health-capacity.json",
+        "sha256": "f5a1e3d9375e7117f4cb1bbc6e1b86bf752629d8948ac960f509ee9ea7c8a1a1",
+        "expected_output_hash": "ed821a3c2ebc586c413eeadc7012747dd2349465a8c64cca7a0003b90db6420c"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-surveillance-record-v1",
+        "version": "1.0.0"
+      },
+      "extractor_versions": [
+        "surveillance-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "oecd-health-statistics",
+      "connector": "health-capacity",
+      "publisher": "OECD (OECD Health Statistics)",
+      "endpoint": "https://sdmx.oecd.org/public/rest/data",
+      "scope": "Pinned OECD Health Statistics dataflows through the existing SDMX connector: hospital beds and practising physicians for Germany, France and the OECD aggregate",
+      "update_cadence": "annual release with in-place updates; a new dataflow version is a new vintage",
+      "temporal_semantics": "TIME_PERIOD (reference year); Last-Modified or the declared publication date as the release clock; dataflow version in every native revision",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 200,
+        "max_bytes": 20000000,
+        "max_pages": 10
+      },
+      "surveillance": {
+        "namespace": "clinical",
+        "provider": "oecd-health",
+        "format": "oecd-sdmx-csv",
+        "documents": [
+          {
+            "label": "OECD Health Statistics DSD_HEALTH_REAC_HOSP@DF_BEDS_FUNC 1.0 (beds, fictional values)",
+            "dataflow": "OECD.ELS.HD,DSD_HEALTH_REAC_HOSP@DF_BEDS_FUNC,1.0",
+            "key": "DEU+FRA+OECD.A.HOSP_BEDS.10P3HB",
+            "params": {
+              "startPeriod": "2096"
+            },
+            "capacity_domain": "beds",
+            "condition_label": "Hospital beds",
+            "measure_dimension": "MEASURE",
+            "measure_labels": {
+              "HOSP_BEDS": "Total hospital beds"
+            },
+            "units": {
+              "10P3HB": "per 1000 population"
+            },
+            "source_note": "Sources and methods: national administrative data compiled by OECD Health Statistics (fictional note).",
+            "country_notes": {
+              "FRA": "Break in series in 2097: day-care beds are excluded from 2097 onwards (fictional note).",
+              "DEU": "Beds in prevention and rehabilitation facilities are excluded (fictional note)."
+            },
+            "aggregate_codes": {
+              "OECD": "OECD member countries"
+            },
+            "kind": "observation",
+            "case_definitions": [
+              {
+                "key": "oecd:HOSP_BEDS",
+                "condition": "HOSP_BEDS",
+                "version": "OECD Health Statistics 2090",
+                "valid_from": "2090",
+                "text": "All hospital beds which are regularly maintained and staffed and immediately available for the care of admitted patients (fictional wording of the OECD definition).",
+                "locator": "https://data-explorer.oecd.org/ (definitions, sources and methods; verify)"
+              }
+            ]
+          },
+          {
+            "label": "OECD Health Statistics DSD_HEALTH_EMP_REAC@DF_PHYS 1.0 (workforce, fictional values)",
+            "dataflow": "OECD.ELS.HD,DSD_HEALTH_EMP_REAC@DF_PHYS,1.0",
+            "key": "DEU.A.PRACT_PHYS.10P3HB",
+            "params": {
+              "startPeriod": "2096"
+            },
+            "capacity_domain": "workforce",
+            "condition_label": "Health workforce",
+            "measure_dimension": "MEASURE",
+            "measure_labels": {
+              "PRACT_PHYS": "Practising physicians"
+            },
+            "units": {
+              "10P3HB": "per 1000 population"
+            },
+            "source_note": "Sources and methods: national registers (fictional note).",
+            "country_notes": {},
+            "aggregate_codes": {
+              "OECD": "OECD member countries"
+            },
+            "kind": "observation",
+            "case_definitions": [
+              {
+                "key": "oecd:PRACT_PHYS",
+                "condition": "PRACT_PHYS",
+                "version": "OECD Health Statistics 2090",
+                "valid_from": "2090",
+                "text": "Physicians providing services directly to patients (fictional wording of the OECD definition).",
+                "locator": "https://data-explorer.oecd.org/ (definitions, sources and methods; verify)"
+              }
+            ]
+          }
+        ]
+      },
+      "license": {
+        "id": "oecd-terms",
+        "terms_url": "https://www.oecd.org/en/about/terms-conditions.html",
+        "redistribution": "attribution-required; CC BY 4.0 for OECD data (verify)"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/health-capacity-oecd-health-statistics.json",
+        "sha256": "40a6d2cebb528f80b4613e23e331d18a43c270a168c8e905db6773bd952c427c",
+        "expected_output_hash": "b499414884b420914a61105655e5120a9dd4f1b8562a413b5c33b74aefdaaf5e"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-surveillance-record-v1",
+        "version": "1.0.0"
+      },
+      "extractor_versions": [
+        "surveillance-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "eurostat-health-care-resources",
+      "connector": "health-capacity",
+      "publisher": "Eurostat",
+      "endpoint": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data",
+      "scope": "Eurostat health care resources (hlth_rs_bds1 hospital beds) and expenditure by financing scheme (hlth_sha11_hf) through the existing Eurostat SDMX path",
+      "update_cadence": "annual",
+      "temporal_semantics": "TIME_PERIOD (reference year); LAST UPDATE as the release clock; no reporting date per value",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 200,
+        "max_bytes": 20000000,
+        "max_pages": 10
+      },
+      "surveillance": {
+        "namespace": "clinical",
+        "provider": "eurostat-health",
+        "format": "eurostat-sdmx-csv",
+        "documents": [
+          {
+            "label": "Eurostat hlth_rs_bds1 (beds, fictional values)",
+            "dataset": "hlth_rs_bds1",
+            "key": "A.HBEDT.P_HTHAB.DE+FR+EU27_2020",
+            "params": {
+              "startPeriod": "2096"
+            },
+            "capacity_domain": "beds",
+            "condition_label": "Hospital beds",
+            "measure_dimension": "facility",
+            "measure_labels": {
+              "HBEDT": "Available beds in hospitals (HP.1)"
+            },
+            "units": {
+              "P_HTHAB": "per 100 000 population"
+            },
+            "kind": "observation",
+            "case_definitions": [
+              {
+                "key": "hlth_rs_bds1:HBEDT",
+                "condition": "HBEDT",
+                "version": "hlth_res_esms 2090",
+                "valid_from": "2090",
+                "text": "Hospital beds are beds which are regularly maintained and staffed and immediately available for the care of admitted patients (fictional wording of the Eurostat metadata).",
+                "locator": "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_res_esms.htm"
+              }
+            ],
+            "denominator": {
+              "text": "average population of the reference year (fictional wording)",
+              "cites": {
+                "provider": "eurostat",
+                "provider_code": "demo_pjan",
+                "locator": "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_res_esms.htm (3.4 statistical unit; verify)"
+              }
+            }
+          },
+          {
+            "label": "Eurostat hlth_sha11_hf (expenditure, fictional values)",
+            "dataset": "hlth_sha11_hf",
+            "key": "A.PC_CHE.TOT_HF+HF1.DE",
+            "params": {
+              "startPeriod": "2096"
+            },
+            "capacity_domain": "expenditure",
+            "condition_label": "Health expenditure",
+            "measure_dimension": "icha11_hf",
+            "measure_labels": {
+              "TOT_HF": "All financing schemes",
+              "HF1": "Government schemes and compulsory contributory health care financing schemes"
+            },
+            "units": {
+              "PC_CHE": "percent of current health expenditure"
+            },
+            "kind": "observation",
+            "case_definitions": [
+              {
+                "key": "hlth_sha11_hf:TOT_HF",
+                "condition": "TOT_HF",
+                "version": "SHA 2011",
+                "valid_from": "2090",
+                "text": "Current health expenditure across all financing schemes, System of Health Accounts 2011 (fictional wording of the Eurostat metadata).",
+                "locator": "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_sha11_esms.htm"
+              },
+              {
+                "key": "hlth_sha11_hf:HF1",
+                "condition": "HF1",
+                "version": "SHA 1.0 HF.1",
+                "valid_from": "2090",
+                "valid_to": "2096-12-31",
+                "text": "General government expenditure on health (SHA 1.0 classification HF.1) (fictional wording).",
+                "locator": "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_sha11_esms.htm"
+              },
+              {
+                "key": "hlth_sha11_hf:HF1",
+                "condition": "HF1",
+                "version": "SHA 2011 HF.1",
+                "valid_from": "2097-01-01",
+                "text": "Government schemes and compulsory contributory health care financing schemes (SHA 2011 HF.1) (fictional wording).",
+                "locator": "https://ec.europa.eu/eurostat/cache/metadata/en/hlth_sha11_esms.htm"
+              }
+            ]
+          }
+        ]
+      },
+      "license": {
+        "id": "eurostat-reuse",
+        "terms_url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+        "redistribution": "attribution-required"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/health-capacity-eurostat-health-care-resources.json",
+        "sha256": "e35a012f1f8b2ef01f2a23ad18d21085fe4dcf3767bb9ec02bde9351cc47e49b",
+        "expected_output_hash": "2841ec3109d264f66a000aeb02ccd54dbebe0c4a3ba94ccd6d60bf5a15d579d8"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-openfda-510k",
+      "connector": "medical-devices",
+      "publisher": "U.S. Food and Drug Administration (openFDA)",
+      "endpoint": "https://api.fda.gov",
+      "scope": "Declared 510(k) numbers: clearance, decision code and date, product code as published",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "openfda-device",
+        "format": "openfda-510k-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "k_numbers": [
+            {
+              "k_number": "K999001"
+            },
+            {
+              "k_number": "K999002"
+            },
+            {
+              "k_number": "K999404"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "openfda-terms",
+        "terms_url": "https://open.fda.gov/terms/",
+        "redistribution": "public domain US government data; keep openFDA's disclaimer; no FDA endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-openfda-510k.json",
+        "sha256": "5f3399d57ab82448fe53cf33a4d2c1b3405872139966c416f79d67f3cccafa84",
+        "expected_output_hash": "ed4b92cd5cb00ec82e63629ac412882746837909344ddb5227c28e047c00fd82"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-openfda-pma",
+      "connector": "medical-devices",
+      "publisher": "U.S. Food and Drug Administration (openFDA)",
+      "endpoint": "https://api.fda.gov",
+      "scope": "Declared PMA numbers: the original approval and every published supplement",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "openfda-device",
+        "format": "openfda-pma-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "pma_numbers": [
+            {
+              "pma_number": "P999001"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "openfda-terms",
+        "terms_url": "https://open.fda.gov/terms/",
+        "redistribution": "public domain US government data; keep openFDA's disclaimer; no FDA endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-openfda-pma.json",
+        "sha256": "4cbda9c46814e0a896548dc02d677e29bbefda42f8747959b877e63a313a8f8a",
+        "expected_output_hash": "99a2d995e0dfb89b9785925b7ee005b5be4f18fecf5f06fab32b6fd509cc447e"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-openfda-classification",
+      "connector": "medical-devices",
+      "publisher": "U.S. Food and Drug Administration (openFDA)",
+      "endpoint": "https://api.fda.gov",
+      "scope": "Declared FDA product codes: device class, regulation number and review panel",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "openfda-device",
+        "format": "openfda-classification-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "product_codes": [
+            {
+              "product_code": "ZXA"
+            },
+            {
+              "product_code": "ZXB"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "openfda-terms",
+        "terms_url": "https://open.fda.gov/terms/",
+        "redistribution": "public domain US government data; keep openFDA's disclaimer; no FDA endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-openfda-classification.json",
+        "sha256": "8e71f6e7b3eba037993347e38f07c6648302ea34ff2b807343962a3635a0bdd2",
+        "expected_output_hash": "170b9a633f7717c42742dbd69583432605d0004c5a75bdecb312734e0f0118c2"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-openfda-recalls",
+      "connector": "medical-devices",
+      "publisher": "U.S. Food and Drug Administration (openFDA)",
+      "endpoint": "https://api.fda.gov",
+      "scope": "Declared device recall numbers: recall class, status and reason as published",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "openfda-device",
+        "format": "openfda-recall-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "recall_numbers": [
+            {
+              "recall_number": "Z-9901-2025"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "openfda-terms",
+        "terms_url": "https://open.fda.gov/terms/",
+        "redistribution": "public domain US government data; keep openFDA's disclaimer; no FDA endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-openfda-recalls.json",
+        "sha256": "58ab81c450cd8e6ea931e3009aa87bda35fd9d0bc9233e6e8b2495b9427b2686",
+        "expected_output_hash": "ab547eea9c6582f8647d013ad42ea7c292f48e375168b9e4a908e0c425b8206f"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-openfda-maude",
+      "connector": "medical-devices",
+      "publisher": "U.S. Food and Drug Administration (openFDA)",
+      "endpoint": "https://api.fda.gov",
+      "scope": "MAUDE reports and published event-type counts per declared product code and received-date window (at most one year); reports, never incidence",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "openfda-device",
+        "format": "openfda-event-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "event_windows": [
+            {
+              "product_code": "ZXA",
+              "received_from": "20250101",
+              "received_to": "20250630"
+            },
+            {
+              "product_code": "ZXB",
+              "received_from": "20250101",
+              "received_to": "20250630"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "openfda-terms",
+        "terms_url": "https://open.fda.gov/terms/",
+        "redistribution": "public domain US government data; keep openFDA's disclaimer; no FDA endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-openfda-maude.json",
+        "sha256": "a4b83f4e64caa6b873800e2977b353262b8ab202714fa35d9a4559e8062c5f4f",
+        "expected_output_hash": "c2e63b49ea35cf43825571341bbe89fb1595e488bc668fc1d16470a889ffba8f"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-accessgudid",
+      "connector": "medical-devices",
+      "publisher": "U.S. National Library of Medicine (AccessGUDID)",
+      "endpoint": "https://accessgudid.nlm.nih.gov",
+      "scope": "Declared primary DIs: device identifier records with package DIs, product codes and premarket submission numbers",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "accessgudid",
+        "format": "gudid-device-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "device_identifiers": [
+            {
+              "di": "00899999000011"
+            },
+            {
+              "di": "00899999000028"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "nlm-accessgudid-terms",
+        "terms_url": "https://accessgudid.nlm.nih.gov/about-gudid",
+        "redistribution": "public US government data; cite AccessGUDID; no NLM or FDA endorsement"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-accessgudid.json",
+        "sha256": "6c48914093cae0b0187d7d293ecb526521d17e274d1f0efdf19533ef771a8ff6",
+        "expected_output_hash": "6a99247778283b0e182e1532851e71276e72b95d1ee9da7de71778ad98dc540f"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-eudamed-actors",
+      "connector": "medical-devices",
+      "publisher": "European Commission (EUDAMED)",
+      "endpoint": "https://ec.europa.eu/tools/eudamed",
+      "scope": "Declared EUDAMED actor SRNs: organisation, role, country and status (no contact persons)",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "eudamed",
+        "format": "eudamed-actor-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "actors": [
+            {
+              "srn": "US-MF-000099902"
+            },
+            {
+              "srn": "DE-MF-000099901"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "ec-reuse-2011-833",
+        "terms_url": "https://ec.europa.eu/tools/eudamed/#/screen/legal-notice",
+        "redistribution": "reuse with acknowledgement (Commission Decision 2011/833/EU); personal data of contact persons excluded"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-eudamed-actors.json",
+        "sha256": "7ff7932f1b0a62f83265bea53cf84ca4fd11d62e51322da0f44e6ac3a4f64294",
+        "expected_output_hash": "5977261ccdf307f118163dfdb1a59e51b75eea286328f235b7f6ef49475444b6"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-eudamed-devices",
+      "connector": "medical-devices",
+      "publisher": "European Commission (EUDAMED)",
+      "endpoint": "https://ec.europa.eu/tools/eudamed",
+      "scope": "Declared Basic UDI-DIs: device, risk class, UDI-DIs and certificates as published",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "eudamed",
+        "format": "eudamed-device-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "basic_udi_dis": [
+            {
+              "basic_udi_di": "0899999EXFLOWSENSEZ7"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "ec-reuse-2011-833",
+        "terms_url": "https://ec.europa.eu/tools/eudamed/#/screen/legal-notice",
+        "redistribution": "reuse with acknowledgement (Commission Decision 2011/833/EU); personal data of contact persons excluded"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-eudamed-devices.json",
+        "sha256": "173a4b5a3dd5f9e3516527fd4443aa7fe79465741b88c4c98339cd4682355bc0",
+        "expected_output_hash": "1b3cc4ab4aed83a1d661da72bf4f91902b0d763d676117da859869f910f07874"
+      }
+    },
+    {
+      "mapping": {
+        "target_schema": "noesis-medical-device-record-v2",
+        "version": "2.0.0"
+      },
+      "extractor_versions": [
+        "medical-devices-sources:1.0.0"
+      ],
+      "health": {
+        "required": false,
+        "max_staleness_s": 2592000
+      },
+      "source_id": "clinical-devices-eudamed-certificates",
+      "connector": "medical-devices",
+      "publisher": "European Commission (EUDAMED)",
+      "endpoint": "https://ec.europa.eu/tools/eudamed",
+      "scope": "Declared notified-body certificates: type, status, validity and covered Basic UDI-DIs",
+      "update_cadence": "weekly at most; each publisher revision is a new record revision",
+      "temporal_semantics": "the publisher's revision date (openFDA meta.last_updated, GUDID public version date, EUDAMED last update) is the as-of date; event dates as published; observation time recorded separately",
+      "operations": [
+        "records"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "interval_s": 604800
+      },
+      "budgets": {
+        "timeout_ms": 30000,
+        "max_results": 100,
+        "max_bytes": 5000000,
+        "max_pages": 25
+      },
+      "medical_devices": {
+        "namespace": "clinical",
+        "provider": "eudamed",
+        "format": "eudamed-certificate-json",
+        "live_verification": "unverified-live",
+        "minimisation": "medical-devices-minimisation-v1",
+        "selection": {
+          "certificates": [
+            {
+              "certificate_number": "EX-9999-0001",
+              "notified_body": "9999"
+            }
+          ]
+        }
+      },
+      "license": {
+        "id": "ec-reuse-2011-833",
+        "terms_url": "https://ec.europa.eu/tools/eudamed/#/screen/legal-notice",
+        "redistribution": "reuse with acknowledgement (Commission Decision 2011/833/EU); personal data of contact persons excluded"
+      },
+      "auth": {
+        "kind": "none"
+      },
+      "fixture": {
+        "path": "tests/fixtures/source_packs/clinical-devices-eudamed-certificates.json",
+        "sha256": "d75729ce214ea8a01b0b63cfaaa7ee95503e47d9d6c34fcf5181be2897556292",
+        "expected_output_hash": "b19a6c6c9010f55173695790260b9ab85408c054f1d4967ba134ded4ed428886"
       }
     }
   ]

@@ -1491,7 +1491,7 @@ class TestRemainingAPIModulesForComplete100PercentCoverage:
             'article_routes', 'api_key_routes', 'enhanced_kg_routes',
             'event_timeline_routes', 'graph_search_routes', 'influence_routes',
             'knowledge_graph_routes', 'rate_limit_routes', 'rbac_routes',
-            'sentiment_routes', 'sentiment_trends_routes', 'summary_routes',
+            'sentiment_routes', 'sentiment_trends_routes',
             'topic_routes', 'veracity_routes', 'waf_security_routes'
         ]
         
@@ -1830,7 +1830,6 @@ class TestTargeted80PercentCoverage:
             'src.api.routes.news_routes',
             'src.api.routes.sentiment_routes',
             'src.api.routes.sentiment_trends_routes',
-            'src.api.routes.summary_routes',
             'src.api.routes.topic_routes',
             'src.api.routes.veracity_routes',
             'src.api.routes.waf_security_routes',

@@ -1,7 +1,7 @@
 # Testing
 pytest>=9.1.1
 pytest-cov>=4.0.0
-pytest-asyncio>=0.21.0,<1.0.0
+pytest-asyncio>=1.4.0,<2.0.0
 httpx>=0.24.0
 moto>=4.2.0
 pytest-mock>=3.15.1 # Added for mocking
@@ -14,7 +14,7 @@ botocore>=1.29.0
 fastapi>=0.109.1,<1.0.0
 # Starlette 1.x uses the new httpx2 transport.  The test and MCP stacks in
 # this repository use httpx 0.x, so keep the compatible transport generation.
-starlette>=0.40.0,<1.0.0
+starlette>=1.7.0,<2.0.0
 uvicorn>=0.23.0
 
 # Data Processing
@@ -75,7 +75,7 @@ tenacity>=8.2.3
 psycopg2-binary>=2.9.12
 
 # UMAP for topic modeling (nlp/kubernetes/ai_processor.py)
-umap-learn>=0.5.0
+umap-learn>=0.5.12
 
 # Local analytics warehouse (Snowflake alternative for local dev)
 duckdb>=1.0.0,<2.0.0
@@ -83,8 +83,11 @@ duckdb>=1.0.0,<2.0.0
 # MCP host runtime (src/mcp_host): client SDK used to supervise the repo's
 # tools/*_mcp stdio servers from the API process. Optional at runtime: the
 # host reports itself unavailable when this is missing.
-mcp>=1.28.1
-fastmcp>=2.0,<3.0
+# mcp stays below 2: every fastmcp 3.x release (through 3.4.11) requires
+# mcp>=1.24,<2, and mcp 2 needs fastmcp 4 (#2744). The HTTP clients in
+# src/integrations/mcp_sdk.py already run on both mcp majors.
+mcp>=1.28.1,<2.0
+fastmcp>=3.0,<4.0
 
 # Article-extraction cascade (#877) — both optional; src/ingestion/extract.py
 # degrades trafilatura -> readability-lxml -> bs4 heuristic without them

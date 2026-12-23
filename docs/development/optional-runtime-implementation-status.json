@@ -133,7 +133,7 @@
       "entry_points": [
         "src/scraper/backend_evaluation.py",
         "src/scraper/benchmark_worker.py",
-        "src/scraper/zyte_worker.py",
+        "src/ingestion/zyte_worker.py",
         "src/ingestion/hosted_acquisition.py",
         "scripts/benchmark_scraping_backends.py",
         "scripts/check_crawlee_resume.py"
@@ -157,7 +157,7 @@
       "entry_points": [
         "src/scraper/backend_evaluation.py",
         "src/scraper/benchmark_worker.py",
-        "src/scraper/zyte_worker.py",
+        "src/ingestion/zyte_worker.py",
         "src/ingestion/hosted_acquisition.py",
         "scripts/benchmark_scraping_backends.py",
         "scripts/check_crawlee_resume.py"
@@ -181,7 +181,7 @@
       "entry_points": [
         "src/scraper/backend_evaluation.py",
         "src/scraper/benchmark_worker.py",
-        "src/scraper/zyte_worker.py",
+        "src/ingestion/zyte_worker.py",
         "src/ingestion/hosted_acquisition.py",
         "scripts/benchmark_scraping_backends.py",
         "scripts/check_crawlee_resume.py"
@@ -205,7 +205,7 @@
       "entry_points": [
         "src/scraper/backend_evaluation.py",
         "src/scraper/benchmark_worker.py",
-        "src/scraper/zyte_worker.py",
+        "src/ingestion/zyte_worker.py",
         "src/ingestion/hosted_acquisition.py",
         "scripts/benchmark_scraping_backends.py",
         "scripts/check_crawlee_resume.py"
@@ -229,7 +229,7 @@
       "entry_points": [
         "src/scraper/backend_evaluation.py",
         "src/scraper/benchmark_worker.py",
-        "src/scraper/zyte_worker.py",
+        "src/ingestion/zyte_worker.py",
         "src/ingestion/hosted_acquisition.py",
         "scripts/benchmark_scraping_backends.py",
         "scripts/check_crawlee_resume.py"

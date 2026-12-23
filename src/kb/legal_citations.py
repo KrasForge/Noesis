@@ -710,3 +710,39 @@ def _sentence_end(text: str, pos: int) -> int:
 def _sentence_start(text: str, pos: int) -> int:
     cut = max(text.rfind(". ", 0, pos), text.rfind("\n", 0, pos))
     return 0 if cut < 0 else cut + 1
+
+
+# ------------------------------------------------------------------ United States
+
+_USC = re.compile(r"(?<![\w.])(\d{1,2})\s+U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§§?|[Ss]ec(?:tion|\.)?)?\s*"
+                  r"(\d+[a-z]?(?:-\d+)?)((?:\([0-9A-Za-z]{1,4}\))*)")
+_CFR = re.compile(r"(?<![\w.])(\d{1,2})\s+C\.?\s?F\.?\s?R\.?\s*(?:§§?|[Pp]art)?\s*(\d+(?:\.\d+)?)((?:\([0-9a-z]{1,4}\))*)")
+_REPORTERS = (r"U\.\s?S\.|S\.\s?Ct\.|L\.\s?Ed\.(?:\s?2d)?|F\.\s?Supp\.(?:\s?(?:2d|3d|4th))?|"
+              r"F\.(?:\s?(?:2d|3d|4th))?|F\.\s?App'x")
+_CASE = re.compile(r"(?<![\w.])(\d{1,4})\s+(" + _REPORTERS + r")\s+(\d{1,5})(?!\d)")
+
+
+def normalize_reporter(text: str) -> str:
+    return re.sub(r"\s+", "", str(text)).casefold()
+
+
+def parse_us_citations(text: Any) -> list[dict[str, Any]]:
+    """Exact statute, regulation and reporter citations with their offsets, in text order."""
+    text = str(text or "")
+    found = []
+    for match in _USC.finditer(text):
+        title, section, sub = match.group(1), match.group(2), match.group(3)
+        found.append({"kind": "statute", "raw": match.group(0).strip(), "start": match.start(), "end": match.end(),
+                      "normalized": f"{title} U.S.C. § {section}{sub}", "key": f"usc:{title}:{section}",
+                      "title": title, "provision": f"§ {section}{sub}"})
+    for match in _CFR.finditer(text):
+        title, section, sub = match.group(1), match.group(2), match.group(3)
+        found.append({"kind": "regulation", "raw": match.group(0).strip(), "start": match.start(),
+                      "end": match.end(), "normalized": f"{title} C.F.R. § {section}{sub}",
+                      "key": f"cfr:{title}:{section}", "title": title, "provision": f"§ {section}{sub}"})
+    for match in _CASE.finditer(text):
+        reporter = re.sub(r"\s+", " ", match.group(2)).strip()
+        normalized = f"{match.group(1)} {reporter} {match.group(3)}"
+        found.append({"kind": "case", "raw": match.group(0).strip(), "start": match.start(), "end": match.end(),
+                      "normalized": normalized, "key": "reporter:" + normalize_reporter(normalized)})
+    return sorted(found, key=lambda c: (c["start"], c["kind"]))

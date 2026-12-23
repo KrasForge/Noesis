@@ -25,6 +25,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from src.osint import common
+from src.osint.contradictions import CONTRADICTION_TYPES_SQL
 
 # Tools held behind the explicit review gate; absent from the server until the
 # gate passes. Named here so enforcement is testable.
@@ -38,9 +39,15 @@ GATED_TOOLS = (
 )
 
 
+# The optional movements feature (#2221): served only with NOESIS_OSINT_MOVEMENTS; the
+# position-bearing tools are additionally behind this review gate.
+MOVEMENT_TOOLS = ("movement_registry", "movement_window", "movement_calls")
+MOVEMENT_GATED_TOOLS = ("movement_window", "movement_calls")
+
+
 def is_gated(tool_name: str) -> bool:
     """True if a tool is behind the review gate (must not be served yet)."""
-    return tool_name in GATED_TOOLS
+    return tool_name in GATED_TOOLS or tool_name in MOVEMENT_GATED_TOOLS
 
 
 def investigation_audit(conn, name: str) -> Dict[str, Any]:
@@ -98,14 +105,14 @@ def osint_telemetry(conn) -> Dict[str, Any]:
     if common.table_exists(conn, "claim_conflicts"):
         contradicted = int(
             conn.execute(
-                "SELECT COUNT(*) FROM claim_conflicts WHERE lower(conflict_type) LIKE '%contradict%'"
+                "SELECT COUNT(*) FROM claim_conflicts WHERE " + CONTRADICTION_TYPES_SQL
             ).fetchone()[0]
         )
         contradiction_topics = [
             r[0]
             for r in conn.execute(
                 "SELECT DISTINCT topic FROM claim_conflicts "
-                "WHERE topic IS NOT NULL AND lower(conflict_type) LIKE '%contradict%' LIMIT 6"
+                "WHERE topic IS NOT NULL AND " + CONTRADICTION_TYPES_SQL + " LIMIT 6"
             ).fetchall()
             if r[0]
         ]

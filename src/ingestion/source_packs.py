@@ -70,7 +70,7 @@ _SECRET_FIELDS = frozenset(
 _BUDGET_CEILINGS = {
     "timeout_ms": 120_000,
     "max_results": 100_000,
-    "max_bytes": 100_000_000,
+    "max_bytes": 250_000_000,
     "max_pages": 100,
 }
 
@@ -215,6 +215,9 @@ NATIVE_CONNECTOR_MODULES = {
     "bods": "src.ingestion.ownership_providers",
     "environment": "src.ingestion.environment_providers",
 }
+# Corporate Ownership: OpenCorporates company identity and officers (#2887).
+NATIVE_CONNECTOR_MODULES["opencorporates"] = "src.ingestion.ownership_opencorporates"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"opencorporates"})
 NATIVE_CONNECTOR_MODULES.update({
     connector: "src.ingestion.clinical_providers"
     for connector in ("ctgov", "ctis", "eu-ctr", "openfda", "ema-medicines")
@@ -263,6 +266,13 @@ SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"housing"})
 # Clinical Evidence public-health surveillance series (RKI, WHO GHO, Eurostat health, Destatis; #1917).
 NATIVE_CONNECTOR_MODULES["surveillance"] = "src.ingestion.surveillance_sources"
 SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"surveillance"})
+# Clinical Evidence medicines regulation (EMA EPARs, DailyMed SPL, FDA Drug Safety Communications; #2214).
+NATIVE_CONNECTOR_MODULES["medicines"] = "src.ingestion.medicines_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"medicines"})
+# Clinical Evidence health-system capacity (WHO GHO, OECD Health Statistics, Eurostat; #2215): the surveillance
+# connector restricted to capacity documents.
+NATIVE_CONNECTOR_MODULES["health-capacity"] = "src.ingestion.health_capacity_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"health-capacity"})
 
 # Products safety notices and recalls (EU Safety Gate, CPSC, NHTSA, RASFF; #1916).
 NATIVE_CONNECTOR_MODULES.update({
@@ -274,9 +284,20 @@ SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"safety-gate", "cpsc", 
 NATIVE_CONNECTOR_MODULES["development-finance"] = "src.ingestion.development_finance_sources"
 SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"development-finance"})
 
+# Natural Hazards: USGS, EMSC, GDACS, NHC, EFFIS and GloFAS records as published (#2207).
+NATIVE_CONNECTOR_MODULES["natural-hazards"] = "src.ingestion.hazard_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"natural-hazards"})
+
+
+# Chemicals and Substances: PubChem, ECHA CHEM (CLP, REACH lists) and US EPA CompTox (#2212).
+NATIVE_CONNECTOR_MODULES["substances"] = "src.ingestion.substance_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"substances"})
 # Market BaFin capital-market notices (voting rights, dealings, net short positions, company DB, warnings; #2106).
 NATIVE_CONNECTOR_MODULES["bafin-notices"] = "src.ingestion.bafin_sources"
 SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"bafin-notices"})
+# Market insurance: EIOPA statistics, SFCR reports, NAIC (metadata-only) and catastrophe-loss estimates (#2230).
+NATIVE_CONNECTOR_MODULES["insurance"] = "src.ingestion.insurance_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"insurance"})
 
 # Linguistics: Wikidata lexemes, Wiktextract, Glottolog, WALS, CLDR and ISO 639-3 tables (#2178).
 NATIVE_CONNECTOR_MODULES["linguistics"] = "src.ingestion.linguistics_sources"
@@ -305,12 +326,159 @@ SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"weather"})
 # Open-source Software Ecosystems: registry history, deps.dev, SPDX list releases, Software Heritage (#2192).
 NATIVE_CONNECTOR_MODULES["oss-ecosystem"] = "src.ingestion.oss_ecosystem_sources"
 SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"oss-ecosystem"})
+# Economics trade flows: UN Comtrade, Eurostat Comext and WITS concordances (#2210).
+NATIVE_CONNECTOR_MODULES["trade-flows"] = "src.ingestion.trade_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"trade-flows"})
+# Economics shipping and logistics: UN/LOCODE, UNCTADstat, Eurostat maritime and the BLS freight PPI (#2229).
+NATIVE_CONNECTOR_MODULES["logistics"] = "src.ingestion.logistics_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"logistics"})
+
+# Science education statistics: IPEDS, ETER, UNESCO UIS, OECD EAG and Eurostat R&D (#2227).
+NATIVE_CONNECTOR_MODULES["education-statistics"] = "src.ingestion.education_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"education-statistics"})
+
+
+# Political legislation: congress.gov, senate.gov, GovInfo and UK Parliament Bills/Votes/Hansard (#2208).
+NATIVE_CONNECTOR_MODULES["legislation"] = "src.ingestion.legislation_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"legislation"})
+# Energy Systems: ENTSO-E (via the environment adapter), EIA, Ember, Eurostat balances, Energy-Charts (#2211).
+NATIVE_CONNECTOR_MODULES["energy"] = "src.ingestion.energy_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"energy"})
+
+
+# Fisheries and Maritime Activity: GFW, FAO FishStat, RFMO registers and IUU lists (#2222).
+NATIVE_CONNECTOR_MODULES["fisheries"] = "src.ingestion.fisheries_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"fisheries"})
+# Humanitarian Response and Conflict Events: ReliefWeb, HDX, UCDP and the gated ACLED entry (#2206).
+NATIVE_CONNECTOR_MODULES["humanitarian"] = "src.ingestion.humanitarian_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"humanitarian"})
+# Climate and Environment biodiversity: Catalogue of Life, GBIF and IUCN Red List (reference-only) (#2220).
+NATIVE_CONNECTOR_MODULES["biodiversity"] = "src.ingestion.biodiversity_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"biodiversity"})
+# Geospatial real estate: HM Land Registry PPD and UK HPI, French DVF and Eurostat HPI (#2228).
+NATIVE_CONNECTOR_MODULES["real-estate"] = "src.ingestion.real_estate_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"real-estate"})
+
+# Agriculture and Food Systems: FAOSTAT, USDA NASS Quick Stats, USDA FAS PSD, Eurostat agriculture, EU Agri-food data
+# portal (#2213).
+NATIVE_CONNECTOR_MODULES["agrifood"] = "src.ingestion.agrifood_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"agrifood"})
+
+# Legal court dockets and justice statistics: CourtListener, FBI CDE, data.police.uk and Eurostat crime (#2218).
+NATIVE_CONNECTOR_MODULES["courts-justice"] = "src.ingestion.courts_justice_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"courts-justice"})
+# Legal treaties: UN Treaty Collection status, EU international agreements (CELLAR), Council of Europe (#2581).
+NATIVE_CONNECTOR_MODULES["treaties"] = "src.ingestion.treaties_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"treaties"})
+# Economics labour statistics: ILOSTAT, OECD and Eurostat LFS through SDMX, US BLS Public Data API (#2219).
+NATIVE_CONNECTOR_MODULES["labour-statistics"] = "src.ingestion.labour_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"labour-statistics"})
+
+# Geospatial critical infrastructure: GPPD, GEM tracker releases, Overpass extracts, EIA layers, ENTSOG (#2223).
+NATIVE_CONNECTOR_MODULES["infrastructure"] = "src.ingestion.infrastructure_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"infrastructure"})
+
+# Products food composition and labelling: Open Food Facts, FoodData Central and Ciqual (#2216).
+NATIVE_CONNECTOR_MODULES["food-composition"] = "src.ingestion.food_composition_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"food-composition"})
+# Astronomy space-object registration, operators and re-entries (UNOOSA, ESA DISCOS, Aerospace; #2224).
+NATIVE_CONNECTOR_MODULES["astronomy-registration"] = "src.ingestion.astronomy_registration_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"astronomy-registration"})
+# OSINT aircraft and vessel movements: registries, OpenSky, GFW port visits, open AIS, UNCTAD (#2221).
+NATIVE_CONNECTOR_MODULES["osint-movements"] = "src.ingestion.osint_movement_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"osint-movements"})
+
+# Corporate Ownership competition cases and state aid: EC case search, TAM, GOV.UK CMA, FTC and DOJ (#2217).
+NATIVE_CONNECTOR_MODULES["competition"] = "src.ingestion.competition_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"competition"})
+# Cultural Collections books, music and authority metadata (Open Library, MusicBrainz, Wikidata, DNB, LoC; #2225).
+NATIVE_CONNECTOR_MODULES["media-metadata"] = "src.ingestion.media_metadata_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"media-metadata"})
+# Political campaign finance: OpenFEC committees, filings and schedules, UK Electoral Commission exports (#2209).
+NATIVE_CONNECTOR_MODULES["campaign-finance"] = "src.ingestion.campaign_finance_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"campaign-finance"})
+# News fact-checks: Google Fact Check Tools, Data Commons ClaimReview and the IFCN signatory list (#2659).
+NATIVE_CONNECTOR_MODULES["fact-checks"] = "src.ingestion.fact_checks_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"fact-checks"})
+# Climate and Environment water and hydrology: PEGELONLINE, USGS Water Data and EEA WISE (#2582).
+NATIVE_CONNECTOR_MODULES["water"] = "src.ingestion.water_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"water"})
+
+# Legal regulatory enforcement: SEC releases, FCA final notices, EPA ECHO cases, EDPB Art. 60 register (#2651).
+NATIVE_CONNECTOR_MODULES["enforcement"] = "src.ingestion.enforcement_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"enforcement"})
+# Economics extractives: EITI summary data, USGS Mineral Commodity Summaries and BGS World Mineral Statistics (#2653).
+NATIVE_CONNECTOR_MODULES["extractives"] = "src.ingestion.extractives_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"extractives"})
+# Science life-sciences reference data: UniProt, NCBI Gene and Taxonomy, RCSB PDB and ChEMBL (#2652).
+NATIVE_CONNECTOR_MODULES["life-sciences"] = "src.ingestion.lifesci_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"life-sciences"})
+# Clinical Evidence medical devices: openFDA device endpoints, AccessGUDID and EUDAMED public modules (#2654).
+NATIVE_CONNECTOR_MODULES["medical-devices"] = "src.ingestion.medical_devices_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"medical-devices"})
+# Science research entities: ROR dump releases, public ORCID records, DataCite DOIs and CORDIS projects (#2579).
+NATIVE_CONNECTOR_MODULES["research-entities"] = "src.ingestion.research_entities_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"research-entities"})
+# Society bundle income, poverty and inequality: World Bank PIP, Eurostat EU-SILC and OECD IDD (#2583).
+NATIVE_CONNECTOR_MODULES["income-distribution"] = "src.ingestion.income_distribution_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"income-distribution"})
+# OSINT platform transparency: DSA statements of reasons, Meta and Google political ads, Lumen (#2580).
+NATIVE_CONNECTOR_MODULES["platform-transparency"] = "src.ingestion.platform_transparency_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"platform-transparency"})
+# Economics industry and business statistics: Eurostat STS, Eurostat business demography and Census CBP (#2738).
+NATIVE_CONNECTOR_MODULES["business-statistics"] = "src.ingestion.business_statistics_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"business-statistics"})
+# Technology AI models and datasets: Hugging Face Hub metadata, OpenML and Epoch AI (#2742).
+NATIVE_CONNECTOR_MODULES["ai-models"] = "src.ingestion.ai_models_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"ai-models"})
+# Climate and Environment waste and circular economy: Eurostat waste and circular economy, EEA waste transfers,
+# OECD municipal waste (#2740).
+NATIVE_CONNECTOR_MODULES["waste"] = "src.ingestion.waste_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"waste"})
+# Society social protection: Eurostat ESSPROS, OECD SOCX and ILOSTAT SDG 1.3.1 (#2741).
+NATIVE_CONNECTOR_MODULES["social-protection"] = "src.ingestion.social_protection_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"social-protection"})
+# Economics tourism statistics: Eurostat tourism occupancy and capacity (#2739).
+NATIVE_CONNECTOR_MODULES["tourism-statistics"] = "src.ingestion.tourism_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"tourism-statistics"})
+# Technology internet infrastructure: RIPEstat, PeeringDB, RDAP, crt.sh and the CT log list (#2743).
+NATIVE_CONNECTOR_MODULES["internet-infrastructure"] = "src.ingestion.internet_infrastructure_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"internet-infrastructure"})
+# Economics tax transparency: OECD Corporate Tax Statistics and EU Tax Observatory estimates (#2889).
+NATIVE_CONNECTOR_MODULES["tax-transparency"] = "src.ingestion.tax_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"tax-transparency"})
+# Corporate Ownership: SEC 13F information tables and structured Schedule 13D/13G (#2883).
+NATIVE_CONNECTOR_MODULES["sec-edgar-holdings"] = "src.ingestion.ownership_sec_holdings"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"sec-edgar-holdings"})
+# Society wealth distribution: WID, ECB Distributional Wealth Accounts and Fed DFA (#2882).
+NATIVE_CONNECTOR_MODULES["wealth-distribution"] = "src.ingestion.wealth_distribution_sources"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"wealth-distribution"})
+# Corporate Ownership offshore leaks: bounded ICIJ Offshore Leaks Database extracts (#2888).
+NATIVE_CONNECTOR_MODULES["icij-offshore-leaks"] = "src.ingestion.offshore_leaks"
+SUPPORTED_CONNECTORS = SUPPORTED_CONNECTORS | frozenset({"icij-offshore-leaks"})
 
 
 def native_connector_module(connector: str) -> Any:
     import importlib
 
-    return importlib.import_module(NATIVE_CONNECTOR_MODULES[connector])
+    from src.areas import AreaMissing
+
+    try:
+        return importlib.import_module(NATIVE_CONNECTOR_MODULES[connector])
+    except AreaMissing as error:
+        raise SourcePackError("area_not_installed", f"connector {connector!r}: {error}") from error
+
+
+def installed_sources(manifest: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The sources whose connector is here: those of the core and of the areas that are installed."""
+    from src.areas import optional
+
+    return [
+        source
+        for source in manifest["sources"]
+        if source["connector"] not in NATIVE_CONNECTOR_MODULES
+        or optional(NATIVE_CONNECTOR_MODULES[source["connector"]]) is not None
+    ]
 
 
 def replay_native_fixture(
@@ -886,9 +1054,27 @@ class SourcePackConformance:
             runner = (runners or {}).get(source["connector"])
             if runner is None and fixture.get("native_pages"):
                 runner = replay_native_fixture
-            normalized = list(
-                runner(source, fixture) if runner else fixture.get("normalized") or []
-            )
+            try:
+                normalized = list(
+                    runner(source, fixture) if runner else fixture.get("normalized") or []
+                )
+            except SourcePackError as error:
+                if error.code != "area_not_installed":
+                    raise
+                # It cannot be replayed here, and it cannot run here either.
+                results.append(
+                    {
+                        "source_id": source["source_id"],
+                        "connector": source["connector"],
+                        "fixture_hash": source["fixture"]["sha256"],
+                        "output_hash": None,
+                        "valid": True,
+                        "skipped": "area_not_installed",
+                        "records": 0,
+                        "scenarios": sorted(fixture.get("scenarios") or []),
+                    }
+                )
+                continue
             output_hash = _digest(normalized)
             valid = output_hash == source["fixture"]["expected_output_hash"]
             results.append(
@@ -911,7 +1097,7 @@ class SourcePackConformance:
             "sources": results,
             "coverage": {
                 "configured": len(results),
-                "verified": sum(item["valid"] for item in results),
+                "verified": sum(item["valid"] and "skipped" not in item for item in results),
             },
         }
 

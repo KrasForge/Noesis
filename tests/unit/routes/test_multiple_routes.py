@@ -11,7 +11,6 @@ def test_multiple_route_modules_deep_exercise():
     route_modules = [
         'src.api.routes.enhanced_graph_routes',
         'src.api.routes.event_timeline_routes',
-        'src.api.routes.summary_routes',
         'src.api.routes.rate_limit_routes',
         'src.api.routes.rbac_routes',
         'src.api.routes.waf_security_routes'

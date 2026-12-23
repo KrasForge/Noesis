@@ -16,10 +16,13 @@ from datetime import datetime
 from pathlib import Path
 
 import duckdb
+import pytest
 
+from src import areas
 from src.ingestion.ownership_providers import FIXTURE_SECRET
 from src.ingestion.source_pack_runtime import SourcePackRuntime
 from src.kb import ownership_bundle
+from tests.unit.former_sources import with_former
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests/fixtures/ownership"
@@ -52,6 +55,12 @@ def load(name: str):
     return json.loads((FIXTURES / name).read_text())
 
 
+def install_with_former(conn) -> dict:
+    """Install the pack plus the sources it no longer lists: their readers and records are still tested."""
+    return ownership_bundle.install_source_pack(conn, principal_id="operator", scopes={"operator"}, accept_terms=True,
+                                                manifest=with_former(ownership_bundle.load_source_pack()))
+
+
 class Env:
     def __init__(self, path: str | None = None, now_iso: str = "2026-09-26T09:00:00+00:00") -> None:
         self.conn = duckdb.connect(path) if path else duckdb.connect()
@@ -62,8 +71,7 @@ class Env:
         return self.clock
 
     def install(self) -> dict:
-        return ownership_bundle.install_source_pack(self.conn, principal_id="operator", scopes={"operator"},
-                                                    accept_terms=True)
+        return install_with_former(self.conn)
 
     def acquire(self, run_key: str = "r1", *, source_ids=None, scopes=SCOPES, principal=PRINCIPAL) -> dict:
         adapters = SourcePackRuntime(self.conn).fixture_adapters(ownership_bundle.SOURCE_PACK_ID, ROOT)
@@ -87,6 +95,8 @@ def source_ref(name: str, at_ms: int) -> dict:
 
 def seed_market(conn) -> dict:
     """A fictional issuer (CIK -> LEI in the instrument master), one security and one corporate action."""
+    if not areas.has("market"):
+        pytest.skip("needs the market area of noesis-packs")
     from src.domains.market.actions import MarketCorporateActionStore
     from src.domains.market.instruments import MarketInstrumentStore
     from tests.unit.domains.market_entitlement_fixtures import register_market_entitlement
@@ -132,3 +142,26 @@ def seed_market(conn) -> dict:
 def candidate(service, left: str, right: str, *, scopes=SCOPES) -> dict:
     a, b = sorted((left, right))
     return next(c for c in service.candidates(NS, scopes=scopes) if (c["left_key"], c["right_key"]) == (a, b))
+
+
+def drain_source(source_id: str, *, secret=FIXTURE_SECRET, adapters=None) -> list:
+    """All envelopes of one pack source replayed through its real adapter over its pinned fixture."""
+    from src.ingestion.ownership_providers import ADAPTERS, fixture_transport
+    from src.kb.ownership_bundle import load_source_pack
+
+    source = next(s for s in with_former(load_source_pack())["sources"] if s["source_id"] == source_id)
+    fixture = json.loads((ROOT / source["fixture"]["path"]).read_text())
+    adapter = (adapters or ADAPTERS)[source["connector"]](source, transport=fixture_transport(fixture["native_pages"]),
+                                                          secret=secret)
+    envelopes, cursor = [], None
+    for _ in range(50):
+        page = adapter.fetch_page({"operation": "ownership"}, cursor=cursor)
+        envelopes.extend(page.records)
+        cursor = page.next_cursor
+        if cursor is None:
+            return envelopes
+    raise AssertionError("adapter did not terminate")
+
+
+def flat_records(envelopes) -> dict:
+    return {r["record_key"]: r for e in envelopes for r in e["ownership_part"]["records"]}

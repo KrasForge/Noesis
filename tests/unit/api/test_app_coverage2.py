@@ -268,8 +268,11 @@ def test_try_import_source_comparison_routes_success(monkeypatch, clean_modules,
 
 def test_try_import_market_routes_success(monkeypatch, clean_modules, stub_routes):
     monkeypatch.setattr(appmod, "MARKET_ROUTES_AVAILABLE", False)
-    assert appmod.try_import_market_routes() is True
-    assert appmod.MARKET_ROUTES_AVAILABLE is True
+    from src import areas
+
+    installed = areas.has("market")  # the routes are offered only with the market area of noesis-packs
+    assert appmod.try_import_market_routes() is installed
+    assert appmod.MARKET_ROUTES_AVAILABLE is installed
 
 
 def test_try_import_metrics_routes_success(monkeypatch, clean_modules, stub_routes):
@@ -910,7 +913,7 @@ def test_initialize_app_orchestrates_setup(monkeypatch):
     application = appmod.initialize_app()
     assert isinstance(application, FastAPI)
     assert order == [
-        "create", "errors", "waf", "rate", "apikey", "rbac",
+        "create", "errors", "waf", "rate", "rbac", "apikey",
         "cors", "core", "optional", "versioned",
     ]
 

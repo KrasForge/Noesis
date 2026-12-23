@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import importlib.util
 import json
 from pathlib import Path
@@ -29,6 +28,7 @@ from src.kb.claim_links import ensure_claim_link_schema
 from src.kb.contract import KBContractError
 from src.kb.membership import run_membership_pass
 from src.kb.registry import load_registry
+from src.mcp_host.introspection import tool_map
 
 ROOT = Path(__file__).resolve().parents[3]
 BENCHMARK = ROOT / "tests/fixtures/political/benchmark.json"
@@ -77,10 +77,15 @@ def test_distributable_pack_validates_installs_and_round_trips():
         assert receipt["schema_versions"] == {
             "source": "1.0.0", "model": "1.0.0", "research": "1.0.0",
             # The optional lobbying feature's contracts and the source pack that ships its registers (#1911),
-            # and the optional elections feature's contracts and result sources (#1908).
+            # the optional elections feature's contracts and result sources (#1908), and the
+            # optional legislation (#2447) and campaign-finance (#2523) features' contracts.
             "source-pack": "1.2.0", "lobbying-record": "1.0.0", "lobbying-answer": "1.0.0",
             "lobbying-dossier-link": "1.0.0", "lobbying-notification": "1.0.0",
             "election-record": "1.0.0", "election-answer": "1.0.0", "election-notification": "1.0.0",
+            "legislation-record": "1.0.0", "legislation-answer": "1.0.0",
+            "legislation-link": "1.0.0", "legislation-notification": "1.0.0",
+            "campaign-finance-record": "1.0.0", "campaign-finance-answer": "1.0.0",
+            "campaign-finance-link": "1.0.0", "campaign-finance-notification": "1.0.0",
         }
         assert "political-research-queries" in receipt["capabilities"]
     finally:
@@ -256,7 +261,7 @@ def test_rest_and_mcp_political_surfaces_share_contract(monkeypatch):
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    tools = asyncio.run(module.mcp.get_tools())
+    tools = tool_map(module.mcp)
     mcp = tools["kb_political"].fn(
         domain="political", query_type="policy_changes", jurisdiction="EU"
     )

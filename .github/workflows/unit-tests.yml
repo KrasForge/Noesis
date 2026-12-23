@@ -53,7 +53,7 @@ jobs:
             fastapi httpx uvicorn \
             aiofiles psutil requests \
             fastavro beautifulsoup4 lxml \
-            'fastmcp>=2.0,<3.0' pyyaml pyarrow huggingface_hub apscheduler
+            'fastmcp>=3.0,<4.0' pyyaml pyarrow huggingface_hub apscheduler
           pip install ".[ingestion,bibliography,evaluation]"
 
       - name: Verify immutable model pins
@@ -65,26 +65,24 @@ jobs:
             tests/unit/agent \
             tests/unit/alerts \
             tests/unit/analytics \
+            tests/unit/areas \
             tests/unit/app \
             tests/unit/argument_mining \
+            tests/unit/composition/test_pack_taxonomy.py \
             tests/unit/config \
             tests/unit/domains \
-            tests/unit/engineering_safety \
             tests/unit/evidence_bundle \
             tests/unit/handlers \
             tests/unit/ingestion \
             tests/unit/kb \
-            tests/unit/linguistics \
             tests/unit/logging \
             tests/unit/mcp_host \
-            tests/unit/ml \
             tests/unit/monitoring \
             tests/unit/onchain \
             tests/unit/osint \
             tests/unit/policy_monitor \
             tests/unit/provisioning \
             tests/unit/reports \
-            tests/unit/scraper_adaptive \
             tests/unit/services_api \
             tests/unit/tools \
             tests/unit/knowledge_graph \

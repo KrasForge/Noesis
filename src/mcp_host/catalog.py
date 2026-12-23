@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+from src import areas
 from src.mcp_host.config import (
     DEFAULT_MCP_JSON,
     LEGACY_SERVER_ALIASES,
@@ -19,6 +20,7 @@ from src.mcp_host.config import (
     _is_project_server,
     is_tool_profile_entry,
 )
+from src.mcp_host.introspection import list_tools_async
 
 CATALOG_CONTRACT = "noesis-mcp-catalog-v1"
 CATALOG_VERSION = 1
@@ -249,7 +251,7 @@ async def _inspect_server(
         mcp = getattr(module, "mcp", None)
         if mcp is None:
             return None, [], "server module does not export mcp"
-        discovered = await mcp.get_tools()
+        discovered = await list_tools_async(mcp)
         tools = []
         for name, tool in sorted(discovered.items()):
             tools.append(
@@ -269,7 +271,7 @@ async def _inspect_server(
 
 
 def _mutability(name: str) -> str:
-    if name in {"add", "watch", "inbox", "explore", "research"}:
+    if name in {"add", "watch", "inbox", "explore", "research", "projects", "reviews", "citations"}:
         # The default gateway deliberately exposes compact mixed-action tools.
         # Classify the whole tool conservatively when any supported action mutates.
         return "write"
@@ -285,96 +287,13 @@ def _mutability(name: str) -> str:
 
     if name in RESEARCH_INTAKE_WRITES:
         return "write"
-    from tools.knowledge_engine_mcp.funding import FUNDING_WRITES
-    if name in FUNDING_WRITES:
+    if areas.writes(name):
         return "write"
-    from tools.knowledge_engine_mcp.procurement import PROCUREMENT_WRITES
-    if name in PROCUREMENT_WRITES:
+    insurance = areas.optional("tools.market_mcp.insurance")
+    if insurance and name in insurance.INSURANCE_WRITES:
         return "write"
-    from tools.knowledge_engine_mcp.products import PRODUCT_WRITES
-    if name in PRODUCT_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.legal import LEGAL_WRITES
-    if name in LEGAL_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.cultural import CULTURAL_WRITES
-    if name in CULTURAL_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.patents import PATENT_WRITES
-    if name in PATENT_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.companies import COMPANY_WRITES
-    if name in COMPANY_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.standards import STANDARDS_WRITES
-    if name in STANDARDS_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.mathematics import MATH_WRITES
-    if name in MATH_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.clinical import CLINICAL_WRITES
-    if name in CLINICAL_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.ownership import OWNERSHIP_WRITES
-    if name in OWNERSHIP_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.environment import ENVIRONMENT_WRITES
-    if name in ENVIRONMENT_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.sanctions import SANCTIONS_WRITES
-    if name in SANCTIONS_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.federal_statutes import FEDERAL_WRITES
-    if name in FEDERAL_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.bafin_notices import BAFIN_WRITES
-    if name in BAFIN_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.engineering_safety import (
-        ENGINEERING_SAFETY_WRITES,
-    )
-    if name in ENGINEERING_SAFETY_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.astronomy import ASTRONOMY_WRITES
-    if name in ASTRONOMY_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.weather import WEATHER_WRITES
-    if name in WEATHER_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.linguistics import LINGUISTICS_WRITES
-    if name in LINGUISTICS_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.vulnerabilities import VULNERABILITY_WRITES
-    if name in VULNERABILITY_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.lobbying import LOBBYING_WRITES
-    if name in LOBBYING_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.elections import ELECTION_WRITES
-    if name in ELECTION_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.sports import SPORTS_WRITES
-    if name in SPORTS_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.public_finance import PUBLIC_FINANCE_WRITES
-    if name in PUBLIC_FINANCE_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.demographics import DEMOGRAPHIC_WRITES
-    if name in DEMOGRAPHIC_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.housing import HOUSING_WRITES
-    if name in HOUSING_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.development_finance import (
-        DEVELOPMENT_FINANCE_WRITES,
-    )
-    if name in DEVELOPMENT_FINANCE_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.materials import MATERIALS_WRITES
-    if name in MATERIALS_WRITES:
-        return "write"
-    from tools.knowledge_engine_mcp.oss_ecosystems import OSS_WRITES
-    if name in OSS_WRITES:
+    from tools.knowledge_engine_mcp.web_archives import WEB_ARCHIVE_WRITES
+    if name in WEB_ARCHIVE_WRITES:
         return "write"
     from tools.knowledge_engine_mcp.investigations import (
         ALERT_WRITES,
@@ -869,156 +788,21 @@ def _required_scopes(server_stem: str, mutability: str, tool_name: str) -> list[
         }
         if tool_name in market_scopes:
             return market_scopes[tool_name]
-    from tools.knowledge_engine_mcp.funding import FUNDING_TOOLS, required_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in FUNDING_TOOLS:
-        return required_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.procurement import PROCUREMENT_TOOLS
-    from tools.knowledge_engine_mcp.procurement import (
-        required_scopes as procurement_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in PROCUREMENT_TOOLS:
-        return procurement_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.products import PRODUCT_TOOLS
-    from tools.knowledge_engine_mcp.products import required_scopes as product_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in PRODUCT_TOOLS:
-        return product_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.legal import LEGAL_TOOLS
-    from tools.knowledge_engine_mcp.legal import required_scopes as legal_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in LEGAL_TOOLS:
-        return legal_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.cultural import CULTURAL_TOOLS
-    from tools.knowledge_engine_mcp.cultural import required_scopes as cultural_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in CULTURAL_TOOLS:
-        return cultural_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.patents import PATENT_TOOLS
-    from tools.knowledge_engine_mcp.patents import required_scopes as patent_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in PATENT_TOOLS:
-        return patent_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.companies import COMPANY_TOOLS
-    from tools.knowledge_engine_mcp.companies import required_scopes as company_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in COMPANY_TOOLS:
-        return company_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.standards import STANDARDS_TOOLS
-    from tools.knowledge_engine_mcp.standards import required_scopes as standards_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in STANDARDS_TOOLS:
-        return standards_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.transit import TRANSIT_TOOLS
-    from tools.knowledge_engine_mcp.transit import required_scopes as transit_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in TRANSIT_TOOLS:
-        return transit_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.mathematics import MATH_TOOLS
-    from tools.knowledge_engine_mcp.mathematics import required_scopes as math_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in MATH_TOOLS:
-        return math_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.clinical import CLINICAL_TOOLS
-    from tools.knowledge_engine_mcp.clinical import required_scopes as clinical_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in CLINICAL_TOOLS:
-        return clinical_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.ownership import OWNERSHIP_TOOLS
-    from tools.knowledge_engine_mcp.ownership import required_scopes as ownership_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in OWNERSHIP_TOOLS:
-        return ownership_scopes(tool_name, mutability)
+        from tools.market_mcp.insurance import INSURANCE_TOOLS
+        from tools.market_mcp.insurance import required_scopes as insurance_scopes
+        if tool_name in INSURANCE_TOOLS:
+            return insurance_scopes(tool_name, mutability)
+    if server_stem == "knowledge_engine_mcp":
+        area_scopes = areas.required_scopes(tool_name, mutability)
+        if area_scopes is not None:
+            return area_scopes
 
-    from tools.knowledge_engine_mcp.environment import ENVIRONMENT_TOOLS
-    from tools.knowledge_engine_mcp.environment import (
-        required_scopes as environment_scopes,
+    from tools.knowledge_engine_mcp.web_archives import WEB_ARCHIVE_TOOLS
+    from tools.knowledge_engine_mcp.web_archives import (
+        required_scopes as web_archive_scopes,
     )
-    if server_stem == "knowledge_engine_mcp" and tool_name in ENVIRONMENT_TOOLS:
-        return environment_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.sanctions import SANCTIONS_TOOLS
-    from tools.knowledge_engine_mcp.sanctions import required_scopes as sanctions_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in SANCTIONS_TOOLS:
-        return sanctions_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.federal_statutes import FEDERAL_TOOLS
-    from tools.knowledge_engine_mcp.federal_statutes import (
-        required_scopes as federal_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in FEDERAL_TOOLS:
-        return federal_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.bafin_notices import BAFIN_TOOLS
-    from tools.knowledge_engine_mcp.bafin_notices import (
-        required_scopes as bafin_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in BAFIN_TOOLS:
-        return bafin_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.engineering_safety import (
-        ENGINEERING_SAFETY_TOOLS,
-    )
-    from tools.knowledge_engine_mcp.engineering_safety import (
-        required_scopes as engineering_safety_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in ENGINEERING_SAFETY_TOOLS:
-        return engineering_safety_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.astronomy import ASTRONOMY_TOOLS
-    from tools.knowledge_engine_mcp.astronomy import (
-        required_scopes as astronomy_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in ASTRONOMY_TOOLS:
-        return astronomy_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.weather import WEATHER_TOOLS
-    from tools.knowledge_engine_mcp.weather import (
-        required_scopes as weather_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in WEATHER_TOOLS:
-        return weather_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.linguistics import LINGUISTICS_TOOLS
-    from tools.knowledge_engine_mcp.linguistics import (
-        required_scopes as linguistics_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in LINGUISTICS_TOOLS:
-        return linguistics_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.vulnerabilities import VULNERABILITY_TOOLS
-    from tools.knowledge_engine_mcp.vulnerabilities import (
-        required_scopes as vulnerability_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in VULNERABILITY_TOOLS:
-        return vulnerability_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.lobbying import LOBBYING_TOOLS
-    from tools.knowledge_engine_mcp.lobbying import required_scopes as lobbying_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in LOBBYING_TOOLS:
-        return lobbying_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.elections import ELECTION_TOOLS
-    from tools.knowledge_engine_mcp.elections import required_scopes as election_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in ELECTION_TOOLS:
-        return election_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.sports import SPORTS_TOOLS
-    from tools.knowledge_engine_mcp.sports import required_scopes as sports_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in SPORTS_TOOLS:
-        return sports_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.public_finance import PUBLIC_FINANCE_TOOLS
-    from tools.knowledge_engine_mcp.public_finance import (
-        required_scopes as public_finance_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in PUBLIC_FINANCE_TOOLS:
-        return public_finance_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.demographics import DEMOGRAPHIC_TOOLS
-    from tools.knowledge_engine_mcp.demographics import (
-        required_scopes as demographic_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in DEMOGRAPHIC_TOOLS:
-        return demographic_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.housing import HOUSING_TOOLS
-    from tools.knowledge_engine_mcp.housing import required_scopes as housing_scopes
-    if server_stem == "knowledge_engine_mcp" and tool_name in HOUSING_TOOLS:
-        return housing_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.development_finance import DEVELOPMENT_FINANCE_TOOLS
-    from tools.knowledge_engine_mcp.development_finance import (
-        required_scopes as development_finance_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in DEVELOPMENT_FINANCE_TOOLS:
-        return development_finance_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.materials import MATERIALS_TOOLS
-    from tools.knowledge_engine_mcp.materials import (
-        required_scopes as materials_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in MATERIALS_TOOLS:
-        return materials_scopes(tool_name, mutability)
-    from tools.knowledge_engine_mcp.oss_ecosystems import OSS_TOOLS
-    from tools.knowledge_engine_mcp.oss_ecosystems import (
-        required_scopes as oss_ecosystem_scopes,
-    )
-    if server_stem == "knowledge_engine_mcp" and tool_name in OSS_TOOLS:
-        return oss_ecosystem_scopes(tool_name, mutability)
+    if server_stem == "knowledge_engine_mcp" and tool_name in WEB_ARCHIVE_TOOLS:
+        return web_archive_scopes(tool_name, mutability)
     if server_stem == "knowledge_engine_mcp" and tool_name in {
         "suggest_jev_claim_presence",
         "suggest_jev_checkworthiness",
@@ -2268,7 +2052,7 @@ async def build_catalog(
     registered_project_paths = set()
     profile_registrations = {}
 
-    for registered_name, entry in raw["mcpServers"].items():
+    for registered_name, entry in {**raw["mcpServers"], **areas.servers()}.items():
         canonical = aliases.get(str(registered_name), str(registered_name))
         path = _server_path(entry, root) if isinstance(entry, Mapping) else None
         if path is not None and is_tool_profile_entry(dict(entry)):
@@ -2447,6 +2231,7 @@ async def build_catalog(
     stale_registrations = sorted(
         str(path.relative_to(REPO_ROOT))
         for path in registered_project_paths - shipped_paths
+        if path.is_relative_to(REPO_ROOT)  # a server of a packs checkout is elsewhere
     )
     conformance_errors.extend(
         f"unregistered shipped server: {path}" for path in missing_registrations

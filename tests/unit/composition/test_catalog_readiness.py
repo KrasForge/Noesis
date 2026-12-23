@@ -9,6 +9,7 @@ import json
 import duckdb
 import pytest
 
+from src import areas
 from src.composition.contracts import validate_readiness
 from src.composition.readiness import CompositionView, assess, redact
 from src.composition.resolver import resolve
@@ -100,8 +101,8 @@ def test_composed_geospatial_tool_takes_pack_and_data_from_the_plan(legacy):
     assert server["pack"] is None  # the stem table has no entry; attribution came from the plan
     legacy_tool = next(t for t in legacy["tools"] if t["id"] == SPATIAL_TOOL)
     assert "composition" not in legacy_tool and legacy_tool["required_data"] == ["knowledge-engine-runtime"]
-    untouched = next(t for t in catalog["tools"] if t["id"] == "noesis-market.market_readiness")
-    assert untouched == next(t for t in legacy["tools"] if t["id"] == "noesis-market.market_readiness")
+    untouched = next(t for t in catalog["tools"] if t["id"] == "noesis-onchain.address_observations")
+    assert untouched == next(t for t in legacy["tools"] if t["id"] == "noesis-onchain.address_observations")
 
 
 # ------------------------------------------------------------ C04.4 shadow
@@ -118,6 +119,7 @@ def test_shadow_mode_returns_the_legacy_catalog_byte_for_byte(legacy):
     assert all(d["annotation"].split(":")[0] in {"resolved", "intended"} for d in grouped["geospatial"])
 
 
+@pytest.mark.skipif(not areas.has("weather"), reason="needs the areas of noesis-packs")
 def test_committed_shadow_report_for_registered_bundles():
     sink = []
     enabled = json.loads((corpus.ROOT / "config/domain_packs.json").read_text())["enabled_packs"]

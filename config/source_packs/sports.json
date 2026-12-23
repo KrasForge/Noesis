@@ -1,7 +1,7 @@
 {
  "pack_id": "sports-records",
- "version": "1.0.0",
- "description": "Sports records: football fixtures, results and published tables (football-data.org v4), historical matches and lineups (StatsBomb open data), community fixtures and results (openfootball), and tennis match results (Jeff Sackmann's archives, CC BY-NC-SA 4.0, non-commercial only). Every correction, forfeit, award or annulment is a revision; nothing is inferred and no odds, tips or predictions are acquired. Source audit: docs/development/sports-evidence/source-audit.md.",
+ "version": "1.1.0",
+ "description": "Sports records: football fixtures, results and published tables (football-data.org v4), historical matches and lineups (StatsBomb open data), and community fixtures and results (openfootball). Every correction, forfeit, award or annulment is a revision; nothing is inferred and no odds, tips or predictions are acquired. Source audit: docs/development/sports-evidence/source-audit.md.",
  "domains": [
   "sports"
  ],
@@ -225,80 +225,6 @@
     "path": "tests/fixtures/source_packs/sports-openfootball-en1.json",
     "sha256": "01b95d7ba6e1653fb6a99a454c35c10066b68fa2a2ffa662ef8af7f8245c682f",
     "expected_output_hash": "fee6a706ba378b7de8cd62a1caf5b964d5fb9a6efcf40afa8523ef41333ee86f"
-   }
-  },
-  {
-   "source_id": "sackmann-atp-matches",
-   "endpoint": "https://raw.githubusercontent.com/JeffSackmann/tennis_atp/0000000000000000000000000000000000000000/atp_matches_2024.csv",
-   "publisher": "Jeff Sackmann / Tennis Abstract",
-   "scope": "ATP tour-level match results for one year at a pinned commit: tournament, round, players, score and surface only (height, handedness, age and nationality columns are never stored); non-commercial use only under CC BY-NC-SA 4.0",
-   "license": {
-    "id": "cc-by-nc-sa-4.0",
-    "terms_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "redistribution": "non-commercial, attribution, share-alike; derived records and exports keep the licence and commercial exports are refused"
-   },
-   "operations": [
-    "release"
-   ],
-   "sports": {
-    "namespace": "global",
-    "provider": "sackmann-tennis",
-    "format": "sackmann-matches-csv",
-    "tour": "atp",
-    "release": {
-     "commit": "0000000000000000000000000000000000000000",
-     "committed_at": "2099-01-20T00:00:00Z"
-    },
-    "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
-    "licence": {
-     "id": "CC-BY-NC-SA-4.0",
-     "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-     "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
-     "non_commercial": true,
-     "share_alike": true
-    }
-   },
-   "fixture": {
-    "path": "tests/fixtures/source_packs/sports-sackmann-atp-matches.json",
-    "sha256": "03c6fbe9937bed73647128cd378b6cfaf63d9d26db5b3a13356c8216e4fe8c96",
-    "expected_output_hash": "d2919804e20d9e18ab7ce38630d56a1c87e9e15dabd28aeb7ace4f07c7cea3fd"
-   }
-  },
-  {
-   "source_id": "sackmann-wta-matches",
-   "endpoint": "https://raw.githubusercontent.com/JeffSackmann/tennis_wta/0000000000000000000000000000000000000000/wta_matches_2024.csv",
-   "publisher": "Jeff Sackmann / Tennis Abstract",
-   "scope": "WTA tour-level match results for one year at a pinned commit: tournament, round, players, score and surface only (height, handedness, age and nationality columns are never stored); non-commercial use only under CC BY-NC-SA 4.0",
-   "license": {
-    "id": "cc-by-nc-sa-4.0",
-    "terms_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    "redistribution": "non-commercial, attribution, share-alike; derived records and exports keep the licence and commercial exports are refused"
-   },
-   "operations": [
-    "release"
-   ],
-   "sports": {
-    "namespace": "global",
-    "provider": "sackmann-tennis",
-    "format": "sackmann-matches-csv",
-    "tour": "wta",
-    "release": {
-     "commit": "0000000000000000000000000000000000000000",
-     "committed_at": "2099-01-20T00:00:00Z"
-    },
-    "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
-    "licence": {
-     "id": "CC-BY-NC-SA-4.0",
-     "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-     "attribution": "Tennis databases, files, and algorithms by Jeff Sackmann / Tennis Abstract, licensed under CC BY-NC-SA 4.0 (https://github.com/JeffSackmann)",
-     "non_commercial": true,
-     "share_alike": true
-    }
-   },
-   "fixture": {
-    "path": "tests/fixtures/source_packs/sports-sackmann-wta-matches.json",
-    "sha256": "a486b41005f1b00d2bb9513a5148cbb079983705138fdb34653ca3b78ca62ae2",
-    "expected_output_hash": "4736f9e035389537afa3d2c7079da2fd2a15e6e084cdde0c46c7b95f9ea63703"
    }
   },
   {

@@ -45,7 +45,6 @@ if "asyncpg" not in sys.modules:
     sys.modules["asyncpg"] = _asyncpg_stub
 
 from src.database import setup as db_setup  # noqa: E402
-from src.nlp.summary_database import SummaryDatabase, SummaryRecord  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -193,33 +192,6 @@ class TestCreateTestArticles:
 # ---------------------------------------------------------------------------
 # SummaryDatabase / SummaryRecord.
 # ---------------------------------------------------------------------------
-class TestSummaryDatabase:
-    def test_get_connection_uses_connection_params(self):
-        params = {
-            "host": "db-host",
-            "port": 5432,
-            "database": "summaries",
-            "user": "u",
-            "password": "p",
-        }
-        db = SummaryDatabase(params)
-        fake_conn = MagicMock(name="summary_conn")
-
-        # SummaryDatabase._get_connection calls psycopg2.connect directly.
-        with patch("src.nlp.summary_database.psycopg2.connect", return_value=fake_conn) as mock_connect:
-            conn = db._get_connection()
-
-        assert conn is fake_conn
-        mock_connect.assert_called_once_with(**params)
-
-    def test_summary_record_defaults(self):
-        record = SummaryRecord(article_id="a1", summary_text="hello")
-        assert record.article_id == "a1"
-        assert record.summary_text == "hello"
-        # Documented dataclass defaults.
-        assert record.id is None
-        assert record.confidence_score == 0.0
-        assert record.word_count == 0
 
 
 # ---------------------------------------------------------------------------

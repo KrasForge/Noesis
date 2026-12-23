@@ -2,15 +2,15 @@
  "captured": null,
  "native_pages": [
   {
-   "body": "{\n  \"publicationDate\": \"2099-02-12\",\n  \"meetings\": [\n    {\n      \"meetingId\": \"EC-99001\",\n      \"date\": \"2099-02-09\",\n      \"location\": \"Brussels\",\n      \"official\": {\"id\": \"cab-99\", \"name\": \"Fictional Cabinet Member\", \"role\": \"Cabinet member\", \"portfolio\": \"Energy (fictional)\"},\n      \"organisations\": [{\"name\": \"Example Public Affairs SARL\", \"transparencyRegisterId\": \"000000000202-02\"}],\n      \"subject\": \"Network tariffs regulation\",\n      \"legislativeFiles\": [{\"scheme\": \"eu-procedure\", \"value\": \"2099/0101(COD)\"}]\n    }\n  ]\n}\n",
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<meetings file_generated_on=\"2099-02-12\">\n    <meeting>\n        <cabinet>Cabinet of Commissioner Fictional Person</cabinet>\n        <date>2099-02-09</date>\n        <location>Brussels</location>\n        <subject>Network tariffs, 2099/0101(COD)</subject>\n        <entities>\n            <entity><name>Example Public Affairs SARL</name><id>000000000202-02</id></entity>\n            <entity><name>Unregistered Example</name></entity>\n        </entities>\n        <representatives>\n            <representative><name>Fictional Member One</name><title>Cabinet member</title></representative>\n            <representative><name>Fictional Member Two</name><title>Head of Cabinet</title></representative>\n        </representatives>\n    </meeting>\n</meetings>\n",
    "headers": {
-    "Content-Type": "application/json"
+    "Content-Type": "text/xml"
    },
-   "request": "/transparencyinitiative/meetings/export.json",
+   "request": "/transparency-initiative/meetings/data/meetings/dataxml?name=meetingscommissionrepresentatives2429",
    "status": 200
   }
  ],
- "note": "Authored export in the documented ec-meetings-json shape; every organisation, person and reference is fictional.",
+ "note": "Authored file in the shape the publisher really uses (checked against the live file on 2026-12-20); every organisation, person, area and figure is fictional.",
  "provider": "authored",
  "scenarios": [
   "authored-fixture",

@@ -2,7 +2,7 @@
   "pack_format": "noesis-pack-v1",
   "name": "science",
   "version": "1.2.0",
-  "description": "Primary scientific evidence: scholarly works from bounded scholarly APIs, study methodology records, paper families, public peer-review rounds, systematic reviews and preserved citations, and cultural primary sources (DDB, Europeana) linked to research works and places; and mathematics: zbMATH Open literature, OEIS sequences and pinned formal-library declarations (Lean mathlib4, Isabelle AFP) with proof dependencies, revisions and reviewable cross-source links (acquired through config/source_packs/research.json).",
+  "description": "Primary scientific evidence: scholarly works from bounded scholarly APIs, study methodology records, paper families, public peer-review rounds, systematic reviews and preserved citations, and cultural primary sources (DDB, Europeana) linked to research works and places, with book, music and authority metadata (Open Library, MusicBrainz CC0 core data, Wikidata, DNB, Library of Congress) as their identity backbone; and mathematics: zbMATH Open literature, OEIS sequences and pinned formal-library declarations (Lean mathlib4, Isabelle AFP) with proof dependencies, revisions and reviewable cross-source links (acquired through config/source_packs/research.json). Life-science reference data: UniProtKB proteins, NCBI Gene and Taxonomy, RCSB PDB structures and ChEMBL targets, compounds and published activities with versions, cross-references and reviewable cross-source identity (the science.life-sciences provider).",
   "source_types": [
     "paper"
   ],
@@ -30,7 +30,28 @@
       "isabelle",
       "archive of formal proofs",
       "coq",
-      "msc"
+      "msc",
+      "ipeds",
+      "eter",
+      "unesco uis",
+      "education at a glance",
+      "eurostat r&d",
+      "ror",
+      "open library",
+      "musicbrainz",
+      "wikidata",
+      "gnd",
+      "deutsche nationalbibliothek",
+      "library of congress",
+      "lcnaf",
+      "uniprot",
+      "ncbi gene",
+      "ncbi taxonomy",
+      "rcsb pdb",
+      "protein data bank",
+      "chembl",
+      "orcid",
+      "cordis"
     ],
     "claims": [
       "finding",
@@ -57,7 +78,31 @@
       "mathematical object",
       "integer sequence",
       "formal declaration",
-      "formal library"
+      "formal library",
+      "institution",
+      "university",
+      "education indicator",
+      "book",
+      "edition",
+      "recording",
+      "release",
+      "isbn",
+      "isrc",
+      "mbid",
+      "authority record",
+      "gene",
+      "protein",
+      "protein structure",
+      "taxon",
+      "drug target",
+      "compound",
+      "bioactivity",
+      "accession",
+      "researcher",
+      "research organisation",
+      "dataset doi",
+      "research project",
+      "orcid id"
     ]
   },
   "enrichers": [],
@@ -80,7 +125,28 @@
     "formal-proof-dependencies",
     "formal-revision-comparison",
     "math-source-objects",
-    "math-cross-source-links"
+    "math-cross-source-links",
+    "education-institution-statistics",
+    "education-indicator-vintages",
+    "education-ror-identity",
+    "education-citation-links",
+    "education-monitoring",
+    "media-metadata-authority-records",
+    "media-revision-history-as-of",
+    "reviewable-media-identity",
+    "citation-only-media-links",
+    "lifesci-reference-records",
+    "lifesci-entry-as-of-release",
+    "lifesci-cross-reference-graph",
+    "lifesci-published-bioactivity",
+    "lifesci-reviewable-identity",
+    "lifesci-cross-pack-links",
+    "lifesci-monitoring",
+    "research-entity-registry-records",
+    "research-entity-revisions-as-of",
+    "reviewable-research-organisation-identity",
+    "research-entity-citation-links",
+    "research-entity-monitoring"
   ],
   "schema_versions": {
     "methodology-study": "1.0.0",
@@ -91,7 +157,18 @@
     "cultural-object": "1.0.0",
     "math-record": "1.0.0",
     "formal-declaration": "1.0.0",
-    "math-link": "1.0.0"
+    "math-link": "1.0.0",
+    "education-statistic-record": "1.0.0",
+    "education-statistic-answer": "1.0.0",
+    "education-identity": "1.0.0",
+    "education-link": "1.0.0",
+    "education-notification": "1.0.0",
+    "media-metadata-record": "1.0.0",
+    "lifesci-record": "2.0.0",
+    "research-entity-record": "2.0.0",
+    "research-entity-answer": "1.0.0",
+    "research-entity-link": "1.0.0",
+    "research-entity-notification": "1.0.0"
   },
   "ontology_extensions": {
     "extends": "noesis-canonical-entity-relation-ontology",
@@ -104,7 +181,11 @@
       "noesis-cultural-research-link-v1",
       "noesis-math-record-v1",
       "noesis-formal-declaration-v1",
-      "noesis-math-link-v1"
+      "noesis-math-link-v1",
+      "noesis-education-statistic-record-v1",
+      "noesis-media-metadata-record-v1",
+      "noesis-lifesci-record-v2",
+      "noesis-research-entity-record-v2"
     ],
     "object_types": [
       "scholarly_work",
@@ -118,7 +199,27 @@
       "integer_sequence",
       "formal_declaration",
       "formal_snapshot",
-      "math_object"
+      "math_object",
+      "institution_statistic",
+      "education_indicator",
+      "comparability_note",
+      "work",
+      "edition",
+      "recording",
+      "release",
+      "creator",
+      "authority_link",
+      "gene",
+      "protein",
+      "structure",
+      "taxon",
+      "bioactivity_target",
+      "compound",
+      "activity",
+      "research_organisation",
+      "researcher_record",
+      "dataset_record",
+      "research_project"
     ],
     "relation_types": [
       "cites",
@@ -134,7 +235,24 @@
       "imports",
       "references_lexically",
       "formalizes_candidate",
-      "cites_identifier"
+      "cites_identifier",
+      "statistic_of",
+      "matched_to_ror",
+      "edition_of",
+      "recording_of",
+      "has_track",
+      "redirected_to",
+      "cross_references",
+      "encoded_by",
+      "structure_of",
+      "organism_of",
+      "activity_against",
+      "succeeded_by",
+      "asserts_work",
+      "asserts_employment",
+      "successor_of",
+      "participates_in",
+      "funded_by_award"
     ]
   },
   "source_pack": "config/source_packs/scientific.json",
@@ -221,6 +339,56 @@
         "to_commit": "<newer commit>"
       },
       "semantics": "declarations added/removed/changed by statement hash; renames are candidates"
+    },
+    {
+      "intent": "Which work and authority records does this ISBN, MBID or QID identify on a date",
+      "tool": "resolve_media_identifier",
+      "arguments": {
+        "namespace": "global",
+        "identifier": "9783000000027",
+        "as_of": "2026-03-01"
+      },
+      "semantics": "exact identifier lookup: the identity, each authority record's source, revision and as-of time, identity matches used, redirects and merges; unknown or ambiguous identifiers are reported as such"
+    },
+    {
+      "intent": "Which works match this title and creator",
+      "tool": "search_media_titles",
+      "arguments": {
+        "namespace": "global",
+        "title": "The Glass Orchard",
+        "creator": "Mara Quell"
+      },
+      "semantics": "ranked candidates with title and name evidence, one per identity; never a single asserted answer and no popularity ranking"
+    },
+    {
+      "intent": "A protein entry as of a UniProt release with its structures, gene and targets",
+      "tool": "lifesci_entry_as_of",
+      "arguments": {
+        "namespace": "global",
+        "accession": "X9EXA1",
+        "release": "2099_01"
+      },
+      "semantics": "the entry version in force at the release, its history and successors, and every cross-reference labelled with the source that asserts it; each entry version cited"
+    },
+    {
+      "intent": "Compounds with published activity against a target",
+      "tool": "lifesci_compounds_for_target",
+      "arguments": {
+        "namespace": "global",
+        "target": "CHEMBL9900001",
+        "release": "CHEMBL_99"
+      },
+      "semantics": "ChEMBL activities as published for the release, grouped by assay and activity type with relation, unit and validity comment; never converted, aggregated, ranked or predicted"
+    },
+    {
+      "intent": "Which projects, datasets and lineage does this organisation have in the registries on a date",
+      "tool": "organisation_lineage_projects_datasets",
+      "arguments": {
+        "namespace": "global",
+        "ror": "https://ror.org/0zzexa101",
+        "as_of": "2099-07-01"
+      },
+      "semantics": "ROR relationships as published in the release in force, CORDIS participation through accepted matches with contributions per currency, datasets citing the organisation; every record version cited; no ranking"
     }
   ],
   "exclusions": [
@@ -236,6 +404,23 @@
     "universal formula OCR",
     "proof translation between formal systems",
     "unrestricted repository mirroring",
-    "licensed MathSciNet access"
+    "licensed MathSciNet access",
+    "university rankings, league tables, quality or composite scores",
+    "merged, averaged or harmonised education statistics",
+    "derived per-student or per-staff ratios",
+    "full text, audio, cover images and other media content",
+    "popularity rankings of works or recordings",
+    "rights clearance determinations from catalogue notes",
+    "MusicBrainz supplementary (non-CC0) data",
+    "bulk provider mirrors",
+    "biological or clinical inference from reference records",
+    "activity prediction, scoring or ranking of compounds",
+    "conversion or aggregation of activity values across assays",
+    "sequence analysis beyond storage",
+    "personal names of authors, depositors or submitters",
+    "researcher rankings or metrics",
+    "inference of affiliation from co-authorship",
+    "author disambiguation by name",
+    "personal data beyond the public ORCID fields allowed by the research-entities minimisation decision"
   ]
 }

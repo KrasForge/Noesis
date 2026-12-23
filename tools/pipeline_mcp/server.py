@@ -435,6 +435,8 @@ def harvest_scholarly(
     # Read ahead so weakly matched provider hits do not fill the preview.
     query = {"topic": topic.strip(), "since": since, "until": until,
              "limit": min(100, max(25, limit * 3))}
+    if "relevance" in getattr(getattr(connector, "SOURCE", None), "orders", ()):
+        query["order"] = "relevance"
     def topical(document) -> bool:
         # Providers differ in how strongly they honor multi-word search. Keep
         # a result only if its title or abstract actually relates to the query.

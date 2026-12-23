@@ -11,10 +11,10 @@ remain available for advanced workflows.
 The default agent-facing server is `tools/noesis_mcp/server.py`. It exposes a
 small daily-driver surface: `domains`, `add`, `search`, `ask`, `brief`,
 `documents`, `claims`, `inspect_source`, `coverage`, `watch`, `inbox`,
-`explore`, `research`, and `export`. Start it with:
+`explore`, `research`, `projects`, `reviews`, `citations`, and `export`. Start it with:
 
 ```bash
-noesis serve
+NOESIS_MCP_AUTH_TOKEN=<32+ random characters> noesis serve
 # Streamable HTTP: http://127.0.0.1:8100/mcp
 ```
 
@@ -29,7 +29,7 @@ python tools/statistics_mcp/server.py     # one server, stdio transport
 
 | Server | Module | What it exposes |
 |---|---|---|
-| `noesis` | `tools/noesis_mcp` | Default curated gateway: add/search/ask/brief/source inspection/watches/inbox/exploration/research/export |
+| `noesis` | `tools/noesis_mcp` | Default curated gateway: add/search/ask/brief/source inspection/watches/inbox/exploration/research/projects/reviews/citations/export |
 | `noesis-pipeline` | `tools/pipeline_mcp` | Documents, articles, trending, clusters, sentiment; figures, corrections, geo, speaker balance |
 | `noesis-arguments` | `tools/argument_mcp` | Claims, stances, frames, positions, outlet scoring/clustering |
 | `noesis-kg` | `tools/kg_mcp` | Knowledge-graph entities, relations, communities, centrality |
@@ -54,7 +54,7 @@ python tools/statistics_mcp/server.py     # one server, stdio transport
 | `noesis-federation` | `tools/federation_mcp` | Read-only external-source discovery, typed queries, merging, and coverage evaluation |
 | `noesis-subscriptions` | `tools/subscriptions_mcp` | Saved-query lifecycle, replayable change polling, quotas, and delivery outbox |
 | `noesis-namespaces` | `tools/namespaces_mcp` | Deterministic namespace packages, verification, conflict previews, and atomic import |
-| `noesis-memory` | `tools/memory_mcp` | Typed scoped memory, explained retrieval, lifecycle, corrections, and standard MCP mapping |
+| `noesis-memory` | `tools/memory_mcp` | Typed scoped memory, explained retrieval, lifecycle, corrections, standard MCP mapping, and the bi-temporal assertion ledger (`noesis-memory-v2`) |
 | `noesis-knowledge-engine` | `tools/knowledge_engine_mcp` | Declarative API manifests, extractor versions, event resolution, artifact lineage, and rebuilds |
 
 ### Connecting an external host
@@ -87,7 +87,47 @@ planning. It is generated from
 the registered FastMCP tools and includes their input/output schemas, scopes,
 mutability, cost/latency classes, required data, and readiness. Its public MCP
 surface omits operator mutations, disabled or empty capabilities, and private
-domain/namespace metadata. Operators can regenerate the complete diagnostic
+domain/namespace metadata.
+
+The bi-temporal ledger (`noesis-memory-v2`, `src/kb/memory_ledger.py`) stores
+assertions (`subject_entity`, `predicate`, `object_value`) with valid time and
+recorded time. `memory_assertion_preview` returns an `approval_hash` bound to the
+namespace watermark; `memory_assertion_commit` applies exactly that plan
+atomically and refuses a stale preview. A correction names the assertion it
+`supersedes`: the old row is closed (`superseded_by`, `superseded_at_ms`), never
+rewritten. `memory_assertions` returns active assertions with contradiction
+warnings by default, and with `as_of_ms` the assertions the ledger held at that
+moment.
+
+Agent tokens (scope `knowledge:memory:agent`) cannot write the owner's memory
+directly. A batch either carries a `praxis_receipt` that praxis.host signed after
+verification approved the run, or it goes to a `quarantine:<namespace>`
+namespace pending verification; anything else fails with
+`praxis_receipt_required`. A receipt is HMAC-SHA256 over the process, attempt,
+contract hash, snapshot digest, the digest of exactly the submitted
+`assertions`, and the issue time, keyed with `NOESIS_PRAXIS_RECEIPT_KEY` (shared
+with praxis.host; without it receipts fail closed). A verified batch is committed
+into the owner's namespace and registered in the local artifact graph, so
+`noesis-lineage.artifact_upstream` traces it to the Praxis process and every
+cited source. Read tools keep read-only warehouse connections. praxis.host sends
+verified batches to `POST /memory/assertions` with an API key holding
+`memory:promote` (or `memory:promote:<namespace>`); the route previews and commits
+through the same gate, so a batch without a valid receipt is refused (403/422) and
+a replay is idempotent.
+
+For low-token discovery (an agent harness that should not load 2,000+ schemas),
+`noesis-catalog.catalog_search(query, scopes, max_results=8)` returns compact
+`[tool, scope, offline, summary]` rows grouped by server, at most 600 bytes for
+8 matches; summaries shorten to fit. `catalog_schema(server, tool_name)` then
+returns one tool's schemas. Both apply the catalog policy above, and `scopes`
+can only narrow the caller's own scopes (the access token's, else
+`NOESIS_MCP_SCOPES`). Two surfaces need an extra scope: tools behind
+`NOESIS_OSINT_GATED_TOOLS` need `knowledge:osint:gated`, and while
+`NOESIS_PERSON_RESEARCH` is on, the person-level surfaces it unlocks need
+`knowledge:person-research`. Missing and forbidden tools both answer
+`not_found`.
+
+Operators can regenerate the complete diagnostic
 artifact with:
 
 ```bash
@@ -100,6 +140,21 @@ is `contracts/schemas/jsonschema/noesis-mcp-catalog-v1.json`.
 
 Legacy `neuronews-*` server names and `NEURONEWS_*` environment variables are
 warning-emitting aliases. See [the deprecation policy](../reference/deprecations.md).
+
+### REST API: who may do what
+
+Every route needs a login (JWT) or an API key, except `/`, `/health`, `/metrics`, the API
+documentation and the login routes. `NOESIS_PUBLIC_PATHS` opens more, for example
+`/api/v1/kb/brief,/api/v1/kb/news/*`; an entry means exactly that path unless it ends in `/*`.
+
+- An API key gets the access of an ordinary user, within its own permissions (`kb:read:<domain>`,
+  `documents:ingest`). It never passes administration.
+- Deleting documents, installing packs and resetting limits need the role `admin`, and so does
+  ingesting with a login instead of a key.
+- Development mode (`NOESIS_DEV_MODE=true`) switches all of this off.
+
+Until December 2026 the role check exempted every path by mistake, so clients that never sent
+credentials now get 401: give them an API key.
 
 ### Remote access (Streamable HTTP + auth)
 
@@ -121,8 +176,10 @@ noesis serve --host 0.0.0.0 --port 8110
 - **Auth is fail-closed.** With `NOESIS_MCP_AUTH_TOKEN` set, every HTTP
   request must present the token as a Bearer credential; if the installed
   fastmcp offers no supported token verifier, the server **refuses to start**
-  rather than silently serving unauthenticated. Unset means open — intended
-  only for the localhost default.
+  rather than silently serving unauthenticated. With neither
+  `NOESIS_MCP_AUTH_TOKEN` nor `NOESIS_MCP_AUTH_TOKENS_FILE`, HTTP startup is
+  refused. For local development only, `NOESIS_MCP_ALLOW_UNAUTHENTICATED=1`
+  serves open, and only on a loopback bind.
 
 The default gateway's `inbox`, `explore`, and `research` tools operate as the
 workspace principal from `.noesis/config.json`, which is appropriate for the
@@ -253,6 +310,34 @@ The `verdict` is always three-valued (`supported` / `contradicted` /
 `unverifiable`) — a claim that resolves to no matching series is `unverifiable`,
 never a guess.
 
+### Against Metron's published tables
+
+`NOESIS_METRON_ROOT` names the lakehouse directory of a
+[Metron](https://github.com/KrasForge/Metron) installation. Then two more tools of
+`noesis-statistics` work, and `noesis-federation` has a source `metron` with all
+its tables. The Parquet files are read in place. The warehouse is not opened and
+nothing is written.
+
+`metron_series` lists the series of the table `macro_vintages`, and
+`check_metron_claim` checks a claim as of a date:
+
+```text
+check_metron_claim(series_id="RTD.M.S0.S.L_UNETO.F", period="2020-05",
+                   direction="equals", value="7.4", as_of="2020-08-01")
+-> verdict "supported": 7.4243 was published on 2020-07-15
+the same with as_of="2026-12-01"
+-> verdict "contradicted": the value is 7.7 since
+```
+
+- The caller chooses the series and gives the value in its unit. Digits count:
+  "7.4" allows 7.35 to 7.45. `exceeds`, `below` and movements allow nothing unless
+  `tolerance` says so.
+- Each answer cites the asset, the snapshot id and the digest of the data.
+  `snapshot_id` repeats a check on that snapshot. A file that is not the one Metron
+  audited is refused.
+- Everything in the lakehouse can be read by every caller with the federation
+  scope. Do not name a lakehouse with private tables.
+
 ## Agents
 
 An audited agent host (`src/agent/`) drives Noesis over two planes —
@@ -261,3 +346,21 @@ enforces a per-plane allowlist, respects the review gate, and records a
 replayable transcript. Agents can dispatch in-process (`build_local_caller`) or
 against the live MCP host (`live_caller`). See the analyst and investigator
 agents for end-to-end examples.
+
+## API and MCP in one process
+
+DuckDB lets one process write a warehouse, so a second process or pod for MCP cannot run
+beside the API. `python -m src.api.cluster` serves both from one shared instance: the API on
+port 8000, and the API plus MCP (`/mcp`) with mutual TLS on 8443. MCP callers also need a
+bearer token from `NOESIS_MCP_AUTH_TOKENS_FILE`. It can also drain the subscription outbox.
+The module's docstring lists the settings. Read tools run in a read-only transaction: they
+cannot write, and they see one consistent state while others write.
+
+## Traces
+
+The API and the MCP server of `src.api.cluster` continue a W3C `traceparent` header with one
+server span per request. A header that is not exactly one valid version 00 `traceparent` is
+ignored and a new trace starts. Spans go to `OTEL_EXPORTER_OTLP_ENDPOINT` (OTLP/HTTP with
+JSON) when it is set, under the service name `noesis` or `OTEL_SERVICE_NAME`. They hold the
+method, the route pattern and the status code, never a query or a path as it was sent. The
+public sources that Noesis reads get no trace.

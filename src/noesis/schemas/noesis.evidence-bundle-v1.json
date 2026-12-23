@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KrasForge/Noesis/schemas/noesis.evidence-bundle-v1.json",
+  "title": "An answer and all it rests on; `noesis verify-bundle` checks it offline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "created_at", "answer", "publications", "lineage", "documents", "bundle_sha256"],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": ["string", "null"]},
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pub_id", "source_key", "revision", "doc_sha256", "area", "title", "url", "canonical_url", "publisher", "upstream", "valid_at", "recorded_at", "withdrawn"],
+      "properties": {
+        "pub_id": {"type": "string"}, "source_key": {"type": "string"}, "revision": {"type": "integer", "minimum": 1},
+        "doc_sha256": {"$ref": "#/$defs/sha256"}, "area": {"$ref": "#/$defs/text"}, "title": {"$ref": "#/$defs/text"},
+        "url": {"$ref": "#/$defs/text"}, "canonical_url": {"$ref": "#/$defs/text"}, "publisher": {"$ref": "#/$defs/text"},
+        "upstream": {"type": "array", "items": {"type": "string"}}, "valid_at": {"type": "string"},
+        "recorded_at": {"type": "string"}, "withdrawn": {"type": "boolean"}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "noesis.evidence-bundle-v1"},
+    "created_at": {"type": "string"},
+    "answer": {"type": "object", "description": "noesis.answer-v1", "required": ["claim", "as_of", "area", "min_independent_origins", "citations", "table", "ledger"]},
+    "publications": {"type": "array", "items": {"$ref": "#/$defs/publication"}},
+    "lineage": {"type": "array", "items": {"$ref": "#/$defs/publication"}},
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["doc_sha256", "text"],
+        "properties": {"doc_sha256": {"$ref": "#/$defs/sha256"}, "text": {"type": "string"}}
+      }
+    },
+    "bundle_sha256": {"$ref": "#/$defs/sha256"}
+  }
+}

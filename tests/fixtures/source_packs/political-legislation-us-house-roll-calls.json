@@ -1,0 +1,26 @@
+{
+ "captured": null,
+ "note": "Authored for the tests in the shape of the published file; every person, vote, figure, object and terminal is made up. Not live evidence.",
+ "provider": "authored",
+ "scenarios": [
+  "authored-fixture"
+ ],
+ "native_pages": [
+  {
+   "request": "/evs/2025/roll362.xml",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/xml"
+   },
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rollcall-vote>\n<vote-metadata><congress>119</congress><session>1st</session><rollcall-num>362</rollcall-num><legis-num>H R 9901</legis-num><vote-question>On Passage</vote-question><vote-type>YEA-AND-NAY</vote-type><vote-result>Passed</vote-result><action-date>8-Dec-2025</action-date><vote-desc>Example Grid Reliability Act</vote-desc></vote-metadata>\n<vote-data><recorded-vote><legislator name-id=\"X000901\" party=\"D\" state=\"ZZ\">Fixture</legislator><vote>Yea</vote></recorded-vote><recorded-vote><legislator name-id=\"X000902\" party=\"R\" state=\"ZZ\">Example</legislator><vote>Nay</vote></recorded-vote></vote-data>\n</rollcall-vote>\n"
+  },
+  {
+   "request": "/evs/2025/roll361.xml",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/xml"
+   },
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rollcall-vote>\n<vote-metadata><congress>119</congress><session>1st</session><rollcall-num>361</rollcall-num><legis-num>H R 9901</legis-num><vote-question>On Passage</vote-question><vote-type>YEA-AND-NAY</vote-type><vote-result>Passed</vote-result><action-date>8-Dec-2025</action-date><vote-desc>Example Grid Reliability Act</vote-desc></vote-metadata>\n<vote-data><recorded-vote><legislator name-id=\"X000901\" party=\"D\" state=\"ZZ\">Fixture</legislator><vote>Yea</vote></recorded-vote><recorded-vote><legislator name-id=\"X000902\" party=\"R\" state=\"ZZ\">Example</legislator><vote>Nay</vote></recorded-vote></vote-data>\n</rollcall-vote>\n"
+  }
+ ]
+}

@@ -27,6 +27,9 @@ TASKS = frozenset(
         "reranking",
         "answer_support",
         "claim_links",
+        "contradiction_kind",
+        "supersession",
+        "corroboration",
         "intake_routing",
         "review_priority",
         "methodology",
@@ -40,6 +43,37 @@ TASKS = frozenset(
         "attribution",
     }
 )
+
+
+#: Choice options for typing a flagged contradiction. Only ``direct`` and
+#: ``quantitative`` assert that both claims cannot hold together; the others
+#: name the ways an apparent conflict is commonly reconcilable.
+CONTRADICTION_KINDS = {
+    "direct": "The claims assert incompatible propositions about the same subject",
+    "quantitative": "The claims give incompatible values for the same quantity",
+    "temporal": "The claims describe different times, so both may hold",
+    "scope": "The claims cover different places, populations, or conditions",
+    "attribution": "One claim reports what someone said rather than asserting it",
+    "not_contradiction": "The claims are compatible or unrelated",
+    "unclear": "The supplied text is insufficient to judge",
+}
+#: Choice options for whether a later claim supersedes an earlier one. Only
+#: ``updates`` confirms a supersedes/corrects/retracts transition; it is a
+#: different question from whether the two claims conflict.
+SUPERSESSION_KINDS = {
+    "updates": "The later claim updates, corrects, retracts or replaces the earlier claim about the same subject",
+    "restates": "The later claim repeats the earlier claim without changing it",
+    "independent": "The claims concern different subjects, or neither changes the other",
+    "unclear": "The supplied text is insufficient to judge",
+}
+#: Choice options for whether one claim's text corroborates another's.
+CORROBORATION_RELATIONS = {
+    "supports": "The evidence asserts the claim or something that entails it",
+    "partially_supports": "The evidence supports part of the claim only",
+    "contradicts": "The evidence conflicts with the claim",
+    "unrelated": "The evidence does not bear on the claim",
+    "unclear": "The supplied text is insufficient to judge",
+}
 
 
 def _text(value: Any, name: str, maximum: int = 4000) -> str:
@@ -284,6 +318,57 @@ def prepare_task(
             "Does `claim_b` entail, contradict, or have no established relation to `claim_a`?",
             relation,
         )
+    elif task == "contradiction_kind":
+        if source_count != 2:
+            raise JevTaskError(
+                "invalid_sources", "contradiction kind needs two exact claim sources"
+            )
+        state = {
+            "claim_a": _text(parameters.get("claim_a"), "claim A", 8000),
+            "claim_b": _text(parameters.get("claim_b"), "claim B", 8000),
+        }
+        questions["kind"] = _choice(
+            "`claim_a` and `claim_b` were flagged as possibly conflicting. What kind of disagreement, if any, do the supplied texts express? Judge only the supplied text; do not use outside knowledge about which claim is true.",
+            CONTRADICTION_KINDS,
+        )
+        questions["jointly_true"] = _noul(
+            "Could `claim_a` and `claim_b` both be true at the same time, as literally stated?"
+        )
+        questions["same_subject"] = _noul(
+            "Do `claim_a` and `claim_b` make assertions about the same subject, event, or quantity?"
+        )
+    elif task == "supersession":
+        if source_count != 2:
+            raise JevTaskError(
+                "invalid_sources", "supersession needs two exact claim sources"
+            )
+        state = {
+            "later_claim": _text(parameters.get("later_claim"), "later claim", 8000),
+            "earlier_claim": _text(parameters.get("earlier_claim"), "earlier claim", 8000),
+        }
+        questions["kind"] = _choice(
+            "`later_claim` was published after `earlier_claim` by the same source. Does `later_claim` update, correct, retract or replace `earlier_claim`? Judge only the supplied text.",
+            SUPERSESSION_KINDS,
+        )
+        questions["same_subject"] = _noul(
+            "Do `later_claim` and `earlier_claim` make assertions about the same subject, event, or quantity?"
+        )
+    elif task == "corroboration":
+        if source_count != 2:
+            raise JevTaskError(
+                "invalid_sources", "corroboration needs two exact claim sources"
+            )
+        state = {
+            "claim": _text(parameters.get("claim"), "claim", 8000),
+            "evidence": _text(parameters.get("evidence"), "evidence", 8000),
+        }
+        questions["relation"] = _choice(
+            "Does `evidence` independently corroborate `claim`? Judge only the supplied text. Restating the same claim is support; a related topic alone is not.",
+            CORROBORATION_RELATIONS,
+        )
+        questions["independent_report"] = _noul(
+            "Does `evidence` read as an independent account rather than a quotation, citation, or repetition of the claim's own source?"
+        )
     elif task == "intake_routing":
         state = {"intent": _text(parameters.get("intent"), "intent", 8000)}
         modes = _options(parameters.get("modes"), "intake modes", maximum=10)
@@ -458,8 +543,13 @@ def suggest_task(
     max_cost_usd_micros: int = 1000,
     deadline_s: float = 30,
     source_slices: list[dict[str, int]] | None = None,
+    settle_cost: Any = None,
 ) -> dict:
-    """Execute one plan and return an explicitly non-authoritative suggestion."""
+    """Execute one plan and return an explicitly non-authoritative suggestion.
+
+    ``settle_cost(usage)`` (optional) settles the run's budget reservation
+    to the reported token usage.
+    """
     state, questions = prepare_task(task, parameters, source_count=len(source_refs))
     run = runtime.run(
         namespace,
@@ -476,6 +566,7 @@ def suggest_task(
         max_cost_usd_micros=max_cost_usd_micros,
         deadline_s=deadline_s,
         **({"source_slices": source_slices} if source_slices is not None else {}),
+        **({"settle_cost": settle_cost} if settle_cost is not None else {}),
     )
     shadow = run.get("rollout_mode") == "shadow"
     return {

@@ -17,11 +17,14 @@ the first HTTP-capable server established):
   token as a Bearer credential. **Fail-closed**: if the installed fastmcp
   version offers no supported token-verification API, startup *raises* rather
   than serving unauthenticated — an operator who asked for auth never silently
-  gets an open server. Unset means open, for the localhost-only default.
+  gets an open server.
 * ``NOESIS_MCP_AUTH_TOKENS_FILE`` — optional private JSON file mapping opaque
   bearer tokens to distinct ``client_id`` and ``scopes`` values. Mutually
   exclusive with the single legacy token. Intake tools use these authenticated
   caller identities on HTTP and deny HTTP requests without one.
+* ``NOESIS_MCP_ALLOW_UNAUTHENTICATED`` — HTTP without either token setting is
+  refused at startup (fail-closed). Set this to ``1`` to serve open anyway, which
+  is only accepted on a loopback bind (local development).
 
 Import-safe: no fastmcp import at module load (the auth provider is resolved
 lazily, only when a token is configured), so this module follows the tool
@@ -33,6 +36,18 @@ from __future__ import annotations
 from typing import Any
 
 DEFAULT_HTTP_HOST = "127.0.0.1"
+ALLOW_OPEN_ENV = "NOESIS_MCP_ALLOW_UNAUTHENTICATED"
+
+
+def _is_loopback(host: str) -> bool:
+    import ipaddress
+
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 DEFAULT_HTTP_PORT = 8100
 
 TRANSPORT_ENV = "NOESIS_MCP_TRANSPORT"
@@ -149,20 +164,40 @@ def run_server(mcp: Any) -> None:
     configured host/port; with ``NOESIS_MCP_AUTH_TOKEN`` set, a static Bearer
     token verifier is attached first, and startup fails if it cannot be.
     """
+    from src.mcp_host import toolsets
+
     cfg = resolve_transport()
+    toolsets.apply(mcp)
     if cfg["transport"] == "stdio":
         mcp.run()
         return
 
+    attach_auth(mcp, cfg)
+    mcp.run(transport="http", host=cfg["host"], port=cfg["port"])
+
+
+def attach_auth(mcp: Any, cfg: dict) -> None:
+    """Put the configured bearer tokens in front of a server that will speak HTTP, or refuse."""
     tokens = None
     if cfg["token"]:
         tokens = {cfg["token"]: {"client_id": "noesis-operator", "scopes": []}}
     elif cfg["tokens_file"]:
         tokens = _load_token_map(cfg["tokens_file"])
+    if not tokens:
+        import os
+
+        allow_open = os.environ.get(ALLOW_OPEN_ENV, "").strip().lower() in {"1", "true", "yes"}
+        if not allow_open:
+            raise TransportConfigError(
+                f"HTTP transport requires {TOKEN_ENV} or {TOKENS_FILE_ENV}; "
+                f"set {ALLOW_OPEN_ENV}=1 to serve unauthenticated on loopback"
+            )
+        if not _is_loopback(cfg["host"]):
+            raise TransportConfigError(
+                f"{ALLOW_OPEN_ENV} is only accepted on a loopback bind, not {cfg['host']!r}"
+            )
     if tokens:
         verifier = _build_token_verifier(tokens)
         # FastMCP reads server auth from its `auth` attribute (constructor
         # arg); the servers construct `mcp` at import, so attach before run.
         mcp.auth = verifier
-
-    mcp.run(transport="http", host=cfg["host"], port=cfg["port"])

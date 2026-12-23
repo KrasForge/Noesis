@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [noesis-engine.yaml]
+images:
+- name: ghcr.io/krasforge/noesis-engine
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000  # until an image is published

@@ -51,6 +51,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    for name, text in (
+        ("engine", "the v2.1 evidence engine; see `noesis engine --help`"),
+        ("validate-packs", "check every pack.toml of a packs directory"),
+        ("verify-bundle", "verify a noesis.evidence-bundle-v1 offline"),
+    ):
+        sub.add_parser(name, help=text, add_help=False)
+
     init = sub.add_parser("init", help="create a validated local workspace")
     init.add_argument("--root", type=Path, help="workspace directory")
     init.add_argument("--non-interactive", action="store_true")
@@ -677,7 +684,20 @@ def _serve_report(config, args: argparse.Namespace) -> dict[str, Any]:
         "endpoint": endpoint,
         "auth": "bearer-token"
         if token_set
-        else ("application-policy" if args.surface == "api" else "none"),
+        else (
+            "application-policy"
+            if args.surface == "api"
+            else (
+                "none"
+                if transport == "stdio"
+                else (
+                    "unauthenticated-loopback"
+                    if os.environ.get("NOESIS_MCP_ALLOW_UNAUTHENTICATED", "").strip().lower()
+                    in {"1", "true", "yes"}
+                    else "missing (startup refuses)"
+                )
+            )
+        ),
         "warehouse": str(config.warehouse),
         "enabled_surfaces": [args.surface],
         "dry_run": args.dry_run,
@@ -833,11 +853,35 @@ def _command_serve(args: argparse.Namespace) -> int:
     os.environ["NOESIS_MCP_TRANSPORT"] = args.transport
     os.environ["NOESIS_MCP_HTTP_HOST"] = str(report["host"] or config.mcp_host)
     os.environ["NOESIS_MCP_HTTP_PORT"] = str(report["port"] or config.mcp_port)
-    run_server(mcp)
+    from src.mcp_host.transport import TransportConfigError
+
+    try:
+        run_server(mcp)
+    except TransportConfigError as exc:
+        raise CLIError(
+            "auth_required",
+            str(exc),
+            repair="set NOESIS_MCP_AUTH_TOKEN or NOESIS_MCP_AUTH_TOKENS_FILE",
+        ) from exc
     return 0
 
 
+def _engine(arguments: Sequence[str]) -> int:
+    """The commands of ``src/noesis``: ``noesis engine ...``, and the two that have no older namesake."""
+    source = str(Path(__file__).resolve().parents[1])
+    if source not in sys.path and (Path(source) / "noesis").is_dir():
+        sys.path.append(source)  # in a checkout; an installed package is found without it
+    from noesis.cli import main as engine_main
+
+    return engine_main(arguments)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    given = list(sys.argv[1:] if argv is None else argv)
+    if given[:1] == ["engine"]:
+        return _engine(given[1:])
+    if given[:1] in (["validate-packs"], ["verify-bundle"]):
+        return _engine(given)
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

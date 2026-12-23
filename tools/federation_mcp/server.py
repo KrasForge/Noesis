@@ -28,6 +28,7 @@ def _registry():
 
     from src.config.env import warehouse_path
     from src.kb.federation import FederationRegistry, SQLKnowledgeAdapter
+    from src.kb.metron import MetronError, MetronMount, federation_adapter
 
     path = warehouse_path() or str(REPO_ROOT / "data/neuronews.duckdb")
 
@@ -43,7 +44,17 @@ def _registry():
             "news_articles": ("id", "title", "url", "published_at"),
         },
     )
-    return FederationRegistry([adapter])
+    adapters = [adapter]
+    # The published tables of a Metron lakehouse, if NOESIS_METRON_ROOT names one.
+    try:
+        mount = MetronMount.from_environment()
+        if mount is not None:
+            adapters.append(federation_adapter(mount))
+    except MetronError as exc:
+        # The local source stays usable, and the list says why this one is not.
+        adapters.append(SQLKnowledgeAdapter(
+            "metron", connect, {}, freshness={"kind": "unavailable", "reason": str(exc)}))
+    return FederationRegistry(adapters)
 
 
 @mcp.tool()
