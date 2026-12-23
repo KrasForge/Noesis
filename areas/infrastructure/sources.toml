@@ -1,0 +1,69 @@
+# Version 1.3 of 2021; the WRI does not maintain it any more.
+pack_api = "v1"
+area = "infrastructure"
+title = "Infrastructure"
+
+[[tables]]
+id = "global_power_plants"
+title = "Power plants of the world (WRI Global Power Plant Database)"
+version = 1
+key = ["plant_id"]
+
+[tables.source]
+url = "https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv"
+format = "csv"
+
+[[tables.columns]]
+name = "plant_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "capacity"
+type = "number"
+required = true
+unit = "megawatt"
+[[tables.columns]]
+name = "fuel"
+type = "text"
+required = true
+[[tables.columns]]
+name = "commissioned"
+type = "number"
+unit = "year"
+[[tables.columns]]
+name = "owner"
+type = "text"
+may_contain = ["personal_data"]
+[[tables.columns]]
+name = "latitude"
+type = "number"
+required = true
+unit = "degrees, WGS 84"
+[[tables.columns]]
+name = "longitude"
+type = "number"
+required = true
+unit = "degrees, WGS 84"
+[[tables.columns]]
+name = "source"
+type = "text"
+
+[tables.checks]
+min_rows = 30000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "World Resources Institute"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://github.com/wri/global-power-plant-database"

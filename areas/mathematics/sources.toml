@@ -1,0 +1,38 @@
+# Sequences of whole numbers, for example A000045, the Fibonacci numbers.
+pack_api = "v1"
+area = "mathematics"
+title = "Mathematics"
+
+[[tables]]
+id = "oeis_sequences"
+title = "Names of the sequences in the On-Line Encyclopedia of Integer Sequences"
+version = 1
+key = ["sequence"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://oeis.org/names.gz"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "sequence"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+
+[tables.checks]
+min_rows = 380000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "The OEIS Foundation"
+licence = "CC BY-SA 4.0"
+licence_url = "https://oeis.org/LICENSE"
+dataset = "https://oeis.org/wiki/Download"

@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "uk_sanctions_list"
+max_age_hours = 24
+max_row_delta = 0.1

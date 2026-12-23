@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "ietf_rfcs"
+max_age_hours = 48
+max_row_delta = 0.02

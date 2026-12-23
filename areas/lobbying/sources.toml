@@ -1,0 +1,71 @@
+# Who wants to influence the EU. The costs are the range that the organisation states for its last closed year; the
+# lowest range has no lower end.
+pack_api = "v1"
+area = "lobbying"
+title = "Lobbying"
+
+[[tables]]
+id = "eu_transparency_register"
+title = "Organisations in the Transparency Register of the EU"
+version = 1
+key = ["register_id"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://transparency-register.europa.eu/odplastorganisationxml_en"
+format = "csv"
+timeout_s = 300
+
+[[tables.columns]]
+name = "register_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "acronym"
+type = "text"
+[[tables.columns]]
+name = "category"
+type = "text"
+[[tables.columns]]
+name = "country"
+type = "text"
+[[tables.columns]]
+name = "registered_on"
+type = "date"
+[[tables.columns]]
+name = "updated_on"
+type = "date"
+[[tables.columns]]
+name = "website"
+type = "text"
+may_contain = ["personal_data"]
+[[tables.columns]]
+name = "members_fte"
+type = "number"
+unit = "full-time equivalents"
+[[tables.columns]]
+name = "cost_from"
+type = "number"
+unit = "EUR"
+[[tables.columns]]
+name = "cost_to"
+type = "number"
+unit = "EUR"
+
+[tables.checks]
+event_time = "updated_on"
+min_rows = 12000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "European Parliament, Council of the EU and European Commission"
+licence = "European Commission reuse notice: free reuse with the source"
+licence_url = "http://data.europa.eu/eli/dec/2011/833/oj"
+dataset = "https://data.europa.eu/data/datasets/transparency-register"

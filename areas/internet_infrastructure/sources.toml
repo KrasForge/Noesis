@@ -1,0 +1,60 @@
+# Where networks meet.
+pack_api = "v1"
+area = "internet_infrastructure"
+title = "Internet"
+
+[[tables]]
+id = "peeringdb_exchanges"
+title = "Internet exchange points (PeeringDB)"
+version = 1
+key = ["exchange_id"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://www.peeringdb.com/api/ix"
+format = "csv"
+
+[[tables.columns]]
+name = "exchange_id"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "city"
+type = "text"
+[[tables.columns]]
+name = "country"
+type = "text"
+[[tables.columns]]
+name = "continent"
+type = "text"
+[[tables.columns]]
+name = "networks"
+type = "integer"
+unit = "networks"
+[[tables.columns]]
+name = "facilities"
+type = "integer"
+unit = "buildings"
+[[tables.columns]]
+name = "website"
+type = "text"
+[[tables.columns]]
+name = "updated_at"
+type = "text"
+
+[tables.checks]
+min_rows = 1000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "PeeringDB"
+licence = "PeeringDB acceptable use policy: not for advertising, and ask PeeringDB before you pass the data on"
+licence_url = "https://www.peeringdb.com/aup"
+dataset = "https://www.peeringdb.com/apidocs/"
