@@ -5434,5 +5434,165 @@
         }
       ]
     }
+  },
+  "ec-competition-cases": {
+    "endpoint": "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com",
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_bytes": 10000000
+    },
+    "competition": {
+      "selection": {
+        "cases": [
+          {
+            "case_number": "AT.40099",
+            "open_data": true
+          },
+          {
+            "case_number": "AT.39398",
+            "open_data": true
+          }
+        ]
+      },
+      "live_verification": "verified-live"
+    }
+  },
+  "statistik-bb-bezirke": {
+    "endpoint": "https://download.statistik-berlin-brandenburg.de/",
+    "budgets": {
+      "timeout_ms": 60000,
+      "max_bytes": 10000000
+    },
+    "demographics": {
+      "documents": [
+        {
+          "label": "Einwohnerregisterstatistik Berlin 30. Juni 2026 (A I 5 – hj 1/26), Tabelle 3",
+          "url": "https://download.statistik-berlin-brandenburg.de/7cb89e083c1ea02d/648ce09754b6/SB_A01-05-00_2026h01_BE.xlsx",
+          "table": "SB_A01-05-00_2026h01_BE",
+          "frequency": "annual",
+          "geography_level": {
+            "scheme": "berlin-bezirk",
+            "level": "bezirk",
+            "code_list_version": "Berliner Bezirke (Gebietsreform 2001)"
+          },
+          "columns": {
+            "sheet": "T3 T4",
+            "period": "Stichtag",
+            "geography": "Bezirk",
+            "geography_label": "Bezirksname",
+            "total": "Berlin",
+            "geographies": {
+              "Mitte": "01",
+              "Friedrichshain-Kreuzberg": "02",
+              "Pankow": "03",
+              "Charlottenburg-Wilmersdorf": "04",
+              "Spandau": "05",
+              "Steglitz-Zehlendorf": "06",
+              "Tempelhof-Schöneberg": "07",
+              "Neukölln": "08",
+              "Treptow-Köpenick": "09",
+              "Marzahn-Hellersdorf": "10",
+              "Lichtenberg": "11",
+              "Reinickendorf": "12"
+            },
+            "values": {
+              "insgesamt": "residents",
+              "Ausländer": "foreign_residents"
+            }
+          },
+          "definitions": {
+            "residents": {
+              "concept": "population_stock",
+              "measure": "stock",
+              "procedure": "none",
+              "reference": {
+                "kind": "date",
+                "label": "30 June and 31 December"
+              },
+              "population_base": "register",
+              "breakdown": "none",
+              "source_text": "Einwohnerinnen und Einwohner in Berlin nach Bezirken, insgesamt"
+            },
+            "foreign_residents": {
+              "concept": "population_stock",
+              "measure": "stock",
+              "procedure": "none",
+              "reference": {
+                "kind": "date",
+                "label": "30 June and 31 December"
+              },
+              "population_base": "register",
+              "breakdown": "citizenship",
+              "source_text": "Einwohnerinnen und Einwohner in Berlin nach Bezirken, Ausländer"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "inspire-cp-nordrhein-westfalen": {
+    "endpoint": "https://ogc-api.nrw.de/lika/v1/collections/flurstueck/items",
+    "wfs": {
+      "type_names": "flurstueck",
+      "srs_name": "OGC:CRS84",
+      "sort_by": "server order",
+      "id_property": "",
+      "bbox": [
+        6.95,
+        50.93,
+        6.953,
+        50.932
+      ],
+      "property_names": [
+        "flurstid",
+        "flaeche",
+        "flstnrzae"
+      ],
+      "protocol": "ogc-api-features"
+    },
+    "geospatial": {
+      "title_property": "flstnrzae",
+      "precision": {
+        "basis": "the response declares no positional accuracy"
+      },
+      "live_verification": "verified-live"
+    },
+    "real_estate": {
+      "attributes": {
+        "local_id": "flurstid",
+        "national_reference": "@id",
+        "label": "flstnrzae",
+        "area_m2": "flaeche",
+        "namespace": null,
+        "valid_from": null
+      },
+      "live_verification": "verified-live",
+      "inspire_namespace": "not-published"
+    }
+  },
+  "aerospace-reentries": {
+    "endpoint": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
+    "budgets": {
+      "timeout_ms": 110000,
+      "max_bytes": 60000000
+    },
+    "astronomy_registration": {
+      "provider": "gcat",
+      "format": "gcat-satcat-tsv",
+      "documents": [
+        {
+          "label": "GCAT standard satellite catalogue (satcat.tsv)",
+          "url": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
+          "object": null
+        }
+      ],
+      "years": [
+        "2026"
+      ],
+      "columns": {
+        "type": "R"
+      },
+      "objects": null
+    }
   }
 }

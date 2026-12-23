@@ -3,8 +3,8 @@
 Checked on 22 and 23 December 2026 with the selections in `live/selections.json`. "Works" means that the real file was
 fetched, read and stored.
 
-**271 of 363 sources work**, 59 need a key, 33 do not work. 56 of 58 areas have at least one working
-source. Without one: `patents`, `platform-transparency`.
+**277 of 363 sources work**, 59 need a key, 27 do not work. 57 of 58 areas have at least one working
+source. Without one: `patents`.
 
 39 more sources belong to the Noesis engine and not to an area. They are not part of this check.
 
@@ -60,7 +60,7 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `aerospace-reentries` | – | does not work: needs KrasForge/Noesis#2985 |
+| `aerospace-reentries` | 75 | works |
 | `esa-discos-objects` | – | needs a key: `NOESIS_ESA_DISCOS_TOKEN` |
 | `esa-discos-reentries` | – | needs a key: `NOESIS_ESA_DISCOS_TOKEN` |
 | `unoosa-online-index` | 68 | works |
@@ -156,7 +156,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `destatis-genesis-population-migration` | – | needs a key: `NOESIS_DESTATIS_GENESIS_TOKEN` |
 | `eurostat-demography-migration` | 5 | works |
 | `iom-dtm-idps` | – | needs a key: `NOESIS_IOM_DTM_KEY` |
-| `statistik-bb-bezirke` | – | does not work: needs KrasForge/Noesis#2985 |
+| `statistik-bb-bezirke` | 24 | works |
 | `unhcr-refugee-data-finder` | 2 | works |
 
 ## development-finance
@@ -444,7 +444,7 @@ The source ids belong to the Noesis engine, so they stay.
 |---|---|---|
 | `crates-io` | 152 | works |
 | `deps-dev-npm` | 10 | works |
-| `maven-central` | – | does not work: needs KrasForge/Noesis#2985 |
+| `maven-central` | 162 | works |
 | `npm-registry` | 70 | works |
 | `pypi-json` | 218 | works |
 | `software-heritage` | – | does not work: needs a repository link from another source first |
@@ -456,7 +456,7 @@ The source ids belong to the Noesis engine, so they stay.
 |---|---|---|
 | `companies-house` | – | needs a key: `NOESIS_COMPANIES_HOUSE_API_KEY` |
 | `companies-house-roe` | – | needs a key: `NOESIS_COMPANIES_HOUSE_API_KEY` |
-| `ec-competition-cases` | – | does not work: needs KrasForge/Noesis#2985 |
+| `ec-competition-cases` | 25 | works |
 | `eu-state-aid-tam` | – | does not work: the register has only a form for people; its open data file (720 MB) is larger than the engine's 250 MB limit |
 | `icij-offshore-leaks` | – | does not work: by design: it is loaded with the bulk runner, not with a normal run |
 | `open-ownership-bods` | – | does not work: the files are larger than 1 GB; the engine's limit is 250 MB |
@@ -479,7 +479,7 @@ The source ids belong to the Noesis engine, so they stay.
 
 | Source | Records | Result |
 |---|---|---|
-| `dsa-sor-dumps` | – | does not work: needs KrasForge/Noesis#2985 |
+| `dsa-sor-dumps` | 4 | works |
 | `google-political-ads` | – | does not work: the file (316 MB) is larger than the engine's 250 MB limit |
 | `lumen-notices` | – | needs a key: `NOESIS_LUMEN_API_TOKEN` |
 | `meta-ad-library-political` | – | needs a key: `NOESIS_META_AD_LIBRARY_TOKEN` |
@@ -531,7 +531,7 @@ The source ids belong to the Noesis engine, so they stay.
 | `hmlr-price-paid-data` | 26 | works |
 | `hmlr-uk-hpi` | 132 | works |
 | `inspire-cp-france` | 500 | works |
-| `inspire-cp-nordrhein-westfalen` | – | does not work: needs KrasForge/Noesis#2985 |
+| `inspire-cp-nordrhein-westfalen` | 77 | works |
 
 ## research-entities
 

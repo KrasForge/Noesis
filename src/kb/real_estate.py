@@ -550,7 +550,7 @@ class RealEstateProjector:
                                               "geometry_not_projected", {"native_id": feature["native_id"]})
                     states["geometry_not_projected"] = states.get("geometry_not_projected", 0) + 1
                     continue
-                properties = json.loads(row[2])
+                properties = {**json.loads(row[2]), "@id": str(feature["native_id"])}
                 local_id = properties.get(attributes["local_id"])
                 reference = properties.get(attributes["national_reference"])
                 if not local_id or not reference:
