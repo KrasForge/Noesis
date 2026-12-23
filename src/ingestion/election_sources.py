@@ -48,6 +48,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime
 from email.utils import parsedate_to_datetime
+from decimal import Decimal
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -808,8 +809,45 @@ _UK_REQUIRED = (
 )
 
 
+_UK_PARLIAMENT = {
+    "ONS ID": "Constituency geographic code",
+    "Constituency name": "Constituency name",
+    "Country name": "Country name",
+    "Candidate first name": "Candidate given name",
+    "Candidate surname": "Candidate family name",
+    "Party name": "Main party name",
+    "Party abbreviation": "Main party abbreviation",
+    "Votes": "Candidate vote count",
+    "Electorate": "Electorate",
+    "Valid votes": "Election valid vote count",
+    "Invalid votes": "Election invalid vote count",
+}
+
+
+def _uk_parliament_rows(raw: bytes, election: Mapping[str, Any]) -> list[dict[str, str]]:
+    """The candidacies file of electionresults.parliament.uk under the column names of the Commission's file."""
+    _, rows, _ = _csv(
+        raw, delimiter=",", required=(*_UK_PARLIAMENT.values(), "Candidate result position", "Candidate vote share")
+    )
+    out = []
+    for row in rows:
+        if _day(row.get("General election polling date")) != _day(election["date"]):
+            raise ElectionFormatError("schema_drift", "the file holds another election than declared")
+        named = {name: row[column] for name, column in _UK_PARLIAMENT.items()}
+        if not named["Party name"] and str(row.get("Candidate is standing as independent")).casefold() == "true":
+            named["Party name"] = "Independent"
+        share = _share(row["Candidate vote share"])  # stated as a fraction of the valid votes
+        named["Share"] = str((Decimal(share) * 100).normalize().quantize(Decimal("0.0001"))) if share else ""
+        named["Elected"] = "yes" if row["Candidate result position"].strip() == "1" else "no"
+        out.append(named)
+    return out
+
+
 def parse_uk_ec(raw: bytes, *, election: Mapping[str, Any]) -> dict[str, Any]:
-    _, rows, _ = _csv(raw, delimiter=",", required=_UK_REQUIRED)
+    if b"Constituency geographic code" in raw[:4000]:
+        rows = _uk_parliament_rows(raw, election)
+    else:
+        _, rows, _ = _csv(raw, delimiter=",", required=_UK_REQUIRED)
     if not rows:
         raise ElectionFormatError("schema_drift", "result file has no rows")
     election_id = f"gb-{slug(election['kind'])}:{election['date']}"
@@ -1072,6 +1110,10 @@ def parse_release(
         release["published_on"], release["published_at"] = _last_modified(
             {str(k).casefold(): v for k, v in dict(headers or {}).items()}
         )
+    if release["published_on"] is None and declared.get("release_basis") == "as_served":
+        # A live service without a stated date: the release is what it answered on that day.
+        served = {str(k).casefold(): v for k, v in dict(headers or {}).items()}.get("date")
+        release["published_on"], release["published_at"] = _last_modified({"last-modified": served})
     if release["published_on"] is None:
         raise ElectionFormatError("schema_drift", "release states no publication date")
     if len(release["contests"]) > MAX_CONTESTS:

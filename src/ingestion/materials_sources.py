@@ -455,6 +455,33 @@ def _det3(matrix):
     return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
 
 
+def _zipped_snapshot(raw: bytes, systems: set[str]) -> list[dict[str, Any]]:
+    """The entries of the selected chemical systems from a zipped snapshot, read one after another."""
+    import io
+    import zipfile
+
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(raw))
+        (member,) = archive.infolist()
+    except (zipfile.BadZipFile, ValueError) as exc:
+        raise ValueError("the snapshot archive does not hold one file") from exc
+    if member.file_size > 250_000_000:
+        raise ValueError("the snapshot is larger than allowed")
+    content = archive.read(member).decode("utf-8")
+    decoder = json.JSONDecoder(parse_float=Decimal)
+    at, entries = content.index("[") + 1, []
+    while True:
+        while content[at : at + 1] in {" ", ",", "\n", "\r", "\t"}:
+            at += 1
+        if content[at : at + 1] == "]":
+            return entries
+        item, at = decoder.raw_decode(content, at)
+        if not isinstance(item, dict):
+            raise ValueError("a snapshot entry is not an object")
+        if not systems or elements_key(str(item.get("formula") or "")) in systems:
+            entries.append(item)
+
+
 def _jarvis(documents, source, release, retrieved_at, systems, ceiling):
     del source
     entries, skipped = [], []
@@ -1057,6 +1084,13 @@ class MaterialsAdapter:
         }
         self.release_spec = dict(spec.get("release") or {})
         self.secret = secret
+        if transport is None and spec.get("storage_hosts"):
+            from src.ingestion.signed_downloads import transport as signed
+
+            transport = signed(
+                [str(h).casefold() for h in spec["storage_hosts"]],
+                int(source["budgets"]["max_bytes"]),
+            )
         self.transport = transport or partial(
             HTTPSPageAdapter._request, max_bytes=int(source["budgets"]["max_bytes"])
         )
@@ -1169,7 +1203,9 @@ class MaterialsAdapter:
             stamps.append(_retrieved_at(headers))
             try:
                 payload = (
-                    raw.decode("utf-8")
+                    _zipped_snapshot(raw, self.systems)
+                    if self.provider == "jarvis-dft" and raw[:2] == b"PK"
+                    else raw.decode("utf-8")
                     if self.provider == "nist-webbook"
                     else json.loads(raw.decode("utf-8"), parse_float=Decimal)
                 )

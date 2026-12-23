@@ -1137,7 +1137,9 @@ def parse_openfootball(
                 locator=locator,
             )
         )
-        score = dict(match.get("score") or {})
+        score = match.get("score") or {}
+        # Without a half-time score the file states the final score alone, as a bare pair.
+        score = {"ft": score} if isinstance(score, list) else dict(score)
         full = score.get("ft")
         if full is not None:
             if not isinstance(full, list) or len(full) != 2:

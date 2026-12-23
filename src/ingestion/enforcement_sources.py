@@ -817,6 +817,31 @@ ECHO_LAWS = {"CAA": "Clean Air Act", "CWA": "Clean Water Act", "RCRA": "Resource
              "EPCRA": "Emergency Planning and Community Right-to-Know Act"}
 
 
+_ECHO_CASE_TYPES = {"AFR": "Administrative - Formal", "JDC": "Judicial"}
+
+
+def _echo_report(results: Mapping[str, Any]) -> dict[str, Any]:
+    """ECHO's case report service under the field names of its former case service."""
+    case = results["CaseInformation"]
+    if not isinstance(case, Mapping):
+        raise EnforcementFormatError("schema_drift", "ECHO response has no case information")
+    events = {str(m.get("Event")): m.get("ActualDate") for m in results.get("CaseMilestones") or []}
+    settled = [c.get("SettlementEnteredDate") for c in results.get("EnforcementConclusions") or []]
+    violations = case.get("Violations")
+    return {
+        "CaseNumber": case.get("CaseNumber"), "CaseName": case.get("CaseName"),
+        "CaseCategoryDesc": _ECHO_CASE_TYPES.get(str(case.get("CaseType")), case.get("CaseType")),
+        "CaseStatusDesc": case.get("CaseStatus"), "EnforcementOutcome": case.get("EnforcementOutcome"),
+        "ViolationDescription": violations if isinstance(violations, str) else None,
+        "FiledDate": events.get("Complaint Filed/Proposed Order"), "SettlementDate": next((s for s in settled if s), None),
+        "Laws": results.get("LawsAndSections") or [], "Defendants": results.get("Defendants") or [],
+        "Facilities": [{"RegistryID": f.get("FRSNumber"), "FacilityName": f.get("FacilityName"),
+                        "State": f.get("FacilityState")} for f in results.get("Facilities") or []],
+        "Penalties": {"FedPenalty": case.get("TotalFederalPenalty"), "StateLocalPenalty": case.get("TotalStatePenalty"),
+                      "SEPCost": case.get("TotalSEPCost"), "CostRecovery": case.get("TotalCostRecovery"),
+                      "ComplianceActionCost": case.get("TotalComplianceActionCost")}}
+
+
 def parse_echo_case(responses: Mapping[str, bytes], unit: Mapping[str, Any], *, persons: bool = False
                     ) -> list[dict[str, Any]]:
     from src.kb.enforcement_records import action_key
@@ -826,6 +851,8 @@ def parse_echo_case(responses: Mapping[str, bytes], unit: Mapping[str, Any], *, 
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise EnforcementFormatError("schema_drift", "ECHO response is not valid UTF-8 JSON") from exc
     results = payload.get("Results") if isinstance(payload, Mapping) else None
+    if isinstance(results, Mapping) and "CaseInformation" in results:
+        results = _echo_report(results)
     if not isinstance(results, Mapping) or not results.get("CaseNumber"):
         raise EnforcementFormatError("schema_drift", "ECHO response has no Results.CaseNumber")
     number = str(results["CaseNumber"]).strip()
@@ -994,7 +1021,8 @@ def requests_for(fmt: str, unit: Mapping[str, Any]) -> dict[str, tuple[str, dict
     if fmt == "fca-final-notice-text":
         return {"notice": (f"/publication/final-notices/{unit['slug']}.pdf", {})}
     if fmt == "echo-case-json":
-        return {"case": ("/echo/case_rest_services.get_case_info", {"output": "JSON", "p_id": unit["case_number"]})}
+        service = "get_case_report" if unit.get("service") == "report" else "get_case_info"
+        return {"case": (f"/echo/case_rest_services.{service}", {"output": "JSON", "p_id": unit["case_number"]})}
     if fmt == "edpb-art60-html":
         return {"entry": (f"/art-60-final-decisions/{unit['slug']}_en", {})}
     raise SourcePackError("invalid_manifest", f"unknown enforcement format {fmt!r}")

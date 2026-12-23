@@ -795,8 +795,37 @@
     "social_protection": {
       "documents": [
         {
+          "label": "ILOSTAT SDG 1.3.1 social protection coverage, total and pensions, both sexes, Germany and France",
+          "key": "DEU+FRA.A..SEX_T.SOC_CONTIG_TOTAL+SOC_CONTIG_PENSION",
           "params": {
             "startPeriod": "2015"
+          },
+          "key_fields": {
+            "function": {
+              "dimension": "SOC",
+              "codes": {
+                "SOC_CONTIG_PENSION": "Persons above retirement age receiving a pension",
+                "SOC_CONTIG_OLD": null
+              }
+            }
+          },
+          "population": {
+            "SOC_CONTIG_TOTAL": {
+              "source": "ILO, SDG indicator 1.3.1"
+            },
+            "SOC_CONTIG_PENSION": {
+              "label": "persons above statutory pensionable age",
+              "source": "ILO, SDG indicator 1.3.1"
+            },
+            "SOC_CONTIG_OLD": null
+          },
+          "release": {
+            "published_on": "2026-12-23",
+            "label": "ILOSTAT SDG 1.3.1 as served on 2026-12-23",
+            "edition": "ILOSTAT, as served"
+          },
+          "definition": {
+            "source_text": "SDG indicator 1.3.1: proportion of the population covered by social protection floors/systems, by contingency"
           }
         }
       ]
@@ -1136,10 +1165,11 @@
     }
   },
   "openfootball-en1": {
-    "endpoint": "https://raw.githubusercontent.com/openfootball/football.json/d2e7f3a19cc33c927bc094a6206e6251475cfa20/2025-26/en.1.json",
+    "endpoint": "https://raw.githubusercontent.com/openfootball/football.json/f27dcbef681db2c3195f9def62316ce497278781/2025-26/en.1.json",
     "sports": {
       "release": {
-        "commit": "d2e7f3a19cc33c927bc094a6206e6251475cfa20"
+        "commit": "f27dcbef681db2c3195f9def62316ce497278781",
+        "committed_at": "2026-05-26T08:25:18Z"
       }
     }
   },
@@ -3377,6 +3407,9 @@
     }
   },
   "bgs-world-mineral-statistics": {
+    "budgets": {
+      "max_pages": 5
+    },
     "endpoint": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics",
     "extractives": {
       "documents": [
@@ -3412,8 +3445,9 @@
           "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=CL&bgs_commodity_trans=copper,%20mine",
           "features": true,
           "release": {
-            "label": "BGS World Mineral Statistics, data to 2024",
-            "published_on": "2026-01-01"
+            "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
+            "published_on": "2026-05-20",
+            "version": "page 2026-05-20"
           }
         },
         {
@@ -3452,8 +3486,9 @@
           "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=DE&bgs_commodity_trans=copper,%20mine",
           "features": true,
           "release": {
-            "label": "BGS World Mineral Statistics, data to 2024",
-            "published_on": "2026-01-01"
+            "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
+            "published_on": "2026-05-20",
+            "version": "page 2026-05-20"
           }
         },
         {
@@ -3488,8 +3523,9 @@
           "url": "https://ogcapi.bgs.ac.uk/collections/world-mineral-statistics/items?limit=1000&f=json&country_iso2_code=PE&bgs_commodity_trans=copper,%20mine",
           "features": true,
           "release": {
-            "label": "BGS World Mineral Statistics, data to 2024",
-            "published_on": "2026-01-01"
+            "label": "BGS World Mineral Statistics archive, as described on its page of 20 May 2026",
+            "published_on": "2026-05-20",
+            "version": "page 2026-05-20"
           }
         }
       ]
@@ -3570,6 +3606,430 @@
           "label": "ABUNDANT 1"
         }
       ]
+    }
+  },
+  "safety-gate-alerts": {
+    "product_safety": {
+      "selection": [
+        {
+          "alert_number": "SR/02417/25",
+          "notification_id": 10095000,
+          "label": "Fancy dress costume (chromium VI)"
+        }
+      ]
+    }
+  },
+  "clinical-devices-eudamed-devices": {
+    "medical_devices": {
+      "selection": {
+        "basic_udi_dis": [
+          {
+            "basic_udi_di": "697892097HP100Q6",
+            "api": "public-search"
+          }
+        ]
+      }
+    }
+  },
+  "jarvis-dft-3d-snapshot": {
+    "endpoint": "https://ndownloader.figshare.com",
+    "materials": {
+      "release": {
+        "label": "jdft_3d-4-26-2020",
+        "released_on": "2020-04-26"
+      },
+      "documents": [
+        {
+          "path": "/files/22471022"
+        }
+      ],
+      "storage_hosts": [
+        "44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com"
+      ]
+    },
+    "budgets": {
+      "max_bytes": 20000000,
+      "timeout_ms": 60000
+    }
+  },
+  "unctadstat-maritime-series": {
+    "logistics": {
+      "documents": [
+        {
+          "archive": "7z",
+          "dataset": "US.PLSCI",
+          "label": "UNCTADstat port liner shipping connectivity index, Hamburg, Bremerhaven and Rotterdam",
+          "encoding": "utf-8-sig",
+          "url": "https://unctadstat-api.unctad.org/bulkdownload/US.PLSCI/US_PLSCI",
+          "columns": {
+            "figure": "Index (average Q1 2023 = 100)",
+            "footnote": "Index (average Q1 2023 = 100) Footnote",
+            "geography": "Port",
+            "geography_label": "Port Label",
+            "period": "Quarter",
+            "unlocode": "Port"
+          },
+          "row_filter": {
+            "Port": [
+              "DEHAM",
+              "DEBRV",
+              "NLRTM"
+            ]
+          },
+          "release": {
+            "label": "UNCTADstat US.PLSCI, file written 2026-08-28",
+            "published_on": "2026-08-28"
+          },
+          "series": {
+            "concept": "port_liner_shipping_connectivity",
+            "definition": {
+              "reference": "https://unctadstat.unctad.org/datacentre/reportInfo/US.PLSCI",
+              "text": "Index (average Q1 2023 = 100)"
+            },
+            "frequency": "quarterly",
+            "geography": {
+              "kind": "port",
+              "scheme": "unctad-port"
+            },
+            "measure_label": "Port liner shipping connectivity index",
+            "unit": "index"
+          }
+        },
+        {
+          "archive": "7z",
+          "dataset": "US.ContPortThroughput",
+          "label": "UNCTADstat container port throughput, Germany and the Netherlands",
+          "encoding": "utf-8-sig",
+          "url": "https://unctadstat-api.unctad.org/bulkdownload/US.ContPortThroughput/US_ContPortThroughput",
+          "columns": {
+            "geography": "Economy",
+            "geography_label": "Economy Label",
+            "period": "Year",
+            "figure": "TEU (Twenty foot Equivalent Unit)",
+            "footnote": "TEU (Twenty foot Equivalent Unit) Footnote"
+          },
+          "row_filter": {
+            "Economy": [
+              "276",
+              "528"
+            ]
+          },
+          "release": {
+            "label": "UNCTADstat US.ContPortThroughput, file written 2026-04-14",
+            "published_on": "2026-04-14"
+          },
+          "series": {
+            "concept": "container_port_throughput",
+            "definition": {
+              "reference": "https://unctadstat.unctad.org/datacentre/reportInfo/US.ContPortThroughput",
+              "text": "TEU (Twenty foot Equivalent Unit)"
+            },
+            "frequency": "annual",
+            "geography": {
+              "kind": "country",
+              "scheme": "m49"
+            },
+            "measure_label": "Container port throughput",
+            "unit": "TEU"
+          }
+        },
+        {
+          "archive": "7z",
+          "dataset": "US.MerchantFleet",
+          "label": "UNCTADstat merchant fleet by flag of registration, total fleet, Germany and the Netherlands",
+          "encoding": "utf-8-sig",
+          "url": "https://unctadstat-api.unctad.org/bulkdownload/US.MerchantFleet/US_MerchantFleet",
+          "columns": {
+            "geography": "Economy",
+            "geography_label": "Economy Label",
+            "period": "Year",
+            "figure": "Thousands of dead weight tons",
+            "footnote": "Thousands of dead weight tons Footnote"
+          },
+          "row_filter": {
+            "Economy": [
+              "276",
+              "528"
+            ],
+            "ShipType Label": "Total fleet"
+          },
+          "release": {
+            "label": "UNCTADstat US.MerchantFleet, file written 2026-11-23",
+            "published_on": "2026-11-23"
+          },
+          "series": {
+            "concept": "merchant_fleet_by_flag",
+            "definition": {
+              "reference": "https://unctadstat.unctad.org/datacentre/reportInfo/US.MerchantFleet",
+              "text": "Thousands of dead weight tons"
+            },
+            "frequency": "annual",
+            "geography": {
+              "kind": "country",
+              "scheme": "m49"
+            },
+            "measure_label": "Merchant fleet by flag of registration (total fleet)",
+            "unit": "thousand dwt"
+          }
+        }
+      ]
+    }
+  },
+  "epa-echo-enforcement-cases": {
+    "enforcement": {
+      "selection": {
+        "cases": [
+          {
+            "case_number": "01-2020-0001",
+            "service": "report"
+          }
+        ]
+      }
+    }
+  },
+  "infrastructure-entsog-de-points": {
+    "infrastructure": {
+      "selection": {
+        "point_keys": [
+          "ITP-00096",
+          "ITP-00247",
+          "ITP-00538"
+        ],
+        "from": "2026-12-01",
+        "to": "2026-12-02"
+      }
+    }
+  },
+  "ris-federal-statute-versions": {},
+  "gb-electoral-commission-ge-results": {
+    "endpoint": "https://electionresults.parliament.uk/general-elections/6/candidacies.csv",
+    "elections": {
+      "authority": "constituency returning officers (published by the UK Parliament's election results service)",
+      "release_basis": "as_served"
+    }
+  },
+  "eurostat-crime-iccs": {
+    "courts_justice": {
+      "selection": {
+        "datasets": [
+          {
+            "esms": null
+          }
+        ]
+      }
+    }
+  },
+  "effis-burnt-areas": {
+    "endpoint": "https://api.effis.emergency.copernicus.eu/rest/2/burntareas/current/",
+    "natural_hazards": {
+      "documents": [
+        {
+          "label": "EFFIS burnt areas, Greece, the ten largest",
+          "service": "rest",
+          "url": "https://api.effis.emergency.copernicus.eu/rest/2/burntareas/current/?country=EL&limit=10&ordering=-area_ha"
+        }
+      ]
+    }
+  },
+  "reliefweb-disasters-sdn": {
+    "endpoint": "https://reliefweb.int/disasters/rss.xml",
+    "humanitarian": {
+      "selection": {
+        "feed": "rss",
+        "search": "(C220)",
+        "country_names": {
+          "Sudan": "SDN"
+        }
+      },
+      "live_verification": null
+    }
+  },
+  "reliefweb-reports-sdn": {
+    "endpoint": "https://reliefweb.int/updates/rss.xml",
+    "humanitarian": {
+      "selection": {
+        "feed": "rss",
+        "search": "(PC220)_(F10)",
+        "country_names": {
+          "Sudan": "SDN"
+        },
+        "limit": 20,
+        "disaster_ids": null,
+        "date_from": null,
+        "date_to": null
+      },
+      "live_verification": null
+    }
+  },
+  "ucdp-ged-sdn": {
+    "endpoint": "https://ucdp.uu.se/downloads",
+    "humanitarian": {
+      "selection": {
+        "file": "ged/ged261-csv.zip",
+        "version": "26.1",
+        "release": {
+          "version": "26.1",
+          "published_on": "2026-06-08"
+        },
+        "start_date": "2025-10-01",
+        "end_date": "2025-10-31"
+      },
+      "live_verification": null
+    },
+    "budgets": {
+      "max_bytes": 60000000,
+      "timeout_ms": 90000,
+      "max_results": 2000
+    }
+  },
+  "ucdp-candidate-sdn": {
+    "endpoint": "https://ucdp.uu.se/downloads",
+    "humanitarian": {
+      "selection": {
+        "file": "candidateged/GEDEvent_v26_0_11.csv",
+        "version": "26.0.11",
+        "release": {
+          "version": "26.0.11",
+          "published_on": "2026-12-21"
+        },
+        "start_date": "2026-11-01",
+        "end_date": "2026-11-30"
+      },
+      "live_verification": null
+    },
+    "budgets": {
+      "max_bytes": 10000000,
+      "timeout_ms": 90000,
+      "max_results": 2000
+    }
+  },
+  "eiti-summary-data": {
+    "extractives": {
+      "documents": [
+        {
+          "country": "DE",
+          "service": "linked-revenues",
+          "fiscal_period": {
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          "label": "EITI summary data: Germany, fiscal year 2021",
+          "release": {
+            "label": "Germany 2021 summary data, as changed on 2024-12-18",
+            "published_on": "2023-12-15",
+            "version": "2024-12-18"
+          },
+          "url": "https://eiti.org/api/v2.0/summary_data/DE2021"
+        }
+      ],
+      "live_verification": null
+    }
+  },
+  "phmsa-hazardous-liquid-incidents": {
+    "engineering_safety": {
+      "encoding": "latin-1",
+      "documents": [
+        {
+          "url": "https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/data_statistics/pipeline/accident_hazardous_liquid_jan2010_present.zip",
+          "vintage": "2026-12-23"
+        }
+      ]
+    },
+    "budgets": {
+      "max_bytes": 30000000,
+      "timeout_ms": 60000,
+      "max_results": 3000
+    }
+  },
+  "news-fact-checks-ifcn": {
+    "endpoint": "https://ifcn-cop-prod-server-8q9x7.ondigitalocean.app",
+    "fact_checks": {
+      "selection": {
+        "listings": [
+          {
+            "service": "organization-list"
+          }
+        ]
+      },
+      "live_verification": "verified-live"
+    }
+  },
+  "icecat-washing-machines": {
+    "product": {
+      "category": {
+        "provider_category_id": "1331"
+      },
+      "selection": [
+        {
+          "brand": "LG",
+          "product_code": "F4WV709P1E",
+          "label": "LG F4WV709P1E, 9 kg"
+        },
+        {
+          "brand": "Samsung",
+          "product_code": "WW90CGC04DAEEU",
+          "label": "Samsung WW90CGC04DAEEU, 9 kg"
+        }
+      ]
+    }
+  },
+  "icecat-refrigerating-appliances": {
+    "product": {
+      "category": {
+        "provider_category_id": "1873"
+      },
+      "selection": [
+        {
+          "brand": "LG",
+          "product_code": "GBB72PZVGN",
+          "label": "LG GBB72PZVGN, 384 l"
+        },
+        {
+          "gtin": "8806090561467",
+          "label": "Samsung RB34T632ESA/EF by GTIN"
+        }
+      ]
+    }
+  },
+  "dwd-mosmix-l": {
+    "weather": {
+      "selection": {
+        "catalogue": "publication"
+      }
+    }
+  },
+  "loc-catalogue-media": {
+    "endpoint": "https://id.loc.gov",
+    "media_metadata": {
+      "coverage_decision": "one catalogue record by its Library of Congress instance number",
+      "selection": [
+        {
+          "instance": "12618072",
+          "label": "The knitter's handy book of patterns (LCCN 2001059208)",
+          "lccn": null
+        }
+      ]
+    }
+  },
+  "dwd-10min-air-temperature": {
+    "weather": {
+      "selection": {
+        "newest_hours": 72
+      }
+    }
+  },
+  "dwd-hourly-precipitation": {
+    "weather": {
+      "selection": {
+        "newest_hours": 336
+      }
+    }
+  },
+  "dwd-hourly-air-temperature": {
+    "weather": {
+      "selection": {
+        "newest_hours": 336
+      }
     }
   }
 }

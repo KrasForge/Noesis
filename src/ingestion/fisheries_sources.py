@@ -627,6 +627,8 @@ def _iotc_list_pdf(raw: bytes) -> list[dict[str, Any]]:
                     "name": "Current name", "flag": "Current flag", "call": "Call sign", "imo": "Lloyds-IMO",
                     "listed": "Date first included", "reason": "Summary of IUU activities"}.items()}
                 for row in cells[heads[0] + 1:]:
+                    if not row[0] and not any(row[i] for i in at.values()):  # the overflow of another column
+                        continue
                     if not re.fullmatch(r"\d{6,8}", row[0]):
                         raise FisheriesFormatError("schema_drift", "an IOTC list row has no list number")
                     name, names = _previous(row[at["name"]])

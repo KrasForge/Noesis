@@ -598,9 +598,13 @@ def parse_ris_search(
         if statute_key(item.get("abbreviation")) != statute_key(jurabk):
             continue
         work = _text(item.get("legislationIdentifier"))
+        examples = item.get("workExample")
+        if examples is None and isinstance(item.get("exampleOfWork"), Mapping):
+            # The portal now lists the expressions themselves, each naming the work it belongs to.
+            examples = [item]
+            work = _text(item["exampleOfWork"].get("legislationIdentifier"))
         if eli_work and work != eli_work:
             continue
-        examples = item.get("workExample")
         for example in (
             examples if isinstance(examples, list) else [examples] if examples else []
         ):
@@ -652,7 +656,7 @@ def parse_legaldocml_statute(
     body = _find(root, "body")
     if body is None:
         raise FormatError("empty_source", "LegalDocML document has no body")
-    expressions = [v for _, v in _frbr(root, "FRBRExpression", "FRBRthis") if v]
+    expressions = [re.sub(r"^https://[^/]+/(?=eli/)", "", v) for _, v in _frbr(root, "FRBRExpression", "FRBRthis") if v]
     stated = str(expression["eli_expression"])
     if expressions and not any(
         v == stated or v.startswith(stated + "/") for v in expressions

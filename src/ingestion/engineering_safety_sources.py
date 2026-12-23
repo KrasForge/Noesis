@@ -824,7 +824,8 @@ def parse_faa_document(
         for r in meta.get("cfr_references") or []
         if isinstance(r, Mapping) and r.get("title") and r.get("part")
     ]
-    marker = text.find("§ 39.13")
+    section = re.search(r"(?:§|\bSec\.)\s+39\.13\b", text)
+    marker = section.start() if section else -1
     starts = [m for m in _AD_HEADING.finditer(text) if m.start() > marker >= 0]
     result = []
     for index, heading in enumerate(starts):
@@ -1319,10 +1320,13 @@ def parse_phmsa_file(
 ) -> tuple[list[tuple[str, dict]], int]:
     columns = dict(declared["columns"])
     window = dict(declared["window"])
-    text = raw.decode(str(declared.get("encoding") or "utf-8"), "replace")
-    reader = csv.DictReader(
-        io.StringIO(text), delimiter=str(declared.get("delimiter") or "\t")
+    encoding = str(declared.get("encoding") or "utf-8")
+    lines = (
+        (line + "\n" for line in _member_lines(raw, encoding))
+        if raw[:4] == b"PK\x03\x04"
+        else io.StringIO(raw.decode(encoding, "replace"))
     )
+    reader = csv.DictReader(lines, delimiter=str(declared.get("delimiter") or "\t"))
     if not reader.fieldnames or columns["report_id"] not in reader.fieldnames:
         raise SourcePackError(
             "schema_drift", "PHMSA file lacks the declared report id column"
@@ -1654,6 +1658,8 @@ def _member_lines(raw: bytes, encoding: str) -> Iterator[str]:
     except zipfile.BadZipFile as exc:
         raise SourcePackError("schema_drift", "the publication is not a zip archive") from exc
     members = [m for m in archive.infolist() if not m.is_dir()]
+    if len(members) > 1:  # the data file beside its field descriptions
+        members = [m for m in members if m.filename.lower().endswith(".txt")]
     if len(members) != 1 or members[0].file_size > 1_000_000_000:
         raise SourcePackError("schema_drift", "the archive does not hold one file of a readable size")
     with archive.open(members[0]) as part:
