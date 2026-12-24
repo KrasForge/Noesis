@@ -232,6 +232,16 @@ def try_import_memory_routes():
         return False
 
 
+def try_import_embedding_routes():
+    """Try to import the embeddings for other systems (noesis-embeddings-v1)."""
+    try:
+        from src.api.routes import embedding_routes
+        _imported_modules['embedding_routes'] = embedding_routes
+        return True
+    except ImportError:
+        return False
+
+
 def try_import_alert_routes():
     """Try to import real-time alert routes (issue #53)."""
     global ALERT_ROUTES_AVAILABLE
@@ -444,6 +454,7 @@ def check_all_imports():
     try_import_search_routes()
     try_import_document_routes()
     try_import_memory_routes()
+    try_import_embedding_routes()
     try_import_report_routes()
     try_import_alert_routes()
     try_import_argument_routes()
@@ -605,6 +616,9 @@ def include_core_routers(app):
     memory_routes = _imported_modules.get('memory_routes')
     if memory_routes:
         app.include_router(memory_routes.router)
+    embedding_routes = _imported_modules.get('embedding_routes')
+    if embedding_routes:
+        app.include_router(embedding_routes.router)
 
     # News-domain routes — gated behind the news domain pack flag (#520).
     if is_pack_enabled("news"):
