@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b839afa1413cc90549854f49cc84cb06c5a124e6dee60182942b3133cba757f5",
+  "claims": [
+    {
+      "id": "claim_9453bc44ca8b4edcbbd47c605e14642d",
+      "statement": "mise run check runs the CLI, source planner, maintenance, contract and schema registry tests.",
+      "evidence": [
+        {
+          "resource": "repo://.mise.toml#L14-L20",
+          "version": "repo-lines-v1:sha256:6d413ae74f5c66494284e33f916568f9d3b15f0bc51e54e2cf771f17381847c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA3MGQ5NjNmZDJiZDJjM2YzMTFhNTRhNmYwNWRlMWViZWU2ZDA2ZjFjZjYxNjY3MDgzNzVjNGNkYjU2N2ZkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGE2NDkzYzVmNzMwMzcyNzU4M2Q1MTBiZDRmZjdkNTY4NTk5ZjMwZmY0YjczN2Q2ZjdkODMzZWFiMzU1YTZkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDlkZmYxNTg5ZmQ3NzA1MTk5NTFmZjNkMmMwZDFkMDk4ZTY3MDc5OGNlN2FjY2ZiMzVmYTJiOTI2ZWMzYzVkOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_633ec90cdb8d4578b513c4b90c7a16a1",
+      "statement": "The unit-test workflow starts only for changes in src, tools, services, contracts, tests, the requirements or itself.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/unit-tests.yml#L20-L28",
+          "version": "repo-lines-v1:sha256:fd0c1aacc45fd5420451c167a0b76fd60adad832dacb42731beb1b7c789136f3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBhODYxMTcyZTY0ZGVmN2E1NTAxN2ZlZDc5YzgyMTY4YzA2ZTc5ZGM2ZWE0YjQ4NWIwZmQ3ZjU3MDFjZDE1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzA5ZmY4OGExZmVlZWQxZmMzNTNmYjA2ZTczNTQ5NWIzNTlmMjY0NTU4NDA3ZTY0YjFjMzU4NmI1Y2FmMWE0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDVlYTFmMDBlMTlkZGQ2OTFhMjFhMjIzOWUwN2ZiMzliYzM4Y2Y2M2YxYzU4NDA3Mjc2YmIyMTkwMGMxOTA1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBlNmFlNWZhMmVhMGUwNzM2NmIxNjM4MmY4NzkxOTc1ZWI4NjE5NTJhNjlmMmIwMzRiMTliZjg1NjExODRlNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_173b20f27ec24283a1f1ad50be892e87",
+      "statement": "The engine's tests are configured on their own and cover tests/engine, tests/epistemic_sabotage and tests/concurrency.",
+      "evidence": [
+        {
+          "resource": "repo://pytest.engine.ini#L3-L3",
+          "version": "repo-lines-v1:sha256:6ab48bbf87965ff8a34d6c05467c39d76ce711edd284737933afc12a6f491955:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFiNDhiYmY4Nzk2NWZmOGEzNGQ2YzA1NDY3YzM5ZDc2Y2U3MTFlZGQyODQ3Mzc5MzNhZmMxMmE2ZjQ5MTk1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFiNDhiYmY4Nzk2NWZmOGEzNGQ2YzA1NDY3YzM5ZDc2Y2U3MTFlZGQyODQ3Mzc5MzNhZmMxMmE2ZjQ5MTk1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWUxZmUzZmM3OTU2NzQ1ODMxZWFlZjRjYzU4NWQyM2MwYzJkZDhhNTY1OTQ4NGQzNjExMzkwMjU0MjQwN2EzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTZlMzMzYzIyZGNkYTNlNzNiYWUzOTAzNjkyYTNjOGIwZmIxOGZlYjk1ZTAwOGViZThkNTZkMWNlNjNiZTAxYyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

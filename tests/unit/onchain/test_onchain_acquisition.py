@@ -82,7 +82,7 @@ def test_provider_audit_covers_two_explorers_and_two_label_datasets_and_live_is_
     assert selected == set(fb.RAW_FILES) and fallbacks == {acq.BLOCKSCOUT}
     assert set(acq.LIVE_VERIFICATION) == selected | fallbacks
     assert all(v["status"] == "unverified-live" for v in acq.LIVE_VERIFICATION.values())
-    doc = (ROOT / "docs/security/onchain-source-access.md").read_text()
+    doc = (ROOT / "evidence/security/onchain-source-access.md").read_text()
     for provider in acq.PROVIDER_CONTRACTS:
         assert provider in doc
 

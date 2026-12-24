@@ -145,7 +145,7 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
             "GB Persons Of Significant Control Register": {
                 "status": "implemented", "jurisdiction": "GB", "update_cadence": "as republished by Open Ownership",
                 "license": "as stated per statement (publicationDetails.license)"},
-            # Reviewed in docs/development/ownership-register-audit.md (#2887); each publisher is acquired by
+            # Reviewed in evidence/development/ownership-register-audit.md (#2887); each publisher is acquired by
             # its own source (ownership.publishers) so its statements keep their own revision chains.
             "Denmark Central Business Register (Centrale Virksomhedsregister [CVR])": {
                 "status": "implemented", "jurisdiction": "DK", "update_cadence": "as republished by Open Ownership",
@@ -191,7 +191,7 @@ PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
         "coverage": "explicitly selected registrations only (1-25 per source); no search or bulk use",
         "unavailable_fallback": "401/403 fails the source as authentication_failed; 404 is 'none reported'; earlier "
                                 "revisions stay current",
-        "audit": "docs/development/ownership-register-audit.md",
+        "audit": "evidence/development/ownership-register-audit.md",
         "cost": "per OpenCorporates plan; free share-alike keys for public-benefit users",
     },
     "handelsregister": {
@@ -242,9 +242,9 @@ IDENTIFIER_OVERLAP = {
 # GLEIF registration-authority codes mapped to an identifier scheme. The
 # mapping is configured, never inferred; extend it from GLEIF's RA list.
 REGISTRATION_AUTHORITIES = {"RA000585": ("GB", "gb-coh", "Companies House")}
-# From the dated bounded run in docs/development/ownership-evidence/live-check-2026-09-27.json
+# From the dated bounded run in evidence/development/ownership-evidence/live-check-2026-09-27.json
 # (scripts/ownership_live_check.py). No provider has been verified live.
-_LIVE_RUN = "docs/development/ownership-evidence/live-check-2026-09-27.json"
+_LIVE_RUN = "evidence/development/ownership-evidence/live-check-2026-09-27.json"
 _BLOCKED = "host probe: egress proxy refused CONNECT (403)"
 LIVE_VERIFICATION = {
     "gleif": {"status": "unverified-live", "last_run": "2026-09-27", "result": "failed",
@@ -271,10 +271,10 @@ PROVIDER_CONTRACTS["sec-edgar"]["structured_filings"] = (
     "(src/ingestion/ownership_sec_holdings.py, SEC_HOLDINGS_CONTRACT), noesis-ownership-record-v2")
 
 # ------------------------------------------- further UK registers (#2885, #2886)
-# Reviewed in docs/development/ownership-register-audit.md. The PSC snapshot and
+# Reviewed in evidence/development/ownership-register-audit.md. The PSC snapshot and
 # the Register of Overseas Entities emit the same companies-house records as the
 # API path (provider "companies-house"); OCOD is recorded, not acquired.
-_AUDIT = "docs/development/ownership-register-audit.md"
+_AUDIT = "evidence/development/ownership-register-audit.md"
 PROVIDER_HOSTS.update({
     "companies-house-psc-snapshot": {"download.companieshouse.gov.uk"},
     "companies-house-roe": {"api.company-information.service.gov.uk"},

@@ -1,11 +1,11 @@
 ---
 name: run-benchmark
-description: Run the argument-mining benchmark evaluation via scripts/benchmark_models.py and update docs/subsystems/argument-mining-benchmarks.md. Scores ClaimDetector binary F1 and StanceClassifier against the test splits, supports a 2% F1 regression gate versus the previous checkpoint, and can include the external FEVER, LIAR, and AVeriTeC datasets. Use when evaluating a newly trained checkpoint, gating a model change against regressions, or refreshing the recorded benchmark numbers.
+description: Run the argument-mining benchmark evaluation via scripts/benchmark_models.py and update evidence/subsystems/argument-mining-benchmarks.md. Scores ClaimDetector binary F1 and StanceClassifier against the test splits, supports a 2% F1 regression gate versus the previous checkpoint, and can include the external FEVER, LIAR, and AVeriTeC datasets. Use when evaluating a newly trained checkpoint, gating a model change against regressions, or refreshing the recorded benchmark numbers.
 ---
 
 # run-benchmark skill
 
-Run the argument-mining benchmark evaluation and update `docs/subsystems/argument-mining-benchmarks.md`.
+Run the argument-mining benchmark evaluation and update `evidence/subsystems/argument-mining-benchmarks.md`.
 
 **All paths are relative to the repo root.**
 
@@ -41,8 +41,8 @@ and per-length-bucket (short <100 chars / medium 100-300 / long >300).
 
 ## Outputs
 
-- `docs/benchmark_results.json` — machine-readable, consumed by `get_benchmark_results` MCP tool
-- `docs/subsystems/argument-mining-benchmarks.md` — human-readable report with tables
+- `evidence/benchmark_results.json` — machine-readable, consumed by `get_benchmark_results` MCP tool
+- `evidence/subsystems/argument-mining-benchmarks.md` — human-readable report with tables
 
 ## F1 gate
 

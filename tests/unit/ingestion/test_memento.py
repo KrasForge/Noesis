@@ -21,7 +21,7 @@ from tests.unit import web_archive_harness as h
 
 
 def test_archive_configuration_matches_the_wa01_audit():
-    audit = (h.ROOT / "docs/roadmaps/platform-web-archives-source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/roadmaps/platform-web-archives-source-audit.md").read_text()
     for archive_id, spec in ARCHIVES.items():
         assert f"`{archive_id}`" in audit, archive_id
         assert spec["access_decision"] in {"in_scope", "deferred", "excluded"}

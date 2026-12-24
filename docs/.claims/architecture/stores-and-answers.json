@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:052272710fea404c21159665f6d3b9488310ed58f0f98aba1762cc1e4f7e4818",
+  "claims": [
+    {
+      "id": "claim_7055b5e7c81a4c1588c1f681551c7250",
+      "statement": "The answer engine states that a citation proves where a statement appeared, not that it is true, and that contradicted only means conflicting evidence exists.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/answer.py#L22-L27",
+          "version": "repo-lines-v1:sha256:32790468d3a97d0f1ea4fa60ddb4f14088fa27b4ddafab1e6b68aecb28557665:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjc1NjgzMDJkYTQxOGUzOWU0MThjMTFiYWRjMWU1MGQwYWM1OGFjMzkwMjgyMjAxNjM3MGE2NTI1NzgwMjhjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQwNDVmMjg3MWE0MjZkMzNlNDdkMmFmNjU4MDY5Mjk2OWM0MDY1ZDMwM2U1ODQ4MzljYTM5ZWYyNTcxODFhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTdkM2ViNDkwZmY1MmQyY2YxYzEwMzRkNGVhYzdkYzE5NDgxY2VjZmRkZGMxNjhiN2M3NzAwZDMxYzY3MDJlNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf5c6d93229d4225b12593a67f40d5a2",
+      "statement": "Committing a transaction whose approval hash no longer matches the current preview fails with stale_approval, and a batch with conflicts applies nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/transactions.py#L800-L812",
+          "version": "repo-lines-v1:sha256:df452a4aab74de9ed2c44b883435c5e39fad1c1ef190dba56edd68f24afe3ccb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMzg3ZjMyNGQ1NjE2MzEwZWVhMzA0MGNmYTkxYjYxZDc1MGQyY2NiOWYzYzc0NDY4MjQ3ODZkNmVlY2RlY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMDEwNWUwYTY4NTIxYzNkMzMyNjE1MzkwZTg1OWUzOWNmMjQxMjc0YTdkNzgxZDE5NmEzYWRhMDdiMTBmZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NTdkNTFiNDFlYzRkOTg4YjE0M2QyNWNmNGFiNjlhOTM0NDU2NGU1NzE2MmU3NzA0YjYyYTkyYTJjN2QyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViMzE0ZjkxNWQwNDMyYzY2MjdkODkwMmY4YThkMTc0YmZmYjExMDlmNDgxODk1ZjcxNjVjNzJhNGEwNjc4NjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a3de1da96a34948883d2a929e722ff9",
+      "statement": "A memory correction closes the old row and otherwise never touches it, so as_of_ms replays what the ledger held.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/memory_ledger.py#L9-L14",
+          "version": "repo-lines-v1:sha256:1035794cf6c9d3ecee7f6e74e1c7baa03633bb9ab75a6460b4cda40db1c1ef09:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNThkNzIzMzcxNTQ1ZTZjMTJjYWUxZjYzOGFmODE5MzVhZDhiMDFmYTIzNDFlZWI5MzVlZDVmZWQ4Nzk3MGUzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWVmMGQ1YjViYmQ4YjQ1YzU2ZjE0ZDlhMDRiNTlhMzRmNTY5YWQ0YzhiMTAxZmZmNzI5MDdmNDM2MGM2MGJlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_165bce6aa1604d15aa318d6f6534166f",
+      "statement": "Metron tables are read in place, never written, and used only after their SHA-256 matches the receipt and the manifest.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/metron.py#L10-L16",
+          "version": "repo-lines-v1:sha256:727a86b0aed50103a5189c1c7623fdd3acc7def44997f2f1742e6d386e314ac2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZmODgwYzlhODQ1YTQxMTAyNzAzY2FiOWFlOTNlZTFmY2UzNjk0MGQ3OTQzZWRmMzk5OTc5NzgxNzc4OGUyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUwZjlkMzJlMzI1OWI4ZGJjNjUxMDM5Zjg1ZjIyMjhlMWM0NjBmODJlYjE3ZGU5YmNiNDQ3ZmY3OTc4YmRlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWNhNjM1YWUzODliNzU1ZmI4MDFmMDMxZTBhNzQ1MGRlY2E4MjZmMjFjZjU1MTk0NzA5YWNkN2JkZTA0OGZhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

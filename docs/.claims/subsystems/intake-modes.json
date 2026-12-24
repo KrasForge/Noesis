@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:de7b267b2ea1020b54aa1bbdcdcfabd8a3ede5d5293ce736da880dce6e88ecb1",
+  "claims": [
+    {
+      "id": "claim_e3a4f6071542414298cc83790e0491c4",
+      "statement": "The ledger has ten modes with default minutes and separate limits for Awareness, Exploration and Maintenance.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/intake_modes.py#L19-L46",
+          "version": "repo-lines-v1:sha256:860178963ebce146583aff6724bf88d3c055c1b5d640d92ed637335ca589a2c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MzhjYjJjNTU5OWI3ZDk5ZGY4OWI0NDM3ZTA5MGY0YWJhZDlhNWUzYjE1M2U5NGMxNGY4NDBhNDYxYTMyMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOTVhMThhOGU1NWE5MTI5NzRmODNjYzA4ODliZWFmMWQ0ZjUyN2QwOWRkN2QzZWU3YzI0MTliOGIzZDNhNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNGQ3MzUwYzYzMzVlYzU0ZWRhZDlhNWE2MDVhMzJlZjAzNDU0NTNhZTk5ZGM0MGY3NDEzNzMyMDJiODU0OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkYmZkYmE0YTRjMTE4NGUyYzgyMTlhZDgwODIxZTZkODRhMDZiZjE5NjkyYzZiMTZmOWY0ZjYwMjcxMjUwMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_786e90a815a74731b36f77337517d6bc",
+      "statement": "The intake ledger is not a second evidence store: references point to the authoritative objects and must carry a version.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/intake_modes.py#L3-L6",
+          "version": "repo-lines-v1:sha256:25d227848aa5197657616583b3c663bfab47d8370a434dcc83b2abae874a50c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjE0ZTU3YzY4MWE1ODdlODNkZTkyYzU2Zjc2MmJlYjlhZjM1ODBlYmQ5OTQ0YzI4ZTZhZDI5MTIzOGM0MGY3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg3NjIwODUzYzgyM2FlZTI3NGNlY2U3Mjg2MThiYjkyMTBlN2E2NzVhNDI2NjM2NzE4ZDY3MmE0YTQxYjcyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdlM2NlMzAyY2IyODg3NGNlMjAwMDgyM2EyNWM5MjVlNDY0Mjg4ZDNmNDEwNDI3YjcwMzNmNDE3ZDhlOGQyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

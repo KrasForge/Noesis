@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 PACKS = ROOT / "packs"
 TAXONOMY = json.loads((PACKS / "taxonomy.json").read_text())
-PROGRAM = ROOT / "docs/roadmaps/domain-coverage-program.md"
+PROGRAM = ROOT / "evidence/roadmaps/domain-coverage-program.md"
 
 # The top level is closed. Adding a domain needs a decision record superseding
 # ADR-004; update this set in the same change.

@@ -12,7 +12,7 @@ the rest of the pipeline does not care whether a document came from a news feed,
 a paper repository, a book file, or an audio transcript.
 
 Part of the knowledge-engine pivot; see
-`docs/architecture/knowledge-engine-pivot.md`.
+`docs/architecture/ingestion.md`.
 
 ## Interface
 
@@ -85,5 +85,5 @@ contract (`dataset-series-v1`) and emit `SeriesRecord`s rather than
 `Document`s. The interface mirrors this one (`discover` → `fetch` → `parse` →
 `harvest`) via `DatasetConnector`, and `ObservationStore` persists series into
 DuckDB with vintage-keyed observations. See
-[EVIDENCE_DATASETS_PLAN.md](../../../docs/architecture/EVIDENCE_DATASETS_PLAN.md)
+[Ingestion](../../../docs/architecture/ingestion.md)
 and the beyond-text roadmap (#765).

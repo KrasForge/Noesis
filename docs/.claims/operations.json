@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cb7500020e411794b631528d45b6fcf5321de16d424cbb145832bc88c1f527c1",
+  "claims": [
+    {
+      "id": "claim_d4e98661cef44c5bb041224a7c55135e",
+      "statement": "The main image contains noesis-packs pinned to a commit, and its areas are off until NOESIS_AREAS names them.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/oci/Dockerfile#L36-L38",
+          "version": "repo-lines-v1:sha256:6f3ee006cb58f9379cbc30812abec75b2733db20ac49f2c9a7c686862a8f2135:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlMTViNzRiY2FlYzZlYjkyNGZhNmM2ZWJjN2FhMGFiMmExNDdkMmM4ZTM0MTYxNDUzNjkxMjA1NjYwNjk3YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc1OGU3YmQ3YzNlZWVjZWVhNzU0MmU1MmI2ZmFkMjk0YjgyNDAyMjVlMDA3OGVhMzcyOGJkY2YwMzk5MWJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2RkODA3ZmFkMTdlNGZkM2Y4YjY4ZWIwMTJiZDM3M2QzNmM2N2I1ZTFmMmU2ZjdmYmJkNWQwYTNmNWFkMWRkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTlmZDhjNWZlNWVjYWIzZWM0YWUwODBjMmJlZjc2YzViYzUwNzdlZGU5MjA5ZjE0ZTQwN2NjMTZhMGQ3YzlhYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_131a0886fee14191910738670fc882c6",
+      "statement": "The engine's compose file mounts the packs read only, publishes the port on loopback and runs with a read-only file system and no capabilities.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/engine/compose.yaml#L14-L28",
+          "version": "repo-lines-v1:sha256:3ebb6253f21cb445d383565770171d3f02b0c3f5a0da468b91f75b16f582be4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxM2Y0ZDk2NjFlOWQyYzNlMWEyODllNTgzMjI5OWJlYTE0Y2RiNjRiZjg4NjYxZGY3MTdiMTJmYTAyZDAxMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYmE1YjZjNDNiODAwM2ExYmUyYjc0OTk1MzJmOTZmZjRmNWZiMmRlYTlhNTc1YmM4ZGNiNDZkZTkyNmI1MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMTFlZjliNjNiOGY5YjI1YmNlNTc2YzRjODkzNmVlMzFiY2ZkMDEzNDc2Y2ExNzg2YWRhYmZmNWU5Nzk1MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZDM3ZGM0MzUxNTUzZjIzZmJmOGZlZmM1MTFlZTY3ODgyZDJlMDFiZWFjOGEzZTFmNGM2MjgzMzA3MGFmODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_184623f7687d4fe69435c9458c92b6e9",
+      "statement": "Metron's worker runs without a pack sandbox in this compose file.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/engine/compose.yaml#L43-L43",
+          "version": "repo-lines-v1:sha256:56afeddb35e6361a99cd046627b824066e690b3d618ef5b69c6668b22ef11631:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZhZmVkZGIzNWU2MzYxYTk5Y2QwNDY2MjdiODI0MDY2ZTY5MGIzZDYxOGVmNWI2OWM2NjY4YjIyZWYxMTYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZhZmVkZGIzNWU2MzYxYTk5Y2QwNDY2MjdiODI0MDY2ZTY5MGIzZDYxOGVmNWI2OWM2NjY4YjIyZWYxMTYzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRhMGQ5OGY3YzRlZTc4YjEyMWQ2MmZjZmY3MGY4YWU2MGVjNmFlYjU5Yjg2YTMzODE4OTVmZjYzYjY0ZjU2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg2MzFjYzZiOTU3N2QzNjg0MjM3NGE1YWI4YWM5MjlhOTFhNWQ3OGMzMzJiYjhiOGNlZmJjNWYxZGIxZjAxNiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

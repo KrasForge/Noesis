@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:73f177a378da4105eb7873a837e9840982e3f934c3844fbec87b960825b9ae33",
+  "claims": [
+    {
+      "id": "claim_176d17eeba1341ca9ec5898ea0c0d525",
+      "statement": "The noesis command runs src.noesis_cli.app:main.",
+      "evidence": [
+        {
+          "resource": "repo://pyproject.toml#L177-L177",
+          "version": "repo-lines-v1:sha256:8bf111a9ff7319a3822264889f5c0cbaf63d914963a6b9080efc39bef1f89ee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJmMTExYTlmZjczMTlhMzgyMjI2NDg4OWY1YzBjYmFmNjNkOTE0OTYzYTZiOTA4MGVmYzM5YmVmMWY4OWVlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJmMTExYTlmZjczMTlhMzgyMjI2NDg4OWY1YzBjYmFmNjNkOTE0OTYzYTZiOTA4MGVmYzM5YmVmMWY4OWVlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ4MTY0NTEyN2U0MTFhYWQ2ODkxMzZmMGEzODJmMzYwODAxMTM2ZjlmZjczNzJiNmMzNjFkYTk5NmI0ODM3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTY2ZjNmNmUxMzNmMmExYjRjYzhkYWYyZDMwY2Q4MWNjMDg3NjRiZGFjMGZlN2UxOTdiNDUzMDZjMzQ3MjY0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaf930ceb7ac4cf99f19560f3e51ca7c",
+      "statement": "noesis serve offers the MCP gateway by default, over HTTP, and can start the REST API or the KB server instead.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis_cli/app.py#L198-L202",
+          "version": "repo-lines-v1:sha256:b1047f02e3ccb72ed0ced70aac980659224b02d3b9274bd2307327005d72a56e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg3MzNlMGUyYjFmOTM5NDg3NGQxMGM3OGJlNjViZWExNTY3MGM2YjkzYjk0YTJmMzMwN2FkNTIxN2RiNzU1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFjZGY3NTY0YmJhNmI5MGYxYjZlYzhlOTZhZWMzYTk2M2ZiMzFhOGFlMTlmNzZhNTgyMmFjNGRjZmU4NWMzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBlMTY4OWVlNGYwOGI4OGUxNWNhZGYwODY5ODVmMDhiMTQ3YTIxZDFkMjE0MmQyNTQ2OTczNDM1YmZkN2JkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU4Y2Q0NTEwNDVmZmQ2Y2QwNWRkYTJhZTE2NWRjMTBkNjRmOGNjOWQxMThiNjFhMjViNjMyY2UxOGY2MTRkNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_170baedc4b5a4d6784927629a5896f9e",
+      "statement": "The evidence engine listens on port 8101 unless NOESIS_MCP_PORT says otherwise, and the older servers default to 8100.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp_host/transport.py#L51-L51",
+          "version": "repo-lines-v1:sha256:e993a6c549ca8b99da48dafcb916e2cb951f8170fd2016f8533534b3cadf1522:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk5M2E2YzU0OWNhOGI5OWRhNDhkYWZjYjkxNmUyY2I5NTFmODE3MGZkMjAxNmY4NTMzNTM0YjNjYWRmMTUyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk5M2E2YzU0OWNhOGI5OWRhNDhkYWZjYjkxNmUyY2I5NTFmODE3MGZkMjAxNmY4NTMzNTM0YjNjYWRmMTUyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTk3MDk4ZjNiY2ZlNWM3MWJhYzNmNWUyMjRmZjEzMGZkMDI0NTM3N2M4MGQwNjkyZjAyMzVlMzhjMDZiMjY0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWI5YTBhOGY5MmZhMzA3ODk5Y2MyMzY4NWE5MWUzNmQxNDJjZjJhODhkNDBiNDEzZjdiYjkwN2IzYzRlZWM2MSJ9"
+        },
+        {
+          "resource": "repo://src/noesis/settings.py#L27-L27",
+          "version": "repo-lines-v1:sha256:864b0ceddff31a93fa4999b706cfb4a05a517446fea43ebd99e04eb870268292:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODY0YjBjZWRkZmYzMWE5M2ZhNDk5OWI3MDZjZmI0YTA1YTUxNzQ0NmZlYTQzZWJkOTllMDRlYjg3MDI2ODI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODY0YjBjZWRkZmYzMWE5M2ZhNDk5OWI3MDZjZmI0YTA1YTUxNzQ0NmZlYTQzZWJkOTllMDRlYjg3MDI2ODI5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4OTdiZWFkNzA3NWJlMWIwM2VhOTcxMzk0NWU0NTNjZGU4MDNiMWJiY2YzN2I5MWRkNjUyZDFkMzAwZmExNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDZlZTZlNjYwY2JiMThjNTVhZjE0YzFjODUwOWMyNDhmYjcxZGYyNzNjMzY0N2FjNDNiMmNkYzJkNzgwM2M2YiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

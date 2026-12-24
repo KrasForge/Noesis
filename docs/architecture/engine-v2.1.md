@@ -1,77 +1,94 @@
-# The evidence engine (v2.1)
+---
+type: architecture
+title: "The evidence engine v2.1"
+description: "The small engine in src/noesis: strict verdicts, origins, areas, figures, limits and open points."
+tags: ["engine", "verification", "origins", "duckdb", "mcp"]
+verified:
+  - by: openwiki/0.11.0
+    at: 2026-12-24T00:39:36.679Z
+sources:
+  - id: openwiki-source-6b6643cec4791929eb4c8cea
+    resource: repo://src/noesis/kb/store.py
+  - id: openwiki-source-b6612d530c04689ebb2df66a
+    resource: repo://src/noesis/origins/graph.py
+  - id: openwiki-source-3c0cddd20cfbf603c4ef8cdb
+    resource: repo://src/noesis/settings.py
+  - id: openwiki-source-5f92df4681eee696eca74e24
+    resource: repo://src/noesis/verifier/bundle.py
+  - id: openwiki-source-3280b5f73a66c2bdf4522563
+    resource: repo://src/noesis/verifier/engine.py
+  - id: openwiki-source-fe4514d13765082bbb19cdea
+    resource: repo://src/noesis/verifier/statement.py
+generated: { by: "claude-code", at: "2026-12-24T00:39:36.679Z" }
+---
 
-`src/noesis` is a package of its own. It imports nothing from the other modules in `src`, has 13 MCP tools on port 8101 and
-runs beside the older servers. (v2.1 asked for port 8100, where the `noesis` server already is.) It does not replace them; see [What is open](#what-is-open).
+# The evidence engine v2.1
+
+`src/noesis` is a package of its own and imports nothing from the other modules in `src`. It would rather say nothing than
+something wrong.
 
 ```bash
-noesis engine init                      # databases in NOESIS_HOME
+noesis engine init
 noesis engine ingest report.txt --publisher "Some Paper"
 noesis engine verify "Acme acquired Beta in 2024."
 noesis engine export "Acme acquired Beta in 2024." --output bundle.json
-noesis verify-bundle bundle.json        # offline: needs only the file
-noesis validate-packs ../noesis-packs
+noesis verify-bundle bundle.json      # needs only the file
 noesis engine serve --transport http
 ```
 
-`mise run check-engine` runs lint, strict types and the tests. `NOESIS_LOAD_SECONDS=60` makes the load test the acceptance run.
+## How a verdict comes about
+
+1. **Candidates.** Every sentence with at least half of the claim's words is read, so that a contradiction is not missed.
+2. **Stance.** A sentence supports a claim only if it has the same content words in the same order, the same numbers and the
+   same negations, and no word of doubt such as "allegedly". It refutes the claim if exactly one thing turns it around. Anything
+   else counts as neither. No language model is involved, so paraphrases are missed. A caller can bring one as evidence; it is
+   then marked as the caller's judgement.
+3. **Origins.** Publications with the same publisher, address, agency, text or passage are one origin. Publications of unknown
+   origin are one origin together.
+4. **Verdict.** `SUPPORTED` or `REFUTED` needs enough independent origins (2 by default) and nobody who disagrees. Otherwise the
+   answer is `ABSTAIN` with the reason. Contradictions are listed, not outvoted.
+
+A published figure is judged by its interval. If interval, level, sample size, estimator or unit is missing, the answer is
+`ABSTAIN`.
+
+## Rules in the code
+
+| Rule | Meaning |
+| --- | --- |
+| INV-01 | A quote is a range of characters with its SHA-256. If either is wrong, the call fails. |
+| INV-02 | Three verdicts. A contradiction leads to `ABSTAIN`. |
+| INV-03 | Copies and press releases count as one origin. |
+| INV-04 | `valid_at` and `recorded_at` limit everything, also the ranking of the search. |
+| INV-05 | A figure without its statistics decides nothing. |
+| INV-06 | A broken pack is set aside alone. The others go on. |
 
 ## Parts
 
 | Directory | Does |
-|---|---|
-| `kb/` | DuckDB with one writing thread; revisions; search by words and hashed vectors |
-| `verifier/` | character spans, the comparison of sentences, figures, verdicts, bundles |
+| --- | --- |
+| `kb/` | DuckDB file with one writing thread; readers see the last commit and do not wait |
+| `verifier/` | spans, sentences, figures, verdicts, bundles |
 | `origins/` | which publications go back to one source |
-| `packs/` | reads `pack.toml`; sets broken packs aside; `pack-lock.toml` |
-| `federation/` | reads Metron's published tables and frozen Parquet files, never raw SQL from a caller |
-| `control/` | SQLite: reviews, monitors, the ingest queue |
-| `mcp/` | the tools, tokens and scopes; answers above 2 KiB become an `artifact://` resource |
+| `packs/`, `federation/` | areas, and the tables of Metron read where they are |
+| `control/` | reviews, monitors and the ingest queue in SQLite |
+| `mcp/` | 13 tools; an answer over 2 KiB becomes an `artifact://` address |
 
-## Rules
+A bundle holds the full text of the cited documents. Checking it draws the conclusion again and expects the same answer. Its
+digest shows that it is intact, **not who made it**.
 
-| | |
-|---|---|
-| INV-01 | A quote is a range of characters with its SHA-256. If either is wrong, the call fails. |
-| INV-02 | A verdict is SUPPORTED, REFUTED or ABSTAIN. Contradictions lead to ABSTAIN and are listed, not outvoted. |
-| INV-03 | Copies, agency texts, press releases and one publisher count as one origin. An unknown publisher does too. |
-| INV-04 | `valid_at` and `recorded_at` limit everything, also evidence that the caller hands in and the search ranking. |
-| INV-05 | A figure without interval, level, sample size, estimator and unit ends in ABSTAIN. |
-| INV-06 | A broken pack is set aside alone. |
+## Measured on 23 December 2026
 
-## Decisions
+| | Result |
+| --- | --- |
+| 32 readers, ingestion and reviews for 60 s in a 3.5 GB container | no lock error; slowest read 7.7 s; peak 618 MB |
+| Tool list | 11.8 KB instead of 1,497 KB for the older catalogue |
+| Pilot with Metron (labour, housing, vulnerabilities; 441,929 rows) | about 280 MB in both containers after a build |
 
-- **Sentences are compared by words, not by a model.** It misses paraphrases and does not guess. A caller can hand in a
-  paraphrase as evidence; the answer then says `judged_by: caller:<name>`.
-- **`min_independent_origins` counts documents.** A published figure has one origin, its publisher.
-- **No vector index and no DuckDB extension**, so nothing is downloaded at run time.
-- **Metron matches, Noesis reviews.** `run_entity_match` takes over the pairs that Metron published.
-- **A bundle proves that it is intact and consistent, not who made it.** It has a digest, no signature.
-- **At most as many queries run at once as DuckDB has threads**, in the order of arrival.
+The computer was in use, so the times are upper bounds.
 
-## Measured on 2026-12-23
+## Open
 
-| | Required | Measured |
-|---|---|---|
-| 32 readers, ingest and reviews for 60 s in a 3.5 GB container | no lock error | none; slowest read 7.7 s, peak 618 MB |
-| Tool list | 95 % smaller | 11.8 KB instead of a 1,497 KB catalog |
-| Engine | 15,000 to 25,000 lines | about 4,100 |
-| Pilot with Metron, both containers | 7 GB | about 280 MB after a build, limits 2 × 3.5 GB |
-
-The pilot switched on `labour`, `housing` and `vulnerabilities`: five tables with 441,929 rows from Eurostat, Berlin, CISA and
-FIRST, built by Metron from `noesis-packs`. The computer was in use, so times are upper bounds.
-
-## Areas
-
-Plan v2.2 replaces the tiers of v2.1. An area is **on**, **available** or **retired**, and only its owner retires one, by name.
-`NOESIS_AREAS` means here what it means in `src/areas.py`: `all`, or ids with commas. Without it every pack is available and
-none is on. Nothing is frozen, exported or deleted. The engine can read frozen Parquet files (`cold/`), but no area uses that.
-
-## What is open
-
-- **Areas.** All 59 packs have a `pack.toml`. Three have tables here; the other 56 are served by their Python modules.
-  Whether they are worth rewriting is decided after the shared base for matching, review and monitoring (v2.2, step 8).
-  [The inventory](area-inventory-v2.1.md) counts them. It is not signed.
-- **No purge.** NOESIS-210 is dropped. Intake, feeds, research projects, paper reviews and citation checks stay in the
-  `noesis` server, which gets tools for the last three on the branch `v2.2/everyday-tools`. Clients connect to both.
-- **Techne and Modulo.** Their formats are followed (spill handle, review cursor), but neither was tested against this server.
-- **Oikos.** `deploy/oikos/noesis` renders; it was never applied, and no image is published. It comes after a server upgrade.
+- It was never deployed. `deploy/oikos/noesis` renders, but no image is published.
+- Techne and Modulo have not been tested against it.
+- Intake, feeds, research projects and reviews exist only in the `noesis` server, so clients connect to both.
+- Most areas are still served by their Python modules. See [subject areas](../areas.md).

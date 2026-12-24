@@ -20,7 +20,7 @@ from src import areas
 ROOT = Path(__file__).resolve().parents[3]
 TAXONOMY = json.loads((ROOT / "packs/taxonomy.json").read_text())
 DEPTH = json.loads((ROOT / "packs/depth.json").read_text())
-PROGRAM = ROOT / "docs/roadmaps/source-depth-program.md"
+PROGRAM = ROOT / "evidence/roadmaps/source-depth-program.md"
 SOURCE_PACK_FILES = sorted((ROOT / "config/source_packs").glob("*.json")) + sorted(ROOT.glob("packs/*/source_packs/*.json"))
 
 

@@ -5,7 +5,7 @@ identifier shapes: DWD station ``99901`` "Musterstadt-Flugfeld" (relocated on
 2026-06-01), MOSMIX/WMO-style id ``10999``, ICAO ``EDXM`` (the same site as
 stated by the MOSMIX catalogue), US ICAO ``KXQM``, NWS office grid ``ZZX/12,34``,
 DWD warncell ``199901000`` and NWS zone ``MAZ999``. Bodies follow the documented
-formats in ``docs/development/weather-evidence/source-audit.md``. ZIP members
+formats in ``evidence/development/weather-evidence/source-audit.md``. ZIP members
 carry a fixed timestamp, so the bytes and their hashes are reproducible.
 """
 

@@ -44,7 +44,7 @@ def main():
             }
         )
     evidence_path = Path(
-        "docs/development/workflow-implementation-evidence/wikidata-berlin-live.json"
+        "evidence/development/workflow-implementation-evidence/wikidata-berlin-live.json"
     )
     evidence_bytes = evidence_path.read_bytes()
     evidence = json.loads(evidence_bytes)

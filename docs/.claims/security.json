@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:564afeff94df3eafd1e1bd59edc328da97545ce2268985dd3d2a411e1390f887",
+  "claims": [
+    {
+      "id": "claim_de45f17d542b4e0087784b5621b508e4",
+      "statement": "The gated OSINT tools are absent from the served surface unless NOESIS_OSINT_GATED_TOOLS is on.",
+      "evidence": [
+        {
+          "resource": "repo://src/osint/gated.py#L6-L11",
+          "version": "repo-lines-v1:sha256:69a6878807d4b6a98b8f97eb7c2af7c907eec8247145b81e780d3e4642994db2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM4MGU0NTkxZWY2NDRjNTExOTdlMGJkNWM4OGIxZTQyZjExNjI1ZmQyZTdiODExYmRkYTZjNDk4ZDdlYzBkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZlMzcxNGQ1OTU4ZmZhMTIwNzdhMmMyNGUxYTM2YzdhOTE1YjJlY2RjYjhiZGY3YmUzNGZjMWEyYzRjY2U2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM1MTgyOTM1MThjM2ZjY2IwYWJhODVhNDkwMTRiYjgzYjBiMjZkMTBjOTMwNTU0MjlhNDk4MjUzYTM5MjZkZCJ9"
+        },
+        {
+          "resource": "repo://src/osint/investigations.py#L32-L39",
+          "version": "repo-lines-v1:sha256:3f5f69df3c0c76cabf5e64b32d25ae02bb55f457d528e415db6dae07504df201:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk3M2NjM2FiMzVlZDhiZThkOWRmZDBlMzMzMDZjMDhkNTFjOWNiNTdlZTc0ZTI4MTIzNDNiNDc1YWI1YjY5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM1MDEyMzRkYzRlMmRkYTFiOWQ3MjE2OWEzMzk5ZWUzODdkMTdiYmQ5OGQ4ZjAzNDM2NzgzZmIwZDE1ZTgxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmNjYjAzY2M3ZjRmMDg0MzBlNDNmOGQzMjNjNzE5ZmI3NDAxZDZkZjY3MDgzNjJmNTRmNzEyNzlmNDg1NTk5ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8d0f60d5a644db09b8c9e9eee48515f",
+      "statement": "geolocate_claims refuses a person and returns the code person_geolocation_refused.",
+      "evidence": [
+        {
+          "resource": "repo://src/osint/gated.py#L58-L64",
+          "version": "repo-lines-v1:sha256:ce008a09c767c411585e11ebb6c963073a347b60f7b7acbb87ebcb9b5499474a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZkMmY4YjMxMmI2YjhkNDJmMjYwYWRmN2Y4YTJkYzBhOWUyNzJjYmIxYTE0OGZkZTI1MDI3ZWIwYTg4YTc5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZGU1MTgyMTQxZWZhMGM2NjMyNDMzYWRlZDc5YWIyOTZjODI3NGFmMWY3N2UwZTllMzViODhjMzY0NDgwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI4YmYxYTAxZjU2NDMxN2JiYWUzMjA5YzI0MjA0NTA2ZjUxNWJmZWU0MDcxNjRmOTc4ODc5ZDVhZTk1MTlkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGZiZDAwOTMxNGJjMjcwODQxNjczNGEwMmFlNWZmMzlhMWU0OGEwNTBiZTkxZjQzYjJmYWE5MjAwMmM2MmJmYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c41823988ba642da941148fda6f1d596",
+      "statement": "Movement windows and calls are gated, and movement questions keyed on a person's name are refused.",
+      "evidence": [
+        {
+          "resource": "repo://src/osint/investigations.py#L45-L45",
+          "version": "repo-lines-v1:sha256:16d55e99c6f29071089c7ca31026f8829f9ee54ca311ccbea9d80497ea49a045:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZkNTVlOTljNmYyOTA3MTA4OWM3Y2EzMTAyNmY4ODI5ZjllZTU0Y2EzMTFjY2JlYTlkODA0OTdlYTQ5YTA0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZkNTVlOTljNmYyOTA3MTA4OWM3Y2EzMTAyNmY4ODI5ZjllZTU0Y2EzMTFjY2JlYTlkODA0OTdlYTQ5YTA0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2I4YTk3YjU3MTM1NjUyNTJkYzg4Y2ZlYTdhNTliMGNhMTBlMDIwYzI0MThmODg0ZGY1NWFlZWE1Yzc4ZWE0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGYzZjg2ODI4ZGE0NzU0NDkzNDA4Y2ZjOTQ4ZmU0ODI3YWRjMDliNmQ0Y2UyZWJlNTIyNjcyM2M4NDQyODJiNSJ9"
+        },
+        {
+          "resource": "repo://src/osint/movements.py#L289-L289",
+          "version": "repo-lines-v1:sha256:fe1b312fcb87a353f2b908b534337f493de6099a5d9c555b58a029c4f274630d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUxYjMxMmZjYjg3YTM1M2YyYjkwOGI1MzQzMzdmNDkzZGU2MDk5YTVkOWM1NTViNThhMDI5YzRmMjc0NjMwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUxYjMxMmZjYjg3YTM1M2YyYjkwOGI1MzQzMzdmNDkzZGU2MDk5YTVkOWM1NTViNThhMDI5YzRmMjc0NjMwZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThjNWE4YzcxZDk1YThjMTg1Mzk2YmRmNjUzZTk4MDY1YjhmZWJkMjJhMmVkOTA4ZjBjOWVhODgzMTcyODcxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWM3MDc3MGJiNDg0OGIzZDM2MzllYzFkZTBkY2JmNjk4MDdmZTc3MzBjNWIwMTQ0YWE3NmE1NDI4Nzc1YmM2OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_76a30e2678484f40aa2e79b8af2bd3ad",
+      "statement": "Person research is off by default and keeps every minimisation rule in force until it is switched on.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/env.py#L97-L107",
+          "version": "repo-lines-v1:sha256:621496df84a242262e4cfafcc7d32abeec7c85f0b8ce1c6a9d189633508c25f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjNkZmUwMjgyN2RhMjFmOWIzMmZhMTIyNjc2MWJkYzk2NjhkYjUxMzY0ZWQ4YWRkMTE5YTUxM2VmNzhhYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4OWQxODdkY2JkOTU1YjUxOGYxOGI3MWY0MDNhNjg5MDliMjYyZjU5NzFhNjQ0OTM2ZjM1ZGQwYzFlM2I4ZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0M2ZmYzg5NmVlMzExY2FkY2JlODExNzkxN2RhNzM3NGRjMDIzZGEyNGUzZDg4YmNkODlhNmNmOGEzNmQ2MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56a277e4563b42258dc95315b675cc79",
+      "statement": "Without the market area, a warehouse that holds market tables fails closed when a report is exported.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/authored_reports.py#L250-L261",
+          "version": "repo-lines-v1:sha256:a831da0569e4d363b217a0baf2649eebc64e395bf02c3529eced3fd8c69e6e0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNzRlNWJjZGVkYzdiYjI1M2IwMDA0ZDk3MWM0Mzk5ZDE3ZjNhMDgwOTFmM2YyOWY0OWJlMjE4MTZjZDkzZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZDI4YjIzNjk0ZjY1YzgwMDUxNDcyYzYxODQ5MGNmY2E2NTlkZGFjN2JjMzRhNmY2ZWUyOTAwYjk1YWRlNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhMThlZDYyN2MzYWM3MGQwZTQ1YmU2NmRmYjVhNWUxODUyOGEyNjQ2YmM3Y2ZkNWI4NzNjODk1ZWQxM2FhMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3MTcyY2JiMTRiZTJlNjg5ZWE1M2RkNzQ5NWQ5M2Y1YjNjZDczMjBiMjZlOWI2ZTk4MzdjZjE0ZDk0ODZjMzkifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

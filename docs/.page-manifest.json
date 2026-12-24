@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/docs/architecture/decisions.md": {
+      "pageVersion": "sha256:4a9e2fe0a2a2618a3b11af7faf83894cd8c55bc9c28e4abc36884530bf1c7df8",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/architecture/engine-v2.1.md": {
+      "pageVersion": "sha256:07a3b0d3f3124273f4206b8059a358208c3672d07c7e0c27ae141ea8beb9d519",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/architecture/ingestion.md": {
+      "pageVersion": "sha256:13a70d0d34701f2b42ec58f69786547b2e71b1ad54c2a3829c38b2ebb0860da6",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/architecture/overview.md": {
+      "pageVersion": "sha256:0dbaeb5b465128ea00a86596843dd3faabd1a558ecac89d6e2f848931754b25c",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/architecture/stores-and-answers.md": {
+      "pageVersion": "sha256:052272710fea404c21159665f6d3b9488310ed58f0f98aba1762cc1e4f7e4818",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/areas.md": {
+      "pageVersion": "sha256:6cad2cda2c3a6eb119cb9fce0acd70184d7dd31acc6e6ab14f6ba6c0a1ad06cd",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/guides/cli.md": {
+      "pageVersion": "sha256:923ef61053e1637e42d21e8942024897918d98ab148595afa49da34a111f8900",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/guides/extending-noesis.md": {
+      "pageVersion": "sha256:b567ea035a4f9e1ead55510325c4d5ed356e62213d14ff16779db61ee87759f6",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/guides/private-corpus.md": {
+      "pageVersion": "sha256:481ab06184896cb8a32820b6fbc637d8f5e40883cafce6e88e8e036263ca328e",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/history.md": {
+      "pageVersion": "sha256:528c226ec2fd62d21205e013d224ea315ac7f90176a869571b89e70ab2f01dd7",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/integration/mcp-and-api.md": {
+      "pageVersion": "sha256:88c0998fc03d556684f29eb67eb831ee3bf110ca87676e9db2894801b8f7aa15",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/operations.md": {
+      "pageVersion": "sha256:cb7500020e411794b631528d45b6fcf5321de16d424cbb145832bc88c1f527c1",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/quickstart.md": {
+      "pageVersion": "sha256:73f177a378da4105eb7873a837e9840982e3f934c3844fbec87b960825b9ae33",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/security.md": {
+      "pageVersion": "sha256:564afeff94df3eafd1e1bd59edc328da97545ce2268985dd3d2a411e1390f887",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/subsystems/argument-mining.md": {
+      "pageVersion": "sha256:33c017196532107a7a8be7d53af0cd6cf4fccdd3b7edb6fcced1c206f00b46c9",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/subsystems/intake-modes.md": {
+      "pageVersion": "sha256:de7b267b2ea1020b54aa1bbdcdcfabd8a3ede5d5293ce736da880dce6e88ecb1",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    },
+    "/docs/testing.md": {
+      "pageVersion": "sha256:b839afa1413cc90549854f49cc84cb06c5a124e6dee60182942b3133cba757f5",
+      "completedBy": "claude-code",
+      "completedRunId": "5faab625-0f9a-4891-8c7a-f7b1d4b41afb",
+      "gitHead": "848fd3c655c41cee37ba2e518dcaeb3c0a09e58a",
+      "sourceFingerprint": "sha256:a79a3e8c54c96782895fd02e4d8dc726ba6375ec7835f332c09880e730c1b136"
+    }
+  }
+}

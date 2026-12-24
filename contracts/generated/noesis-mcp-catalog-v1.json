@@ -7867,7 +7867,7 @@
     },
     {
       "cost_class": "low",
-      "description": "Licence, access and volume decisions for the aircraft and vessel movement sources\n(docs/security/osint-movements-access.md): adopted providers with their bounds\nand live-verification status, excluded sources with reasons, and whether the\noptional movements feature and its gated tools are served. Reads no records.",
+      "description": "Licence, access and volume decisions for the aircraft and vessel movement sources\n(evidence/security/osint-movements-access.md): adopted providers with their bounds\nand live-verification status, excluded sources with reasons, and whether the\noptional movements feature and its gated tools are served. Reads no records.",
       "id": "noesis-osint.movement_source_contracts",
       "input_schema": {
         "additionalProperties": false,
@@ -9862,7 +9862,7 @@
     },
     {
       "cost_class": "low",
-      "description": "Read the latest argument-mining benchmark results from ``docs/benchmark_results.json``.\n\nReturns the stored JSON without running any inference \u2014 instant and read-only.\nRun ``python scripts/benchmark_models.py`` to refresh the results first.",
+      "description": "Read the latest argument-mining benchmark results from ``evidence/benchmark_results.json``.\n\nReturns the stored JSON without running any inference \u2014 instant and read-only.\nRun ``python scripts/benchmark_models.py`` to refresh the results first.",
       "id": "noesis-arguments.get_benchmark_results",
       "input_schema": {
         "additionalProperties": false,

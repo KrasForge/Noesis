@@ -17,7 +17,7 @@ stored receipt without touching the network. Missing, unavailable, excluded and
 blocked archives are reported per archive, never hidden. There is no crawling,
 no bulk TimeMap harvesting and no workaround of robots, exclusion, reading-room
 or anti-automation controls. Live access is ``unverified-live`` until WA15
-(#2348). See ``docs/roadmaps/platform-web-archives-source-audit.md``.
+(#2348). See ``evidence/roadmaps/platform-web-archives-source-audit.md``.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ ADAPTER_VERSION = "memento-v1"
 USER_AGENT = "Noesis/0.1 (+https://github.com/Ikey168/Noesis; web-archive provenance)"
 AGGREGATOR = "timetravel"
 
-# WA01 contracts and access decisions (docs/roadmaps/platform-web-archives-source-audit.md).
+# WA01 contracts and access decisions (evidence/roadmaps/platform-web-archives-source-audit.md).
 ARCHIVES: dict[str, dict[str, Any]] = {
     "timetravel": {
         "kind": "aggregator",

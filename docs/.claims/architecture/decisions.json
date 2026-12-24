@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4a9e2fe0a2a2618a3b11af7faf83894cd8c55bc9c28e4abc36884530bf1c7df8",
+  "claims": [
+    {
+      "id": "claim_d68d52719f964b0da7d4e0262afae14b",
+      "statement": "The taxonomy has nine domains and six record shapes, and a subdomain that no provider covers is a gap.",
+      "evidence": [
+        {
+          "resource": "repo://packs/taxonomy.json#L4-L4",
+          "version": "repo-lines-v1:sha256:158a23150cf4a1e298c9deef8940a1953f7fcc420e76c1cecda8bf193a99c9b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU4YTIzMTUwY2Y0YTFlMjk4YzlkZWVmODk0MGExOTUzZjdmY2M0MjBlNzZjMWNlY2RhOGJmMTkzYTk5YzliNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU4YTIzMTUwY2Y0YTFlMjk4YzlkZWVmODk0MGExOTUzZjdmY2M0MjBlNzZjMWNlY2RhOGJmMTkzYTk5YzliNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM4MzIwMTRhYzdmNjQ0MTc5Yjk3MTdkM2U1MzY1MmFkMTNkMzhiNTFhOGI0ODRjNWMxMzQyMjk2ODRmN2JjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNhZGQ5YzE4ZWI3ZDUyNmMyZGZmZDRiM2NhZjg2ZjU0MThjMDQ5MjkzNzMxYTVjMGYxYWU2YmU0Y2U3ZDQwNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_85f628c2ddb94c2eb3594ee7603b53de",
+      "statement": "Tests compare the gap table and the thin-subdomain table with the computed values.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/composition/test_pack_taxonomy.py#L19-L19",
+          "version": "repo-lines-v1:sha256:064a55ffc5baa77c9bb701a319b285eee052d0b64e5f74aa8a270c48d481846f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY0YTU1ZmZjNWJhYTc3YzliYjcwMWEzMTliMjg1ZWVlMDUyZDBiNjRlNWY3NGFhOGEyNzBjNDhkNDgxODQ2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY0YTU1ZmZjNWJhYTc3YzliYjcwMWEzMTliMjg1ZWVlMDUyZDBiNjRlNWY3NGFhOGEyNzBjNDhkNDgxODQ2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGY5MDQyZTE2ZjMxYTQ3MmYwOTQwNjI2YmVlZGIyZTVkMjYxZjc5NTczYjQ1ZDQ0NTczMjgzNmM2MDNjNzBiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2EyNGNmMDIzOGQ3YjVkZWI4ODhkZTk5YTFkZDRhOGFhZGRhYTJhOTJiMDQzMjBiMDQxMDg3M2U3YjgxM2JmYiJ9"
+        },
+        {
+          "resource": "repo://tests/unit/composition/test_source_depth.py#L23-L23",
+          "version": "repo-lines-v1:sha256:2388eac76f9bd6e44efc84be2dbb12d687a80674038bfbb2e0e82f6cf813d86d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM4OGVhYzc2ZjliZDZlNDRlZmM4NGJlMmRiYjEyZDY4N2E4MDY3NDAzOGJmYmIyZTBlODJmNmNmODEzZDg2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM4OGVhYzc2ZjliZDZlNDRlZmM4NGJlMmRiYjEyZDY4N2E4MDY3NDAzOGJmYmIyZTBlODJmNmNmODEzZDg2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGVmNzU2YzdlZDhlZjA1ZDgzMGUwZjFmNTEyMzJmNzg4ZDAzOTk5ZTA1MDZkNDg5ZTM3NjlkOTM5NjU5ZDcxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg5NmJiYWZhYjQ5NDY4MmJiOTg4YWQ4MzdhMWJmMmE3MjVkZmNlNzVmMTI1NDlmMjU4MmUyNDkxYzg5ZTQ5ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0cab3a7d464b4b95bcdec42498f16174",
+      "statement": "Composition state lives in tables on the existing warehouse connection and never duplicates source, ontology or session stores.",
+      "evidence": [
+        {
+          "resource": "repo://src/composition/__init__.py#L5-L8",
+          "version": "repo-lines-v1:sha256:cedb3afbe065875a5ff8270551414c871a076c53b29fad365cdcf6623a721f44:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZiZDY5NWJiOWQwMjY1Mzc3ZjQxZDgxZDQ5OWJmNWVjYzA1ZDhhY2UyNGE2ZDIzOTM4ODIyZDQwMTBkYTliOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzEyMDNmNTc1YjY3ZmE5ODFkMzQwMTM4MmM3MmQ2YTQ1NTVhMzVhMzIyNjEzMTZiY2FlOTJjYzgzZjdiMzEwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

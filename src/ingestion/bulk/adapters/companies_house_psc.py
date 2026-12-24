@@ -8,7 +8,7 @@ JSON lines ``{"company_number": ..., "data": {...}}``. The file layout is taken
 from the product page and secondary descriptions and is unverified from this
 runtime (_verify_). "Provided free of charge and not supported"; reuse terms
 and the personal-data assessment are in
-``docs/development/ownership-register-audit.md``.
+``evidence/development/ownership-register-audit.md``.
 
 Parameters (a selection is required; the whole register is never kept):
 ``company_numbers`` (list of eight-character numbers, at most 10,000) and/or
@@ -49,7 +49,7 @@ MAX_NUMBERS = 10_000
 LICENCE = {"id": "companies-house-psc-snapshot", "terms_url": PAGE,
            "note": "provided free of charge and not supported; reuse under the Companies House public task and "
                    "Crown copyright statement (OGL status conflicting, verify); personal data published under the "
-                   "Companies Act 2006, reuse subject to UK GDPR; see docs/development/ownership-register-audit.md"}
+                   "Companies Act 2006, reuse subject to UK GDPR; see evidence/development/ownership-register-audit.md"}
 
 
 class CompaniesHousePscSnapshot(BulkAdapter):

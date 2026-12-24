@@ -1,4 +1,4 @@
-"""Pack and workflow composition (docs/architecture/pack-workflow-composition.md).
+"""Pack and workflow composition (evidence/architecture/pack-workflow-composition.md).
 
 Contracts (C02), a pure resolver (C03), catalog explanations (C04), durable
 lifecycle state (C05), source integration (C06) and plan-bound workflow

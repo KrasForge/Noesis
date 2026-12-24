@@ -37,7 +37,7 @@ host is a network-policy failure. Receipts name every request path, status and
 response digest; API keys travel in a header and never appear in a receipt or
 a record. ``PROVIDER_CONTRACTS``, ``MINIMISATION``, ``BOUNDED_COVERAGE`` and
 ``LIVE_VERIFICATION`` are the machine-readable copy of the CJ01 audit
-(``docs/development/courts-justice-evidence/source-audit.md``).
+(``evidence/development/courts-justice-evidence/source-audit.md``).
 
 Nothing here predicts outcomes, labels a case won or lost, scores recidivism
 or risk, rates neighbourhood safety, ranks places or gives legal advice.
@@ -180,7 +180,7 @@ LIVE_VERIFICATION = {
                "note": "no dated live run from this runtime; offline fixtures only (CJ14, #2434)"}
     for provider, contract in PROVIDER_CONTRACTS.items()
 }
-# CJ01 party-data minimisation decision (also docs/development/courts-justice-evidence/source-audit.md).
+# CJ01 party-data minimisation decision (also evidence/development/courts-justice-evidence/source-audit.md).
 MINIMISATION = {
     "stored_for_every_party": ["role(s) as published", "party type flag (organisation | natural_person)",
                                "docket-scoped ordinal"],

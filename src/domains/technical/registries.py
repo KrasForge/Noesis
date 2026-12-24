@@ -408,7 +408,7 @@ class GoModuleProvider(PackageRegistryProvider):
 # ---------------------------------------------------------------- release history (#2195)
 #
 # Each helper reads only the documented fields named in
-# docs/development/oss-ecosystems-evidence/source-audit.md. Author, maintainer,
+# evidence/development/oss-ecosystems-evidence/source-audit.md. Author, maintainer,
 # owner-user and publisher-user fields are never read, so no statement can
 # carry a person. Nothing here resolves a dependency constraint.
 

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0dbaeb5b465128ea00a86596843dd3faabd1a558ecac89d6e2f848931754b25c",
+  "claims": [
+    {
+      "id": "claim_dc854a9304304dda8763113382d95dad",
+      "statement": "DocumentStore validates each document against document-ingest-v1, does not write invalid ones, and appends immutable revisions for changed ones.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/document_store.py#L9-L18",
+          "version": "repo-lines-v1:sha256:f63ca3400f4e93086e802ad5bee6cdad2123f176c77ebf5b213f7394e1ac22f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkYTZhNDVlNzQ5ZGMxYWZlMTEwODZiNGE5OGYyYTdlZWVlZTAwM2QzMzMzMWRlYWU4OTZkYjJiMzExMGU0ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MmU0OThiMDg3MjVjMGE4Y2VjMDQ3Nzc3OTk0NTFlYzQ0MzY4YTBhMTkwNzFhN2Q2Y2Y1MTc5MmVlOGUxYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YWRiMTU1MjgyNGFkNmJjYTcwYTFkMTE0MzAxNDZiMzkyNjM4YzhhOWM4NmQ2MDAwMTM2MjZmMDgzYzJmNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ODg5YzNhNzdhYTIyZTRjYTA1ZjllZmUxYmNkNTExYWRhOTliMTQ2MTIwOWVkYmMzN2IwZjU4YWU2MjcwZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_edfb7c7b79bb4a19bddcd27c8b0eff89",
+      "statement": "Every analytic output has to carry n, method and assumptions, and a headline figure without an interval is a contract violation.",
+      "evidence": [
+        {
+          "resource": "repo://src/analytics/honesty.py#L28-L28",
+          "version": "repo-lines-v1:sha256:542f91f748af02991bd66676d19809b25acb7e78698f3878ddcccf2aa975b429:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQyZjkxZjc0OGFmMDI5OTFiZDY2Njc2ZDE5ODA5YjI1YWNiN2U3ODY5OGYzODc4ZGRjY2NmMmFhOTc1YjQyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQyZjkxZjc0OGFmMDI5OTFiZDY2Njc2ZDE5ODA5YjI1YWNiN2U3ODY5OGYzODc4ZGRjY2NmMmFhOTc1YjQyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGMwMGVkOThkNDY2OWY4NGZiMmQ0MDdlZTQ4M2IxZDZjNzcwYjA2MjM0YWIxNjFhODM2YWMxMDJiMjRmZTExOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE3NjNmZDY2ZDJiMDMxMzg2ZGE1Y2I3MmE3NjA2Zjk1ZTAwYmY5NDRlNGY5YjM3YmY2MTNiZGJkOTdhMWRkMCJ9"
+        },
+        {
+          "resource": "repo://src/analytics/honesty.py#L9-L15",
+          "version": "repo-lines-v1:sha256:7e0af835471151dd431fac51b65068febb914776cf1abdb505c2e3dfce3d0e80:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk4Yjc2YWY4YmExMGU1MmUzNjlhYjQxZjYyOTYyMTY1NTUyY2VkOTlkMzhjYzdjMDE3MjE2NWE4N2FiNDhjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q2ZGQzNGY4MDg1MGY4NWQ3NTlhNDNiZTU0MGNlMTQ3Y2NmOTQxMzM1NGIxZDVlM2RiN2Q5ZDhhNzkzMTVlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQxMTBhODFhNTJjY2FjNDgxNzYyOWM0ODE3M2YzNTUxZGU3YTc3MDA2N2Y5NDZhYmE0ZDE2NmQyZWE3OWE5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQ4NTc5NWZhOGM3ZWIwMzY1NzIyMzgzOWRjNGEzZDk4ZTk5YmFiODY1ZWRlMTFlNjJiY2FmODgzNzgwODdmZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba019ca256974592a0d8f81703c71020",
+      "statement": "Answers are extractive: the answer engine selects extracted claims, passages or titles and does not generate prose.",
+      "evidence": [
+        {
+          "resource": "repo://src/kb/answer.py#L3-L8",
+          "version": "repo-lines-v1:sha256:b580534752f8bbf9308daa39400b4021e19e149a747620af25911bd4d5e976f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY1ZjgyZTk3Mzk0YTBkMWIyZTEwZTNiZWZiZDBhMTk4Mzg2YWM4ZjM5YTQ3YzdjMmQ0YmFhNDFhMzU2ODgzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTFlZGM1ZGM1NTY2NjZhYTM4NjUyNTUzMzEwNTc4MzlkMDZiMDZlMzA0NmQyZTYwODNjNzZlYTU0ZGNlZjc1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0ZmQyMmQ2ZTdjNTc3OWY4NzYxN2VlZmE4OWFlOTZkN2RhYjA3MGU4MGI0OWVhZDkwODlkYTA3MDhkMDk3MSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

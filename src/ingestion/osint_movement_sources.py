@@ -4,7 +4,7 @@ Six providers run as sources of the ``bounded-public-osint`` source pack
 (``config/source_packs/osint.json``, connector ``osint-movements``) through
 :mod:`src.ingestion.source_pack_runtime` - licence acceptance, budgets,
 receipts, checkpoints and the runtime's same-host HTTPS transport - each under
-the access decision in ``docs/security/osint-movements-access.md`` (MV01),
+the access decision in ``evidence/security/osint-movements-access.md`` (MV01),
 recorded here as :data:`PROVIDER_CONTRACTS`:
 
 * **FAA Aircraft Registry** (``faa-registry``, MV03 #2242) - one Aircraft
@@ -78,6 +78,7 @@ PROVIDER_HOSTS = {
     "kystdatahuset-ais": ("kystdatahuset.no",),
     "unctad-port-calls": ("unctadstat-api.unctad.org",),
 }
+# Part of the record contract, so it keeps the old path; the file is in evidence/security now.
 _DECISION = "docs/security/osint-movements-access.md#decisions"
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
     "faa-registry": {
@@ -865,7 +866,7 @@ def source_contracts() -> dict[str, Any]:
     """The MV01 decisions as data: adopted providers with bounds and live status, and excluded sources."""
     return {
         "contract": "noesis-osint-movement-source-contracts-v1",
-        "decision_document": "docs/security/osint-movements-access.md",
+        "decision_document": "evidence/security/osint-movements-access.md",
         "providers": {p: {**PROVIDER_CONTRACTS[p], "bounds": {k: v for k, v in BOUNDS[p].items() if k != "anchor"},
                           "live_verification": LIVE_VERIFICATION[p]} for p in PROVIDERS},
         "excluded": dict(EXCLUDED_SOURCES),

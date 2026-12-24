@@ -829,7 +829,7 @@ _MOVEMENT_ANSWER = {"type": "object", "additionalProperties": True}
 )
 def movement_source_contracts() -> dict:
     """Licence, access and volume decisions for the aircraft and vessel movement sources
-    (docs/security/osint-movements-access.md): adopted providers with their bounds
+    (evidence/security/osint-movements-access.md): adopted providers with their bounds
     and live-verification status, excluded sources with reasons, and whether the
     optional movements feature and its gated tools are served. Reads no records.
     """
