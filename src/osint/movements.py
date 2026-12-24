@@ -53,7 +53,7 @@ from src.config.env import person_research_enabled
 CONTRACT = "noesis-osint-movement-record-v1"
 ANSWER_CONTRACT = "noesis-osint-movement-answer-v1"
 LINK_CONTRACT = "noesis-osint-movement-link-v1"
-ACCESS_DECISION = "evidence/security/osint-movements-access.md"
+ACCESS_DECISION = "docs/security/osint-movements-access.md"  # stored in records: the old path stays
 SOURCE_PACK = "bounded-public-osint"
 READ_SCOPE = "knowledge:read"
 MOVEMENT_SCOPE = "knowledge:osint:movements"

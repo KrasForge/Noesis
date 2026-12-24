@@ -78,7 +78,8 @@ PROVIDER_HOSTS = {
     "kystdatahuset-ais": ("kystdatahuset.no",),
     "unctad-port-calls": ("unctadstat-api.unctad.org",),
 }
-_DECISION = "evidence/security/osint-movements-access.md#decisions"
+# Part of the record contract, so it keeps the old path; the file is in evidence/security now.
+_DECISION = "docs/security/osint-movements-access.md#decisions"
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
     "faa-registry": {
         "publisher": "Federal Aviation Administration, Aircraft Registration Branch",
