@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:24104199a193ffbbaf14473ff4e9102d2dad8700ac14a1453a43ad9571c35129",
+  "pageVersion": "sha256:9e5ad1d61b2e7aa4256ee692724b0ea04d8f2719001498665981f73d5f5b16c1",
   "claims": [
     {
       "id": "claim_4313b27a325e4d1b8ea6c4ca85f18115",
@@ -27,7 +27,7 @@
       "statement": "The check writes to a new DuckDB file and can be limited to single sources.",
       "evidence": [
         {
-          "resource": "repo://scripts/live_check.py#L102-L103",
+          "resource": "repo://scripts/live_check.py#L114-L115",
           "version": "repo-lines-v1:sha256:2bc46a5f0dceeb4afd54c4e2473f6c5b60bbec36535f24acc6f5d264235e50a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZkOTE2Y2RmMjU0ODVkMDRkZTY3MGU2YzYwMDNiYjlhNTE0NzlhODE4MGY5MzNmOTA2Y2FiZjAwYzVhZTllZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBhNjhjYTUzMGM0NGE5NDRlMjM0M2I5YzlkYjcyNGZjZGFmNDkxMTc3MGMwYzFiMWFlNDEzZjRjMTg2OGViMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ5MTM4YzYxZGRlYWRiNGZiNjU5MTk5YWE0NmY0YWM0ZWZiZTQxYzBkNjdmYTgzMzQ2ZGE0ZjA4ZGJlYzMyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjkxYTQyMWMyZDAyODM3MWRlMmE3ZWE0Yzc1YjJjMjA0ZWRhOGY4NDJlMjllNDYxNTk0ODc0ZGJiOWJkM2MzZiJ9"
         }
       ]

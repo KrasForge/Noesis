@@ -62,6 +62,18 @@ def _refusal(record: Any) -> str | None:
     return str(note.get("reason") or note.get("code")) if isinstance(note, dict) else None
 
 
+def _fetch(adapter, request: dict, cursor: str | None):
+    """One page; like the server, ask again when the publisher did not answer."""
+    for wait in (5, 15):
+        try:
+            return adapter.fetch_page(request, cursor=cursor)
+        except Exception as error:  # noqa: BLE001 - only the two codes below are repeated
+            if getattr(error, "code", "") not in {"source_timeout", "source_unavailable"}:
+                raise
+            time.sleep(wait)
+    return adapter.fetch_page(request, cursor=cursor)
+
+
 def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, str]:
     """(records stored, "ok" or what went wrong)"""
     count = gone = 0
@@ -76,7 +88,7 @@ def check(source: dict, manifest: dict, conn, factory, projector) -> tuple[int, 
                 "parameters": {},
                 "limit": source["budgets"]["max_results"],
             }
-            page = adapter.fetch_page(request, cursor=cursor)
+            page = _fetch(adapter, request, cursor)
             if page.records:
                 store.project_page(
                     run_id=f"live:{source['source_id']}", manifest=manifest, source=source, records=page.records,

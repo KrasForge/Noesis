@@ -1942,69 +1942,15 @@
     }
   },
   "bgbl-federal-promulgations": {
+    "budgets": {
+      "timeout_ms": 20000
+    },
     "legal": {
       "selection": {
         "index": {
           "path": "/rss/feeds/rss_bgbl-1.xml?nn=211452"
         },
         "document_path": "/bgbl/{part}/{year}/{number}/VO.html",
-        "statutes": [
-          {
-            "names": [
-              "Änderung des Bürgerlichen Gesetzbuchs"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Handelsgesetzbuchs"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Gesetzes betreffend die Gesellschaften mit beschränkter Haftung"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Aktiengesetzes"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Wertpapierhandelsgesetzes"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Kreditwesengesetzes"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Verwaltungsverfahrensgesetzes"
-            ]
-          },
-          {
-            "names": [
-              "Änderung des Grundgesetzes"
-            ]
-          },
-          {
-            "names": [
-              "Änderung der Zivilprozessordnung"
-            ]
-          },
-          {
-            "names": [
-              "Änderung der Insolvenzordnung"
-            ]
-          },
-          {
-            "names": [
-              "Änderung der Verwaltungsgerichtsordnung"
-            ]
-          }
-        ],
         "document_format": "pdf"
       }
     }

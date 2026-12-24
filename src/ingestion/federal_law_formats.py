@@ -786,6 +786,11 @@ _REL_PARTS = re.compile(
 )
 
 
+def _declined(name: str) -> str:
+    """A pattern for a law's name, also in the genitive ("des Gesetzes betreffend ...", "des Aktiengesetzes")."""
+    return re.sub(r"^Gesetz(?=\\? )", "Gesetz(?:es)?", re.escape(name)) + r"(?:es|s)?"
+
+
 def _statute_in(
     text: str, statutes: Sequence[Mapping[str, Any]]
 ) -> dict[str, Any] | None:
@@ -799,11 +804,61 @@ def _statute_in(
             pattern = (
                 r"\(" + re.escape(name) + r"\)"
                 if name == statute["jurabk"]
-                else r"(?<![\wäöüß])" + re.escape(name) + r"(?:es|s)?(?![\wäöüß])"
+                else r"(?<![\wäöüß])" + _declined(name) + r"(?![\wäöüß])"
             )
             if re.search(pattern, text):
                 return dict(statute)
     return None
+
+
+_AMENDS = re.compile(r"(?:wird|werden)\s+wie\s+folgt\s+geändert\s*:?")
+_ONE_CHANGE = re.compile(
+    r"geändert\s+worden\s+(?:ist|sind)|(?:bereinigten|veröffentlichten)\s+Fassung|\(BGBl\."
+)
+
+
+def _amended_statute(
+    heading: str, intro: str, statutes: Sequence[Mapping[str, Any]]
+) -> dict[str, Any] | None:
+    """The statute an article changes: the one its heading names ("Änderung des ..."), else the one its text does.
+
+    A heading that names another law decides against the set, also when that law's name contains one of the set
+    ("Änderung des Einführungsgesetzes zum Handelsgesetzbuch").
+    """
+    subject = re.match(r"(?:Weitere\s+|Folge)?[Ää]nderung(?:en)?\s+(?:des|der)\s+", heading)
+    if subject:
+        rest = f"{heading[subject.end():]} {intro}"
+        for statute in statutes:
+            names = {re.sub(r"^Änderung\s+(?:des|der)\s+", "", n)
+                     for n in [*(statute.get("names") or []), statute.get("title") or "", statute["jurabk"]] if n}
+            if any(re.match(_declined(n) + r"(?![\wäöüß-])", rest) for n in names):
+                return dict(statute)
+        return None
+    # The names after the first change belong to its wording.
+    own = _AMENDS.split(re.sub(r"„[^“]*“", "„…“", intro), maxsplit=1)[0]
+    own = re.sub(r"Einführungsgesetz(?:es)?\s+(?:zum|zur)\s+(?:\S+\s+)?\S+", "", own)
+    return _statute_in(f"{heading} {own}", statutes)
+
+
+def _units(paragraphs: Sequence[str], heading: str) -> list[tuple[int, int]]:
+    """The parts of an article that change one law each: its paragraphs "(1) ...", "(2) ..." if several do."""
+    starts = [i for i, text in enumerate(paragraphs) if re.match(r"\(\d+[a-z]?\)\s", text) and _changes(text, heading)]
+    if len(starts) < 2 and starts != [0]:
+        return [(0, len(paragraphs))]
+    ends = [i for i, text in enumerate(paragraphs) if re.match(r"\(\d+[a-z]?\)\s", text)] + [len(paragraphs)]
+    return [(start, next(end for end in ends if end > start)) for start in starts]
+
+
+def _changes(intro: str, heading: str) -> bool:
+    """Whether the text changes a law, and does not only cite one, as a notice about a provision does."""
+    if _AMENDS.search(intro):
+        return True
+    if not re.search(r"[Ää]nderung", heading):
+        return False
+    bare = re.sub(r"„[^“]*“", "„…“", intro)
+    found = _ONE_CHANGE.search(bare)
+    return bool(found and re.search(r"\b(?:wird|werden)\b", bare[found.end():])
+                and _action(bare[found.end():]) != "unspecified")
 
 
 def _action(text: str) -> str:
@@ -880,6 +935,85 @@ def _instruction(
 _POINT = re.compile(r"^(?:(\d+[a-z]?)\.|([a-z]{1,2})\))\s+")
 
 
+def _unit_amendments(
+    paragraphs: Sequence[str], points: Sequence[Sequence[str]], statutes: Sequence[Mapping[str, Any]], *, first: int,
+    label: str, heading: str, article_path: str, amendments: list[dict[str, Any]], touched: set[str],
+) -> None:
+    """Add the instructions of the part of an article that changes one law."""
+    intro = paragraphs[0] if paragraphs else ""
+    if not _changes(intro, heading):
+        return
+    statute = _amended_statute(heading, re.sub(r"^\(\d+[a-z]?\)\s+", "", intro), statutes)
+    if statute:
+        touched.add(statute_key(statute["jurabk"]))
+    listed = _AMENDS.search(intro)
+    # A single change is not numbered: it follows the colon, or the whole sentence is the change.
+    single = intro[listed.end():].strip() if listed else intro
+    if single:
+        amendments.append(
+            {
+                "article": label,
+                "item": None,
+                "statute": statute["jurabk"] if statute else None,
+                "statute_key": statute_key(statute["jurabk"]) if statute else None,
+                **_instruction(single, statute, None),
+                "instruction": single,
+                "locator": {"path": f"{article_path}/p{first + 1}", "article": label, "item": None},
+            }
+        )
+    parents: dict[int, str | None] = {}
+    for index, text in enumerate(paragraphs[1:], start=1):
+        structural = points[index] if index < len(points) else ()
+        match = _POINT.match(text)
+        level = (
+            len(structural)
+            if structural
+            else (1 if match and match.group(1) else 2 if match else 0)
+        )
+        item = (
+            " ".join(structural)
+            if structural
+            else (match.group(0).strip() if match else "")
+        )
+        clause = text[match.end() :] if match and not structural else text
+        if level == 0:
+            continue
+        # Drop the context of deeper items first, then read the enclosing item's target: an item never
+        # inherits a sibling's or an earlier item's provision.
+        for deeper in [k for k in parents if k >= level]:
+            parents.pop(deeper)
+        parent = parents.get(level - 1) if level > 1 else None
+        if level > 1 and parent is None and statute is not None:
+            # The enclosing item names no single provision (table of contents, annex, a range ...): its
+            # sub-items stay unresolved with their text, whatever they mention.
+            result = {
+                "status": "unresolved",
+                "provision": None,
+                "action": _action(
+                    re.sub(r"„[^“]*“", "„…“", clause).split(":", 1)[0]
+                ),
+                "reason": "the enclosing item names no single provision",
+            }
+        else:
+            result = _instruction(clause, statute, parent)
+        parents[level] = result["provision"]
+        amendments.append(
+            {
+                "article": label,
+                "item": item or None,
+                "statute": statute["jurabk"] if statute else None,
+                "statute_key": statute_key(statute["jurabk"]) if statute else None,
+                **result,
+                "instruction": clause,
+                "locator": {
+                    "path": f"{article_path}/p{first + index + 1}",
+                    "article": label,
+                    "item": item or None,
+                },
+            }
+        )
+
+
 def _act_norms(
     norms: Sequence[Mapping[str, Any]], statutes: Sequence[Mapping[str, Any]]
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], set[str]]:
@@ -921,64 +1055,10 @@ def _act_norms(
                 }
             )
             continue
-        intro = paragraphs[0] if paragraphs else ""
-        if not re.search(
-            r"wird\s+wie\s+folgt\s+geändert|werden\s+wie\s+folgt\s+geändert", intro
-        ):
-            continue
-        statute = _statute_in(" ".join([heading, intro]), statutes)
-        if statute:
-            touched.add(statute_key(statute["jurabk"]))
-        parents: dict[int, str | None] = {}
-        for index, text in enumerate(paragraphs[1:], start=1):
-            structural = points[index] if index < len(points) else ()
-            match = _POINT.match(text)
-            level = (
-                len(structural)
-                if structural
-                else (1 if match and match.group(1) else 2 if match else 0)
-            )
-            item = (
-                " ".join(structural)
-                if structural
-                else (match.group(0).strip() if match else "")
-            )
-            clause = text[match.end() :] if match and not structural else text
-            if level == 0:
-                continue
-            # Drop the context of deeper items first, then read the enclosing item's target: an item never
-            # inherits a sibling's or an earlier item's provision.
-            for deeper in [k for k in parents if k >= level]:
-                parents.pop(deeper)
-            parent = parents.get(level - 1) if level > 1 else None
-            if level > 1 and parent is None and statute is not None:
-                # The enclosing item names no single provision (table of contents, annex, a range ...): its
-                # sub-items stay unresolved with their text, whatever they mention.
-                result = {
-                    "status": "unresolved",
-                    "provision": None,
-                    "action": _action(
-                        re.sub(r"„[^“]*“", "„…“", clause).split(":", 1)[0]
-                    ),
-                    "reason": "the enclosing item names no single provision",
-                }
-            else:
-                result = _instruction(clause, statute, parent)
-            parents[level] = result["provision"]
-            amendments.append(
-                {
-                    "article": label,
-                    "item": item or None,
-                    "statute": statute["jurabk"] if statute else None,
-                    "statute_key": statute_key(statute["jurabk"]) if statute else None,
-                    **result,
-                    "instruction": clause,
-                    "locator": {
-                        "path": f"{article_path}/p{index + 1}",
-                        "article": label,
-                        "item": item or None,
-                    },
-                }
+        for first, last in _units(paragraphs, heading):
+            _unit_amendments(
+                paragraphs[first:last], points[first:last], statutes, first=first, label=label, heading=heading,
+                article_path=article_path, amendments=amendments, touched=touched,
             )
     return sections, amendments, entry_into_force, touched
 
@@ -1054,7 +1134,11 @@ def parse_bgbl_act(
     )
 
 
-_PDF_ITEM = re.compile(r"^(?:\(\d+[a-z]?\)|\d+\.|[a-z]{1,2}\))\s")
+# "4. Februar 2026" at the start of a line is a date that was wrapped, not item 4.
+_PDF_ITEM = re.compile(
+    r"^(?:\(\d+[a-z]?\)|\d+\.(?!\s+(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b)"
+    r"|[a-z]{1,2}\))\s"
+)
 _PDF_FOOTER = re.compile(r"^(?:Herausgeber:|Seite \d+ von \d+|Bundesgesetzblatt Jahrgang )")
 _PDF_END = re.compile(r"^(?:Das vorstehende Gesetz wird hiermit|Der Bundesrat hat zugestimmt)")
 
