@@ -91,6 +91,17 @@ The number after a key says how many sources need it.
 | `wealth` | 4 | `NOESIS_WID_API_KEY` (1) |
 | `weather` | 9 | – |
 
+## German and EU law
+
+Checked again on 24 December 2026: all 13 sources of German, EU and treaty law that need no key work.
+
+- `bgbl-federal-promulgations` reads the 20 newest acts of the Federal Law Gazette and keeps those that change one of the 11
+  selected laws. It needs PyMuPDF. The publisher leaves a request unanswered now and then, so it is asked again after 20 seconds.
+  For each of the 11 laws, the latest change named by gesetze-im-internet.de was found.
+- `ris-federal-statute-versions` returns 4 of the 11 laws: AktG, GmbHG, VwGO and VwVfG. The federal portal is a test version and
+  does not have the other seven among its 5,468 laws. `gii-federal-statutes` has the current text of all 11.
+- Berlin has no source, because the publisher's robots.txt excludes it.
+
 ## Renamed on 23 December 2026
 
 The old names said something else than what the source holds.

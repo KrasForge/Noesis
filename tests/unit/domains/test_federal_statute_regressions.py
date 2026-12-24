@@ -232,3 +232,86 @@ def test_eu_court_and_berlin_ingests_do_not_touch_federal_links_without_federal_
     }
     LegalStore(conn).project(h.NS, [record], run_id="eu", source_id="cellar-fixture")
     assert calls == [] and snapshot(conn) == before
+
+
+# Wrapped like the PDF text of the gazette; authored, not a real act.
+_ACT = """Artikel 1
+Änderung des Aktiengesetzes
+Das Aktiengesetz vom 6. September 1965 (BGBl. I S. 1089), das zuletzt durch Artikel 23 des Gesetzes vom
+4. Februar 2030 (BGBl. 2030 I Nr. 33) geändert worden ist, wird wie folgt geändert:
+1. § 23 Absatz 1 wird durch den folgenden Absatz 1 ersetzt:
+„(1) Neuer Wortlaut.“
+2. § 24 wird aufgehoben.
+Artikel 2
+Änderung der Insolvenzordnung
+In § 8 Absatz 1 Satz 3 der Insolvenzordnung vom 5. Oktober 1994 (BGBl. I S. 2866), die zuletzt durch
+Artikel 36 des Gesetzes vom 12. Juli 2029 (BGBl. 2029 I Nr. 234) geändert worden ist, werden die Wörter „drei
+Tage“ durch die Wörter „am vierten Tag“ ersetzt.
+Artikel 3
+Änderung des Gesetzes betreffend die Gesellschaften mit beschränkter Haftung
+Das Gesetz betreffend die Gesellschaften mit beschränkter Haftung in der im Bundesgesetzblatt Teil III,
+Gliederungsnummer 4123-1, veröffentlichten bereinigten Fassung, das zuletzt durch Artikel 21 des Gesetzes vom
+23. Oktober 2029 (BGBl. 2029 I Nr. 323) geändert worden ist, wird wie folgt geändert:
+§ 15 Absatz 3 wird durch den folgenden Absatz 3 ersetzt:
+„(3) Neuer Wortlaut.“
+Artikel 4
+Änderung des Einführungsgesetzes zum Handelsgesetzbuch
+Das Einführungsgesetz zum Handelsgesetzbuch in der im Bundesgesetzblatt Teil III, Gliederungsnummer 4101-1,
+veröffentlichten bereinigten Fassung, das zuletzt durch Artikel 2 des Gesetzes vom 23. Oktober 2029
+(BGBl. 2029 I Nr. 323) geändert worden ist, wird wie folgt geändert:
+Nach Artikel 94 wird der folgende Artikel 95 eingefügt:
+„Artikel 95 Übergangsvorschrift“
+Artikel 5
+Folgeänderungen
+(1) Das Beispielgesetz vom 1. März 2020 (BGBl. I S. 1), das zuletzt durch Artikel 1 des Gesetzes vom
+2. Mai 2029 (BGBl. 2029 I Nr. 2) geändert worden ist, wird wie folgt geändert:
+1. § 1 wird aufgehoben.
+(2) Das Verwaltungsverfahrensgesetz in der Fassung der Bekanntmachung vom 23. Januar 2003 (BGBl. I S. 102), das
+zuletzt durch Artikel 2 des Gesetzes vom 4. Juli 2029 (BGBl. 2029 I Nr. 9) geändert worden ist, wird wie folgt
+geändert:
+1. § 3a wird aufgehoben.
+Artikel 6
+Inkrafttreten
+Dieses Gesetz tritt am 1. Januar 2031 in Kraft.
+"""
+
+
+def test_a_gazette_pdf_names_every_law_it_changes_and_no_other():
+    from src.ingestion.federal_law_formats import parse_bgbl_pdf
+    from src.ingestion.legal_sources import _statute_selection
+
+    names = ["AktG", "InsO", "GmbHG", "HGB", "VwVfG"]
+    page = {"title": "Beispiel", "promulgation_date": "2030-12-01", "ausfertigung_date": "2030-11-30"}
+    fields = parse_bgbl_pdf(
+        _ACT, page=page, key="bgbl-1/2030/nr-361", statutes=_statute_selection({"statutes": names}),
+        source_url="https://www.recht.bund.de/bgbl/1/2030/361/VO.html", raw=b"%PDF",
+    )["fields"]
+
+    # The introductory act to the HGB is another law.
+    assert fields["touched_statutes"] == ["aktg", "gmbhg", "inso", "vwvfg"]
+    changes = [(a["article"], a["statute"], a["item"], a["provision"], a["action"]) for a in fields["amendments"]]
+    assert changes[:4] == [
+        ("Artikel 1", "AktG", "1.", "§23/abs1", "replace_words"),  # the date in line two is not item 4
+        ("Artikel 1", "AktG", "2.", "§24", "repeal"),
+        ("Artikel 2", "InsO", None, "§8/abs1/satz3", "replace_words"),  # one change, without a list
+        ("Artikel 3", "GmbHG", None, "§15/abs3", "replace_words"),  # one change after the colon
+    ]
+    assert [c[:3] for c in changes[4:]] == [
+        ("Artikel 4", None, None), ("Artikel 5", None, "1."), ("Artikel 5", "VwVfG", "1."),
+    ]
+    assert changes[-1][3] == "§3a"
+    assert [entry["article"] for entry in fields["entry_into_force"]] == ["Artikel 6"]
+
+
+def test_a_notice_about_a_provision_changes_no_law():
+    from src.ingestion.federal_law_formats import parse_bgbl_pdf
+    from src.ingestion.legal_sources import _statute_selection
+
+    text = """Auf Grund des § 115 Absatz 1 Satz 5 der Zivilprozessordnung, der zuletzt durch Artikel 1 des Gesetzes vom
+5. Oktober 2029 (BGBl. 2029 I Nr. 1) geändert worden ist, wird bekannt gemacht:
+Die Beträge, die ab dem 1. Januar 2031 abzusetzen sind, werden durch die folgenden Beträge ersetzt.
+"""
+    page = {"title": "Bekanntmachung", "promulgation_date": "2030-12-01", "ausfertigung_date": None}
+    fields = parse_bgbl_pdf(text, page=page, key="bgbl-1/2030/nr-420", raw=b"%PDF", source_url="https://example.org/",
+                            statutes=_statute_selection({"statutes": ["ZPO"]}))["fields"]
+    assert fields["touched_statutes"] == [] and fields["amendments"] == []
