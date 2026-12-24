@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:923ef61053e1637e42d21e8942024897918d98ab148595afa49da34a111f8900",
+  "claims": [
+    {
+      "id": "claim_2c7b94951f0b44e18d14266a01df7c67",
+      "statement": "sync is one bounded pass of at most 200 items by default, and the daemon repeats it every 300 seconds.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis_cli/app.py#L192-L195",
+          "version": "repo-lines-v1:sha256:05a150c5bb1490b6be557003e3c1e5b5865eaa18d3eea4ef1b26fab43e0604c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ3NzliNjUyNzUxMGViMDk0ZGY4M2EzMjViM2RiNWYyMGFlMzVhYzUwMDM1NDgzZmQ3ODdmOTBiZDc4NDRhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I0ZmRhMWM5ZjJkNWE4Y2IyNGFlZGI4YWUyZDU2NzEyYTUzNzFlY2JlZDIyMTA5ZGM4MmIzOGM4YzcwN2E5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzJhMmE5MzBlMzE5NmFhOTA1MDZhYzhhMTQ0OTVlMmQ0NGFhNDI3MGZmMTNiYjZkNzczNmNkZTE4OWVjMzE5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY0NDMzN2RhYjc0NjUwYTNhMGEyOGVkMjViYzYzNTVjZTc4NGZiZjEyMTc1OTFjMzUwYzlmY2EwYTU0ZGIzMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f842db7319e47a588f8b19265af2bef",
+      "statement": "Errors are redacted: values of environment variables whose names contain TOKEN, SECRET, PASSWORD or API_KEY are replaced.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis_cli/app.py#L216-L234",
+          "version": "repo-lines-v1:sha256:d532d4f56718db60f9e72f7fcff3a5ebd7faa6d227072754eab2f8ad78decbde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDFiMWEzYjZlNzA5NWRlZTQwOTIzODg2ZjMzYWRhODc3ZDFmOWQ5NjA1YjQ0OWMyMjgxOWUzNjkzYzUwYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMDZkMDA3YzMyYWI2NzZjMWEwZmYyYzE3OWY0OWUxMjgwZDc4Y2I0MzAwODJlYjM5MzA2OGM0NzI1YWM0NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMGQxZDNkOGU4YjVmMjE3YjE5NTAyMjBkZWE2ZDY3MWEyMDYwNjZmMTc0ODA2NmQyY2JlZmQyNDRmYTgwMTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5e8796ef03e4f83927634f9f7fce546",
+      "statement": "Private answers are exported only on request.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis_cli/app.py#L146-L146",
+          "version": "repo-lines-v1:sha256:be8fe815d241bfeaa3c074db4acc321af4fac50ea0c251d6f461f18aaf26ecc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU4ZmU4MTVkMjQxYmZlYWEzYzA3NGRiNGFjYzMyMWFmNGZhYzUwZWEwYzI1MWQ2ZjQ2MWYxOGFhZjI2ZWNjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU4ZmU4MTVkMjQxYmZlYWEzYzA3NGRiNGFjYzMyMWFmNGZhYzUwZWEwYzI1MWQ2ZjQ2MWYxOGFhZjI2ZWNjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg2ODk0NzI0OTRmMmNiYzVlMzVjMDg3ZjdkMzFjZGY5NDYxZGM2NGJlODI5MWY3NmRiNWFkYzRjNzY2MDY1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWVlM2JkNjU3ZWMxNzgwODNiNGRkNjA3OGVmZjU4NmFlYmE4YTgyOTE4Yjc0MGY3YmM3NzY2NmMyZmQ0ZjFhOCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

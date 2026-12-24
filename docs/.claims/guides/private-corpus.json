@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:481ab06184896cb8a32820b6fbc637d8f5e40883cafce6e88e8e036263ca328e",
+  "claims": [
+    {
+      "id": "claim_6b5f957b7183469595bae0cff8aa918b",
+      "statement": "TypeSafe Jev classification is active only with NOESIS_JEV_ENABLED=true and a key.",
+      "evidence": [
+        {
+          "resource": "repo://src/integrations/typesafe_jev.py#L63-L63",
+          "version": "repo-lines-v1:sha256:655b08db30be48a87601bfc7b16a2d47da9bb199af58cedf06e4a73fab26f492:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU1YjA4ZGIzMGJlNDhhODc2MDFiZmM3YjE2YTJkNDdkYTliYjE5OWFmNThjZWRmMDZlNGE3M2ZhYjI2ZjQ5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU1YjA4ZGIzMGJlNDhhODc2MDFiZmM3YjE2YTJkNDdkYTliYjE5OWFmNThjZWRmMDZlNGE3M2ZhYjI2ZjQ5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTRhZGEwMGY3MjkzNDIwNmI0ZmFlYjFjNzgxNzAxMmNlY2VhZjlkNDZjZWFjYmJiOTYxNTJkNDk2OGJmNWY2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWE4ZDYwYjVlZTNkNmUxYjViOWJjNDBhMTVlMWZiNTA0MGQ2ZmMzMjJjYjQ4NmIzMzg4ZDU2ZjEwYTc3ODAzZCJ9"
+        },
+        {
+          "resource": "repo://src/integrations/typesafe_jev.py#L7-L10",
+          "version": "repo-lines-v1:sha256:a26997e206325240e58f8b11000f0a8772c77befe388a3b57e83bbe9aebe2a10:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE4MTdiMDMxYzBhZjYzMGMxZGI1MjUxNjVmY2Y4MzFkNWQ2NzkxNDMxYjc3OGRiZWYwODJjNjgwOWJkNTc3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk3Yjg1NjY5MTg1OTFmNjA2Y2ExOWFlM2VkM2IxNTliY2RjOGIzZTBjZmZkOTA5ZTE4ZDZjYTg4Y2ZlMWJmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGRhZDM0MjljMDNkNGYwMmEyMTgyN2YyNjYxZmNkYWJkOTRiMDRlNTlhMmY1M2FkODBjODQ3Mjc0NmMxYTAwOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_37ebe3d5b0334682b66d507765ff1fd3",
+      "statement": "The private-corpus script restricts the database file to its owner.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/private_corpus.py#L112-L112",
+          "version": "repo-lines-v1:sha256:e8deebad54aea4c3d1062f50715943229768613b6275b6a0e749694dc62bf8af:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThkZWViYWQ1NGFlYTRjM2QxMDYyZjUwNzE1OTQzMjI5NzY4NjEzYjYyNzViNmEwZTc0OTY5NGRjNjJiZjhhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZThkZWViYWQ1NGFlYTRjM2QxMDYyZjUwNzE1OTQzMjI5NzY4NjEzYjYyNzViNmEwZTc0OTY5NGRjNjJiZjhhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGY0ZWM4OWJlYTY4MDI0YzhkNTZhM2JiY2Y3ZDkwYjkwNzQwNzcwYjY1NzQxYzVhNmVlYTNhNGY4Nzk5NThlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTFkNmRjMjdhMjA0ZDA4ODk2ZGZmMzg1MjVlZGRiZWFlZGIxY2M1OWQxMzQyMGI5NzZiOWEyNzVjMjQyOTBhYiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

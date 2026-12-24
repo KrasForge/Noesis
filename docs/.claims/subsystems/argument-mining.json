@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:33c017196532107a7a8be7d53af0cd6cf4fccdd3b7edb6fcced1c206f00b46c9",
+  "claims": [
+    {
+      "id": "claim_94f0fc96cf794e3f974a0bd986911666",
+      "statement": "The pretrained models are pinned by name and immutable revision in one place, and the lock file records what was fetched.",
+      "evidence": [
+        {
+          "resource": "repo://src/argument_mining/model_registry.py#L32-L45",
+          "version": "repo-lines-v1:sha256:838a354b8c856154408a64a595d90f36ebbba0e206790317e94c22a2f49ae40f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZTA3NjhjNDYwYWRmYWIxMDc2MjczMjNkOTEyNjMzMTNlNzFhYTI3OTUzZDIwODMyZjQwNDdmMjE0ZTIyZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZjA3YTc3MzBhZDQzNTIwNWFmMjllYjlkZTIwYjZhYWY5MjhhYTFmZmZlYmQ4YTBlYjIwMDI1YTExOGFjMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYjA1NzEzYWQ4MGFmMjY0OTgxZTkyNzY1ZmEzOTU1MDFmOWFlNzZmYWYwMGJkMjJhN2Y1ZTA0OGEyNTdhMzIifQ"
+        },
+        {
+          "resource": "repo://src/argument_mining/model_registry.py#L5-L13",
+          "version": "repo-lines-v1:sha256:8ce30c0543a517b2fd2496d6d0791e5e89aa60d76d2ff506cbfdfe53984de295:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQyMzhjMDU1MjY1NjFkNzZmNmJlZjVkNGJiMmI4YmM4YzRmNGE5NzcyNGViMTYzMWQwZTU0Njc3NDMyZWQwZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIzMGQyY2UyN2E2NzIxY2M0ZmNlMmU0N2IzYzY5N2VlMWFiZWYzMGU1MzFlZGFkOWRiM2IyZDJlYjFkMDA1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzg1MWQ3OGJjZGMwOWRlOGMxNDBiOWM2YzUyYzcxMGZiY2E1ZTA1NzFjNjcwNWUwOTY1MDIyNmViZWEwNWM2YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2bf971dfd08741be8d6240d39b944873",
+      "statement": "The benchmark gate fails when a model's F1 regressed by at least two percentage points, and results go to evidence/ by default.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/benchmark_models.py#L813-L815",
+          "version": "repo-lines-v1:sha256:ec7dbb9fd3eb7282a02845371b8851c7bc1a3ef19a5610fd182c09c54c6eb38e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhlM2M2ZDZmMDFjMGU1MjIyMGRiMGQ1YTU3NWZhMzRiNjFhMGJhMDViOTcxMGZmZDg1NjU1ZjBkYTY1Y2I5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZkOGY4YzdkNGZmYTcyOGQ5YWQ2ZDdkOTc0N2UxMzVkZDZlMWEyZjg2NmIwNTEzNDIxMzE0MTA5ZjI3YTUyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmE3OTg3ZGU5NDQ1ZjY5YWM1YTlkOGRkMjFjM2NmNWI4ZWFiYTE2MzdhOWVmMTBlNDdkZWU3MjU4NDI1YzgyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjcyMDZiOTk0Nzc5YWRjYjg3YWM4ZGVjOTVhNTZmNDIxZjIyNGM4NjFkZGU3ZmQzZjA0ZjVlMTZkYWUwM2QzZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a387cf22d81c4920857e756efbe2f3b2",
+      "statement": "get_benchmark_results reads evidence/benchmark_results.json.",
+      "evidence": [
+        {
+          "resource": "repo://tools/argument_mcp/server.py#L1069-L1069",
+          "version": "repo-lines-v1:sha256:c5b9ed3fb7c642533641b6c12f33bbf9e2170f4689ca78391181aade1170f518:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzViOWVkM2ZiN2M2NDI1MzM2NDFiNmMxMmYzM2JiZjllMjE3MGY0Njg5Y2E3ODM5MTE4MWFhZGUxMTcwZjUxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzViOWVkM2ZiN2M2NDI1MzM2NDFiNmMxMmYzM2JiZjllMjE3MGY0Njg5Y2E3ODM5MTE4MWFhZGUxMTcwZjUxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZmZDc4ZGU5YzYxMWM0YjUwMWFiMWVhODI5MjZiOGViMWM1ODIwZGFhNGQ0ZmM2YTNiMjcwMTU0OGY5YzU2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjczN2IwYWE1OWYwNjg2ZWIyOWFkMmI4OGRlZjkyZGNiM2UzZjYwNTdmZjVlNDM5OWYzMDczMjNjZjFkZmE0MCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

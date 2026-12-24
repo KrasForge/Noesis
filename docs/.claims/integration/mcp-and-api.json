@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:88c0998fc03d556684f29eb67eb831ee3bf110ca87676e9db2894801b8f7aa15",
+  "claims": [
+    {
+      "id": "claim_959a73ea0df0475eaf4910df5139b787",
+      "statement": "HTTP without a token is refused at startup; the override is accepted only on a loopback bind.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp_host/transport.py#L192-L199",
+          "version": "repo-lines-v1:sha256:3d8c7573cffe0b3795e9af2cb6152992a0c99e93e74d2605ec57c97c3e9a9eb2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjN2Y2NWY1NDZhZGY3MjRmYzNhZGVlYWMwYzc2ODNhNzRjOWMzOTZhOTRjOTVkOTQzYjBjMmIzOTk3Yjc5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VkNzM2YjYzMWM3NDcxNjcyMzc2ZmUxZTAzYTI2Mzg5MTNjZTZkMjk1NzNiNzUwNjVkMjBiNmE2OTIwYTI3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzA4MGM3Y2E3Yjc5MGFhMGY5MDFmODg5Y2UwMGRkNGYxNWViNTM4N2FiZDZlNDA0ZGRiYTVmNTQxMjNiN2I1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzJiMzNkMThjY2Y2OGJhNTgzY2JhOTMzNzliMTZiOTc5OWQwMjYyOWE5ZjJkMWMwZjcyOGZmOGU5NGU2YmFhNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9519e0837b6408a905453dbe57734be",
+      "statement": "If the installed FastMCP has no supported token verifier, the server refuses to serve HTTP.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp_host/transport.py#L113-L116",
+          "version": "repo-lines-v1:sha256:8d0a5a2aea91d953df55531bce1bafe413e89fed742ae832022839e139dfc7d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYyZTQ1OThkY2ZjMWNhMzg1MjFiZDg5MzI3ZDNkMGZhYTIwODJlYzA4ZWE3ZDljYTYzNGZlMTk1OTI3YzVjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGM2NmQwNmYzNzZkMzdlMWM4Y2E0ODdiMzAxOWM2ODI0YmM5OWExYjg2MTJkNmUxYzYyMzM0NDgxNDliNmFmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU4MWEyZDRhMTc3ZWZmMDkxZTdiYTdlOTUxYzliNzYyMzU5MTFjYTZiNzFjNDk1NDliMjI1M2M2YjE5ZjFlMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_52652ca1d58d450e813c22a7904bff1c",
+      "statement": "A token file must be private and regular, and each token has at least 32 characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp_host/transport.py#L128-L140",
+          "version": "repo-lines-v1:sha256:205e8660fc07e5c35608eab0b3b2948bb990558a1489c5960a4a524dbe405b7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZGRmNzliNzQzNzQyN2YzMDA2ZTY3NTJlOGFlZDZhYzYwNmI5ODJlNzBmYzMyNDliZTdjYzBkMzJmYTM1MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNDlhZmQzM2VkMWIyY2Q4YTk3MjNiMWRiYjYzMmMwZjQ0NWFkMjBkZjU5MmM3YTMwMjMyNGQzYzUzZDA5ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzZGVmNGRhZTcwMjJmODVjNzRjZGRlNGJlZTNmZjZlMDVkZDRkMzY2OWY2YTEzY2Y2OWQwNDE3OWQ4OGE1MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ZGE4YzNkMWJlMGI3MjkyOTNkZTZjZTJmYzI1MzNiMjg3YjI3OGZmYTVhMjhhNzliZWRiODE3ZDEwYTA1MzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_73ec05bef374455d9563c9a04d14c824",
+      "statement": "A public path entry means exactly that path unless it ends in /*, and opening everything is refused.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/rbac/rbac_middleware.py#L163-L173",
+          "version": "repo-lines-v1:sha256:d0eb4e4708f55d3ece95bdc993db96f399cf88759b768ba8e6dcf27c9451af62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlM2ZmZmIzNzgzZGMxODExMWJhZmE1NmUwMTUyNzQ3NTZhNWNiNzQyNzUxNGNlNzdkNjg5MjY0YTE4MjEzMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5N2M3MTI0N2FmM2NkMWVkZjU1NWE3ZDEwNzU5MzE1N2Y2ZGMyYTIyYWYwZGU4MmU3Nzc0YWJmMTBmOGFkZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYWE0NjE2OGEwZmE2Zjc5OGFiMDBhNGNkZTE2ODc1MGMwYjUyYzJjN2Q3NzkzM2Q3YjVkNTVhOGZkMWUxNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNzA5ODY5ZmY0ODlhNjRhNjE2NzJjYThlMGM2ZjM4YTdhOWVhNDRmODg0N2ZhMzUwNDU4ZjNiYzFlNmQzYTcifQ"
+        },
+        {
+          "resource": "repo://src/api/rbac/rbac_middleware.py#L35-L41",
+          "version": "repo-lines-v1:sha256:371f60ce97552e47bd9ed7d82c56395f516699a4783fcaf5c7054e8fd193244b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIzODkyMDIxZjQ5ZTA5MTI0MGQ5YjRiODg0MmQ3YzYyNTE2NjRkODRiNTBjMTIwMzhkMDQ4YTVhNmZjYWU2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc1Njk2MzVmNzhjNDA0NzJjODQ3ZWY5N2Q3YmVmMTIxNWZlZjMwZTZkZjJiYjkwODdiZGQwMjU2NGFlMTc0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk4YjA2M2Q5YjQ3ZTY1Mzc5NjI1NTcyY2NlMTk3NjY5ZDU3NjdlMTJjMThiZTA3NTY1MmI4Y2Q5ODFjZThkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjhjY2JlODY4Zjg3ZDBkNTY1YmY2ZTQ2MGU5YTU2MWE4OGE3MDM3NWVjMmZhZDMxZjI2ZmQ5YjE0ODg3ZjU0OCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

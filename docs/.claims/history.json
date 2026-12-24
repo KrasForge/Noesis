@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:528c226ec2fd62d21205e013d224ea315ac7f90176a869571b89e70ab2f01dd7",
+  "claims": [
+    {
+      "id": "claim_98974af52b8748be847343238bd30965",
+      "statement": "The default warehouse file keeps the old name neuronews.duckdb so that existing installations go on working.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/env.py#L60-L62",
+          "version": "repo-lines-v1:sha256:e5a8b6977ea74f2ec8b0da155633727f093d8923cbf5acd7f07d06efaf04160a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVkZWUzYTlkZDU1NjQwYjE3YzZhM2JjZTgxNDJiMWMwODhmOWU4NzE0MDMxOGYwNjQ5NjdjYTc4MGNlYTIwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIwN2QwNTBmZTg5OWQyMGNmMTUzZTgwYmQ5MzM5ZGMxMmEyN2IwZDRkMzg1MmU3YmMyMmE3MWQ4ODUzOTJmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ4MzViYWMxYzY5NTI5NWUzZDY2YzUyNzM0YTU4MjM1Zjc5NmFhNWI5MzdiNmUzNWQ1NzNlOTgwYzQ2Y2ZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGRmMDNjOThjNjc3NjhiNjgwMGEwYTY3MjU1MzJhNzQzYjVmZTRlYTljNGEwY2Y1ZDIxNThiOTIxMThmYmNlNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4e8339c10094da186db8c64f2ca138d",
+      "statement": "Files that code, tests or tool answers refer to kept their path below evidence/.",
+      "evidence": [
+        {
+          "resource": "repo://evidence/README.md#L3-L4",
+          "version": "repo-lines-v1:sha256:63c8f87e32412a2ad4aa9eae4c022c033465f7edff7153c746413b7664bc29ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODVlMjEzYjZjZDhjMGJkMmFjNzQ4MjEzYzU2M2I3ZDBlYmEyZDE0OWEzN2ZkNDc4OGFiM2EyZDRiNGFiY2JlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVjY2Y5MTQ3Zjc1ZDlmOTExZmUyYjQ4NjIzNzEzM2ViY2IyNmIzOWI4OWNmZTk0N2RhM2YzNjFlZTg5ZDg0ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY2YTk3M2VjMmUwZGFkMzU0ZWQwMTUxZTM0MDNhOGU1MDJiMWM1YjBkZGFkOTRlYWU2N2JjMjk5MjgzMzRlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGUxNTFiOGRiMzM5NTBmYjQ0NmRmMzgxYzZiODE0M2Y5MjFhYmZhMDFlMDg0Yzc5ZDliOGNlYWVmNTQ3YzllZSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

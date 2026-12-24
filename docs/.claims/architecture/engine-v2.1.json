@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:07a3b0d3f3124273f4206b8059a358208c3672d07c7e0c27ae141ea8beb9d519",
+  "claims": [
+    {
+      "id": "claim_40a27828627343538076ec145ea2689d",
+      "statement": "A verdict needs evidence of at least min_origins independent origins on one side and none on the other; disagreement gives ABSTAIN.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/verifier/engine.py#L6-L8",
+          "version": "repo-lines-v1:sha256:3b03145d708c19efcdd0b84d8c618a552a799b3a27b02e299c89dc47220d5379:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg5ODQzYTIwODNjZTcwZDM5MDc1M2ZlODA5ZWJmMWY2NjA2YjMyMWM1NDFmMGZmYjdkMTlhMDM5ZWFkYmE2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzllZWIyOGI2Njc2MTA2ZGYyZDc5ZWMxNjlmODVmM2E2NTM4NzRlZjAwODQwNDQ1MDNmODZhMTI3NDg5ZWZhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDk0MGViYmNiZDdmMDRkZTFkYTAxYzcyOWJmMTJlYWE1NzRjODYyOTRmYmRjNjE5MmE4OTQzZmYzMjNlOGUwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        },
+        {
+          "resource": "repo://src/noesis/verifier/engine.py#L88-L94",
+          "version": "repo-lines-v1:sha256:1a0b8fb8ae7b4c16a024790f23956e301b1ef6c6dd662aa8d731ead42f59a554:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjEyYWE0MGUzMTNiZjY2MjE3Zjg2MDE4N2FkMDI4NjkzZWNhMjY1ZTY1ZTg2ZmFmMjI2NTRjMTExODllMDJjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljNzE0OTdjZmM4MmU2ZmUwZmZmZjBiMDYyMzY1ZWY0OTcxNTM4OGE2NTQ3Yjk3YTEzMDBmN2VlYTI4ZjAyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgxNzE3ZTk0Zjk5MzQzOTYzM2NjNTJiYjQ5NTcyNjVjOWI5NTdkZDY0MGI4MzgyM2M4YWYxOGYyZjkyNzg4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDhmZjJjZjBkMzZmMDk2N2I1YmFkOTFkNDgwOGJhODgyN2I4NjY0ZWExYWJkYzNlMmQ4NDc1NWQwMzM3YzAxNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d28290b740b040b08de5e1a1bd800a38",
+      "statement": "No language model is involved: a sentence supports a claim only with the same content words in order, numbers and negations and no word of doubt.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/verifier/statement.py#L3-L8",
+          "version": "repo-lines-v1:sha256:096b60dbd17d91f8cc857bc38c6428a33bd7ec40a106d96171e54bcd479b185f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY5NjIyZjNlYmVkZThmYmZjMjlmMzA2ZTZkNzQ5MzM0NTFjOWE5YjFkMDNhYzUxYjFmZGQyODZhNjA3OWRmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmFlOGJkYzdhYTU5MjZlYWU3MDA1NTg4ZGE2ZTA0MjM4ZGM0M2E4NjBkYmRhYjIzZTIwYjFjZTdkMjAxN2RlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e1e4c3d21394ee9a5096596fd22d4cd",
+      "statement": "Publications with the same publisher, address, upstream, attribution, near-copied text, passage or an unknown origin count as one origin.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/origins/graph.py#L3-L16",
+          "version": "repo-lines-v1:sha256:a23cdb0fe1808dc62570a7984b5310788b3508b11508835de9bfc91d6b443ea5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNTdkMTVmODk2MWY2Mzk0MDc3M2YzOWFkMmNjZWU0MjhiOTM2ZTEwMzY4ODlkNDhhNmM5ODFmYjYyMWRhYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNDNhMmY2NTUzNWNjY2JiNjQzYjI4Y2U4ZjE4ODkwMDNlYjMxYmNmNmQyY2JlNDlmYTE5NjljYzM0ODBlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlY2I4MzNmNjBhYWUwYTFiYWQyYzdhMWRmMDIyZTY4MjViYzZhOGViYWQ3YjI0OGE2NGQzNTQyZmQ0NzgzMjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fce6423c27254c98993e60e493fad653",
+      "statement": "One thread owns every write to the DuckDB file, and readers see the last commit without waiting for it.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/kb/store.py#L3-L5",
+          "version": "repo-lines-v1:sha256:2e1052bf2b01eb208b07731400af8b854c5c7e641776aa240749816884bd5cd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFhMGIyN2E1NjE5NGU2YTg3ZjM0MzIzZGVhNGFjNmZiZTFmOWJiMTQyMGJhZTBhY2ZmODA1Njk0OTE2MjZmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkzNTYxZmRiN2IxOTdlMmM3MjEyODBkY2ExYWQwNDM5Y2ZmYTVjY2FhZDM0OTcyYWJjNmU1MmFjOWJkMDU5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmIxYWEyMmFjN2IxNzNhMWI3MWIwOTMzODNhNmY0NzUzMWM1NWM0YmViYmUzYWQwNGJmMmRjYmU1ZTJiOTBlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQzY2FkMzk4YTE2NWM2NjBkNWI0YjljMGM5NjBjNzE4MjAzNmM2ZTRjOGRhMzRkNWE0Mzg2NTc4NmYyZTFiNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f90bc8a66a5e4a24b4155c3226d47118",
+      "statement": "Verifying a bundle checks all digests and then draws the conclusion again from the bundle alone.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/verifier/bundle.py#L33-L38",
+          "version": "repo-lines-v1:sha256:e7e2ce01320c12828a9f7a947edc2fe8e0991210e651c599af9b3131692d690b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVkOTAxZWIxY2ZjMWJiZTNlMmY5Njk5NWUyNzYyNjI4YWZiN2I2MWY3MDM2Njc0YmNkNzA3MTExYzQ3ZjU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJlZmY3MGUxMTViYTE2MWRmMGE0ZDExYTU4M2M5ZDAzODNiZjQ0YzNmNDIzZWFjMTVmMTc4NWU5MTYwMTgyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjRmY2RjZmVjN2JhZmU0NGJhNmM4NzA4MDIzNWEwYmQ0YjMzZGVjM2EyOGNjNWUxZTAxOWU4MWYxODhkMmFhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU4N2U0NzBkYzA2NTMxZjRjOWE3YWZiMTQ4MTliNTg0YmJhNzkzNGI3YmFjMjJjM2JlMDhmYTc4ZjY5YWMzZSJ9"
+        },
+        {
+          "resource": "repo://src/noesis/verifier/bundle.py#L60-L74",
+          "version": "repo-lines-v1:sha256:ef863343cc8c820f456417507f0ae70728e4b5cd4ecfad3c667d3121306ff217:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwYTM5NTUzNDdjYzMyZjk5YmQwYTVlNzI0ZmFhODUxNjZhYjhhOGQ2MzhlZjljZWQ4MjhlZjY0ZDlmZTdhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMjNiZTcyMzUwMjU3YWMwNTc1ZmFjMjRhYTU2MTIzY2M0NDA3NWExNjUwMzY0ZjlhODZmYTVhNzIxOTlkNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjYjRkZTU5OTc4NThmZjBmNWRjMTMzMzlhZTg5MWQyMDIzZDgxNzBhNzAzYzBiYjIyZGI4ZDQxYzgyZjg5MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzMGRhYWZiNDZlZWY0ZWYzYzQ1MzcxNDI3YTMzZjU1NzdmZmIyMmFiN2YxYTFiMjY5MzVhMjhmYmYwOGQ1MTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_489cafce826e4dcf9e4ab945626c4e2c",
+      "statement": "Two independent origins are needed by default.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/settings.py#L24-L24",
+          "version": "repo-lines-v1:sha256:e851fb6965ce9c27485c7e9a0e125856744c0e19485297fa20c50ce289f4634e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg1MWZiNjk2NWNlOWMyNzQ4NWM3ZTlhMGUxMjU4NTY3NDRjMGUxOTQ4NTI5N2ZhMjBjNTBjZTI4OWY0NjM0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg1MWZiNjk2NWNlOWMyNzQ4NWM3ZTlhMGUxMjU4NTY3NDRjMGUxOTQ4NTI5N2ZhMjBjNTBjZTI4OWY0NjM0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDBjZDI4NWMzY2MxMzIzYTBiMjM1NTdiZjc2MzBkYmNiNDY0Y2YwZjIzZThlNTg0YTk2YzJlMGUwYWJlY2MzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2ZiOGU4YjYxMWM4N2ZkOWZmMjc5MzY3ZDA1ODJlOWI3OTY0OTE4OGNmY2YwYTAyNzFkN2M3YTg1NWU0OTNjNiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

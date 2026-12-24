@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b567ea035a4f9e1ead55510325c4d5ed356e62213d14ff16779db61ee87759f6",
+  "claims": [
+    {
+      "id": "claim_aebffaacd9dc4f34acabc80ca7448a63",
+      "statement": "New media types plug in by subclassing Connector and registering a source_type.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/connectors/base.py#L12-L15",
+          "version": "repo-lines-v1:sha256:a41c04771a627eaf2ca1a469d375a027fb5855e23042c5716214a46bc6791d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFlYjQwMGM4ZTMyNTMxMjdmMTQyZjQwMTA1NDEyZDRhMjU5ZmFkOWZmYWIwZWU4YWQ0NjIxMWY1NTBjNmIyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI0OWMzM2JmNmVjYjJhOGRmMDVhOWE5ODQzNTY5YjM3MTQwMWFiYTlhNzQzOWRkMjNmNjc3NTRlY2Q5NjY0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjdkNDE2ZDIxOGQ0NWEzNzUyZGNlZjhhZWE3NmFhNjVlZmFjNzI5ZjdkZWJjNDk2ZmQ3M2NhYzdhNWY1Y2ZjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU5ZWU1NjIzMGZmYWYzYjAwMDVmNDhkMDM5N2FmYzNkNjQ2YWMxMWEzODM0NjZiN2FkYzE3ZDAzNTY1NmQ5YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a0643fb0afa4f1d8b78d30e93c4df89",
+      "statement": "Contract changes need versioned schemas with compatibility and regression tests.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L20-L21",
+          "version": "repo-lines-v1:sha256:8a580ff5960309c903be83e8046fca0fecd3749e2b273ce27626cdae637a8065:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI2Zjg1ZTQzZGQ1MDlmM2YwNmU4NTJhMTcyYWQ0NzllMjdhOTdiMmU2OTk3NTE5OGEwYThiOTczZWQyMWQxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODMxZGZmYTQ0MmVkZGNhODY5MzgyY2UyZjZhYzQzMmVhMTU1NWQ0ZDY4Y2E5ODIzZTIxOWVlOWI5NzRlMTAwZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxMTFkYzI4OTlkZDc4MGVkMzZhY2JkZDFlMTdlZjA3NDBkZWU4OWYyYTQ2MGZlYjhhZmQyOWVjYTUyNzNhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRhN2Q4MzNlOWRiNDUwZWU4NGQyMzVlMGYyOTUzODVmMjkyNDE1YTI2OGJiNTRlMGNlMTNlMDBhNDk0ZjJmOSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6cad2cda2c3a6eb119cb9fce0acd70184d7dd31acc6e6ab14f6ba6c0a1ad06cd",
+  "claims": [
+    {
+      "id": "claim_f87f0f1e391f4eac919673ded5c4a17d",
+      "statement": "Without NOESIS_AREAS only the areas of this repository are on; a list that starts with + adds to them, and unknown names raise an error.",
+      "evidence": [
+        {
+          "resource": "repo://src/areas.py#L127-L143",
+          "version": "repo-lines-v1:sha256:f597da04c38834bd70ad4ff7147a9e75aaa7185e69a2a8d560a7063944854a73:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMzUxMTdiMzQxZjVlOWZhOGFlMjdiOWNkOWE2MmJiMDRlYTdjM2E2MmFlZjNjMTQ2NzFiNDIyMmNmMDA2ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4MDNhOTNiZjM2YjYwNmNiMTk0OGQ3MTFlZTVmZDcxMTEzYTY0OTE4N2NiZmZmNGVhNTRmMDFhMzAxMmIxODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNDg2ZDExMDI4NGZjNDg1YjA4YjdkOWZhYzcwMDBmYjgzM2QzNjc0MzY0MzBkOTUwZGYzMjNlZDg3N2MxMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_703e3320c7014fbcaebb4b1a1bab1598",
+      "statement": "An area that is off contributes no tool and stores no record.",
+      "evidence": [
+        {
+          "resource": "repo://src/areas.py#L12-L14",
+          "version": "repo-lines-v1:sha256:1b3db8d7e54826689bd8718c12eeb794e5f1360331b4adaf7b5bea6ca7f3372b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ1NGRjZGU0NDM5Nzk3MGMwZGQ0Y2ViZGE4MmQyNjAyOTExODQwYTFjNjEwNTdiZGViMzUxOTRmZDgyYzYwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBhZjA3M2VmNmNjNDRlMmE5MjExY2RmNTI0MjJiZGRjY2RjODExZGRlOGFhYzUzOGQ3ZjcwZmQ5YzBkZjlkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7bd96fa30fa74695b13500d488e32d07",
+      "statement": "Missing area code raises an error that tells the reader to set NOESIS_PACKS_DIR.",
+      "evidence": [
+        {
+          "resource": "repo://src/areas.py#L50-L52",
+          "version": "repo-lines-v1:sha256:8cb2d62f2b5f5c996520bfa1a7e52fdc8a418d21e4a5b693cc48d95e4a51bc8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0Y2ZmNzU5ZmRiOTJhN2E3YWNjYjhiMmQ2MjJjN2EwMDBmZjZhOGZmMWY3MmMxOTQyOGIzZmNkODA5Njc4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUwMzJlOTY0ZDA5MzIzNTFlNWQxODUyNjkyODFiMTcxYTNhMDliMDhiMjg2ZTY2MWVhNDcwMzIzYzgyZWI0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQxZTIxMGRhMDc2M2E4MGM2NThiMmQyZmI1MzBhMDdkOTM2OTVhYzU1NTAyMzQ1NTU3ZTQxN2ZhMTVkNDQ5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjBjYjRlNTVhNWY4YTU4YjE5NDRiNWY5MzVmMjczNGI4NDhiNGI5ZmU2YjEyYTdkZTUyMjg2N2U4NzIyNTllYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_97853cf87711459a9860adbcf44f7230",
+      "statement": "In the evidence engine a pack is served only in its locked version if a lock file exists, and a wrong pack is quarantined alone.",
+      "evidence": [
+        {
+          "resource": "repo://src/noesis/packs/__init__.py#L11-L13",
+          "version": "repo-lines-v1:sha256:65831d6faee3876cb936fb13edf07b874ba3cf038146a5d734f231488da21370:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMxYjU2ZmI3YTQwNzEyNTA1YTdkNDZmNDJlMTIwNDk1NGJmYmMzZmMyYmMzYTIyODA3NDM1ODQ4Y2QyM2Q0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzI5YWZmMThiZDE5N2RhNDkwOTg3MmNhNmMzY2ViYTYwNGMzNzgyYWEyMzc4NWMzNjEwNWI3NGM3MDE2NDVkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}

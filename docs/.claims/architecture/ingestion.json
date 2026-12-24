@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:13a70d0d34701f2b42ec58f69786547b2e71b1ad54c2a3829c38b2ebb0860da6",
+  "claims": [
+    {
+      "id": "claim_62bed430e24948c1b8e048543377cada",
+      "statement": "Every connector implements discover, fetch and parse; harvest chains them, and a PermanentFetchError is not retried.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/connectors/base.py#L33-L38",
+          "version": "repo-lines-v1:sha256:65b466dfe3de407b0b650ba96497d787fd48e71baa759ee2c295e43b8a24ad2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFmNDE2ZDM1ZjQyYzNjNWYwNzQ1YmIxNjEwNzk4ZTYwMmY3OTk3ODkyYTY1M2MyZjcwMTk2NDA4YzRmNGU4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTllZTdmN2NmYzZmZDZhZjY0NGY2ZWVjMTlhN2RjZDg3MjVjMzE3OTQ2MDI3ZWRlMjg0MjBhY2ZmY2ViMjQzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjIwMDk3ZTRhYTUwMDY4YmExNTdmOWEyNzM5ZmFkODY5OTVlMWUwY2RjY2RhZGM1ODk3YzIwMzRjNzRkM2VmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDJiMjU3OGQ4NWYwNTQ3ZmE5MTdkYTdiMThkMjA3ODk5MTgyOWE1MzgyYzc5MTI4YmUxNmY2ZjEwODhmN2FiNSJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/connectors/base.py#L8-L14",
+          "version": "repo-lines-v1:sha256:1d966ac504d7bec8ab9aeeff29d13fecad81a71297b48f48f668d768bd0271d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljNDQ4MmZlZjUyYjlmMmQxNWYxZGI2MWI5YjFlZTBiNzEwMjZkNTU5NjZmMThlOGQ2ZmQ2YzBjMjQ2MjY5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JlMGQyZGMxMDM3NmMyZWQzNjk2ODg3MGYyMDhmYzNhMjliNmRhOGYyYTdkYzM4ZTY4N2NkYmExYWRlYWJjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDUyMzE5ZGY5ZDc4ZTcxMjg1NjE4ZGM0Y2M3NDEyZDg5MDZiYTk1Njk3N2Q5MWNjNzVkYTQ5YWI2OWI5M2RhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGNmMDdlMjJlMjhjZDNjODA5ZTNhNThjNWViNzkxNWM1NDMzMzRlOTA3ZTg1NTYwZTEyODY5MTk0Njg3OTdhMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_86119436b7a6415cade9592bd3aaf8f4",
+      "statement": "An installed source-pack version with different content is refused, and so is a downgrade.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/source_packs.py#L746-L748",
+          "version": "repo-lines-v1:sha256:5bfb5acb9e1836228c17178a4e97f6a2abe2757ac106af8ad43113dd1f0c0493:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk1NzU3Yzk1MGUyNmU4ODE5ODc5ZDYxYzg1NzcwMjRkNGI5OGFlYTAxODg1NDUwOThiOTdiZGEwZDFiYTk2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmYWFiMDMxM2ZmNjk0NDJhZjYyM2VjNWYxYjM0NzE2ZDhlNmUyZGY5OTE3ZmI0NWM4OTAzYTM0YzRlZjg3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg1MjdkZmFlYjRlMTAxNzlmN2M1OWVjODlkOTNiZDMyMzc4MzQ0M2Y1YmRjZWFhZWM4MzhjNzAyMDFiZTk5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGZhYmVkNTI1Yzg4ZWM2Y2I3MzdkOTI2Zjk1NWQ5MWZmODFlNjJhMTg1ZWEyNGZkNTMxNjVjMmExYTg5MjFkNCJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/source_packs.py#L750-L755",
+          "version": "repo-lines-v1:sha256:88eaa4409a60096826af026e3f5e7c94ca12e2dfc719ebc2eb9c431576057e3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJlYjdmZTQ1M2Y4NDNkYzBjMWFkYjNlZmMxZjhhNzkyMDk1ZDFjMWQzOTNlYTVhYTA1MWFkNjk0ZTYyNjVkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU4OWIyZjFkZjZkYTU3NTQ2NDk0MzA5NTg4MzliNDVhZDVhMzFkZDY3ZjQ3ZDBkY2M5YmE5NDBkNDk0MmQyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU0YTMwNGY4ODBiOGM0YmI4N2U0ZDMyMzFiZTE3OTNiNjM5NmM1MDIwMmMwNTA2YTZmNDgzY2EyYWQ3MzRhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2ZlMTkyNzY1ZjY5MTE5ZDI5NjRhMDJhYTdkYTAzYjRhOGRmZTA1YWVmMjlmYjc4ZDg1Zjg0ZGQwZTY1MzYxZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_760628e766b942928c1c3707c3305c26",
+      "statement": "Preflight fails a source for a non-public address, a missing area, a missing required key or terms that were not accepted.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/source_pack_runtime.py#L1002-L1005",
+          "version": "repo-lines-v1:sha256:07a0249228f8817428a1c150a294c2b5f436822359c8295fc25e420cb3975e22:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA2NTI0MTdjZTAzYTYzMWFkN2NmNjk3OWI1MjU0YjcwZGY3MWQ4MmRhYjczMDFiZmZmYzc0Nzk3NWQwOGY4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA1N2NmZWE5N2NiMzYzZDNlYWMxYjc5NTI3MjcwMWQxNmVjNjZmNjBmYTc3MWEwNjg4ZTFmZDE5MTViOGVmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRhMDc2N2FjNmNjY2I0MmE4NmIwYWU2MzgzMmEzODQwZTI1YTZlMGRhY2Q1MDliNjZiOTRiOGNiYWY3ODc0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2FmOTg1N2M1M2M3MmRlZDIxMDBjYTliMDU2NjEzYzkzOWExNmQwZTRhMzEwNDgxOGMzY2E2MDA5NjEyOTUzNCJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/source_pack_runtime.py#L1009-L1015",
+          "version": "repo-lines-v1:sha256:b8ab7337e288efcc18564da35042b8a79930b60bbeef2cb55f40e2d657f51d42:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNiNmIzMjU3MGJjOTI0NjcwZWRkMmU5ZDc2ZDQwZjk0NGNhMTc0YTY5NWM2NjliMGIyNmY2ZjRjY2NhNzRmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODJjM2M0ZmU2YTkxM2Q0NTdmN2FhMTQ1ZDdlZGY0MGU0ZDU5ZDczMTY2YzQyNjYxYzUzMjg2MjAzZjVmNGY1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FmOTg1N2M1M2M3MmRlZDIxMDBjYTliMDU2NjEzYzkzOWExNmQwZTRhMzEwNDgxOGMzY2E2MDA5NjEyOTUzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZhZWU3YzgzNDMzYTk1Y2RkNjk2ZGU5MTZiNzQ4MTE0OTBhMGU2N2U5Mzc3NDY5ODk1ZDQ3OGMzMzBiYTZkNSJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/source_pack_runtime.py#L1034-L1035",
+          "version": "repo-lines-v1:sha256:5d21fde94669f804e1c838d7a454a44d6fb79c78212f6fa5259145acc21ea2b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjEzMmMzZTYzZGE0YmY3MDllOTE1ZDU3YjAxMWFjOTgyNGE5MjFmZTlhNTljODdiY2IwYTAxNmNkMDk3YmQ5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2E0NTUzYmYxZTY5OTE2YWU2MDRiMjhmN2Q1NmM3MzQyMzA4NWNkYTE4ZjhkYTVhOWY3MWVlYTZmYzI3NDM5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzY2N2M4ZmI1M2RiYzIxMTIyOTQ1YWExMDQyYjU2ZGE5ZWEzM2UwMjVkMGM3MjhlN2E2ZGY3MDZhODUxMDFlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDhkZTE3Mjk4NzAxODMwNjRmZjA4NDRlZGVlNTc2MzE2YzUwMmZkNGYyYmI3NmIyZmZhZTllNmVjOTYzYjE4YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee38a9ed2fbf48de84e40be1dc1ad98c",
+      "statement": "Documents are fetched again one, seven and thirty days after ingestion.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/refetch.py#L28-L29",
+          "version": "repo-lines-v1:sha256:8f5da2f7e0d5e48644674a458b6ce50a28359c0da7d58835028cc5f75229e1ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdkMzA3MjZjZGFlYzY0MDAxMDk5ZmJjNDIyNTU4ZWQ3MmQ3OGFkYjA4NTkyMzdiOWQ5ZDRmMjVkY2Y0MDA0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWM1MjcxZWQyMzAxOWM2OGVlN2QwODIwYjhkMWM3ODlkN2NhZWMwZGQ1Yzg4NDJhYWUzNDYxZjNkYWVkOWFhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjEwZGJjZTk4NjkyMDYwNTFhODBiODkzMTNhOGYzYmVkNjI1YmM5ZDAwMjE1YmVlNmE5NzUxZTAyMzkzMmJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI0NjU4MTMyYWRkM2E1YzFlNGQzNTVmYjJkNGYyOTRlNmFhOGQ4Nzc4NTg3NDRmNDFmMTMzYzI3MGM4MDA4ZCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:39:36.679Z"
+  }
+}
