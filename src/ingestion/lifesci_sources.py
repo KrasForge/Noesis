@@ -27,7 +27,7 @@ NCBI accepts an optional API key (``NOESIS_NCBI_API_KEY``) that raises its rate 
 
 Personal data (citation author lists, PDB depositors, ChEMBL document authors) is dropped before a statement is
 built and refused by :func:`src.kb.lifesci_records.validate_statement`. Every provider is ``unverified-live`` until a
-dated live run (LS14, #2721). See ``docs/development/life-sciences-evidence/source-audit.md``.
+dated live run (LS14, #2721). See ``evidence/development/life-sciences-evidence/source-audit.md``.
 """
 
 from __future__ import annotations

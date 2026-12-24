@@ -39,7 +39,7 @@ def test_contracts_live_verification_minimisation_and_bounded_coverage_are_decla
     assert "contact details (e-mail, telephone, postal address) of designated authorities" in \
         MINIMISATION["never_stored"]
     assert {"untc", "eu-cellar", "coe-treaty-office", "period"} == set(BOUNDED_COVERAGE)
-    audit = (h.ROOT / "docs/development/treaties-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/treaties-evidence/source-audit.md").read_text()
     for heading in ("## Access decisions", "## Per-source contract", "## Minimisation decision",
                     "## Bounded first coverage", "## LIVE_VERIFICATION"):
         assert heading in audit

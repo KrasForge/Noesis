@@ -132,7 +132,7 @@ def test_readiness_and_feature_enablement_follow_the_composition_selection():
     coordinator.select("technology", bundles["technology"]["version"], features=[])
     coordinator.activate("technology-ii-off")
     assert feature_enabled(conn) is False
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`internet-infrastructure-ripestat`" in doc and "`noesis-internet-infrastructure-record-v2`" in doc
 
 
@@ -140,7 +140,7 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_removed():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["technology.internet-infrastructure"] == {
         "subdomains": ["internet-infrastructure"], "shapes": ["registry-records", "observations"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `internet-infrastructure` | Technology |" not in program
     # Other wave 2 tracks close gaps too: the stated counts stay consistent rather than pinned.
     covered, gaps = map(int, re.search(r"(\d+) are covered and (\d+) are gaps", " ".join(program.split())).groups())

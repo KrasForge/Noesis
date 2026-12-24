@@ -1,7 +1,7 @@
 """The Funding & Grants bundle: declared contributions, enablement and readiness.
 
 The bundle is composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``, C02–C07): its composition
+(``evidence/architecture/pack-workflow-composition.md``, C02–C07): its composition
 manifest is ``packs/funding-grants/manifest.json`` and its own provider is
 ``packs/funding-grants/providers/funding.core.json``; everything else it uses
 is a shared provider. Once the bundle is cut over to composition management,
@@ -29,7 +29,7 @@ BUNDLE_ID = "funding-grants"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/funding-grants/manifest.json binds funding.core plus shared providers",
         "manifest": "packs/funding-grants/manifest.json",
         "depends_on": {"C02": "contracts (src/composition/contracts.py)", "C03": "resolver (src/composition/resolver.py)",

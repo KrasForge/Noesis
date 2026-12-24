@@ -33,7 +33,7 @@ F = h.FIXTURES
 
 def test_audit_records_every_source_decision_and_the_validity_semantics():
     audit = (
-        h.ROOT / "docs/development/federal-statutes-evidence/source-audit.md"
+        h.ROOT / "evidence/development/federal-statutes-evidence/source-audit.md"
     ).read_text()
     for name in (
         "gesetze-im-internet.de",

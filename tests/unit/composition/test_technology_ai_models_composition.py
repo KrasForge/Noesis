@@ -161,7 +161,7 @@ def test_readiness_and_feature_enablement_follow_the_composition_selection():
     coordinator.select("technology", bundles["technology"]["version"], features=[])
     coordinator.activate("technology-ai-models-off")
     assert features_enabled(conn) == dict.fromkeys(FEATURES, False)
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`ai-models-hub`, `ai-models-openml` and `ai-models-epoch`" in doc
     assert "`noesis-ai-model-record-v2`" in doc
 
@@ -170,6 +170,6 @@ def test_taxonomy_classifies_the_provider_offline_and_the_gap_row_is_removed():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["technology.ai-models"] == {
         "subdomains": ["ai-models-datasets"], "shapes": ["registry-records", "versioned-documents", "observations"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `ai-models-datasets` |" not in program
     assert "covered offline (not live) by `technology.ai-models`" in " ".join(program.split())

@@ -30,7 +30,7 @@ from src.kb.wealth_distribution_records import (
 from src.kb.wealth_distribution_store import WealthStore
 from tests.unit import wealth_distribution_harness as h
 
-AUDIT = h.ROOT / "docs/development/wealth-distribution-evidence/source-audit.md"
+AUDIT = h.ROOT / "evidence/development/wealth-distribution-evidence/source-audit.md"
 
 
 def first_item(name: str, native_key: str | None = None) -> dict:

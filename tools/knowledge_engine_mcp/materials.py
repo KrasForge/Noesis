@@ -100,7 +100,7 @@ def register(mcp, safe, context):
         return {
             "contracts": PROVIDER_CONTRACTS,
             "live_verification": LIVE_VERIFICATION,
-            "audit": "docs/development/materials-evidence/source-audit.md",
+            "audit": "evidence/development/materials-evidence/source-audit.md",
         }
 
     @mcp.tool()

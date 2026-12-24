@@ -1,7 +1,7 @@
 """The Open-source Software Ecosystems bundle: declared contributions, features and readiness (OS11).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): ``packs/oss-ecosystems/pack.json``
+(``evidence/architecture/pack-workflow-composition.md``): ``packs/oss-ecosystems/pack.json``
 (``noesis-pack-v1``) with its ``composition.json`` overlay binds the
 ``oss.registries``, ``oss.dependency-graphs`` and ``oss.licences`` providers
 plus the consumed ``technology.core``, ``technology.vulnerabilities``,

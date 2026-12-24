@@ -34,7 +34,7 @@ def test_contracts_live_status_bounded_coverage_and_minimisation_are_recorded():
     manifest = h.manifest()
     ours = [s for s in manifest["sources"] if s["connector"] == "life-sciences"]
     assert {s["life_sciences"]["live_verification"] for s in ours} == {"unverified-live"}
-    audit = (h.ROOT / "docs/development/life-sciences-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/life-sciences-evidence/source-audit.md").read_text()
     assert "not re-verified live" in audit and "Data minimisation" in audit
 
 

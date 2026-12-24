@@ -6,7 +6,7 @@ documented shapes as known to the author; every company, project and figure is f
 features selected in the composition plan and sockets blocked. The journey takes a company (and its group) and a
 country to cited extractive payments per report version and to production and reserves side by side, with
 reviewable identity, cross-pack links and a subject with no records. Offline evidence only, never live coverage
-(``docs/development/extractives-evidence/source-audit.md``).
+(``evidence/development/extractives-evidence/source-audit.md``).
 """
 
 from __future__ import annotations

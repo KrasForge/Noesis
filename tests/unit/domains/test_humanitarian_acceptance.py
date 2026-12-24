@@ -79,7 +79,7 @@ def test_place_and_crisis_to_a_cited_dossier_with_precision_history_identity_and
     assert "reliefweb:situation_report:9900004" not in items
     assert early["conflict_events"]["by_coder"] == {}  # candidate release (2098-06-10) not yet published
     assert early["sources_declined"] == [{"source": "acled", "status": "declined", "reason": "not acquired (licence)",
-                                          "reference": "docs/development/humanitarian-evidence/source-audit.md"
+                                          "reference": "evidence/development/humanitarian-evidence/source-audit.md"
                                                        "#acled-licence-and-access-decision"}]
 
     # After the final GED release: corrected report, final codings with release history.

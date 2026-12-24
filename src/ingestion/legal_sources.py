@@ -87,7 +87,7 @@ PROVIDER_CONTRACTS = {
         "prior_live_evidence": "docs/development/workflow-review-evidence/berlin-native-2026-09-09.json",
     },
     # Federal statutes feature (#2105). Access decisions and every claim still to verify live:
-    # docs/development/federal-statutes-evidence/source-audit.md.
+    # evidence/development/federal-statutes-evidence/source-audit.md.
     "gesetze-im-internet": {
         "provider": "gesetze-im-internet",
         "jurisdiction": "DE",

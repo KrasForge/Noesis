@@ -175,7 +175,7 @@ SOCIAL_HOSTS = frozenset({
     "mastodon.social", "truthsocial.com", "rumble.com", "social.example",
 })
 IDENTIFIER_HOSTS = {"wikidata.org": "wikidata", "ror.org": "ror"}
-# FC01 data-minimisation decision (docs/development/fact-checks-evidence/source-audit.md).
+# FC01 data-minimisation decision (evidence/development/fact-checks-evidence/source-audit.md).
 MINIMISATION: dict[str, Any] = {
     "policy": MINIMISATION_POLICY,
     "stored": ["publisher organisation name and site as published", "review URL, title, date and language",

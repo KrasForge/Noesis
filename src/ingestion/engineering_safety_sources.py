@@ -2,7 +2,7 @@
 
 One connector, ``engineering-safety``, serves every audited provider through a
 declared ``engineering_safety`` block (see
-``docs/development/engineering-safety-evidence/source-audit.md``):
+``evidence/development/engineering-safety-evidence/source-audit.md``):
 
 * ``faa-ad`` (ES03) - FAA airworthiness directives from the Federal Register
   API: one declared FR document number per page, its JSON metadata and its
@@ -80,7 +80,7 @@ SELECTORS: dict[str, tuple[frozenset[str], ...]] = {
 DOCUMENT_PROVIDERS = frozenset({"phmsa", "nhtsa-odi"})
 LINK_ONLY_PROVIDERS = frozenset({"bea"})
 
-# ES01 access decisions (docs/development/engineering-safety-evidence/source-audit.md). ``verify`` lists what a
+# ES01 access decisions (evidence/development/engineering-safety-evidence/source-audit.md). ``verify`` lists what a
 # dated live run must confirm before live acquisition is accepted (ES17, #2078).
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
     "faa-ad": {

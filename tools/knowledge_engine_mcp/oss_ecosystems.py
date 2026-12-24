@@ -141,7 +141,7 @@ def register(mcp, safe, context):
         return {
             "contracts": PROVIDER_CONTRACTS,
             "live_verification": LIVE_VERIFICATION,
-            "audit": "docs/development/oss-ecosystems-evidence/source-audit.md",
+            "audit": "evidence/development/oss-ecosystems-evidence/source-audit.md",
         }
 
     @mcp.tool()

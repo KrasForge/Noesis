@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a8d36b91aa978199b83fe9c9526b2fff2f282a90490ce4b0a6d48686bc40ab85",
+  "claims": [
+    {
+      "id": "claim_206d820fdf3045d69c4bfc4f672cfb49",
+      "statement": "The merge script copies tracked files only, replaces its target, and stops when a file other than package markers and conftest exists in both repositories.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/merged_checkout.py#L37-L40",
+          "version": "repo-lines-v1:sha256:27fbe8daf996a57e18e740d1688ecaeeaf3abf312ac9e94031c7c4f2eb6bae37:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2E0MDI5ZmJhYjc1MmY3ZjQ0ZDZlMTY4MDlkYTg2NDk2YjBlMWQzNTc1ZTJiYWY5MDY3OTg1M2JlNzFmNWQ0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkxNjc5ZTU5Y2VhYjJhMDY0MWM0OTIzY2E3OTU2NmI3YzYwM2JkNTI0YTg0MTk3NWQ3OTk3MzFjODFmMTI1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2MyZTdiNTYxMmExZmEzMjMyN2U0NTM5ODlmNmFkMzc0YTZlYWE1YTUzMTA2OGVjNjVhZGUzOGE0ZDhkN2ZlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2M1ZDQzNGM0YzcxYmY4N2VhM2Q3MWQzNTY2NWY1YjE2MmUxNGMyNmMxYWFlNWUwMjRjNjRjNTk4MzI4NzEzMyJ9"
+        },
+        {
+          "resource": "repo://scripts/merged_checkout.py#L8-L8",
+          "version": "repo-lines-v1:sha256:7d622d994d3cd0090dde463e5e624754bdb62f86fd66ce19c2e36a9cc2ff0d11:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q2MjJkOTk0ZDNjZDAwOTBkZGU0NjNlNWU2MjQ3NTRiZGI2MmY4NmZkNjZjZTE5YzJlMzZhOWNjMmZmMGQxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q2MjJkOTk0ZDNjZDAwOTBkZGU0NjNlNWU2MjQ3NTRiZGI2MmY4NmZkNjZjZTE5YzJlMzZhOWNjMmZmMGQxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWNhMGJiNjczZjM3ZTAyMzk3NTg2OGJlZWZiYWVmMGFkMWEwZmI0YmQ0NTQyODM1NzI5N2Y1ZmZjNTg4YjA4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b9d8e9bd272498cab1cafba6916af99",
+      "statement": "CI tests against Noesis main unless the workflow is started by hand with noesis_ref.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L24-L24",
+          "version": "repo-lines-v1:sha256:e530062d640281061bdc2fbcb38d78cc8e7ad413dea777f8269657afeaf2752b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTUzMDA2MmQ2NDAyODEwNjFiZGMyZmJjYjM4ZDc4Y2M4ZTdhZDQxM2RlYTc3N2Y4MjY5NjU3YWZlYWYyNzUyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTUzMDA2MmQ2NDAyODEwNjFiZGMyZmJjYjM4ZDc4Y2M4ZTdhZDQxM2RlYTc3N2Y4MjY5NjU3YWZlYWYyNzUyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY5OTRhZTZmMWJhMDc5OWJlZjE1MmI0NWFkNTlmZTFmYjI3MjNlYjMxMzJhODRmMDNiNDM3ZjhhOGIzOTVlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIxYzI0ODgxN2ZlNThhNDVmODg0ZTg2ZWE5ODA0MmM1MDAyZDVlYTY1NTlkYmNjMmQ0NTc1NmI1OGJiZDBkYiJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L8-L10",
+          "version": "repo-lines-v1:sha256:8bd0af91b26a3de4979b055b96539df3806c32939387099561e1ab2db47e5425:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNlY2U1YTA3NmJmOGUwN2ZmMTkzMTY5NTkxMWJkOGY5ZGRlYmVhMmJkMmQ0OGU4Yzc1ZTczODdhMTE3OTEyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA2MDQwMzUwYTUxN2VkMzllYzk2MWJjZDY5ZjJhMzFkZmRjMzI4ODZiMjRmNzViOTQzOTRiZTAzYmI3ZWRhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY5ODUxM2U2NDc2OTI1NzU3MThhY2YwZjQzNjI5NDRjZDVmMzZlOTZmYTg3N2VmMDcxYzk2NjdlYzQyMjEyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ1YTZhNTQwZmQxZDMxNThjYjFkMjI3ODg2ZGQ3MWY3NDEyNGMxYjk3NjgwMWUzMmMxYzdhZWUzYjcyZThkYiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:40:53.151Z"
+  }
+}

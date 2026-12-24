@@ -27,7 +27,7 @@ Five providers are recorded under an access contract (:data:`PROVIDER_CONTRACTS`
 Commercial freight indices without a redistribution licence (Baltic Exchange indices, Drewry WCI, Freightos FBX,
 SCFI, Xeneta XSI) are recorded as excluded and never acquired. Every provider is ``unverified-live`` until a dated
 live run; names marked *verify* come from the providers' public documentation. See
-``docs/roadmaps/economics-logistics-source-audit.md``. Nothing here forecasts freight rates, derives an index,
+``evidence/roadmaps/economics-logistics-source-audit.md``. Nothing here forecasts freight rates, derives an index,
 rebases, interpolates or infers a route from port totals.
 """
 

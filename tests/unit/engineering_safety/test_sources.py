@@ -69,7 +69,7 @@ def test_every_source_replays_its_pinned_fixture_and_every_decision_is_recorded(
     assert LIVE_VERIFICATION["faa-ad"]["status"] == "unverified-live"
     assert LIVE_VERIFICATION["nhtsa-recalls"]["status"] == "not-implemented"
     audit = (
-        h.ROOT / "docs/development/engineering-safety-evidence/source-audit.md"
+        h.ROOT / "evidence/development/engineering-safety-evidence/source-audit.md"
     ).read_text()
     assert "(verify)" in audit and "#1916" in audit
     for source in h.manifest()["sources"]:

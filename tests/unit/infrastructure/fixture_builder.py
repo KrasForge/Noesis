@@ -346,7 +346,7 @@ def pack_manifest():
                         "constraint recorded), bounded OpenStreetMap Overpass extracts (ODbL), EIA energy "
                         "infrastructure layers and ENTSOG points with firm technical capacity. Assets, status "
                         "revisions, capacities and owner assertions as published; geometries projected onto the "
-                        "existing geospatial store. Audit: docs/development/infrastructure-evidence/source-audit.md. "
+                        "existing geospatial store. Audit: evidence/development/infrastructure-evidence/source-audit.md. "
                         "Every source is unverified-live until a dated run. No vulnerability assessment or valuation."),
         "domains": ["geospatial"],
         "defaults": {

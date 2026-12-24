@@ -1,6 +1,6 @@
 """Social protection sources for the Society bundle's ``society.social-protection`` provider (#2741, SS03-SS05).
 
-The machine-readable copy of ``docs/development/social-protection-evidence/source-audit.md`` (SS01). One native
+The machine-readable copy of ``evidence/development/social-protection-evidence/source-audit.md`` (SS01). One native
 source-pack connector, ``social-protection``, driven by :mod:`src.ingestion.source_pack_runtime` with the three
 sources of the ``society-social-protection`` source pack (``config/source_packs/society-social-protection.json``).
 Each source declares one provider and a bounded list of documents; the adapter fetches one declared document per page
@@ -48,7 +48,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "social-protection"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-social-protection-release-v1"
-AUDIT = "docs/development/social-protection-evidence/source-audit.md"
+AUDIT = "evidence/development/social-protection-evidence/source-audit.md"
 PACK_ID = "society-social-protection"
 FIXTURE_SECRET = None
 PROVIDERS = ("eurostat-esspros", "oecd-socx", "ilo-social-protection-coverage")

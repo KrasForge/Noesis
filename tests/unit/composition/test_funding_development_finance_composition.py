@@ -287,7 +287,7 @@ def test_readiness_reports_the_stores_and_each_decision_without_a_new_pack_or_fl
         for t in DEVELOPMENT_FINANCE_TOOLS
         if t.startswith("set_") and t.endswith("_enabled")
     ]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert (
         "optional `development-finance` feature" in doc
         and "`noesis-development-finance-record-v1`" in doc

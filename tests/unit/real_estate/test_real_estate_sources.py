@@ -41,7 +41,7 @@ def test_audit_records_every_contract_reuse_condition_and_bounded_coverage():
     assert PROVIDER_CONTRACTS["inspire-cp-fr"]["crs"] and PROVIDER_CONTRACTS["inspire-cp-de-nw"]["crs"]
     assert PROVIDER_CONTRACTS["hmlr-inspire-index-polygons"]["access_decision"] == "not-implemented"
     assert any("re-identification" in c for c in REUSE_CONDITIONS["dvf"]["conditions"])
-    doc = (ROOT / "docs/roadmaps/geospatial-real-estate-source-audit.md").read_text()
+    doc = (ROOT / "evidence/roadmaps/geospatial-real-estate-source-audit.md").read_text()
     for needle in ("id_mutation", "localId", "Price Paid", "prc_hpi_q", "re-identification", "EPSG:25831"):
         assert needle in doc
 

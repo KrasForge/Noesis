@@ -28,7 +28,7 @@ entries that :class:`src.kb.materials_store.MaterialsProjector` stores:
 Selections are bounded by declared documents, chemical systems and a record
 ceiling; no structure file is fetched. JSON numbers are parsed as exact
 decimals. Every unverified detail of the provider formats is marked
-*(verify)* in ``docs/development/materials-evidence/source-audit.md``.
+*(verify)* in ``evidence/development/materials-evidence/source-audit.md``.
 """
 
 from __future__ import annotations

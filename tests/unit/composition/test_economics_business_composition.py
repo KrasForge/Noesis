@@ -139,7 +139,7 @@ def test_readiness_and_feature_enablement_follow_the_composition_selection():
     coordinator.select("economics", bundles["economics"]["version"], features=[])
     coordinator.activate("economics-business-off")
     assert feature_enabled(conn) is False
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `business-statistics` feature" in doc and "`noesis-business-statistics-record-v2`" in doc
 
 
@@ -147,7 +147,7 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_removed():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["economics.business"] == {"subdomains": ["industry-business"],
                                                            "shapes": ["statistical-series"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `industry-business` |" not in program
     covered, gaps = map(int, re.search(r"(\d+) are covered and (\d+) are gaps", " ".join(program.split())).groups())
     assert covered + gaps == 89 and covered >= 67

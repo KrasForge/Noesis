@@ -1,7 +1,7 @@
 """The Energy Systems bundle: declared contributions, enablement and readiness (EN12).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): the manifest is
+(``evidence/architecture/pack-workflow-composition.md``): the manifest is
 ``packs/energy/manifest.json`` binding ``energy.core`` plus the shared
 ``environment.core`` (ENTSO-E records, read by citation), ``market.core``
 (price series), ``geospatial.core`` (place resolution),
@@ -30,7 +30,7 @@ BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "title": "Energy Systems",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/energy/manifest.json binds energy.core plus shared providers",
         "manifest": MANIFEST,
     },

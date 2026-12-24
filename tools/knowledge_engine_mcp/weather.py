@@ -511,7 +511,7 @@ def register(mcp, safe, context):
                     p: store.provider_state(namespace, p)
                     for p in sorted(PROVIDER_CONTRACTS)
                 },
-                "audit": "docs/development/weather-evidence/source-audit.md",
+                "audit": "evidence/development/weather-evidence/source-audit.md",
             }
 
         return safe(checked("weather_source_contracts", run), required_scope=READ)

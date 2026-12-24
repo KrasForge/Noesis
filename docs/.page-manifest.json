@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/docs/adding-a-source.md": {
+      "pageVersion": "sha256:e7291b75e9c48e8d8e35cd2d30a7a6c3368e514f9a9821a95dd1c45394e295c7",
+      "completedBy": "claude-code",
+      "completedRunId": "fedb10c7-358d-4985-a58c-297949450c0d",
+      "gitHead": "6ed0948148c85a419bfaed7df4a28a2da601a540",
+      "sourceFingerprint": "sha256:c188543f9b21deabe2ed7328f9eadbec97000810515eccea56819383e42f4527"
+    },
+    "/docs/areas.md": {
+      "pageVersion": "sha256:cbed71ea0d78c737a8cb8607906702aa40a68561e00f43540d944ddf550d054a",
+      "completedBy": "claude-code",
+      "completedRunId": "fedb10c7-358d-4985-a58c-297949450c0d",
+      "gitHead": "6ed0948148c85a419bfaed7df4a28a2da601a540",
+      "sourceFingerprint": "sha256:c188543f9b21deabe2ed7328f9eadbec97000810515eccea56819383e42f4527"
+    },
+    "/docs/live-status.md": {
+      "pageVersion": "sha256:24104199a193ffbbaf14473ff4e9102d2dad8700ac14a1453a43ad9571c35129",
+      "completedBy": "claude-code",
+      "completedRunId": "fedb10c7-358d-4985-a58c-297949450c0d",
+      "gitHead": "6ed0948148c85a419bfaed7df4a28a2da601a540",
+      "sourceFingerprint": "sha256:c188543f9b21deabe2ed7328f9eadbec97000810515eccea56819383e42f4527"
+    },
+    "/docs/quickstart.md": {
+      "pageVersion": "sha256:5aef147d7d6f7c81ac5d9135fcbe361003fb1103ed906eab00658eaf518edfff",
+      "completedBy": "claude-code",
+      "completedRunId": "fedb10c7-358d-4985-a58c-297949450c0d",
+      "gitHead": "6ed0948148c85a419bfaed7df4a28a2da601a540",
+      "sourceFingerprint": "sha256:c188543f9b21deabe2ed7328f9eadbec97000810515eccea56819383e42f4527"
+    },
+    "/docs/testing.md": {
+      "pageVersion": "sha256:a8d36b91aa978199b83fe9c9526b2fff2f282a90490ce4b0a6d48686bc40ab85",
+      "completedBy": "claude-code",
+      "completedRunId": "fedb10c7-358d-4985-a58c-297949450c0d",
+      "gitHead": "6ed0948148c85a419bfaed7df4a28a2da601a540",
+      "sourceFingerprint": "sha256:c188543f9b21deabe2ed7328f9eadbec97000810515eccea56819383e42f4527"
+    }
+  }
+}

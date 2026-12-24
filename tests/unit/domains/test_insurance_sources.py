@@ -33,7 +33,7 @@ def conn():
 
 
 def test_the_audit_is_restated_in_code_and_every_source_is_unverified_live():
-    audit = (ROOT / "docs/development/insurance-evidence/source-audit.md").read_text()
+    audit = (ROOT / "evidence/development/insurance-evidence/source-audit.md").read_text()
     assert "(verify)" in audit and "Bounded coverage" in audit and "public_and_acquired" in audit
     assert PROVIDER_CONTRACTS["naic-public"]["access_decision"] == "metadata-only"
     assert {p for p, c in PROVIDER_CONTRACTS.items() if c["access_decision"] == "excluded"} == {

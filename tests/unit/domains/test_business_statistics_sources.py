@@ -37,7 +37,7 @@ def test_every_provider_has_the_audited_contract_caps_and_an_unverified_live_ent
     assert BOUNDED_COVERAGE["us-census-cbp"]["places"] == {"California": "state 06"}
     assert {"re-basing indices to another base year", "blending Eurostat and Census figures",
             "reconstructing suppressed, withheld or noise-infused cells"} <= set(EXCLUSIONS)
-    audit = (h.ROOT / "docs/development/business-statistics-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/business-statistics-evidence/source-audit.md").read_text()
     for name in ("sts_inpr_m", "bd_9bd_sz_cl_r2", "County Business Patterns", "LIVE_VERIFICATION", "#2738",
                  "Deviation"):
         assert name in audit

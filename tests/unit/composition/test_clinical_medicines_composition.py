@@ -139,5 +139,5 @@ def test_enabling_is_a_selection_change_with_a_receipt():
     result = clinical_bundle.set_enabled(conn, "clinical", False, principal_id="operator", scopes={"operator"})
     assert result["enabled"] is False and feature_enabled(conn) is False
     assert not [t for t in MEDICINES_TOOLS if t.startswith("set_") and t.endswith("_enabled")]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `medicines` feature" in doc and "`noesis-clinical-medicines-record-v1`" in doc

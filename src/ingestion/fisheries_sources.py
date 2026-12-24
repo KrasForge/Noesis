@@ -23,7 +23,7 @@ a recorded access contract (:data:`PROVIDER_CONTRACTS`):
 * **Combined IUU Vessel List** (``combined-iuu``, #2321) - entries citing the
   originating RFMO listings; never counted as independent confirmations.
 
-Every selection is explicit (``docs/development/fisheries-evidence/source-audit.md``):
+Every selection is explicit (``evidence/development/fisheries-evidence/source-audit.md``):
 one page per selected list, release, vessel or effort report, never an
 enumeration. :data:`EXCLUDED_FIELDS` (tracks, positions, events, owner
 addresses) are never parsed and are reported as dropped in the page receipt.

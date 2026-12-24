@@ -26,7 +26,7 @@ observations* for :mod:`src.kb.sports_store`. Six documented formats:
   result revision that names the deciding body.
 
 ``PROVIDER_CONTRACTS`` records the SP01 audit (the full text is
-``docs/development/sports-evidence/source-audit.md``); every statement about a
+``evidence/development/sports-evidence/source-audit.md``); every statement about a
 provider's live terms, endpoints or layouts that could not be checked without
 network access is marked ``verify``. ``LIVE_VERIFICATION`` keeps offline
 fixture evidence and live evidence apart.
@@ -316,7 +316,7 @@ LIVE_VERIFICATION: dict[str, dict[str, Any]] = {
     provider: {
         "status": "outstanding",
         "note": "offline fixture evidence only; a dated bounded live run is recorded under "
-        "docs/development/sports-evidence/",
+        "evidence/development/sports-evidence/",
     }
     for provider, contract in PROVIDER_CONTRACTS.items()
     if contract["access_decision"] == "implement"

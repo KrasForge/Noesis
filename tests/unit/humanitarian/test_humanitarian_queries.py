@@ -45,7 +45,7 @@ def test_place_answer_reports_boundary_vintage_sources_consulted_and_declined(re
     answer = queries.published_about(NS, pcode="SDN", as_of="2099-07-01", scopes=SCOPES)
     assert answer["boundary"]["boundary_vintage"] == "COD-AB SDN fixture 2098-03-01"
     assert answer["sources_declined"] == [{"source": "acled", "status": "declined", "reason": "not acquired (licence)",
-                                           "reference": "docs/development/humanitarian-evidence/source-audit.md"
+                                           "reference": "evidence/development/humanitarian-evidence/source-audit.md"
                                                         "#acled-licence-and-access-decision"}]
     assert {s["source"] for s in answer["sources_consulted"]} == {"reliefweb", "hdx", "ucdp-ged", "ucdp-candidate"}
     restricted = next(i for i in answer["items"] if i["record_key"] == "hdx:dataset:hdx-fixture-0002")

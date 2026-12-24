@@ -1,6 +1,6 @@
 """Industry and business statistics sources for the Economics ``economics.business`` provider (#2738, IB03-IB05).
 
-The machine-readable copy of ``docs/development/business-statistics-evidence/source-audit.md`` (IB01). One native
+The machine-readable copy of ``evidence/development/business-statistics-evidence/source-audit.md`` (IB01). One native
 source-pack connector, ``business-statistics``, driven by :mod:`src.ingestion.source_pack_runtime` with three sources
 of the ``economic-statistics-and-filings`` pack (``config/source_packs/economic.json``). Each source declares one
 provider and a bounded list of documents; the adapter fetches one declared document per page and returns one
@@ -45,7 +45,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "business-statistics"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-business-statistics-release-v1"
-AUDIT = "docs/development/business-statistics-evidence/source-audit.md"
+AUDIT = "evidence/development/business-statistics-evidence/source-audit.md"
 SECRET_REF = "NOESIS_CENSUS_API_KEY"
 # A placeholder the offline fixtures send so the key path is exercised; it must never appear in any record.
 FIXTURE_SECRET = "fixture-census-key-not-a-real-key"

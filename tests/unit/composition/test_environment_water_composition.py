@@ -122,4 +122,4 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_gone():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["environment.water"] == {
         "subdomains": ["water-hydrology"], "shapes": ["observations", "statistical-series"], "themes": ["climate"]}
-    assert "| `water-hydrology` |" not in (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    assert "| `water-hydrology` |" not in (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()

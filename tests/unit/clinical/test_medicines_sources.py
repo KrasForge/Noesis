@@ -52,7 +52,7 @@ def test_every_source_has_an_access_decision_merged_into_the_clinical_contracts(
     assert "EMEA/H/C/009002" in ms.BOUNDED_SET["eu_products"] and "withdrawn" in ms.BOUNDED_SET["eu_products"][
         "EMEA/H/C/009002"]
     assert ms.BOUNDED_SET["safety_communications"]
-    audit = (ROOT / "docs/roadmaps/clinical-medicines-source-audit.md").read_text()
+    audit = (ROOT / "evidence/roadmaps/clinical-medicines-source-audit.md").read_text()
     for needle in ("EMA legal notice", "openFDA Terms of Service", "NLM", "no second openFDA client", "_verify_",
                    "withdrawn", "Drug Safety Communication"):
         assert needle in audit

@@ -106,7 +106,7 @@ def test_no_new_pack_and_three_features_off_by_default():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"][PROVIDER] == {"subdomains": ["medical-devices"],
                                               "shapes": ["registry-records", "events-notices"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `medical-devices` |" not in program
 
 
@@ -145,5 +145,5 @@ def test_selecting_a_feature_is_a_coordinator_selection_change():
     assert feature_enabled(conn, "medical-devices-fda") and not feature_enabled(conn, "medical-devices-gudid")
     result = clinical_bundle.set_enabled(conn, "clinical", False, principal_id="operator", scopes={"operator"})
     assert result["enabled"] is False and selected_features(conn) == []
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `medical-devices-fda`" in doc

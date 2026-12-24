@@ -1,7 +1,7 @@
 """The Climate and Environment bundle: declared contributions, enablement and readiness (E12).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): the manifest is
+(``evidence/architecture/pack-workflow-composition.md``): the manifest is
 ``packs/climate-environment/manifest.json`` binding ``environment.core`` plus
 the shared ``geospatial.core``, ``geospatial.transit``, ``market.lei`` and
 ``platform.*`` providers. Enablement is a selection change through the
@@ -27,7 +27,7 @@ BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "replaces": "the retired 'energy' example pack (keyword-only outage panel) with real grid records",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/climate-environment/manifest.json binds environment.core plus shared providers",
         "manifest": MANIFEST,
         "depends_on": {"C02": "contracts (src/composition/contracts.py)", "C03": "resolver (src/composition/resolver.py)",

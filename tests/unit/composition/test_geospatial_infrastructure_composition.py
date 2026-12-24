@@ -109,7 +109,7 @@ def test_readiness_reports_live_verification_per_source_and_optional_packs():
     assert report["selected"] is False and report["stores_ready"] is False
     assert all(p["live_verification"]["status"] == "unverified-live" for p in report["providers"].values())
     assert report["optional_packs"]["corporate-ownership"]["installed"] is False
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `infrastructure` feature" in doc and "`noesis-infrastructure-asset-record-v1`" in doc
 
 

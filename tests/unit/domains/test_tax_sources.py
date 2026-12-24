@@ -27,7 +27,7 @@ from tests.unit import tax_harness as h
 
 
 def test_every_provider_has_an_audited_contract_and_a_live_verification_entry():
-    audit = (h.ROOT / "docs/development/tax-transparency-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/tax-transparency-evidence/source-audit.md").read_text()
     for provider in (*PROVIDERS, *NOT_IMPLEMENTED, *REFERENCE_ONLY):
         assert provider in PROVIDER_CONTRACTS and provider in LIVE_VERIFICATION
         assert PROVIDER_CONTRACTS[provider]["status"] == LIVE_VERIFICATION[provider]["status"]

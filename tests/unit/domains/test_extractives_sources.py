@@ -41,7 +41,7 @@ def test_every_provider_has_a_recorded_contract_minimisation_decision_and_bounde
     for key in ("stored", "excluded", "redacted", "retention", "access", "personal_keys"):
         assert MINIMISATION[key], key
     assert coverage_report()["not_implemented"] == []
-    doc = (h.ROOT / "docs/development/extractives-evidence/source-audit.md").read_text()
+    doc = (h.ROOT / "evidence/development/extractives-evidence/source-audit.md").read_text()
     for needle in ("Access decisions", "Per-source contract", "minimisation decision", "Bounded coverage",
                    "_verify_", "not re-verified live", "Retention", "Who may query", "economic.json"):
         assert needle in doc, needle

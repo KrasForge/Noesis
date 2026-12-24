@@ -1,7 +1,7 @@
 """Authored, fictional provider responses for the Materials pack (MT04-MT07, MT13).
 
 Every response follows the provider's documented shape (see
-``docs/development/materials-evidence/source-audit.md``); every ID is in a
+``evidence/development/materials-evidence/source-audit.md``); every ID is in a
 fictional 99xxxxx range and every number is invented. Nothing here is a
 capture. ``python -m tests.unit.materials.fixture_builder`` rewrites the
 pinned fixtures under ``tests/fixtures/source_packs/`` and prints the hashes

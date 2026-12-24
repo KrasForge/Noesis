@@ -111,5 +111,5 @@ def test_readiness_and_enablement_follow_the_active_selection():
     coordinator.select("science", bundles["science"]["version"], features=[])
     coordinator.activate("science-education-off")
     assert feature_enabled(conn) is False
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `education-statistics` feature" in doc and "`noesis-education-statistic-record-v1`" in doc

@@ -99,7 +99,7 @@ def register(mcp, safe, context):
         from src.kb.income_distribution_records import MINIMISATION
         return {"contracts": PROVIDER_CONTRACTS, "live_verification": LIVE_VERIFICATION,
                 "bounded_coverage": BOUNDED_COVERAGE, "caps": CAPS, "minimisation": MINIMISATION,
-                "audit": "docs/development/income-distribution-evidence/source-audit.md", "exclusions": EXCLUSIONS}
+                "audit": "evidence/development/income-distribution-evidence/source-audit.md", "exclusions": EXCLUSIONS}
 
     @mcp.tool()
     def acquire_income_source(namespace: str, source_id: str, run_key: str, operation: str = "release") -> dict:

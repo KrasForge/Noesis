@@ -32,7 +32,7 @@ def by_key(records):
 
 
 def test_the_audit_records_contracts_the_reuse_restriction_and_the_minimisation_decision():
-    audit = (h.ROOT / "docs/development/campaign-finance-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/campaign-finance-evidence/source-audit.md").read_text()
     for source_id in h.SOURCES:
         assert f"`{source_id}`" in audit
     for needed in ("30111(a)(4)", "X-Api-Key", "amendment_chain", "most_recent", "ECRef", "Individual",

@@ -63,7 +63,7 @@ RECORD_CONTRACT = "noesis-platform-transparency-record-v2"
 RECEIPT_CONTRACT = "noesis-platform-transparency-acquisition-receipt-v1"
 MINIMISATION_POLICY = "platform-transparency-minimisation-v1"
 CONNECTOR = "platform-transparency"
-DECISION = "docs/development/platform-transparency-evidence/source-audit.md#decisions"
+DECISION = "evidence/development/platform-transparency-evidence/source-audit.md#decisions"
 MAX_UNITS = 20
 DSA_ROW_CAP = 5000
 META_PER_PAGE = 100
@@ -214,7 +214,7 @@ BOUNDED_COVERAGE = {
     "lumen": "one declared recipient platform and a date window of at most 92 days per unit, only under researcher "
              "access",
 }
-# SP01 data-minimisation decision (docs/development/platform-transparency-evidence/source-audit.md#minimisation).
+# SP01 data-minimisation decision (evidence/development/platform-transparency-evidence/source-audit.md#minimisation).
 MINIMISATION: dict[str, Any] = {
     "policy": MINIMISATION_POLICY,
     "stored": {
@@ -1023,7 +1023,7 @@ def replay_native_fixture(source: Mapping[str, Any], fixture: Mapping[str, Any])
 def source_contracts() -> dict[str, Any]:
     """The SP01 decisions as data."""
     return {"contract": "noesis-platform-transparency-source-contracts-v1",
-            "decision_document": "docs/development/platform-transparency-evidence/source-audit.md",
+            "decision_document": "evidence/development/platform-transparency-evidence/source-audit.md",
             "providers": PROVIDER_CONTRACTS, "live_verification": LIVE_VERIFICATION,
             "bounded_coverage": BOUNDED_COVERAGE, "excluded": EXCLUDED_SOURCES, "minimisation": MINIMISATION,
             "review_boundary": REVIEW_BOUNDARY}

@@ -111,7 +111,7 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_gone():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["legal.treaties"] == {"subdomains": ["treaties-international-law"],
                                                        "shapes": ["versioned-documents", "events-notices"]}
-    roadmap = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    roadmap = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `treaties-international-law` |" not in roadmap
 
 

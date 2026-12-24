@@ -28,7 +28,7 @@ SOURCE_PACK = "clinical-evidence"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/clinical-evidence/manifest.json binds clinical.core plus Science and "
                   "platform providers",
         "manifest": "packs/clinical-evidence/manifest.json",

@@ -1,7 +1,7 @@
 """Bounded, receipted acquisition of electricity and energy-balance series (EN01, EN03-EN07).
 
 Every source has a recorded access decision (:data:`PROVIDER_CONTRACTS`,
-audit: ``docs/roadmaps/energy-systems-source-audit.md``): endpoints,
+audit: ``evidence/roadmaps/energy-systems-source-audit.md``): endpoints,
 authentication (secret refs only), licence and attribution, rate limits,
 release/revision behaviour and the bounded coverage the pack acquires
 (:data:`BOUNDED_COVERAGE`). Live state is kept separately in

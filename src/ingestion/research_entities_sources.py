@@ -19,7 +19,7 @@ the ``research-entities`` source-pack connector; a fifth candidate (the OpenAIRE
 
 Every provider is ``unverified-live`` until a dated live run (RE14, #2649); endpoint, parameter and column names marked
 *verify* come from the providers' documentation as recorded in
-``docs/development/research-entities-evidence/source-audit.md``. Nothing here ranks researchers or organisations,
+``evidence/development/research-entities-evidence/source-audit.md``. Nothing here ranks researchers or organisations,
 computes a metric, infers an affiliation from co-authorship or disambiguates authors by name.
 """
 

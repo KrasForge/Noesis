@@ -1,7 +1,7 @@
 # BaFin notices fixtures (authored, fictional)
 
 Every file here is **authored** in the documented provider shapes (BF01,
-`docs/development/bafin-notices-evidence/source-audit.md`) and names fictional
+`evidence/development/bafin-notices-evidence/source-audit.md`) and names fictional
 issuers (Musterwerke AG, `DE000MSTR014`; Beispiel Maschinenbau SE,
 `DE000BSPL026`), fictional companies and fictional persons. The ISINs and LEIs
 carry valid check digits but belong to no real entity. Nothing here is captured

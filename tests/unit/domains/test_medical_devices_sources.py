@@ -50,7 +50,7 @@ def test_audit_records_endpoints_terms_rates_revisions_and_module_gaps():
             assert contract[field], (provider, field)
     assert {m for m, v in EUDAMED_MODULES.items() if v["status"] == "unavailable"} == {
         "vigilance-post-market-surveillance", "clinical-investigations-performance-studies", "market-surveillance"}
-    audit = (h.ROOT / "docs/development/medical-devices-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/medical-devices-evidence/source-audit.md").read_text()
     for needle in ("not re-verified live", "LIVE_VERIFICATION", "minimisation", "EUDAMED", "AccessGUDID", "MAUDE"):
         assert needle in audit
 

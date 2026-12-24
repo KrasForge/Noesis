@@ -81,7 +81,7 @@ def register(mcp, safe, context):
         )
         return {"contracts": PROVIDER_CONTRACTS, "live_verification": LIVE_VERIFICATION,
                 "excluded_fields": list(EXCLUDED_FIELDS), "excluded_rfmos": EXCLUDED_RFMOS,
-                "audit": "docs/development/fisheries-evidence/source-audit.md"}
+                "audit": "evidence/development/fisheries-evidence/source-audit.md"}
 
     @mcp.tool()
     def acquire_fisheries_sources(namespace: str, run_key: str, source_ids: list[str] | None = None) -> dict:

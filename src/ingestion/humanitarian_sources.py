@@ -52,7 +52,7 @@ from src.ingestion.source_packs import SourcePackError
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RECORD_CONTRACT = "noesis-humanitarian-record-v1"
 FIXTURE_SECRET = "fixture-humanitarian-credential"
-AUDIT = "docs/development/humanitarian-evidence/source-audit.md"
+AUDIT = "evidence/development/humanitarian-evidence/source-audit.md"
 PROVIDERS = ("reliefweb", "hdx", "ucdp-ged", "ucdp-candidate", "acled")
 PROVIDER_HOSTS = {
     "reliefweb": frozenset({"api.reliefweb.int", "reliefweb.int"}),

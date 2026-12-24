@@ -32,7 +32,7 @@ def test_every_source_has_a_recorded_decision_and_the_pack_replays_offline():
     assert {e["source"] for e in src.EXCLUDED} == {"eia", "entsog", "gem", "osm"}
     assert {a["id"] for a in src.BOUNDED_COVERAGE["areas"]} == {"de-lusatia", "de", "us-gulf-coast",
                                                                 "us-southern-california"}
-    doc = (ROOT / "docs/development/infrastructure-evidence/source-audit.md").read_text()
+    doc = (ROOT / "evidence/development/infrastructure-evidence/source-audit.md").read_text()
     assert "Security-sensitivity rule" in doc and "ODbL" in doc and "non-commercial" in doc
     pack = validate_source_pack(PACK)
     assert pack["domains"] == ["geospatial"] and len(pack["sources"]) == len(fb.SELECTIONS)

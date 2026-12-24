@@ -1,6 +1,6 @@
 """Wealth distribution sources for the Society bundle's ``society.wealth`` provider (#2882).
 
-The machine-readable copy of ``docs/development/wealth-distribution-evidence/source-audit.md`` (WD01). One native
+The machine-readable copy of ``evidence/development/wealth-distribution-evidence/source-audit.md`` (WD01). One native
 source-pack connector, ``wealth-distribution``, driven by :mod:`src.ingestion.source_pack_runtime` with the three
 implemented sources of the ``society-wealth-distribution`` source pack
 (``config/source_packs/society-wealth-distribution.json``). Each source declares one provider and a bounded list of
@@ -53,7 +53,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "wealth-distribution"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-wealth-distribution-release-v1"
-AUDIT = "docs/development/wealth-distribution-evidence/source-audit.md"
+AUDIT = "evidence/development/wealth-distribution-evidence/source-audit.md"
 PACK_ID = "society-wealth-distribution"
 FIXTURE_SECRET = "fixture-wid-key-not-a-real-key"
 PROVIDERS = ("wid-wealth-distribution", "ecb-distributional-wealth-accounts", "fed-distributional-financial-accounts",

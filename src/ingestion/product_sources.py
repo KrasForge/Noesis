@@ -1011,7 +1011,7 @@ def replay_native_fixture(source: Mapping[str, Any], fixture: Mapping[str, Any])
 # ======================================================================
 #
 # Four native connectors read explicitly selected notices from the sources
-# audited in R01 (``docs/roadmaps/products-safety-source-audit.md``): EU Safety
+# audited in R01 (``evidence/roadmaps/products-safety-source-audit.md``): EU Safety
 # Gate alerts (R03, #1959), CPSC recalls and NHTSA recall campaigns (R04,
 # #1972) and RASFF notifications (R05, #1979). Each page answers one selector
 # of a bounded selection (1-50) and yields ``noesis-product-safety-notice-v1``

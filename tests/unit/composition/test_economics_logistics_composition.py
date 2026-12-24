@@ -110,5 +110,5 @@ def test_readiness_and_feature_enablement_follow_the_active_selection():
     coordinator.select("economics", bundles["economics"]["version"], features=["logistics"])
     assert coordinator.activate("economics-logistics-on")["status"] == "published"
     assert feature_enabled(conn) is True
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `logistics` feature" in doc and "`noesis-logistics-record-v1`" in doc

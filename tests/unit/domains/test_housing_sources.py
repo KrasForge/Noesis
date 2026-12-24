@@ -79,7 +79,7 @@ def test_every_audited_source_has_a_decision_a_shape_and_the_no_surface_statemen
             assert key in contract, key
     assert "credential" in PROVIDER_CONTRACTS["destatis"]["reason"]
     assert PROVIDER_CONTRACTS["ibb-wohnungsmarktbericht"]["primary_publisher"] is False
-    doc = (h.ROOT / "docs/roadmaps/geospatial-housing-source-audit.md").read_text()
+    doc = (h.ROOT / "evidence/roadmaps/geospatial-housing-source-audit.md").read_text()
     assert "No source offers an interpolable value surface" in doc and "_verify_" in doc
     assert "interpolable value surface" in NO_SURFACE
 

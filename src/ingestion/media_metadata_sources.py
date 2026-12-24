@@ -31,7 +31,7 @@ request. There is no free-text search against a provider.
   history.
 
 The access decisions are recorded in :data:`PROVIDER_CONTRACTS` and in
-``docs/development/cultural-evidence/media-metadata-source-audit.md``. Every
+``evidence/development/cultural-evidence/media-metadata-source-audit.md``. Every
 provider is ``unverified-live`` until a dated live run (#2513). The fixtures
 are synthetic.
 """

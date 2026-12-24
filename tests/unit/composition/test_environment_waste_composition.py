@@ -133,7 +133,7 @@ def test_feature_selection_follows_the_active_composition_and_readiness_reports_
     coordinator.select("climate-environment", bundles["climate-environment"]["version"], features=[])
     coordinator.activate("climate-environment-waste-off")
     assert selected_features(conn) == []
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "climate-environment (waste features)" in doc and "`noesis-waste-record-v2`" in doc
 
 
@@ -141,7 +141,7 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_gone():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["environment.waste"] == {
         "subdomains": ["waste-circular-economy"], "shapes": ["statistical-series", "observations"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `waste-circular-economy` |" not in program
     assert "WC01 is covered offline" in program and "(WC13)" in program
     covered, gaps = (int(n) for n in re.search(r"(\d+) are covered and (\d+) are gaps", program).groups())

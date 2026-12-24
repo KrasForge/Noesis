@@ -44,7 +44,7 @@ def test_every_provider_and_freight_index_has_a_recorded_contract_and_licence_de
     excluded = [i for i in report if i["decision"] == "excluded"]
     assert {i["index_id"] for i in excluded} >= {"baltic-dry-index", "drewry-wci", "freightos-fbx", "scfi"}
     assert all(i["status"] == "excluded by licence decision" and i["reason"] for i in excluded)
-    doc = (h.ROOT / "docs/roadmaps/economics-logistics-source-audit.md").read_text()
+    doc = (h.ROOT / "evidence/roadmaps/economics-logistics-source-audit.md").read_text()
     for needle in ("Access decisions", "Freight-index licence decisions", "Bounded coverage", "_verify_",
                    "Baltic Dry Index", "UN/LOCODE", "UNCTADstat", "mar_mg_aa_pwhd"):
         assert needle in doc

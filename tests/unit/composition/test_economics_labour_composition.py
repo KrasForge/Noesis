@@ -118,5 +118,5 @@ def test_readiness_and_feature_enablement_follow_the_composition_selection():
     coordinator.select("economics", bundles["economics"]["version"], features=[])
     coordinator.activate("economics-labour-off")
     assert feature_enabled(conn) is False
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `labour-statistics` feature" in doc and "`noesis-labour-statistics-record-v1`" in doc

@@ -121,7 +121,7 @@ def test_tools_are_catalogued_with_declared_scopes_and_the_docs_carry_the_provid
         mutability = _mutability(name)
         assert mutability == ("write" if name in WEALTH_WRITES else "read"), name
         assert _required_scopes("knowledge_engine_mcp", mutability, name) == WEALTH_SCOPES[name]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`society.wealth`" in doc and "`noesis-wealth-distribution-record-v2`" in doc
 
 

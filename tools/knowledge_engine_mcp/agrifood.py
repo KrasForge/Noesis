@@ -81,7 +81,7 @@ def register(mcp, safe, context):
         return {"contracts": PROVIDER_CONTRACTS, "live_verification": LIVE_VERIFICATION,
                 "flag_vocabularies": {k: {c: {"label": v[0], "classes": list(v[1])} for c, v in codes.items()}
                                       for k, codes in FLAG_VOCABULARIES.items()},
-                "exclusions": list(EXCLUSIONS), "audit": "docs/roadmaps/agrifood-source-audit.md"}
+                "exclusions": list(EXCLUSIONS), "audit": "evidence/roadmaps/agrifood-source-audit.md"}
 
     @mcp.tool()
     def acquire_agrifood_sources(namespace: str, run_key: str, source_ids: list[str] | None = None) -> dict:

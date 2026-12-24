@@ -4,7 +4,7 @@ The pinned UN/LOCODE, UNCTADstat, Eurostat maritime and BLS freight-index fixtur
 shapes; every value is fictional) replay through the real ``logistics`` adapter and the runtime's projector, with
 the ``logistics`` feature selected in the composition plan and sockets blocked. The journey takes a port and a
 country to cited logistics series with vintages, the UN/LOCODE match basis and trade-flow joins. Offline evidence
-only, never live coverage (``docs/roadmaps/economics-logistics-source-audit.md``).
+only, never live coverage (``evidence/roadmaps/economics-logistics-source-audit.md``).
 """
 
 from __future__ import annotations

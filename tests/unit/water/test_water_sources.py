@@ -55,7 +55,7 @@ def test_audit_records_contracts_minimisation_coverage_and_live_state():
     usgs = next(s for s in pack["sources"] if s["water"]["provider"] == "usgs")
     assert usgs["auth"] == {"kind": "optional-secret", "secret_ref": "NOESIS_USGS_WATER_API_KEY"}
     assert {s["water"]["live_verification"] for s in pack["sources"]} == {"unverified-live"}
-    audit = (harness.ROOT / "docs/development/water-evidence/source-audit.md").read_text()
+    audit = (harness.ROOT / "evidence/development/water-evidence/source-audit.md").read_text()
     for heading in ("Data minimisation", "Bounded coverage", "GRDC", "Live verification", "not re-verified live"):
         assert heading in audit, heading
     assert MINIMISATION["who_may_query"]

@@ -1,6 +1,6 @@
 """Tourism statistics sources for the Economics ``economics.tourism`` provider (#2739, TO03, TO04).
 
-The machine-readable copy of ``docs/development/tourism-evidence/source-audit.md`` (TO01). One native source-pack
+The machine-readable copy of ``evidence/development/tourism-evidence/source-audit.md`` (TO01). One native source-pack
 connector, ``tourism-statistics``, driven by :mod:`src.ingestion.source_pack_runtime` with two sources of the
 ``economic-statistics-and-filings`` pack (``config/source_packs/economic.json``). Each source declares one provider and
 a bounded list of documents; the adapter fetches one declared document per page and returns one *release* (a header
@@ -45,7 +45,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "tourism-statistics"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-tourism-statistics-release-v1"
-AUDIT = "docs/development/tourism-evidence/source-audit.md"
+AUDIT = "evidence/development/tourism-evidence/source-audit.md"
 # Eurostat dissemination requests carry no credential, so the fixtures expect none (native-connector contract).
 FIXTURE_SECRET = None
 PROVIDERS = ("eurostat-tourism-occupancy", "eurostat-tourism-capacity")

@@ -123,7 +123,7 @@ def test_readiness_and_enablement_follow_the_active_selection():
     coordinator.select("science", bundles["science"]["version"], features=[])
     coordinator.activate("science-research-entities-off")
     assert feature_enabled(conn, "research-entities-orcid") is False
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`research-entities-orcid`" in doc and "`noesis-research-entity-record-v2`" in doc
 
 
@@ -131,5 +131,5 @@ def test_the_taxonomy_classifies_the_provider_and_the_gap_row_is_gone():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["science.research-entities"] == {"subdomains": ["research-entities-data"],
                                                                   "shapes": ["registry-records"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "research-entities-data" not in re.findall(r"^\| `([a-z0-9-]+)` \|", program, re.MULTILINE)

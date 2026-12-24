@@ -1,7 +1,7 @@
 """The Humanitarian Response and Conflict Events bundle: declaration, enablement, readiness and dossiers (HR12, #2283).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): the manifest is
+(``evidence/architecture/pack-workflow-composition.md``): the manifest is
 ``packs/humanitarian/manifest.json`` binding ``humanitarian.core`` plus the
 shared ``geospatial.core``, ``osint.core``, ``news.core``,
 ``economics.demographics`` and ``platform.*`` providers. ACLED acquisition is
@@ -32,7 +32,7 @@ DOSSIER_CONTRACT = "noesis-humanitarian-dossier-v1"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/humanitarian/manifest.json binds humanitarian.core plus shared providers",
         "manifest": MANIFEST,
     },

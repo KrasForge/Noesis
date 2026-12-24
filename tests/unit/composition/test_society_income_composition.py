@@ -73,7 +73,7 @@ def test_manifest_and_provider_validate_and_declare_the_taxonomy_cell():
     assert taxonomy["packs"]["society"] == {"domain": "society-population"}
     assert taxonomy["providers"]["society.income"] == {"subdomains": ["income-poverty-inequality"],
                                                        "shapes": ["statistical-series"]}
-    gaps = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    gaps = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `income-poverty-inequality` |" not in gaps
 
 
@@ -105,7 +105,7 @@ def test_tools_have_declared_scopes_mutability_and_are_in_the_catalog():
     assert _required_scopes("knowledge_engine_mcp", "read", "income_indicator_for_place") == ["knowledge:income:read"]
     catalog = {t["id"] for t in json.loads((ROOT / "contracts/generated/noesis-mcp-catalog-v1.json").read_text())["tools"]}
     assert {f"noesis-knowledge-engine.{t}" for t in INCOME_TOOLS} <= catalog
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`society.income`" in doc and "`noesis-income-distribution-record-v2`" in doc
 
 

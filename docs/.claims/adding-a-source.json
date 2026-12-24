@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e7291b75e9c48e8d8e35cd2d30a7a6c3368e514f9a9821a95dd1c45394e295c7",
+  "claims": [
+    {
+      "id": "claim_ccfeed91c6bf4513bb5ade47197fc700",
+      "statement": "live/selections.json holds real identifiers, because the source lists name invented ones.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/live_check.py#L9-L10",
+          "version": "repo-lines-v1:sha256:42017be775eb2b18bf9db156a67ab90ed1c0f14466ad7742386ec9a4d9120d53:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU4YjY1Y2I3MjZiMGU3ZDY5ZTMwNDM0MTJiMThiMzUwOGFiOTA5M2NlNGQ5ZDJkNDkzMjJiZjA0YWNmZTQ3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFjZjkzODAwZGU5NTllMGNiNTIzYmI3MzQ2NDNhOTNlZjQ2NDQ0MmQ5N2RhYjg2MTUxYzRmZjRjMzZkNTk3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJlZGYwZWFlNWNmNTQ2YmM2ZWYwOTM2Njk0YjM1YzRkMTNhY2RlYTU4MWY0YWM5ODY1YmQ3NTg2ZTczYzhkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9df49c1a67094eb39419870db9a59c7e",
+      "statement": "A labour registration key is sent as a query parameter and never recorded in a URL, receipt or record.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/labour_sources.py#L21-L22",
+          "version": "repo-lines-v1:sha256:a0928bd69ce86f5aeb1a7dbbd55fc6733add72ee93eddf81a6e39bb6ab1cb0d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VlNzg1NGU1ZDQzYTIzYjE2MTg3MzM3ZWFlM2IxYTE5YWFhZTIzZTEyYTc4NjBlYjZlOWEwM2FmNDdiYTNlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjAzZTBkMWFlNTRhNmE5MTNhOGQ2MzBhNjk2NjgyNTYyZGY3NTNmYTA2ZTliNDcwMzIzNTRjOTM3ZDQ3OThmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGYyNmNiMzlhY2IzYWI2MjVhNTZhYzliMTA2YmU1NDFkM2EyNDU5OGViMGVkNDM1MDgxNjgyMThmZGZhZGE5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2VhMjg3NTkzYTZmYzBkMmY4YmI2YTNhMWQ5MWJhYjcxNDk1NmQ5Yjg2NWM4MTM3N2YxOTAwOGFmNmMyM2I4NyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:40:53.151Z"
+  }
+}

@@ -52,7 +52,7 @@ def test_every_candidate_source_has_an_audited_decision_and_live_evidence_is_sep
         assert contract["reason"]
         assert LIVE_VERIFICATION[provider]["status"] != "verified-live"
     assert PROVIDER_CONTRACTS["bookmakers"]["access_decision"] == "not implemented"
-    audit = (h.ROOT / "docs/development/sports-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/sports-evidence/source-audit.md").read_text()
     assert (
         "CC BY-NC-SA 4.0" in audit
         and "(verify" in audit

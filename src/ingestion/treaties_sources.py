@@ -3,7 +3,7 @@
 One native connector, ``treaties``, reads a bounded, declared selection of
 treaties from one depositary or catalogue per source and emits
 ``noesis-treaty-record-v2`` records exactly as that source published them
-(TR01 audit: ``docs/development/treaties-evidence/source-audit.md``):
+(TR01 audit: ``evidence/development/treaties-evidence/source-audit.md``):
 
 * ``untc-status-html`` - the UN Treaty Collection status page of a
   multilateral treaty deposited with the Secretary-General, keyed by UNTC
@@ -197,7 +197,7 @@ BOUNDED_COVERAGE = {
     "period": "the status as published at acquisition time; earlier statuses only as revisions this runtime has "
               "itself observed (no back-filled history)",
 }
-# TR01 data-minimisation decision (docs/development/treaties-evidence/source-audit.md).
+# TR01 data-minimisation decision (evidence/development/treaties-evidence/source-audit.md).
 MINIMISATION: dict[str, Any] = {
     "policy": MINIMISATION_POLICY,
     "subjects": "participants are states, international organisations and the EU as each source names them; no "

@@ -22,7 +22,7 @@ Each parser reads one provider's documented format and returns
 Provisions carry the shared locator path of :mod:`src.kb.legal_citations`
 (``§5/abs2``), so observed and source-stated versions compare by the same key.
 Every shape documented here is unverified against the live services; see
-``docs/development/federal-statutes-evidence/source-audit.md``.
+``evidence/development/federal-statutes-evidence/source-audit.md``.
 """
 
 from __future__ import annotations

@@ -374,7 +374,7 @@ def test_every_record_type_validates_against_the_documented_and_registered_contr
             assert not list(validator.iter_errors(record)), record_type
             checked += 1
     assert checked == 1 + 5 + 6 + 1
-    doc = (root / "docs/guides/geospatial-housing.md").read_text()
+    doc = (root / "evidence/guides/geospatial-housing.md").read_text()
     assert CONTRACT in doc and "valuation date" in doc
     (registered,) = register_schemas(
         store.conn, principal_id="svc", scopes={"knowledge:schema:register"}
