@@ -19,6 +19,7 @@
     "api.openaq.org": {"note": "key: about 60/min and 2,000/hour (secondary sources)", "limits": [{"window": "minute", "requests": 60}, {"window": "hour", "requests": 2000}]},
     "api.fda.gov": {"note": "with key: 240/min, 120,000/day", "limits": [{"window": "minute", "requests": 240}, {"window": "day", "requests": 120000}]},
     "services.nvd.nist.gov": {"note": "with key: 50 requests per 30 s", "limits": [{"seconds": 30, "requests": 50}]},
+    "www.recht.bund.de": {"note": "no published limit; robots.txt asks crawlers for 30 s between requests, more than the 41 requests of one run (at most 120 s) allow", "limits": [{"seconds": 2, "requests": 1}]},
     "api.tavily.com": {"note": "free: 1,000 credits/month (basic search = 1 credit)", "limits": [{"window": "month", "requests": 1000}]},
     "api.firecrawl.dev": {"note": "free: 1,000 credits/month (1 credit per page)", "limits": [{"window": "month", "requests": 1000}]}
   }
