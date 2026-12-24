@@ -20,4 +20,4 @@ history remains the archive.
 - `test-news-api.yml`: API-key-backed News API integration check.
 
 It needs repository secrets. The pipeline and infrastructure workflows moved with
-their code to Metron and Oikos (see `docs/development/repository-split.md`).
+their code to Metron and Oikos (see `docs/history.md`).

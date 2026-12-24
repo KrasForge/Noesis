@@ -162,7 +162,7 @@ LIVE_VERIFICATION = {
     "failure_code": "no_verified_download",
     "cause": "offshoreleaks.icij.org and offshoreleaks-data.icij.org are not reachable from this runtime; the "
              "download URL, file names and columns are recorded as 'verify' in the audit",
-    "evidence": "docs/development/offshore-leaks-evidence/source-audit.md",
+    "evidence": "evidence/development/offshore-leaks-evidence/source-audit.md",
 }
 
 

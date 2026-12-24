@@ -4,7 +4,7 @@ This file applies to the complete Noesis repository.
 
 - Read `README.md`, `CONTRIBUTING.md`, and the relevant architecture or contract
   document before changing a subsystem. Decisions in
-  `docs/architecture/decisions/` remain binding until superseded.
+  `docs/architecture/decisions.md` remain binding until superseded.
 - Run `mise run check` before declaring a core change complete. Optional-model,
   live-provider, browser, and large integration matrices remain explicit extra
   acceptance gates; do not claim they ran when only the common gate ran.

@@ -38,8 +38,8 @@ jobs:
         with:
           name: argument-model-benchmark-receipts
           path: |
-            docs/benchmark_results.json
-            docs/subsystems/argument-mining-benchmarks.md
+            evidence/benchmark_results.json
+            evidence/subsystems/argument-mining-benchmarks.md
             data/external_benchmarks/manifest.json
 
   pretrained-benchmark:
@@ -61,6 +61,6 @@ jobs:
         with:
           name: argument-model-pretrained-receipts
           path: |
-            docs/benchmark_results.json
-            docs/subsystems/argument-mining-benchmarks.md
+            evidence/benchmark_results.json
+            evidence/subsystems/argument-mining-benchmarks.md
             data/external_benchmarks/manifest.json

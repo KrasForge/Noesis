@@ -28,8 +28,8 @@
     "max_p95_latency_ms": 1500
   },
   "evidence": [
-    "docs/development/workflow-review-evidence/legal-reference-retrieval-2026-09-09.json",
-    "docs/development/workflow-review-evidence/legal-reference-small-corpus-rejection-2026-09-09.json"
+    "evidence/development/workflow-review-evidence/legal-reference-retrieval-2026-09-09.json",
+    "evidence/development/workflow-review-evidence/legal-reference-small-corpus-rejection-2026-09-09.json"
   ],
   "evidence_note": "Existing runs used publisher-identifier and exact-membership labels; they cannot enable a mode."
 }

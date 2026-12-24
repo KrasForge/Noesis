@@ -31,7 +31,7 @@ Tools (non-overlapping with pipeline_mcp which owns positions/conflicts):
   list_outlet_scores(source_type?,       -> latest transparency scores per outlet
                      sort_by?, limit?)
   trigger_outlet_scoring(date_range?)    -> compute+store weekly scores (RW)
-  get_benchmark_results(model?)         -> read docs/benchmark_results.json (no inference)
+  get_benchmark_results(model?)         -> read evidence/benchmark_results.json (no inference)
 
 Design constraints (same as pipeline_mcp):
   * Lazy imports inside each tool — top-level imports are stdlib + fastmcp only.
@@ -1052,7 +1052,7 @@ def trigger_outlet_scoring(date_range: str = "90d") -> dict:
 @mcp.tool
 def get_benchmark_results(model: Optional[str] = None) -> dict:
     """
-    Read the latest argument-mining benchmark results from ``docs/benchmark_results.json``.
+    Read the latest argument-mining benchmark results from ``evidence/benchmark_results.json``.
 
     Returns the stored JSON without running any inference — instant and read-only.
     Run ``python scripts/benchmark_models.py`` to refresh the results first.
@@ -1066,10 +1066,10 @@ def get_benchmark_results(model: Optional[str] = None) -> dict:
     """
     import json as _json
 
-    bench_path = REPO_ROOT / "docs" / "benchmark_results.json"
+    bench_path = REPO_ROOT / "evidence" / "benchmark_results.json"
     if not bench_path.exists():
         return {
-            "error": "docs/benchmark_results.json not found",
+            "error": "evidence/benchmark_results.json not found",
             "hint": "Run: python scripts/benchmark_models.py",
         }
     try:

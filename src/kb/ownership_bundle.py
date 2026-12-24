@@ -1,7 +1,7 @@
 """The Corporate Ownership and Registries bundle: declaration, acquisition, enablement and readiness (O11).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): the manifest is
+(``evidence/architecture/pack-workflow-composition.md``): the manifest is
 ``packs/corporate-ownership/manifest.json`` and the bundle's own provider is
 ``packs/corporate-ownership/providers/ownership.core.json``. Everything else is
 shared: ``market.lei`` (LEI records), ``platform.entity-identity`` (canonical
@@ -34,7 +34,7 @@ INGEST_SCOPE = "knowledge:ingestion:execute"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/corporate-ownership/manifest.json binds ownership.core plus market.lei, "
                   "platform.entity-identity, platform.source-runtime and platform.authored-reports",
         "manifest": "packs/corporate-ownership/manifest.json",

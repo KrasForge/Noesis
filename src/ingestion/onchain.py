@@ -111,7 +111,7 @@ FUNDING_INBOUND = 3  # first inbound value transfers kept per funding record
 _BLOCKED = "no network access to the provider from the build environment; verify with scripts before relying on it"
 _VERIFY = "claim still to be verified against the live terms"
 
-# B01 (#2054): per-provider access audit. docs/security/onchain-source-access.md is the long form.
+# B01 (#2054): per-provider access audit. evidence/security/onchain-source-access.md is the long form.
 PROVIDER_CONTRACTS: dict[str, dict[str, Any]] = {
     ETHERSCAN: {
         "status": "selected",

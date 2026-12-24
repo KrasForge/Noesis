@@ -1,6 +1,6 @@
 """Aircraft and vessel movement records for the OSINT pack's optional ``movements`` feature (#2221).
 
-The access, licence and volume decisions are ``docs/security/osint-movements-access.md``
+The access, licence and volume decisions are ``evidence/security/osint-movements-access.md``
 (MV01); :data:`BOUNDS` enforces them. This module owns the record model and the
 store (MV02) and, in the sections below, call derivation (MV08), reviewable
 identity (MV09), citation links to sanctions listings (MV10) and the bounded
@@ -53,7 +53,7 @@ from src.config.env import person_research_enabled
 CONTRACT = "noesis-osint-movement-record-v1"
 ANSWER_CONTRACT = "noesis-osint-movement-answer-v1"
 LINK_CONTRACT = "noesis-osint-movement-link-v1"
-ACCESS_DECISION = "docs/security/osint-movements-access.md"
+ACCESS_DECISION = "evidence/security/osint-movements-access.md"
 SOURCE_PACK = "bounded-public-osint"
 READ_SCOPE = "knowledge:read"
 MOVEMENT_SCOPE = "knowledge:osint:movements"
@@ -71,7 +71,7 @@ NO_COVERAGE = "no coverage observed"
 COVERAGE_CAVEAT = ("positions exist only where a receiver in the source's network picked up the transponder; "
                    "an interval without positions is absence of coverage, never evidence that the aircraft or "
                    "vessel did not move or was not somewhere")
-# MV01 volume bounds, per source (docs/security/osint-movements-access.md "Volume bounds").
+# MV01 volume bounds, per source (evidence/security/osint-movements-access.md "Volume bounds").
 BOUNDS: dict[str, dict[str, Any]] = {
     "faa-registry": {"max_identifiers_per_source": 50, "anchor": "#decisions"},
     "uk-caa-ginfo": {"max_identifiers_per_source": 50, "anchor": "#decisions"},

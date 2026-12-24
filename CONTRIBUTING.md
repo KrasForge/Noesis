@@ -20,7 +20,7 @@ integrity, recovery, or an external integration.
 - Version schemas and contracts under `contracts/`; add compatibility and
   regression tests with each contract change.
 - Record durable architecture decisions under
-  `docs/architecture/decisions/ADR-NNN-short-title.md` and supersede rather than
+  `docs/architecture/decisions.md`, each with the next ADR number, and supersede rather than
   rewriting accepted decisions.
 - Document environment-variable names and safe defaults. Never commit live
   credentials, private corpora, production databases, or recovery material.

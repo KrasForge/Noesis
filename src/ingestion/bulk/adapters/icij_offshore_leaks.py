@@ -4,7 +4,7 @@ The download page offers one ZIP of CSV files: one per node type
 (``nodes-entities.csv``, ``nodes-officers.csv``, ``nodes-intermediaries.csv``,
 ``nodes-addresses.csv``, ``nodes-others.csv``) and ``relationships.csv``. The
 archive URL, the member names and the columns are recorded as *to verify* in
-``docs/development/offshore-leaks-evidence/source-audit.md``; a missing
+``evidence/development/offshore-leaks-evidence/source-audit.md``; a missing
 required column fails the file as schema drift.
 
 Parameters (validated by :func:`src.ingestion.offshore_leaks.validate_selection`):

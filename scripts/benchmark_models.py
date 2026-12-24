@@ -9,7 +9,7 @@ when those files are found at configurable paths; otherwise skipped gracefully.
 
 Usage:
     python scripts/benchmark_models.py
-    python scripts/benchmark_models.py --data data/argument_mining --out docs/
+    python scripts/benchmark_models.py --data data/argument_mining --out evidence/
     python scripts/benchmark_models.py --gate          # fail if F1 regressed ≥2%
     python scripts/benchmark_models.py --fever /path/to/fever/  # external datasets
 
@@ -785,7 +785,7 @@ def _render_markdown(
         "## Model Update Gate",
         "",
         f"Any model update must show ≥{GATE_THRESHOLD*100:.0f}% absolute F1 improvement over the",
-        "previous checkpoint stored in `docs/benchmark_results.json`.",
+        "previous checkpoint stored in `evidence/benchmark_results.json`.",
         "",
         "| Model | Condition | Threshold |",
         "|-------|-----------|-----------|",
@@ -810,7 +810,7 @@ def _render_markdown(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", type=Path, default=REPO / "data" / "argument_mining")
-    ap.add_argument("--out", type=Path, default=REPO / "docs")
+    ap.add_argument("--out", type=Path, default=REPO / "evidence")
     ap.add_argument("--gate", action="store_true",
                     help="Fail (exit 1) if any model F1 regressed ≥2 pp vs. previous checkpoint")
     ap.add_argument("--candidate-gate", action="store_true",
@@ -837,7 +837,7 @@ def main() -> int:
 
     out_dir = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
-    # JSON stays at docs/benchmark_results.json (read by the get_benchmark_results
+    # JSON stays at evidence/benchmark_results.json (read by the get_benchmark_results
     # MCP tool); the human-readable report lives under the subsystems section.
     json_path = out_dir / "benchmark_results.json"
     md_path = out_dir / "subsystems" / "argument-mining-benchmarks.md"

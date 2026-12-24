@@ -35,7 +35,7 @@ from typing import Any
 IDENT_START = r"(?<![0-9A-Za-zÄÖÜäöüß_/\-])"
 IDENT_END = r"(?![0-9A-Za-zÄÖÜäöüß_\-]|/[0-9A-Za-z])"
 
-# FL01 bounded statute set (docs/development/federal-statutes-evidence/source-audit.md).
+# FL01 bounded statute set (evidence/development/federal-statutes-evidence/source-audit.md).
 # Keys are the official abbreviations (jurabk); ``gii_path`` is the per-statute
 # directory on gesetze-im-internet.de (verify live); ``names`` are the forms the
 # statute's name takes in amending articles (nominative and genitive).

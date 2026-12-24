@@ -1,5 +1,3 @@
-![MLflow CI](https://github.com/Ikey168/Noesis/actions/workflows/mlops-ci.yml/badge.svg)
-
 # Noesis
 
 **Noesis is a local-first evidence and knowledge engine for agents.** It
@@ -15,7 +13,7 @@ It runs on one machine with an embedded DuckDB warehouse. It needs no Docker,
 cloud account, API key, or model download to start.
 
 > Noesis began as **NeuroNews**, a news-analytics pipeline. It has since become
-> a general knowledge engine. News is now one of 31 domain packs. Deprecated
+> a general knowledge engine. News is now one of 30 domain packs. Deprecated
 > `NEURONEWS_*` names still work (see [Configuration](#configuration)).
 
 ---
@@ -141,7 +139,7 @@ flowchart LR
 6. **Every surface uses the same implementation.** The CLI, MCP tools, and
    REST routes call the same Python functions, so their results agree.
 
-The system diagram with ingestion and claim-check sequence diagrams is in
+The system diagram and the rules that hold everywhere are in
 [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ---
@@ -164,7 +162,7 @@ The market area brings an MCP server of its own, `noesis-market`.
 
 The areas are described in `packs/`: 30 bundles with about 100 provider
 descriptors. Each bundle is classified by
-[ADR-004](docs/architecture/decisions/ADR-004-pack-taxonomy.md) into one of
+[ADR-004](docs/architecture/decisions.md#adr-004-taxonomy-of-the-packs) into one of
 nine domains ([`packs/taxonomy.json`](packs/taxonomy.json)):
 
 | Domain | Bundles |
@@ -188,26 +186,26 @@ The taxonomy has two more axes:
 
 `platform` is shared infrastructure and has no domain.
 
-Coverage is measured, not claimed. [ADR-005](docs/architecture/decisions/ADR-005-domain-coverage-program.md)
+Coverage is measured, not claimed. [ADR-005](docs/architecture/decisions.md#adr-005-coverage)
 splits the nine domains into 89 subdomains, and each provider names the ones
 it covers. Today 72 are covered by fixture-tested providers. The other 17 are
 gaps, scheduled in the
-[domain coverage program](docs/roadmaps/domain-coverage-program.md). Offline
+[domain coverage program](evidence/roadmaps/domain-coverage-program.md). Offline
 coverage and live coverage are reported separately.
 
 Coverage alone does not show how many publishers stand behind an answer.
-[ADR-006](docs/architecture/decisions/ADR-006-source-depth.md) computes each
+[ADR-006](docs/architecture/decisions.md#adr-006-source-depth) computes each
 covered subdomain's depth, the number of distinct publishers behind it, from
 the source packs. Today 4 of the 72 covered subdomains rest on one publisher;
-the [source depth program](docs/roadmaps/source-depth-program.md) schedules
+the [source depth program](evidence/roadmaps/source-depth-program.md) schedules
 them.
 
 Packs share one core: stores, identity review, monitoring, and composition. A
 pack adds sources, vocabulary, enrichers, and workflow templates without
 changing core code. A test enforces the admission rule. A new source must name
 its domain and record shape, and it joins an existing bundle when that cell
-already exists. Every domain has a guide under [docs/guides/](docs/guides/),
-with a source audit that records licensing and coverage limits.
+already exists. Source audits that record
+licensing and coverage limits are in [evidence/](evidence/README.md).
 
 Knowledge graphs can also be **provisioned at runtime**. An agent can stand up
 a namespaced graph with its own storage and pipelines, within quotas and
@@ -291,7 +289,7 @@ way.
   choices.
 - **OSINT investigation:** entity dossiers, relationship paths, reconstructed
   timelines, and provenance traces. Sensitive tools are off by default and sit
-  behind a review gate ([OSINT abuse analysis](docs/security/osint-abuse-analysis.md)).
+  behind a review gate ([security](docs/security.md)).
 - **Analytics as tools:** anomaly detection, lead–lag, narrative clustering,
   coverage forecasting, semantic drift, and significance testing. Every result
   reports its uncertainty.
@@ -395,7 +393,7 @@ For transport, auth, and worked examples, see
 ### 1. Clone and create an environment
 
 ```bash
-git clone https://github.com/Ikey168/Noesis.git
+git clone https://github.com/KrasForge/Noesis.git
 cd Noesis
 python -m venv .venv
 source .venv/bin/activate
@@ -458,14 +456,14 @@ These run offline on synthetic fixtures:
 
 | Command | Shows |
 |---|---|
-| `make evidence-showcase` | Answers, receipts, and offline bundle verification ([guide](docs/guides/evidence-showcase.md)) |
-| `make knowledge-engine-reference` | The deterministic path from ingest to export, with recovery and watermarks ([guide](docs/guides/knowledge-engine-reference.md)) |
-| `make policy-monitor` | Revision detection, origin-aware corroboration, a stale-guidance watch, and a verified bundle ([guide](docs/guides/policy-monitor.md)) |
+| `make evidence-showcase` | Answers, receipts, and offline bundle verification |
+| `make knowledge-engine-reference` | The deterministic path from ingest to export, with recovery and watermarks |
+| `make policy-monitor` | Revision detection, origin-aware corroboration, a stale-guidance watch, and a verified bundle |
 
 The Airflow, dbt, Spark and MLflow pipelines moved to
 [Metron](https://github.com/KrasForge/Metron), and the Kubernetes, Terraform and
 Ansible files to [Oikos](https://github.com/KrasForge/Oikos). See
-[where things went](docs/development/repository-split.md). `make legacy-help`
+[where things went](docs/history.md). `make legacy-help`
 lists the remaining advanced recipes.
 
 ---
@@ -494,7 +492,7 @@ credentials or model weights.
 | Flag | Enables |
 |---|---|
 | `NOESIS_OSINT_GATED_TOOLS` | Sensitive OSINT tools |
-| `NOESIS_PERSON_RESEARCH` | Person-level research: lifts the natural-person limits in movements, on-chain, campaign finance, BaFin, extractives, enforcement, courts and the OSINT dossier ([details](docs/security/person-research-mode.md)) |
+| `NOESIS_PERSON_RESEARCH` | Person-level research: lifts the natural-person limits in movements, on-chain, campaign finance, BaFin, extractives, enforcement, courts and the OSINT dossier ([details](docs/security.md#data-about-people)) |
 | `NOESIS_AGENT_API` | Analyst and investigator agent routes |
 | `NOESIS_AGENT_TRANSPORT` | `local` (in-process) or `live` (real MCP host) for agent runs |
 | `NOESIS_PACKS_ADMIN` | Routes for installing and publishing packs |
@@ -507,7 +505,7 @@ credentials or model weights.
 machine only if you set both `NOESIS_JEV_ENABLED=true` and
 `TYPESAFE_API_KEY`. That makes TypeSafe Jev (`api.typesafe.ai`) the primary
 claim, stance, and frame classifier, with local models as the fallback. See
-the [private-corpus quickstart](docs/guides/private-corpus.md).
+the [guide to private files](docs/guides/private-corpus.md).
 
 ---
 
@@ -525,7 +523,7 @@ Jev is enabled. This table does not measure Jev.
 The internal six-source test set is synthetic and labelled as such. It does not
 replace the pending human evaluation. Run `make models` to fetch weights. If
 weights are missing, inference fails closed with an error that says what to
-do. See the [full benchmark report](docs/subsystems/argument-mining-benchmarks.md).
+do. See the [full benchmark report](evidence/subsystems/argument-mining-benchmarks.md).
 
 ---
 
@@ -540,13 +538,13 @@ In short:
 - Version schemas under [`contracts/`](contracts/) and add compatibility tests
   with each change.
 - Record durable decisions as ADRs in
-  [`docs/architecture/decisions/`](docs/architecture/decisions/). Supersede an
+  [the decisions page](docs/architecture/decisions.md). Supersede an
   ADR instead of rewriting it.
 - Preserve source text, annotations, claims, citations, provenance, and
   stable ids. Never commit credentials, private corpora, or production
   databases.
 - New sources follow the pack admission rule in
-  [ADR-004](docs/architecture/decisions/ADR-004-pack-taxonomy.md). See
+  [ADR-004](docs/architecture/decisions.md#adr-004-taxonomy-of-the-packs). See
   [extending Noesis](docs/guides/extending-noesis.md).
 
 ---
@@ -564,12 +562,12 @@ above. [How it works, what was measured and what is open](docs/architecture/engi
 | Phase 7 | A generative adaptive UI was built, then retired. Noesis is headless. |
 | Phase 8 | Every subsystem became an MCP tool server |
 | Phase 9 | Agent-provisioned, namespaced knowledge graphs, and an audited agent host |
-| Phase 10 | Beyond news: the [knowledge-engine pivot](docs/architecture/knowledge-engine-pivot.md) to generic documents, the research pack, and the OSINT surface |
-| Since | Knowledge Engine 1.0, intake modes, [pack and workflow composition](docs/architecture/pack-workflow-composition.md), and 31 domain packs classified by ADR-004 |
+| Phase 10 | Beyond news: the pivot to generic documents, the research pack, and the OSINT surface |
+| Since | Knowledge Engine 1.0, intake modes, [pack and workflow composition](evidence/architecture/pack-workflow-composition.md), and 30 domain packs classified by ADR-004 |
 
 **Open work:**
 
-- Closing the 23 subdomain gaps in the domain coverage program.
+- Closing the 17 subdomain gaps in the domain coverage program.
 - A two-annotator human gold set, and a stance model trained on it.
 - Live-provider and human acceptance for many pack guides.
 - End-to-end Modulo journeys for several intake modes.
@@ -581,15 +579,14 @@ evidence.
 
 ## Documentation
 
-- [Documentation index](docs/index.md): the full map by topic
-- [System architecture](docs/architecture/overview.md) and
-  [MCP rearchitecture](docs/architecture/mcp-rearchitecture.md)
-- [Integrate via MCP and API](docs/integration/mcp-and-api.md)
-- [CLI guide](docs/guides/cli.md) and [CLI contract](contracts/noesis-cli-v1.md)
-- [Pack taxonomy (ADR-004)](docs/architecture/decisions/ADR-004-pack-taxonomy.md)
-  and [source packs](docs/guides/source-packs.md)
-- [Information intake modes](docs/subsystems/intake-modes.md)
-- [Project structure](docs/development/project-structure.md)
+- [Quickstart](docs/quickstart.md): what to read for which task
+- [Index of the wiki](docs/index.md)
+- [Architecture](docs/architecture/overview.md) and [decisions](docs/architecture/decisions.md)
+- [MCP and REST](docs/integration/mcp-and-api.md)
+- [Command line](docs/guides/cli.md) and its [contract](contracts/noesis-cli-v1.md)
+- [Subject areas](docs/areas.md) and [ingestion](docs/architecture/ingestion.md)
+- [Intake modes](docs/subsystems/intake-modes.md)
+- [History and old paths](docs/history.md)
 
 ---
 
