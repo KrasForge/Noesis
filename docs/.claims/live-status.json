@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:24104199a193ffbbaf14473ff4e9102d2dad8700ac14a1453a43ad9571c35129",
+  "claims": [
+    {
+      "id": "claim_4313b27a325e4d1b8ea6c4ca85f18115",
+      "statement": "The live check loads real files, because the tests replay authored ones and cannot notice that a publisher changed something.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/live_check.py#L7-L11",
+          "version": "repo-lines-v1:sha256:9627e3a93ca736ce325bb999a2276744193f566c6d36768d420b88742ac66b09:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA4NzY5NmQzNWM3YjI4NTkxMjE0NmQ5YWRhMjlkODNiNGYzZDQyMjcwNjNhNDEwODEwMTA2YWU3ZGM1NGYwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjI0ZDE3MjJiYzJhYjVkNDMyMDliZjQwOWYwOWMxOTY3N2VmNzJiMDRkZDNmNmVmZWE0YzU5YmEyYTE5OWZiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee65c4261e264403bcf372ea74ba621d",
+      "statement": "Sources that need a key are skipped unless their environment variable is set.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/live_check.py#L10-L10",
+          "version": "repo-lines-v1:sha256:bacf93800de959e0cb523bb734643a93ef464442d97dab86151c4ff4c36d5974:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFjZjkzODAwZGU5NTllMGNiNTIzYmI3MzQ2NDNhOTNlZjQ2NDQ0MmQ5N2RhYjg2MTUxYzRmZjRjMzZkNTk3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFjZjkzODAwZGU5NTllMGNiNTIzYmI3MzQ2NDNhOTNlZjQ2NDQ0MmQ5N2RhYjg2MTUxYzRmZjRjMzZkNTk3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE5YTdhZjc0MWRmZGZjMWY3ZjA0Y2JmYTU2NjUyMGFlYmNhZTg0ZjZmMDk4YWUwNjQwNWEyYzM0YTM4NzNlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d9e646f2c6146d980693046e4a6ca9e",
+      "statement": "The check writes to a new DuckDB file and can be limited to single sources.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/live_check.py#L102-L103",
+          "version": "repo-lines-v1:sha256:2bc46a5f0dceeb4afd54c4e2473f6c5b60bbec36535f24acc6f5d264235e50a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZkOTE2Y2RmMjU0ODVkMDRkZTY3MGU2YzYwMDNiYjlhNTE0NzlhODE4MGY5MzNmOTA2Y2FiZjAwYzVhZTllZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBhNjhjYTUzMGM0NGE5NDRlMjM0M2I5YzlkYjcyNGZjZGFmNDkxMTc3MGMwYzFiMWFlNDEzZjRjMTg2OGViMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ5MTM4YzYxZGRlYWRiNGZiNjU5MTk5YWE0NmY0YWM0ZWZiZTQxYzBkNjdmYTgzMzQ2ZGE0ZjA4ZGJlYzMyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjkxYTQyMWMyZDAyODM3MWRlMmE3ZWE0Yzc1YjJjMjA0ZWRhOGY4NDJlMjllNDYxNTk0ODc0ZGJiOWJkM2MzZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:40:53.151Z"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cbed71ea0d78c737a8cb8607906702aa40a68561e00f43540d944ddf550d054a",
+  "claims": [
+    {
+      "id": "claim_9dde7ca0501a466fbd43f556dc88ccdb",
+      "statement": "areas.json names for each area its tool module, the constants with all and writing tools, and the store of each record schema.",
+      "evidence": [
+        {
+          "resource": "repo://areas.json#L5-L13",
+          "version": "repo-lines-v1:sha256:293552a84c2437a084818e8415ac80d3f37769df8015eeb1a8ef272c9f0c667b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMzYjNjYzJlOWU5NWYzZmNjZTU1YzBhYWMyZjM2MWZkOTczNjIwNzA4YzA1OTNlYjE0NTU4OTQ4MmIyNDNmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODA5MzkwZjBiODdhODYxMDczMWNmY2VkY2EzMjliMzI0MTA4YTIwNGZmODcyNGYxOWU0NWJiN2M4M2Q2ZTczMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdlNmNiNGEyMjcxZTYwYmU1ODNjNzFiMWY3NWI2ZjEzMzFhZTc4NjdiMTYzZmE2YzQ1NTk0OWQwMWQ3M2U3OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac53aada172548ecbd4237db58a0232e",
+      "statement": "A pack that is not the version in the lock file is quarantined.",
+      "evidence": [
+        {
+          "resource": "repo://pack-lock.toml#L1-L1",
+          "version": "repo-lines-v1:sha256:20605b9080e25d628350c4fcafd65f1c68b4555bfdbf8092948e53f91284e686:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA2MDViOTA4MGUyNWQ2MjgzNTBjNGZjYWZkNjVmMWM2OGI0NTU1YmZkYmY4MDkyOTQ4ZTUzZjkxMjg0ZTY4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA2MDViOTA4MGUyNWQ2MjgzNTBjNGZjYWZkNjVmMWM2OGI0NTU1YmZkYmY4MDkyOTQ4ZTUzZjkxMjg0ZTY4NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDFhOWRlYWY0NzhhZTc5MThmZTk5OTIzOGE1ZWFiZWQwZjUzOGY1OWRjNGM2NzIyZThiYWRkODIxM2UwZGYxYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a46a02923fbf444c96b137d3510e4ef0",
+      "statement": "Eurostat publishes no interval with the labour rates, so a claim about such a value ends in ABSTAIN.",
+      "evidence": [
+        {
+          "resource": "repo://areas/labour/pack.toml#L7-L7",
+          "version": "repo-lines-v1:sha256:44c4590adb436307d17fa816fcb37c4cc6cbd7d68de00e868c455909ad83ddaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRjNDU5MGFkYjQzNjMwN2QxN2ZhODE2ZmNiMzdjNGNjNmNiZDdkNjhkZTAwZTg2OGM0NTU5MDlhZDgzZGRhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRjNDU5MGFkYjQzNjMwN2QxN2ZhODE2ZmNiMzdjNGNjNmNiZDdkNjhkZTAwZTg2OGM0NTU5MDlhZDgzZGRhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjE1OGI4ZTY4MjZiMDcwY2Y5ODQxMWViNGRlOTdkMWI4NmJkY2E3ZGE2MTMyZTMzNTBmNjAwMDY4ODM2ZmU1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2ZlZmIzNzAyZTE2MDJjNDFkMzBjMDlmZWQ5NzcxODM3OThhOTFlYWY1MzViMDFkYjgyNjU0ZGJhM2Q0N2ZiMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aa2cf3ff7ce4ddf92ae151dd9af61fa",
+      "statement": "The labour area does not nowcast, forecast, fill missing periods or blend sources.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/labour_sources.py#L25-L27",
+          "version": "repo-lines-v1:sha256:de66024519d4e76e3b393a3b24fe198e25b6a64ffb517e1a9d3c8ef06ab9d2f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFiZmIyMTJkOTUwYjQ1M2ZlYzVjZWE3YmI2ZDY1OGVhYWZiZmMzYzkyMjgwMGE3MmVmOThjZTY3NTE0OWVjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDk5OTU0MTRiNGY1ZGU1ZmYyZmMyY2RmN2NiY2JjNTE0MWVhN2ZiMTUxNjk4ODNjZThmNzNlODAxZmMwNzI1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:40:53.151Z"
+  }
+}

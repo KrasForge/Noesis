@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5aef147d7d6f7c81ac5d9135fcbe361003fb1103ed906eab00658eaf518edfff",
+  "claims": [
+    {
+      "id": "claim_d819066a59e14128a78e4b04217dc7ad",
+      "statement": "Only the market area has an MCP server of its own; the area list gives its name and path.",
+      "evidence": [
+        {
+          "resource": "repo://areas.json#L348-L351",
+          "version": "repo-lines-v1:sha256:539a237f2c29c98a37d7561b501ebf353024c03f8a1567b8339b9e061bff7eaa:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkzMTQ2NzQ4ZDVkNTg2MzZkM2ExMGFlZGIzYTg2YmNlYjE2NWI0ZjNkY2JmYWI3YjA4MzdlN2YxZGI5OGYxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI0MmMwZmJiMDVjNGU4NzkzMTYxZTJmYzUxYjA3OTBiYWQ3M2YwMjE4YWNiNmVhNzg1NTBhZGE4MDZlZDBiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTJjMjA1NTU0Mzk2OTllY2M3NTYzMjE1YWI2MmRkYTA4MGRiMDAwZmZlYjgyYThjMGIzMzFmMjVhNzc4ODYyNSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-24T00:40:53.151Z"
+  }
+}
