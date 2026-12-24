@@ -5,7 +5,7 @@ Bank and OECD CRS fixtures (authored, fictional organisations, activities and
 amounts) run through the real clients on an injected DurableHTTP transport and
 the real source-pack adapter, with the ``development-finance`` feature selected
 in the composition plan. This is offline evidence only; it is never live
-provider coverage (see ``docs/development/development-finance-evidence/``).
+provider coverage (see ``evidence/development/development-finance-evidence/``).
 """
 
 from __future__ import annotations
@@ -279,7 +279,7 @@ def test_offline_and_live_evidence_are_reported_separately():
         ).fetchall()
     }
     assert origins == {"fixture"}
-    evidence = h.ROOT / "docs/development/development-finance-evidence"
+    evidence = h.ROOT / "evidence/development/development-finance-evidence"
     assert (evidence / "README.md").exists()
     assert not list(
         evidence.glob("live-check-*.json")

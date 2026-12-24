@@ -240,7 +240,7 @@ def test_no_new_pack_source_pack_manifest_or_enablement_flag():
         for t in public_finance.PUBLIC_FINANCE_TOOLS
         if t.startswith("set_") and t.endswith("_enabled")
     ]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert (
         "optional `public-finance` feature" in doc
         and "`noesis-public-finance-record-v1`" in doc

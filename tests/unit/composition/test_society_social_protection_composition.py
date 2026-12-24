@@ -145,7 +145,7 @@ def test_tools_are_catalogued_with_declared_scopes_and_the_docs_carry_the_provid
                                               .read_text())["tools"]}
     for name in SOCIAL_PROTECTION_TOOLS:
         assert catalog[f"noesis-knowledge-engine.{name}"]["required_scopes"] == SOCIAL_PROTECTION_SCOPES[name]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`society.social-protection`" in doc and "`noesis-social-protection-record-v2`" in doc
 
 
@@ -153,6 +153,6 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_removed():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["society.social-protection"] == {"subdomains": ["social-protection"],
                                                                   "shapes": ["statistical-series"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `social-protection` | Society and population |" not in program and "SS01 is covered offline" in program
     assert "(SS13)" in program  # live coverage is still open

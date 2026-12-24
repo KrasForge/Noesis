@@ -4,7 +4,7 @@ The pinned Safety Gate, CPSC, NHTSA and RASFF fixtures (authored, fictional
 products and notice numbers) run through the real source-pack runtime, beside
 the pinned Products display fixtures and the ``legal-research`` CELLAR rows for
 the cited acts. This is offline evidence only; it is never live provider
-coverage (see ``docs/development/product-safety-evidence/``).
+coverage (see ``evidence/development/product-safety-evidence/``).
 """
 
 from __future__ import annotations
@@ -233,7 +233,7 @@ def test_offline_and_live_evidence_are_reported_separately():
         assert (
             json.loads(path.read_text())["captured"] is None
         )  # authored offline fixtures, never live coverage
-    evidence = h.ROOT / "docs/development/product-safety-evidence"
+    evidence = h.ROOT / "evidence/development/product-safety-evidence"
     assert (evidence / "README.md").exists()
     assert not list(
         evidence.glob("live-check-*.json")

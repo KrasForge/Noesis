@@ -58,7 +58,7 @@ The folders mirror Noesis, so a module keeps its import name (`src.kb.elections`
 | `live/selections.json` | real identifiers and years for the live check |
 
 The source lists (`config/source_packs/`), the record schemas (`contracts/`) and the bundle descriptions (`packs/`)
-are still in Noesis.
+are in Noesis, and so are the licence audits (`evidence/`).
 
 ## Test
 
@@ -68,3 +68,7 @@ The tests need both repositories in one tree:
 python scripts/merged_checkout.py ../Noesis build/merged
 cd build/merged && python -m pytest tests/unit/domains/test_lobbying_sources.py
 ```
+
+## More
+
+[docs/quickstart.md](docs/quickstart.md) is the start of the wiki: how an area is built, how to add a source, testing.

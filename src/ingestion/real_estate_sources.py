@@ -2,7 +2,7 @@
 
 RE01 (#2460) records the access contract of every audited source in
 :data:`PROVIDER_CONTRACTS` (documented in
-``docs/roadmaps/geospatial-real-estate-source-audit.md``), the reuse conditions
+``evidence/roadmaps/geospatial-real-estate-source-audit.md``), the reuse conditions
 that affect individuals (:data:`REUSE_CONDITIONS`), the bounded places, periods
 and parcel sample (:data:`BOUNDED_COVERAGE`) and the live status of each source
 (:data:`LIVE_VERIFICATION`). Every provider is ``unverified-live`` until a dated

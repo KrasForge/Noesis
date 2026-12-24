@@ -57,7 +57,7 @@ def test_every_source_has_a_recorded_access_decision_and_is_unverified_live():
     assert PROVIDER_CONTRACTS["news-wires"]["access_decision"] == "not-implemented"
     assert all(LIVE_VERIFICATION[p]["status"] == "unverified-live" for p in implemented)
     audit = (
-        ROOT / "docs/development/bafin-notices-evidence/source-audit.md"
+        ROOT / "evidence/development/bafin-notices-evidence/source-audit.md"
     ).read_text()
     assert (
         "(verify)" in audit

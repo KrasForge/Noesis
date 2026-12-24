@@ -119,5 +119,5 @@ def test_feature_enablement_follows_the_active_selection_and_no_new_pack_exists(
     entry = taxonomy["providers"]["osint.platform-transparency"]
     assert entry == {"subdomains": ["social-platforms"], "shapes": ["events-notices", "registry-records"],
                      "themes": ["security-defence"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `social-platforms` |" not in program

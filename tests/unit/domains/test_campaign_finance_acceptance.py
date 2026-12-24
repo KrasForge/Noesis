@@ -227,7 +227,7 @@ def test_offline_and_live_evidence_are_reported_separately():
     assert all(p["live"] != "verified-live" for p in state["providers"].values())
     assert state["providers"]["uk-electoral-commission"]["records"] == 5
     assert state["minimisation"]["minimised_individual_item_revisions"] == 1
-    evidence = (h.ROOT / "docs/development/campaign-finance-evidence/README.md").read_text()
+    evidence = (h.ROOT / "evidence/development/campaign-finance-evidence/README.md").read_text()
     assert "Live evidence: none yet" in evidence
 
 

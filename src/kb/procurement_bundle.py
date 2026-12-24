@@ -1,7 +1,7 @@
 """The Public Procurement bundle: declared contributions, enablement and readiness.
 
 The bundle is composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): its composition
+(``evidence/architecture/pack-workflow-composition.md``): its composition
 manifest is ``packs/procurement/manifest.json`` and its own provider is
 ``packs/procurement/providers/procurement.core.json``. It binds
 ``funding.core`` where the Funding & Grants profile, eligibility, ranking and
@@ -32,7 +32,7 @@ IMPLEMENTED = tuple(p for p, c in PROVIDER_CONTRACTS.items() if c["status"] == "
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/procurement/manifest.json binds procurement.core, funding.core, market.lei and shared platform providers",
         "manifest": "packs/procurement/manifest.json",
         "depends_on": {"C02": "contracts (src/composition/contracts.py)", "C03": "resolver (src/composition/resolver.py)",

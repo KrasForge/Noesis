@@ -60,7 +60,7 @@ def test_pack_validates_pins_fixtures_and_records_access_decisions():
         assert LIVE_VERIFICATION[provider]["status"] == "unverified-live"
     assert {"faostat-flags", "eurostat-obs-flags", "nass-value-codes"} <= set(FLAG_VOCABULARIES)
     assert "fixture-credential" not in json.dumps(pack)
-    assert (h.ROOT / "docs/roadmaps/agrifood-source-audit.md").is_file()
+    assert (h.ROOT / "evidence/roadmaps/agrifood-source-audit.md").is_file()
 
 
 def test_selections_are_explicit_and_checked():

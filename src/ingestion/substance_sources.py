@@ -21,7 +21,7 @@ under a recorded access contract (:data:`PROVIDER_CONTRACTS`):
   ``NOESIS_COMPTOX_API_KEY`` secret reference.
 
 Every selection is explicit (the bounded substance set of
-``docs/roadmaps/chemicals-substances-source-audit.md``): one page per
+``evidence/roadmaps/chemicals-substances-source-audit.md``): one page per
 selected substance, never an enumeration. Only identity and regulatory-status
 fields are read; :data:`EXCLUDED_FIELDS` (synthesis, preparation, reaction
 and manufacturing content, bioassays, dossier contents) are never parsed and,

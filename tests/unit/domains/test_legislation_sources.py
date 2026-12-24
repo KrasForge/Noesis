@@ -48,7 +48,7 @@ def test_every_provider_has_a_contract_licence_and_live_verification_status():
         assert "Open Parliament Licence" in PROVIDER_CONTRACTS[provider]["licence"]
     assert "public domain" in PROVIDER_CONTRACTS["congress-gov"]["licence"]
     assert set(BOUNDED_COVERAGE) == {"us", "gb"}
-    audit = (h.ROOT / "docs/development/legislation-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/legislation-evidence/source-audit.md").read_text()
     for needle in ("_verify_", "Bounded first coverage", "Mapping gap", "Open Parliament Licence", "X-Api-Key"):
         assert needle in audit
 

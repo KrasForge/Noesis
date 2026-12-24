@@ -78,7 +78,7 @@ def register(mcp, safe, context):
         from src.ingestion.substance_sources import EXCLUDED_FIELDS, LIVE_VERIFICATION, PROVIDER_CONTRACTS
         return {"contracts": PROVIDER_CONTRACTS, "live_verification": LIVE_VERIFICATION,
                 "excluded_fields": list(EXCLUDED_FIELDS),
-                "audit": "docs/roadmaps/chemicals-substances-source-audit.md"}
+                "audit": "evidence/roadmaps/chemicals-substances-source-audit.md"}
 
     @mcp.tool()
     def acquire_substance_sources(namespace: str, run_key: str, source_ids: list[str] | None = None) -> dict:

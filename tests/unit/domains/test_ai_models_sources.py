@@ -26,7 +26,7 @@ from src.ingestion.source_packs import SourcePackConformance, SourcePackError
 from tests.unit import ai_models_harness as h
 
 A, B, C, D, E = (h.SHAS[k] for k in "ABCDE")
-AUDIT = (h.ROOT / "docs/development/ai-models-evidence/source-audit.md")
+AUDIT = (h.ROOT / "evidence/development/ai-models-evidence/source-audit.md")
 
 
 def test_every_provider_has_the_audited_contract_caps_minimisation_and_an_unverified_live_entry():

@@ -1,7 +1,7 @@
 """Bounded, receipted acquisition of critical infrastructure registries (CI01, CI03-CI06; #2359, #2367-#2376).
 
 Every source has a recorded access decision (:data:`PROVIDER_CONTRACTS`,
-audit: ``docs/development/infrastructure-evidence/source-audit.md``):
+audit: ``evidence/development/infrastructure-evidence/source-audit.md``):
 
 * endpoints;
 * licence, redistribution and attribution;

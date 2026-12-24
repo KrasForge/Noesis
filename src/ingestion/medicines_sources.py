@@ -1,6 +1,6 @@
 """Bounded acquisition of medicines-regulation records for the Clinical Evidence pack (#2214, MR03-MR07).
 
-Access decisions (MR01, ``docs/roadmaps/clinical-medicines-source-audit.md``) are
+Access decisions (MR01, ``evidence/roadmaps/clinical-medicines-source-audit.md``) are
 recorded in :data:`PROVIDER_CONTRACTS` and merged into
 :data:`src.ingestion.clinical_providers.PROVIDER_CONTRACTS`. Every acquisition
 is a native connector of the ``clinical-evidence`` source pack, so runs go

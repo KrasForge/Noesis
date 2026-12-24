@@ -25,7 +25,7 @@ from src.kb.social_protection_store import (
 )
 from tests.unit import social_protection_harness as h
 
-AUDIT = h.ROOT / "docs/development/social-protection-evidence/source-audit.md"
+AUDIT = h.ROOT / "evidence/development/social-protection-evidence/source-audit.md"
 
 
 def test_contracts_coverage_caps_exclusions_and_live_verification_match_the_ss01_audit():

@@ -178,7 +178,7 @@ BOUNDED_COVERAGE = {
     f"{UK_ROW_CAP} rows per unit",
     "contests": "contests reached through accepted identity matches with the elections feature's records",
 }
-# CF01 donor data-minimisation decision (docs/development/campaign-finance-evidence/source-audit.md).
+# CF01 donor data-minimisation decision (evidence/development/campaign-finance-evidence/source-audit.md).
 MINIMISATION: dict[str, Any] = {
     "policy": MINIMISATION_POLICY,
     "natural_persons": {"fec_entity_types": ["IND", "CAN"], "ukec_donor_statuses": ["Individual"]},

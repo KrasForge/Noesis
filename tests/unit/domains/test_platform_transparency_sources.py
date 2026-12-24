@@ -32,7 +32,7 @@ def by_key(records):
 
 
 def test_the_audit_records_contracts_terms_minimisation_and_the_gated_source():
-    audit = (h.ROOT / "docs/development/platform-transparency-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/platform-transparency-evidence/source-audit.md").read_text()
     for source_id in h.SOURCES:
         assert f"`{source_id}`" in audit
     for needed in ("not re-verified live", "Authorization: Bearer", "access_token", "X-Authentication-Token",

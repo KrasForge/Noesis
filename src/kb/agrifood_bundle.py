@@ -1,7 +1,7 @@
 """The Agriculture and Food Systems bundle: declared contributions, enablement and readiness (#2213, AF11 #2365).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): ``packs/agrifood/pack.json``
+(``evidence/architecture/pack-workflow-composition.md``): ``packs/agrifood/pack.json``
 (``noesis-pack-v1``) with its ``composition.json`` overlay binds the
 ``agrifood.core`` provider plus the shared ``economics.core`` (Economics
 series storage), ``products.safety`` (RASFF notices), ``geospatial.core``
@@ -31,7 +31,7 @@ MANIFEST = "packs/agrifood/pack.json"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "1.0.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "manifest": MANIFEST, "overlay": "packs/agrifood/composition.json",
         "provider": "packs/agrifood/providers/agrifood.core.json",
         "status": "composed: agrifood.core plus shared economics, products.safety, geospatial and platform "

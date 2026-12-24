@@ -44,7 +44,7 @@ def test_every_provider_has_the_audited_contract_caps_coverage_and_an_unverified
     assert {"filling years a source did not publish (biennial odd years stay absent)",
             "blending Eurostat, OECD and EEA figures", "summing facility transfers into national totals",
             "recycling rates, per-capita or material-flow figures of our own"} <= set(EXCLUSIONS)
-    audit = (h.ROOT / "docs/development/waste-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/waste-evidence/source-audit.md").read_text()
     for name in ("env_wasgen", "env_wastrt", "cei_wm011", "cei_srm030", "eea_truncated", "LIVE_VERIFICATION",
                  "#2740", "unverified-live", "one document per dataset"):
         assert name in audit, name

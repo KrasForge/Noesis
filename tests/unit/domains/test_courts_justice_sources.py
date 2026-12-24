@@ -34,7 +34,7 @@ def test_contracts_live_verification_minimisation_and_bounded_coverage_are_decla
         assert {"authentication", "rate_limits", "licence", "attribution", "revisions"} <= set(contract)
     assert "natural-person names in party records" in MINIMISATION["never_stored"]
     assert set(BOUNDED_COVERAGE) == {"dockets", "fbi-cde", "police-uk", "eurostat"}
-    audit = (h.ROOT / "docs/development/courts-justice-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/courts-justice-evidence/source-audit.md").read_text()
     assert "Minimisation decision" in audit and "LIVE_VERIFICATION" in audit
     value = h.manifest()
     ours = [s for s in value["sources"] if s["connector"] == "courts-justice"]

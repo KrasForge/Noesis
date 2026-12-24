@@ -24,7 +24,7 @@ of the ``education-statistics`` source-pack connector:
 
 Every provider is ``unverified-live`` until a dated live run (ED14, #2444); endpoint, parameter and column names
 marked *verify* come from the providers' public documentation. See
-``docs/development/education-evidence/source-audit.md``. Nothing here ranks institutions, computes a quality or
+``evidence/development/education-evidence/source-audit.md``. Nothing here ranks institutions, computes a quality or
 composite score, harmonises definitions, converts currencies or derives per-student or per-staff ratios.
 """
 

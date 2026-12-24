@@ -1,6 +1,6 @@
 """AI model and dataset registry sources for the Technology ``technology.ai-models`` provider (#2742, AI03-AI05).
 
-The machine-readable copy of ``docs/development/ai-models-evidence/source-audit.md`` (AI01). One native source-pack
+The machine-readable copy of ``evidence/development/ai-models-evidence/source-audit.md`` (AI01). One native source-pack
 connector, ``ai-models``, driven by :mod:`src.ingestion.source_pack_runtime` with three sources of the
 ``technology-ai-models`` pack (``config/source_packs/technology-ai-models.json``). Each source declares one provider and
 a bounded selection; the adapter fetches one declared unit per page and returns provider-neutral statements
@@ -49,7 +49,7 @@ CONNECTOR = "ai-models"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RECORD_CONTRACT = "noesis-ai-model-record-v2"
 UNIT_CONTRACT = "noesis-ai-model-unit-v1"
-AUDIT = "docs/development/ai-models-evidence/source-audit.md"
+AUDIT = "evidence/development/ai-models-evidence/source-audit.md"
 SECRET_REF = "NOESIS_HF_TOKEN"
 # A placeholder the offline fixtures send so the token path is exercised; it must never appear in any record.
 FIXTURE_SECRET = "fixture-hf-token-not-a-real-token"

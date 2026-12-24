@@ -1,6 +1,6 @@
 """Waste and circular-economy sources for the Climate and Environment ``environment.waste`` provider (#2740, WC03-WC05).
 
-The machine-readable copy of ``docs/development/waste-evidence/source-audit.md`` (WC01). One native source-pack
+The machine-readable copy of ``evidence/development/waste-evidence/source-audit.md`` (WC01). One native source-pack
 connector, ``waste``, driven by :mod:`src.ingestion.source_pack_runtime` with the four sources of the
 ``climate-environment-waste`` pack (``packs/climate-environment/source_packs/climate-environment-waste.json``). Each
 source declares one provider and a bounded list of documents; the adapter fetches one declared document per page and
@@ -49,7 +49,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "waste"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-waste-release-v1"
-AUDIT = "docs/development/waste-evidence/source-audit.md"
+AUDIT = "evidence/development/waste-evidence/source-audit.md"
 TRACKER = "#2740"
 # No source carries a credential; the runtime still passes a fixture secret to native adapters.
 FIXTURE_SECRET = None

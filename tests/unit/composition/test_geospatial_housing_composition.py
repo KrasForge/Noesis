@@ -212,7 +212,7 @@ def test_readiness_reports_each_source_decision_and_no_new_pack_or_flag():
         for t in housing.HOUSING_TOOLS
         if t.startswith("set_") and t.endswith("_enabled")
     ]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `housing` feature" in doc and "`noesis-housing-record-v1`" in doc
 
 

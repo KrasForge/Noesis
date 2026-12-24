@@ -25,7 +25,7 @@ def fetch_all(source_id: str, version: str = "v1") -> tuple[list[dict], list[dic
 
 
 def test_the_audit_records_contracts_terms_minimisation_and_bounded_coverage():
-    audit = (h.ROOT / "docs/development/fact-checks-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/fact-checks-evidence/source-audit.md").read_text()
     for source_id in h.SOURCES:
         assert f"`{source_id}`" in audit
     for needed in ("X-Goog-Api-Key", "NOESIS_GOOGLE_FACTCHECK_API_KEY", "vintage",

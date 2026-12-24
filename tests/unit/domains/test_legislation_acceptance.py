@@ -213,7 +213,7 @@ def test_offline_and_live_evidence_are_reported_separately():
     assert state["enabled"] == {"US": True, "GB": True}
     assert {k for k, p in state["providers"].items() if p["live"] != "unverified-live"} == {"us-house-clerk"}
     assert state["providers"]["uk-bills"]["records"] == 8
-    evidence = (h.ROOT / "docs/development/legislation-evidence/README.md").read_text()
+    evidence = (h.ROOT / "evidence/development/legislation-evidence/README.md").read_text()
     assert "Live evidence: none yet" in evidence
 
 

@@ -45,7 +45,7 @@ def test_every_source_has_a_documented_access_decision_and_bounded_coverage():
     assert es.PROVIDER_HOSTS["entsoe"] is envp.PROVIDER_HOSTS["entsoe"]
     assert set(es.BOUNDED_COVERAGE["datasets"]) == {"generation_by_fuel", "load", "day_ahead_price", "installed_capacity",
                                                     "cross_border_flows", "energy_balances"}
-    audit = (ROOT / "docs/roadmaps/energy-systems-source-audit.md").read_text()
+    audit = (ROOT / "evidence/roadmaps/energy-systems-source-audit.md").read_text()
     for provider in ("ENTSO-E", "EIA", "Ember", "Eurostat", "Energy-Charts"):
         assert provider in audit
 

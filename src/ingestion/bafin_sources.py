@@ -31,7 +31,7 @@ scope. Only a complete listing lets the store mark a notice as no longer
 listed. RSS feeds are never complete.
 
 ``PROVIDER_CONTRACTS`` records the BF01 access decisions
-(docs/development/bafin-notices-evidence/source-audit.md); every implemented
+(evidence/development/bafin-notices-evidence/source-audit.md); every implemented
 source is ``unverified-live`` until a dated live run.
 """
 

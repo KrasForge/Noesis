@@ -36,7 +36,7 @@ def test_contracts_record_licences_iucn_decision_sensitive_policy_and_live_state
     iucn = next(s for s in pack["sources"] if s["biodiversity"]["provider"] == "iucn")
     assert iucn["auth"] == {"kind": "required-secret", "secret_ref": "NOESIS_IUCN_API_TOKEN"}
     assert {s["biodiversity"]["live_verification"] for s in pack["sources"]} == {"unverified-live"}
-    audit = (harness.ROOT / "docs/development/biodiversity-evidence/source-audit.md").read_text()
+    audit = (harness.ROOT / "evidence/development/biodiversity-evidence/source-audit.md").read_text()
     assert "reference-only" in audit and "Sensitive-species policy" in audit and "Bounded coverage" in audit
 
 

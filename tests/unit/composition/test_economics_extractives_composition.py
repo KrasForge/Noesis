@@ -114,7 +114,7 @@ def test_readiness_and_feature_enablement_follow_the_active_selection():
     assert feature_enabled(conn) is True and feature_enabled(conn, "extractives-usgs") is True
     assert feature_enabled(conn, "extractives-eiti") is False
     assert readiness(conn)["providers"]["usgs-mcs"]["feature_selected"] is True
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `extractives-eiti`" in doc and "`noesis-extractives-record-v2`" in doc
 
 
@@ -123,5 +123,5 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_removed():
     entry = taxonomy["providers"]["economics.extractives"]
     assert entry == {"subdomains": ["extractives-natural-resources"],
                      "shapes": ["statistical-series", "registry-records"], "themes": ["climate"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `extractives-natural-resources` |" not in program

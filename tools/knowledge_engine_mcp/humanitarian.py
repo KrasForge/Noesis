@@ -83,7 +83,7 @@ def register(mcp, safe, context):
         """Per-source contract, licence, limits, revision model, live-verification state and the ACLED decision."""
         from src.ingestion.humanitarian_sources import ACLED_DECISION, CAPS, LIVE_VERIFICATION, PROVIDER_CONTRACTS
         return {"contracts": PROVIDER_CONTRACTS, "live_verification": LIVE_VERIFICATION, "acled_decision": ACLED_DECISION,
-                "caps": CAPS, "audit": "docs/development/humanitarian-evidence/source-audit.md", "exclusions": EXCLUSIONS}
+                "caps": CAPS, "audit": "evidence/development/humanitarian-evidence/source-audit.md", "exclusions": EXCLUSIONS}
 
     @mcp.tool()
     def acquire_humanitarian_source(namespace: str, source_id: str, run_key: str, operation: str) -> dict:

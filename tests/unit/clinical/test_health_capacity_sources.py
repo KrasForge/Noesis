@@ -41,7 +41,7 @@ def test_the_bounded_coverage_names_indicator_codes_places_and_years_and_exclude
     assert "hlth_sha11_hf" in indicators["eurostat-health"]["expenditure"][0]
     assert hs.BOUNDED_COVERAGE["places"]["aggregates_kept_as_aggregates"]
     assert any("ranking" in item for item in hs.BOUNDED_COVERAGE["excluded"])
-    audit = (h.ROOT / "docs/roadmaps/clinical-health-capacity-source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/roadmaps/clinical-health-capacity-source-audit.md").read_text()
     for needle in ("who-gho-odata", "eurostat-sdmx-csv", "SDMX connector", "_verify_", "WHS6_102", "hlth_rs_bds1",
                    "hlth_sha11_hf", "OBS_STATUS", "Places and years", "never resolved to or treated as a country",
                    "No health-system performance ranking"):

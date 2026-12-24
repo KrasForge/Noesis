@@ -8,7 +8,7 @@ release revisions, identity matches, sanctions and area citations, and the
 negative cases - a vessel with no record, a re-flagged vessel, a name-only
 candidate, an unpublished cell and an optional pack that is absent. Offline
 evidence is recorded here; live evidence (FI14, #2346) is reported separately
-in ``docs/development/fisheries-evidence/README.md`` and stays
+in ``evidence/development/fisheries-evidence/README.md`` and stays
 ``unverified-live``.
 """
 
@@ -130,6 +130,6 @@ def test_live_evidence_is_reported_separately_and_unverified(tmp_path):
     status = readiness(env.conn, NS, scopes=h.READ)
     assert {p["status"] for p in status["providers"].values()} == {"fixture-only"}
     assert {v["status"] for v in LIVE_VERIFICATION.values()} == {"unverified-live"}
-    readme = (h.ROOT / "docs/development/fisheries-evidence/README.md").read_text()
+    readme = (h.ROOT / "evidence/development/fisheries-evidence/README.md").read_text()
     assert "No dated live run exists" in readme
     env.conn.close()

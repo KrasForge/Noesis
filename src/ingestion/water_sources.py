@@ -5,7 +5,7 @@ pack (``packs/climate-environment/source_packs/``, connector ``water``)
 through :mod:`src.ingestion.source_pack_runtime` - licence acceptance,
 budgets, receipts, checkpoints and the runtime's same-host HTTPS transport -
 each under a recorded access contract (:data:`PROVIDER_CONTRACTS`, documented
-in ``docs/development/water-evidence/source-audit.md``, WA01 #2587). It sits
+in ``evidence/development/water-evidence/source-audit.md``, WA01 #2587). It sits
 beside the biodiversity adapter (:mod:`src.ingestion.biodiversity_sources`)
 and follows the same rules: explicit bounded selections, fail-closed parsers,
 provider hosts only, values as published.

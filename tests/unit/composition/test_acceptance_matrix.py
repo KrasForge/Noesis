@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-DOC = ROOT / "docs/architecture/pack-workflow-composition.md"
+DOC = ROOT / "evidence/architecture/pack-workflow-composition.md"
 FIRST = "tests/unit/composition/test_first_composition.py"
 
 MATRIX = {

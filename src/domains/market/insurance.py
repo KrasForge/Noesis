@@ -91,7 +91,7 @@ FORBIDDEN_FIELDS = (
 )
 MISSING = {"", "-", "–", "n/a", "na", "none", "null"}
 
-# The IN01 decisions (docs/development/insurance-evidence/source-audit.md), one per provider/publisher. A record
+# The IN01 decisions (evidence/development/insurance-evidence/source-audit.md), one per provider/publisher. A record
 # from an ``excluded`` provider is refused, and a ``metadata-only`` provider yields publication references only.
 LICENCE_DECISIONS: dict[str, dict[str, Any]] = {
     "eiopa-insurance-statistics": {

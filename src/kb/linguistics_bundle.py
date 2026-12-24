@@ -1,7 +1,7 @@
 """The Linguistics bundle: optional features and per-provider readiness (LG11, #2189).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``). ``packs/linguistics``
+(``evidence/architecture/pack-workflow-composition.md``). ``packs/linguistics``
 contains:
 
 * the v1 manifest ``pack.json``;

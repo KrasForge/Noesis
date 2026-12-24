@@ -41,7 +41,7 @@ never appear in a receipt or a record.
 
 ``PROVIDER_CONTRACTS`` records the LT01 access decisions and
 ``LIVE_VERIFICATION`` their live status (``unverified-live`` until a dated
-live run is recorded under ``docs/development/legislation-evidence/``).
+live run is recorded under ``evidence/development/legislation-evidence/``).
 """
 
 from __future__ import annotations

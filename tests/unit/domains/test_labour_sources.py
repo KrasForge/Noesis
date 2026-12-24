@@ -30,7 +30,7 @@ def test_every_provider_has_an_audited_contract_and_a_live_verification_entry():
         assert "verified-live" in LIVE_VERIFICATION[provider]["intended"]
     assert "registration key" in PROVIDER_CONTRACTS["bls"]["authentication"]
     assert {"Germany", "United States", "California", "Berlin (NUTS 2 DE30)"} == set(BOUNDED_COVERAGE["places"])
-    audit = (h.ROOT / "docs/development/labour-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/labour-evidence/source-audit.md").read_text()
     for name in ("ILOSTAT", "OECD", "Eurostat", "BLS", "LIVE_VERIFICATION", "nowcast"):
         assert name in audit
 

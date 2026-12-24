@@ -36,7 +36,7 @@ def test_every_provider_has_an_access_decision_and_imf_terms_are_decided_before_
     for contract in PROVIDER_CONTRACTS.values():
         assert contract["reason"] and contract["terms"] and contract["accounting_basis"]
     doc = (
-        h.ROOT / "docs/roadmaps/economics-public-finance-source-audit.md"
+        h.ROOT / "evidence/roadmaps/economics-public-finance-source-audit.md"
     ).read_text()
     for name in (
         "Bundeshaushalt",

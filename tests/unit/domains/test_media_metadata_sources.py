@@ -74,9 +74,9 @@ def test_sources_extend_the_scientific_pack_with_audited_contracts():
     assert "CC0" in PROVIDER_CONTRACTS["musicbrainz"]["licence"] and "excluded" in \
         PROVIDER_CONTRACTS["musicbrainz"]["licence"]
     assert any("cover" in c for c in EXCLUDED_RECORD_CLASSES) and "wikidata-dumps-and-sparql" in EXCLUDED_SOURCES
-    audit = (h.ROOT / "docs/development/cultural-evidence/media-metadata-source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/cultural-evidence/media-metadata-source-audit.md").read_text()
     assert "Excluded record classes" in audit and "media-metadata-source-audit.md" in (
-        h.ROOT / "docs/guides/cultural-collections.md").read_text()
+        h.ROOT / "evidence/guides/cultural-collections.md").read_text()
 
 
 def test_selections_are_bounded_and_audited():

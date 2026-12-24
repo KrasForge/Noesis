@@ -43,7 +43,7 @@ def test_every_source_has_a_recorded_contract_and_bounded_coverage():
         assert provider in BOUNDED_COVERAGE
     assert "provisional" in PROVIDER_CONTRACTS["ipeds"]["revision_model"]
     assert "rank" in BOUNDED_COVERAGE["out_of_scope"] and "university rankings or league tables" in EXCLUSIONS
-    audit = (h.ROOT / "docs/development/education-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/education-evidence/source-audit.md").read_text()
     for name in ("IPEDS", "ETER", "UIS", "Education at a Glance", "Eurostat", "ranking"):
         assert name in audit
 

@@ -1,6 +1,6 @@
 """The Society and population bundle: declaration, enablement, features, readiness and income evidence (IP11, #2637).
 
-Composed under the pack/workflow composition contracts (``docs/architecture/pack-workflow-composition.md``): the
+Composed under the pack/workflow composition contracts (``evidence/architecture/pack-workflow-composition.md``): the
 native manifest ``packs/society/manifest.json`` binds the ``society.income`` provider (income, poverty and
 inequality series) plus the shared ``geospatial.core`` (place resolution), ``platform.entity-identity``,
 ``platform.subscriptions`` and ``platform.source-runtime`` providers. Demographics denominators and Labour series are
@@ -44,7 +44,7 @@ FEATURES = {"pip": "pip", "eu-silc": "eurostat-silc", "oecd-idd": "oecd-idd"}
 PROFILE_CONCEPTS = ("poverty_headcount", "gini")
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0", "domain": "society-population",
-    "architecture": {"plan": "docs/architecture/pack-workflow-composition.md",
+    "architecture": {"plan": "evidence/architecture/pack-workflow-composition.md",
                      "status": "composed: manifest packs/society/manifest.json binds society.income plus shared "
                                "providers", "manifest": MANIFEST},
     "contributions": {

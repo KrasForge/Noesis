@@ -1,7 +1,7 @@
 """The Fisheries and Maritime Activity bundle: declared contributions, enablement and readiness (#2222, FI12 #2339).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): ``packs/fisheries/pack.json``
+(``evidence/architecture/pack-workflow-composition.md``): ``packs/fisheries/pack.json``
 (``noesis-pack-v1``) with its ``composition.json`` overlay binds the
 ``fisheries.core`` provider plus the shared ``platform.entity-identity``,
 ``platform.subscriptions`` and ``platform.source-runtime`` providers. Two
@@ -33,7 +33,7 @@ OPTIONAL = {
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "1.0.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "manifest": MANIFEST, "overlay": "packs/fisheries/composition.json",
         "provider": "packs/fisheries/providers/fisheries.core.json",
         "status": "composed: fisheries.core plus shared platform providers; optional sanctions and geospatial "
@@ -169,7 +169,7 @@ def readiness(conn: Any, namespace: str, *, scopes) -> dict[str, Any]:
             "providers": providers, "optional": optional_status(conn),
             "entry_points": {"acquisition": acquisition, "answers": "ready" if store.ready() else "unavailable"},
             "evidence": "offline fixture results and live results are reported separately; see LIVE_VERIFICATION "
-                        "and docs/development/fisheries-evidence/README.md",
+                        "and evidence/development/fisheries-evidence/README.md",
             **_composition_readiness(conn, scopes)}
 
 

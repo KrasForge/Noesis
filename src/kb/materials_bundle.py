@@ -1,7 +1,7 @@
 """The Materials bundle: declared contributions, enablement and readiness (MT12, #2090).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): the v1 manifest
+(``evidence/architecture/pack-workflow-composition.md``): the v1 manifest
 ``packs/materials/pack.json`` plus the ``packs/materials/composition.json``
 overlay bind ``materials.computed`` (the property record store, lookups,
 comparison, search and release tracking) and ``materials.experimental`` (the
@@ -34,7 +34,7 @@ BUNDLE = {
     "bundle": BUNDLE_ID,
     "version": "1.0.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "manifest": MANIFEST,
         "overlay": "packs/materials/composition.json",
     },

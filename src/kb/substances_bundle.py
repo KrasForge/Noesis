@@ -1,7 +1,7 @@
 """The Chemicals and Substances bundle: declared contributions, enablement and readiness (#2212, CH11 #2313).
 
 Composed under the pack/workflow composition contracts
-(``docs/architecture/pack-workflow-composition.md``): ``packs/chemicals/pack.json``
+(``evidence/architecture/pack-workflow-composition.md``): ``packs/chemicals/pack.json``
 (``noesis-pack-v1``) with its ``composition.json`` overlay binds the
 ``chemicals.substances`` provider plus the shared ``legal.core``,
 ``products.safety``, ``platform.entity-identity``, ``platform.subscriptions``
@@ -28,7 +28,7 @@ MANIFEST = "packs/chemicals/pack.json"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "1.0.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "manifest": MANIFEST, "overlay": "packs/chemicals/composition.json",
         "provider": "packs/chemicals/providers/chemicals.substances.json",
         "status": "composed: chemicals.substances plus shared legal, products.safety and platform providers",

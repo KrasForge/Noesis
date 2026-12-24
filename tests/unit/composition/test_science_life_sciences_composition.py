@@ -125,7 +125,7 @@ def test_readiness_and_enablement_follow_the_active_selection():
     coordinator.select("science", bundles["science"]["version"], features=[])
     coordinator.activate("science-lifesci-off")
     assert not set(FEATURES) & set(selected_features(conn))
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "`life-sciences-uniprot`" in doc and "`noesis-lifesci-record-v2`" in doc
 
 
@@ -133,5 +133,5 @@ def test_the_taxonomy_classifies_the_provider_and_the_gap_row_is_gone():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["science.life-sciences"] == {"subdomains": ["life-sciences-reference"],
                                                               "shapes": ["registry-records", "observations"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "life-sciences-reference" not in re.findall(r"^\| `([a-z0-9-]+)` \|", program, re.MULTILINE)

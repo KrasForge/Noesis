@@ -1,6 +1,6 @@
 """Tax transparency sources for the Economics ``economics.tax`` provider (#2889).
 
-The machine-readable copy of ``docs/development/tax-transparency-evidence/source-audit.md`` (TX01). One native
+The machine-readable copy of ``evidence/development/tax-transparency-evidence/source-audit.md`` (TX01). One native
 source-pack connector, ``tax-transparency``, driven by :mod:`src.ingestion.source_pack_runtime` with the four sources of
 the ``economic-tax-transparency`` pack (``config/source_packs/economic-tax-transparency.json``). Each source declares one
 provider and a bounded list of documents; the adapter fetches one declared document per page and returns one *release*
@@ -50,7 +50,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "tax-transparency"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-tax-transparency-release-v1"
-AUDIT = "docs/development/tax-transparency-evidence/source-audit.md"
+AUDIT = "evidence/development/tax-transparency-evidence/source-audit.md"
 # None of the acquired sources needs a credential, so the fixtures expect none (native-connector contract).
 FIXTURE_SECRET = None
 PROVIDERS = ("oecd-cts-cbcr", "oecd-cts-rates", "eutax-offshore-wealth", "eutax-billionaire-etr")

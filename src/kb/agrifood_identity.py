@@ -60,7 +60,7 @@ INVERSE = {"equivalent": "equivalent", "broader": "narrower", "narrower": "broad
 OWNER = "agrifood.core"
 GEO_READ, GEO_WRITE = "knowledge:geospatial:read", "knowledge:geospatial:write"
 SCHEMA_READ, SCHEMA_REGISTER = "knowledge:schema:read", "knowledge:schema:register"
-# The pack's bounded places with every code a source uses for them (docs/roadmaps/agrifood-source-audit.md).
+# The pack's bounded places with every code a source uses for them (evidence/roadmaps/agrifood-source-audit.md).
 PLACES: dict[str, dict[str, Any]] = {
     "us": {"name": "United States", "type": "country", "names": ["United States", "United States of America", "USA"],
            "codes": {"iso3166-1": "US", "fao-area": "231", "psd-country": "US"}},

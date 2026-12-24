@@ -80,7 +80,7 @@ def coverage_for(box):
             "sources": sorted({s for a in areas for s in a["sources"]}),
             "live_verification": {p: LIVE_VERIFICATION[p]["status"] for p in sorted({s for a in areas
                                                                                    for s in a["sources"]})},
-            "basis": "selected bounded coverage (docs/development/infrastructure-evidence/source-audit.md)"}
+            "basis": "selected bounded coverage (evidence/development/infrastructure-evidence/source-audit.md)"}
 
 
 class InfrastructureQueries:

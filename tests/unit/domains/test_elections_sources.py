@@ -46,7 +46,7 @@ def test_access_decisions_record_every_source_and_keep_aggregators_out():
     assert [k for k, v in decisions.items() if v == "verified-live"] == ["uk-parliament"]
     for contract in PROVIDER_CONTRACTS.values():
         assert contract["reason"] and contract["delivers"] and "terms" in contract
-    audit = (h.ROOT / "docs/roadmaps/political-elections-source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/roadmaps/political-elections-source-audit.md").read_text()
     assert "_verify_" in audit and "Unavailable-access fallback" in audit
 
 

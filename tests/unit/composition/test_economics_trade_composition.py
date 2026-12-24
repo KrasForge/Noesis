@@ -133,7 +133,7 @@ def test_readiness_reports_each_source_decision_and_no_new_pack_or_flag():
     from tools.knowledge_engine_mcp import trade
 
     assert not [t for t in trade.TRADE_TOOLS if t.startswith("set_") and t.endswith("_enabled")]
-    doc = (ROOT / "docs/architecture/composition-migration.md").read_text()
+    doc = (ROOT / "evidence/architecture/composition-migration.md").read_text()
     assert "optional `trade-comtrade` and `trade-comext` features" in doc and "`noesis-trade-flow-record-v1`" in doc
 
 

@@ -26,7 +26,7 @@ a recorded access contract (:data:`PROVIDER_CONTRACTS`):
   prices keyed by product, member state, market and period.
 
 Every selection is explicit (the bounded coverage of
-``docs/roadmaps/agrifood-source-audit.md``): one page per selection, never an
+``evidence/roadmaps/agrifood-source-audit.md``): one page per selection, never an
 enumeration. The pack computes no forecast, projection or food-security
 indicator. Every provider is ``unverified-live`` until a dated live run
 (#2370); request paths and field names marked *verify* come from public

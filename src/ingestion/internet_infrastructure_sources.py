@@ -1,6 +1,6 @@
 """Internet infrastructure sources for the Technology ``technology.internet-infrastructure`` provider (#2743, II03-II06).
 
-The machine-readable copy of ``docs/development/internet-infrastructure-evidence/source-audit.md`` (II01). One native
+The machine-readable copy of ``evidence/development/internet-infrastructure-evidence/source-audit.md`` (II01). One native
 source-pack connector, ``internet-infrastructure``, driven by :mod:`src.ingestion.source_pack_runtime` with five
 sources of the separate ``technology-internet-infrastructure`` source pack
 (``config/source_packs/technology-internet-infrastructure.json``). Each source declares one provider and a bounded
@@ -51,7 +51,7 @@ CONNECTOR = "internet-infrastructure"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 UNIT_CONTRACT = "noesis-internet-infrastructure-unit-v1"
 RECORD_CONTRACT = "noesis-internet-infrastructure-record-v2"
-AUDIT = "docs/development/internet-infrastructure-evidence/source-audit.md"
+AUDIT = "evidence/development/internet-infrastructure-evidence/source-audit.md"
 SOURCE_PACK_ID = "technology-internet-infrastructure"
 SECRET_REF = "NOESIS_PEERINGDB_API_KEY"
 # A placeholder the offline fixtures send so the key path is exercised; it must never appear in any record.

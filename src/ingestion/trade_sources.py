@@ -22,7 +22,7 @@ formats of the ``trade-flows`` source-pack connector, one is an operator import:
 
 Every provider is ``unverified-live`` (or ``operator-import``) until a dated live run; the endpoint, parameter,
 header and field names marked *verify* come from the providers' public documentation. See
-``docs/development/trade-evidence/source-audit.md``. Nothing here estimates a missing or suppressed flow, nowcasts,
+``evidence/development/trade-evidence/source-audit.md``. Nothing here estimates a missing or suppressed flow, nowcasts,
 reconciles reporter and mirror figures, or infers sanctions evasion.
 """
 

@@ -49,7 +49,7 @@ from src.ingestion.source_packs import SourcePackError
 CONNECTOR = "income-distribution"
 ADAPTER_CONTRACT = "noesis-source-pack-runtime-adapter-v1"
 RELEASE_CONTRACT = "noesis-income-distribution-release-v1"
-AUDIT = "docs/development/income-distribution-evidence/source-audit.md"
+AUDIT = "evidence/development/income-distribution-evidence/source-audit.md"
 FIXTURE_SECRET = None
 PROVIDERS = ("pip", "eurostat-silc", "oecd-idd")
 FORMATS = {

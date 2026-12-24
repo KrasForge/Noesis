@@ -42,7 +42,7 @@ def test_every_source_has_the_audited_contract_caps_and_live_verification_entry(
     assert {"blending Eurostat and UN Tourism figures", "annual totals computed from months",
             "occupancy rates, averages, per-capita or per-bed figures of our own"} <= set(EXCLUSIONS)
     assert any("tour_dem_" in e and "tour_ce_oa" in e for e in EXCLUSIONS)
-    audit = (h.ROOT / "docs/development/tourism-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/tourism-evidence/source-audit.md").read_text()
     for name in ("tour_occ_nim", "tour_occ_arm", "tour_occ_nin2", "tour_cap_nuts2", "LIVE_VERIFICATION", "#2739",
                  "Deviation", "not-implemented"):
         assert name in audit

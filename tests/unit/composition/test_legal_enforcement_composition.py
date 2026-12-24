@@ -101,7 +101,7 @@ def test_taxonomy_classifies_the_provider_and_the_gap_row_is_gone():
     taxonomy = json.loads((ROOT / "packs/taxonomy.json").read_text())
     assert taxonomy["providers"]["legal.enforcement"] == {
         "subdomains": ["regulatory-enforcement"], "shapes": ["events-notices", "versioned-documents"]}
-    program = (ROOT / "docs/roadmaps/domain-coverage-program.md").read_text()
+    program = (ROOT / "evidence/roadmaps/domain-coverage-program.md").read_text()
     assert "| `regulatory-enforcement` |" not in program
 
 

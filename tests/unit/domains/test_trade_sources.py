@@ -31,7 +31,7 @@ def test_every_provider_has_a_recorded_contract_and_live_status():
     for key in ("authentication", "rate_limits", "terms", "revision_model", "classification_vintages"):
         assert comtrade[key]
     assert "NOESIS_COMTRADE_KEY" in comtrade["authentication"]
-    audit = (h.ROOT / "docs/development/trade-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/trade-evidence/source-audit.md").read_text()
     for name in ("UN Comtrade", "Comext", "WITS", "LIVE_VERIFICATION", "eurostat.py", "Bounded coverage"):
         assert name in audit
 

@@ -18,7 +18,7 @@ def by_key(records):
 
 
 def test_the_audit_records_contracts_terms_minimisation_and_bounded_coverage():
-    audit = (h.ROOT / "docs/development/research-entities-evidence/source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/development/research-entities-evidence/source-audit.md").read_text()
     for source_id in h.SOURCES:
         assert f"`{source_id}`" in audit
     for needed in ("NOESIS_ORCID_PUBLIC_TOKEN", "CC0", "Decision\n  2011/833/EU", "not_in_response", "withdrawn",

@@ -69,7 +69,7 @@ PROVIDER_HOSTS = {
     "nws": {"api.weather.gov"},
     "open-meteo": set(ep.PROVIDER_HOSTS["open-meteo-forecast"]),
 }
-_AUDIT = "docs/development/weather-evidence/source-audit.md"
+_AUDIT = "evidence/development/weather-evidence/source-audit.md"
 PROVIDER_CONTRACTS = {
     "dwd-cdc": {
         "reuses": "environment_providers.PROVIDER_CONTRACTS['dwd']",

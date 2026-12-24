@@ -84,7 +84,7 @@ def test_every_source_has_a_documented_access_decision_and_nothing_is_live_yet()
         assert SAFETY_PROVIDER_CONTRACTS[provider]["status"] == "not-implemented"
         assert SAFETY_PROVIDER_CONTRACTS[provider]["reason"]
     assert "never scraped" in SAFETY_PROVIDER_CONTRACTS["baua"]["reason"]
-    audit = (h.ROOT / "docs/roadmaps/products-safety-source-audit.md").read_text()
+    audit = (h.ROOT / "evidence/roadmaps/products-safety-source-audit.md").read_text()
     for number in ("SR/00417/26", "26117", "26V104000", "2026.0457", "32023R0988"):
         assert number in audit
 

@@ -22,7 +22,7 @@ Three providers are recorded under an access contract (:data:`PROVIDER_CONTRACTS
 Every provider is ``unverified-live`` until a dated live run; endpoints, column names and terms marked *verify*
 come from the providers' public documentation as known to the author and were **not re-verified live** (the audit
 was written without network access to eiti.org, usgs.gov/sciencebase.gov or bgs.ac.uk). See
-``docs/development/extractives-evidence/source-audit.md``. Nothing here reconciles payment discrepancies beyond
+``evidence/development/extractives-evidence/source-audit.md``. Nothing here reconciles payment discrepancies beyond
 what the EITI report states, estimates reserves, scores corruption or governance risk or forecasts prices.
 """
 

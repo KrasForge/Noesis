@@ -1,6 +1,6 @@
 """The Natural Hazards bundle: declared contributions, enablement, readiness and cited evidence export (NH13, #2366).
 
-Composed under ``docs/architecture/pack-workflow-composition.md``: the manifest
+Composed under ``evidence/architecture/pack-workflow-composition.md``: the manifest
 ``packs/natural-hazards/manifest.json`` binds ``hazards.core`` plus the shared
 ``geospatial.core``, ``osint.core``, ``platform.entity-identity``, ``platform.subscriptions``
 and ``platform.source-runtime`` providers. Climate-environment links, weather warnings (#2163)
@@ -27,7 +27,7 @@ MANIFEST = "packs/natural-hazards/manifest.json"
 BUNDLE = {
     "bundle": BUNDLE_ID, "version": "0.1.0",
     "architecture": {
-        "plan": "docs/architecture/pack-workflow-composition.md",
+        "plan": "evidence/architecture/pack-workflow-composition.md",
         "status": "composed: manifest packs/natural-hazards/manifest.json binds hazards.core plus shared providers",
         "manifest": MANIFEST,
         "depends_on": {"C02": "contracts (src/composition/contracts.py)", "C03": "resolver (src/composition/resolver.py)",

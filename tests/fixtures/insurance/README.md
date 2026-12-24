@@ -3,7 +3,7 @@
 These fixtures were authored for the Market `insurance` feature (#2230). Every insurer (Fiktiva
 Versicherung Gruppe SE, Fiktiva Leben AG, Fiktiva Casualty Company), every event (Hurricane Fiktiva,
 Hurricane Beispiel) and every figure is fictional. The files follow the documented shapes (IN01,
-`docs/development/insurance-evidence/source-audit.md`), but none of them is captured data. None of the
+`evidence/development/insurance-evidence/source-audit.md`), but none of them is captured data. None of the
 numbers is an EIOPA, Florida OIR, NCEI, NAIC or PERILS figure.
 
 * `eiopa_release_2025-06.csv` and `eiopa_release_2025-12.csv`: two releases. The German motor premium is
