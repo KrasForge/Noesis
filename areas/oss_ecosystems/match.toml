@@ -1,0 +1,33 @@
+[[matchers]]
+id = "oss_same_release"
+asset = "software_end_of_life"
+blocking = [["lower(product)", "released_on"], ["lower(category)", "left(lower(product), 4)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "product"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "release"
+method = "exact_non_null"
+weight = 2.5
+
+[[matchers.compare]]
+column = "label"
+method = "token_set"
+weight = 1.5
+
+[[matchers.compare]]
+column = "released_on"
+method = "exact_non_null"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "category"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

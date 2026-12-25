@@ -1,0 +1,27 @@
+[[matchers]]
+id = "legal_same_regulation"
+asset = "eu_regulations"
+blocking = [["kind", "dated"]]
+auto_merge = 0.95
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "celex"
+method = "exact_non_null"
+weight = 4
+
+[[matchers.compare]]
+column = "kind"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "dated"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "in_force"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

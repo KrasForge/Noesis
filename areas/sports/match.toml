@@ -1,0 +1,31 @@
+[[matchers]]
+id = "sports_same_match"
+asset = "bundesliga_matches"
+blocking = [["season", "matchday"], ["starts_at"]]
+auto_merge = 0.94
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "home"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "away"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "season"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "matchday"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "starts_at"
+method = "exact_non_null"
+weight = 2

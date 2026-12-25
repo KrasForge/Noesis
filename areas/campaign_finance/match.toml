@@ -1,0 +1,35 @@
+[[matchers]]
+id = "campaign_same_donation"
+asset = "uk_party_donations"
+blocking = [["recipient", "reported_on"], ["left(lower(donor), 5)", "reported_on"]]
+auto_merge = 0.94
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "donor"
+method = "token_set"
+weight = 3
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "recipient"
+method = "token_set"
+weight = 2
+
+[[matchers.compare]]
+column = "amount"
+method = "relative_tolerance"
+tolerance = 0.01
+weight = 3
+
+[[matchers.compare]]
+column = "received_on"
+method = "exact_non_null"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "donation_kind"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

@@ -1,0 +1,46 @@
+[[matchers]]
+id = "infrastructure_same_plant"
+asset = "global_power_plants"
+blocking = [["country", "fuel", "left(lower(name), 4)"], ["country", "round(latitude, 1)", "round(longitude, 1)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "name"
+method = "token_set"
+weight = 3
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "country"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "fuel"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "capacity"
+method = "relative_tolerance"
+tolerance = 0.05
+weight = 2
+
+[[matchers.compare]]
+column = "owner"
+method = "token_set"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "latitude"
+method = "relative_tolerance"
+tolerance = 0.005
+weight = 1.5
+
+[[matchers.compare]]
+column = "longitude"
+method = "relative_tolerance"
+tolerance = 0.005
+weight = 1.5

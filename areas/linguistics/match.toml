@@ -1,0 +1,29 @@
+[[matchers]]
+id = "linguistics_same_language"
+asset = "glottolog_languages"
+blocking = [["iso_639_3"], ["family_code", "left(lower(name), 4)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "iso_639_3"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "name"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "family_code"
+method = "exact_non_null"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "macroarea"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

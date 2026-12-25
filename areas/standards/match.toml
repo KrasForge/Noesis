@@ -1,0 +1,34 @@
+[[matchers]]
+id = "standards_same_rfc"
+asset = "ietf_rfcs"
+blocking = [["doi"], ["published_on", "left(lower(title), 8)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "doi"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "title"
+method = "token_set"
+weight = 3
+
+[[matchers.compare]]
+column = "authors"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "published_on"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "stream"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

@@ -1,0 +1,28 @@
+[[matchers]]
+id = "substances_same_chemical"
+asset = "epa_tsca_inventory"
+blocking = [["cas_number"], ["left(lower(name), 8)"]]
+auto_merge = 0.94
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "cas_number"
+method = "exact_non_null"
+weight = 4
+
+[[matchers.compare]]
+column = "name"
+method = "token_set"
+weight = 3
+
+[[matchers.compare]]
+column = "uvcb"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "definition"
+method = "token_set"
+weight = 1.5
+when_missing = "ignore"

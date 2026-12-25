@@ -1,0 +1,28 @@
+[[matchers]]
+id = "elections_same_result"
+asset = "bundestag_results_2025"
+blocking = [["area_kind", "group_kind", "vote", "left(lower(area), 5)"]]
+auto_merge = 0.94
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "area"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "group_name"
+method = "token_set"
+weight = 3
+
+[[matchers.compare]]
+column = "vote"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "votes"
+method = "relative_tolerance"
+tolerance = 0.01
+weight = 2
+when_missing = "ignore"

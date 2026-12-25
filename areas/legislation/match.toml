@@ -1,0 +1,32 @@
+[[matchers]]
+id = "legislation_same_member"
+asset = "us_congress_members"
+blocking = [["state", "left(lower(name), 4)"], ["state", "born_on"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "name"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "state"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "chamber"
+method = "exact_non_null"
+weight = 1
+
+[[matchers.compare]]
+column = "party"
+method = "exact_non_null"
+weight = 1
+
+[[matchers.compare]]
+column = "born_on"
+method = "exact_non_null"
+weight = 2.5
+when_missing = "ignore"
