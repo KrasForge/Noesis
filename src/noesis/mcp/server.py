@@ -9,7 +9,7 @@ import logging
 import os
 import signal
 import ssl
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,7 +31,7 @@ from .. import __version__, embeddings
 from ..errors import NoesisError
 from ..service import Service, Worker
 from ..settings import Settings
-from . import auth
+from . import auth, tracing
 from .spill import fetch, spill
 
 logger = logging.getLogger("noesis.mcp")
@@ -75,11 +75,19 @@ def caller(scope: str | tuple[str, ...]) -> str:
         )
     allowed = (scope,) if isinstance(scope, str) else scope
     if not any(required in token.scopes for required in allowed):
-        raise ToolError(f"missing_scope: this needs the scope {' or '.join(allowed)}")
+        raise tracing.AuthorizationToolError(
+            f"missing_scope: this needs the scope {' or '.join(allowed)}", status_code=403
+        )
     return str(token.client_id)
 
 
-def build(service: Service, provider: AuthProvider | None = None, *, background: bool = True) -> FastMCP:
+def build(
+    service: Service,
+    provider: AuthProvider | None = None,
+    *,
+    background: bool = True,
+    span_exporter: tracing.SpanExporter | None = None,
+) -> FastMCP:
     @asynccontextmanager
     async def life(_: FastMCP) -> AsyncIterator[None]:
         worker = Worker(service) if background else None
@@ -95,6 +103,35 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
         "noesis", version=__version__, instructions=INSTRUCTIONS, auth=provider, lifespan=life, mask_error_details=True
     )
 
+    def _resolve_tool_custody(_tool_name: str, arguments: Mapping[str, Any] | None) -> str | None:
+        if not arguments:
+            return None
+        candidates: list[str | None] = []
+        kb_id = arguments.get("kb_id")
+        if isinstance(kb_id, str) and kb_id:
+            with contextlib.suppress(NoesisError):
+                candidates.append(service.kb_registry.kb_get(kb_id).manifest.custody_class)
+        attach_kbs = arguments.get("attach_kbs")
+        if isinstance(attach_kbs, list):
+            for extra in attach_kbs:
+                if isinstance(extra, str) and extra:
+                    with contextlib.suppress(NoesisError):
+                        candidates.append(service.kb_registry.kb_get(extra).manifest.custody_class)
+        manifest = arguments.get("manifest")
+        if isinstance(manifest, Mapping):
+            manifest_custody = manifest.get("custody_class")
+            if isinstance(manifest_custody, str) and manifest_custody:
+                candidates.append(manifest_custody)
+        return tracing.resolve_custody_class(*candidates) if candidates else None
+
+    server.add_middleware(
+        tracing.McpTracingMiddleware(
+            exporter=span_exporter,
+            server_name="noesis",
+            custody_resolver=_resolve_tool_custody,
+        )
+    )
+
     def run(scope: str | tuple[str, ...], work: Callable[[str], dict[str, Any]]) -> dict[str, Any]:
         who = caller(scope)
         try:
@@ -108,7 +145,7 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
         try:
             return spill(service.settings.artifacts, work(scopes))
         except auth.KbAuthorizationError as error:
-            raise ToolError(str(error)) from error
+            raise tracing.AuthorizationToolError(str(error), status_code=error.status_code) from error
         except NoesisError as error:
             raise ToolError(str(error)) from error
 
@@ -679,12 +716,14 @@ async def serve_http(
     health_port: int | None = None,
     stop: asyncio.Event | None = None,
     background: bool = True,
+    span_exporter: tracing.SpanExporter | None = None,
 ) -> None:
     settings = service.settings
     if health_port is not None and health_port == settings.port:
         raise NoesisError("invalid_setting", "NOESIS_HEALTH_PORT must differ from NOESIS_MCP_PORT")
-    server = build(service, provider, background=background)
-    app = server.http_app(transport="http")
+    exporter = span_exporter if span_exporter is not None else tracing.build_default_exporter()
+    server = build(service, provider, background=background, span_exporter=exporter)
+    app = tracing.HttpProtocolErrorTracingMiddleware(server.http_app(transport="http"), exporter, server_name="noesis")
     holder = _TlsContextHolder(tls) if tls else None
     common: dict[str, Any] = {
         "host": settings.host,

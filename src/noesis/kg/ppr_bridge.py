@@ -30,6 +30,7 @@ import pyarrow as pa
 from ..errors import NoesisError
 from ..kb.text import sha256 as sha256_text
 from ..kb.text import words
+from ..mcp.tracing import trace_outgoing_call
 from ..times import AsOf
 from .federation import FederatedKbSession
 from .registry import KbRegistry
@@ -388,30 +389,48 @@ def _try_chora_ppr(
     seed_weights: Mapping[str, float],
     alpha: float,
     tol: float,
+    *,
+    custody_class: str | None = None,
 ) -> dict[str, float] | None:
     """Optional delegation to Chora (:8200) personalized_pagerank endpoint; returns None if unreachable."""
-    payload = {
+    payload: dict[str, Any] = {
         "edges": edge_table.to_pylist(),
         "seed_weights": dict(seed_weights),
         "alpha": alpha,
         "tol": tol,
     }
-    req = urllib.request.Request(
-        chora_url.rstrip("/") + "/api/v1/personalized_pagerank",
-        data=json.dumps(payload, sort_keys=True).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=2.0) as resp:
-            if resp.status != 200:
-                return None
-            body = json.loads(resp.read().decode("utf-8"))
-            scores = body.get("scores")
-            if isinstance(scores, Mapping):
-                return {str(k): float(v) for k, v in scores.items()}
-    except (OSError, urllib.error.URLError, ValueError):
-        return None
+    headers: dict[str, str] = {"Content-Type": "application/json"}
+    with trace_outgoing_call(
+        "chora/personalized_pagerank",
+        custody_class=custody_class,
+        args_payload=payload,
+    ) as call:
+        if call.meta:
+            payload["_meta"] = dict(call.meta)
+            headers.update(call.headers)
+        req = urllib.request.Request(
+            chora_url.rstrip("/") + "/api/v1/personalized_pagerank",
+            data=json.dumps(payload, sort_keys=True).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=2.0) as resp:
+                if resp.status != 200:
+                    call.record_http_status(int(resp.status))
+                    return None
+                body = json.loads(resp.read().decode("utf-8"))
+                if isinstance(body, Mapping):
+                    call.record_response(body, http_status=int(resp.status))
+                    scores = body.get("scores")
+                    if isinstance(scores, Mapping):
+                        return {str(k): float(v) for k, v in scores.items()}
+        except urllib.error.HTTPError as exc:
+            call.record_http_status(int(exc.code))
+            return None
+        except (OSError, urllib.error.URLError, ValueError) as exc:
+            call.record_exception(exc)
+            return None
     return None
 
 
@@ -423,6 +442,7 @@ def personalized_pagerank(
     tol: float = DEFAULT_TOL,
     max_iter: int = DEFAULT_MAX_ITER,
     chora_url: str | None = None,
+    custody_class: str | None = None,
 ) -> tuple[dict[str, float], str]:
     """Deterministic Personalized PageRank with fixed index-order summation (CHORA-INV-01 parity).
 
@@ -435,7 +455,7 @@ def personalized_pagerank(
 
     endpoint = chora_url or os.environ.get("NOESIS_CHORA_URL", "").strip()
     if endpoint:
-        remote = _try_chora_ppr(endpoint, edge_table, seed_weights, alpha, tol)
+        remote = _try_chora_ppr(endpoint, edge_table, seed_weights, alpha, tol, custody_class=custody_class)
         if remote is not None:
             return remote, "chora"
 
@@ -890,6 +910,7 @@ def query_subgraph(
         alpha=alpha,
         tol=tol,
         chora_url=chora_url,
+        custody_class=record.manifest.custody_class,
     )
 
     if mode == "k_hop" and direct_seed_entities:
