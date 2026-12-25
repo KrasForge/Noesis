@@ -48,6 +48,9 @@ TOOLS = {
     "kg_query_subgraph",
     "kg_audit_path",
     "kg_compile_wiki",
+    "init_audit_kb",
+    "spec_claim_crosswalk",
+    "triage_reachable_cves",
 }
 
 
@@ -70,6 +73,7 @@ def test_thirteen_tools(service):
         "start_intake_mode",
         "command_intake_mode",
         "kb_manage_corpora",
+        "init_audit_kb",
     }
 
 

@@ -47,6 +47,16 @@ TOP = (
     "path_count",
     "cutset_size",
     "page_count",
+    "engagement_id",
+    "document_count",
+    "span_count",
+    "normative_clause_count",
+    "match_count",
+    "mismatch_count",
+    "clause_count",
+    "matched_advisory_count",
+    "reachable_count",
+    "unreachable_count",
 )
 
 

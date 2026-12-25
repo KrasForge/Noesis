@@ -103,7 +103,9 @@ def build(
         "noesis", version=__version__, instructions=INSTRUCTIONS, auth=provider, lifespan=life, mask_error_details=True
     )
 
-    def _resolve_tool_custody(_tool_name: str, arguments: Mapping[str, Any] | None) -> str | None:
+    def _resolve_tool_custody(tool_name: str, arguments: Mapping[str, Any] | None) -> str | None:
+        if tool_name == "init_audit_kb":
+            return "engagement_airgap"
         if not arguments:
             return None
         candidates: list[str | None] = []
@@ -446,11 +448,12 @@ def build(
 
     @tool(writes=True)
     def kb_manage_corpora(
-        action: Literal["list", "create", "status", "verify", "snapshot_export"],
+        action: Literal["list", "create", "status", "verify", "snapshot_export", "public_garden_export"],
         kb_id: str | None = None,
         manifest: dict[str, Any] | None = None,
         output_path: str | None = None,
         include_private: bool = False,
+        public_garden: bool = False,
     ) -> dict[str, Any]:
         """List, create, inspect, verify, or export isolated ADR-009 knowledge bases."""
         return run_kb(
@@ -460,6 +463,7 @@ def build(
                 manifest=manifest,
                 output_path=output_path,
                 include_private=include_private,
+                public_garden=public_garden,
                 token_scopes=scopes,
             )
         )
@@ -546,6 +550,7 @@ def build(
         attach_kbs: list[str] | None = None,
         export_format: Literal["dir", "zip", "pack-v2"] | None = None,
         output_path: str | None = None,
+        public_garden: bool = False,
         include_content: bool = False,
     ) -> dict[str, Any]:
         """Compile kb_id or a filtered subgraph into a deterministic Modulo Markdown wiki."""
@@ -561,9 +566,66 @@ def build(
                 attach_kbs=attach_kbs,
                 export_format=export_format,
                 output_path=output_path,
+                public_garden=public_garden,
                 include_content=include_content,
                 token_scopes=scopes,
             )
+        )
+
+    @tool(writes=True)
+    def init_audit_kb(
+        engagement_id: str,
+        spec_files: list[str] | None = None,
+        title: str | None = None,
+        overwrite: bool = False,
+        live_network: bool = False,
+        allow_public_garden_export: bool = False,
+    ) -> dict[str, Any]:
+        """Initialize an isolated engagement_airgap audit KB and ingest target specs with INV-01 spans."""
+        return run_kb(
+            lambda scopes: service.init_audit_kb(
+                engagement_id,
+                spec_files or (),
+                title=title,
+                overwrite=overwrite,
+                live_network=live_network,
+                allow_public_garden_export=allow_public_garden_export,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def spec_claim_crosswalk(
+        kb_id: str,
+        symbols: list[dict[str, Any]],
+        min_score: Annotated[float, Field(ge=0.0, le=1.0)] = 0.25,
+    ) -> dict[str, Any]:
+        """Match normative spec clauses in an engagement_airgap KB against code symbols with INV-01 spans."""
+        return run_kb(
+            lambda scopes: service.spec_claim_crosswalk(
+                kb_id,
+                symbols,
+                min_score=min_score,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def triage_reachable_cves(
+        dependencies: list[dict[str, Any]],
+        advisories: list[dict[str, Any]],
+        call_edges: list[dict[str, Any]],
+        entrypoints: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Join dependencies, d005_software_security advisories, and call edges for call-reachable CVE triage."""
+        return run(
+            auth.READ,
+            lambda _: service.triage_reachable_cves(
+                dependencies,
+                advisories,
+                call_edges,
+                entrypoints=entrypoints,
+            ),
         )
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:

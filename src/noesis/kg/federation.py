@@ -20,23 +20,62 @@ from typing import Any
 import duckdb
 
 from ..errors import NoesisError
-from .registry import KbManifest, KbRecord, KbRegistry, assert_sql_allowed
+from .registry import RESTRICTED_CUSTODY_CLASSES, KbManifest, KbRecord, KbRegistry, assert_sql_allowed
 
 _SAFE_ALIAS_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 
 
 class CustodyLatticeViolation(NoesisError):
-    """Fail-closed exception raised when a cross-KB READ_ONLY attach violates the custody lattice."""
+    """Fail-closed exception raised when an attach, network egress, or export violates the custody lattice."""
 
-    def __init__(self, host_kb: KbManifest, target_kb: KbManifest, reason: str) -> None:
+    def __init__(
+        self,
+        host_kb: KbManifest,
+        target_kb: KbManifest | None,
+        reason: str,
+        *,
+        action: str = "attach",
+    ) -> None:
         self.host_kb_id = host_kb.kb_id
-        self.target_kb_id = target_kb.kb_id
+        self.target_kb_id = target_kb.kb_id if target_kb is not None else None
         self.host_custody = host_kb.custody_class
-        self.target_custody = target_kb.custody_class
-        super().__init__(
-            "custody_lattice_violation",
-            f"cannot attach {target_kb.kb_id!r} ({target_kb.custody_class}) into "
-            f"{host_kb.kb_id!r} ({host_kb.custody_class}): {reason}",
+        self.target_custody = target_kb.custody_class if target_kb is not None else host_kb.custody_class
+        self.action = action
+        if target_kb is not None:
+            detail = (
+                f"cannot attach {target_kb.kb_id!r} ({target_kb.custody_class}) into "
+                f"{host_kb.kb_id!r} ({host_kb.custody_class}): {reason}"
+            )
+        else:
+            detail = f"cannot perform {action} on {host_kb.kb_id!r} ({host_kb.custody_class}): {reason}"
+        super().__init__("custody_lattice_violation", detail)
+
+    @classmethod
+    def for_action(cls, kb: KbManifest, action: str, reason: str) -> CustodyLatticeViolation:
+        return cls(kb, None, reason, action=action)
+
+
+def check_live_network_allowed(manifest: KbManifest, *, destination: str | None = None) -> None:
+    """Fail closed with ``custody_lattice_violation`` if live network egress is forbidden for ``manifest``."""
+    if manifest.custody_class == "engagement_airgap" or not manifest.policy.allow_live_network:
+        dest_hint = f" to {destination!r}" if destination else ""
+        raise CustodyLatticeViolation.for_action(
+            manifest,
+            "live_network_egress",
+            f"live network egress{dest_hint} is forbidden when custody_class={manifest.custody_class!r} "
+            f"and allow_live_network={manifest.policy.allow_live_network}",
+        )
+
+
+def check_public_garden_export_allowed(manifest: KbManifest, *, destination: str | None = None) -> None:
+    """Fail closed with ``custody_lattice_violation`` if Public garden export is forbidden for ``manifest``."""
+    if manifest.custody_class in RESTRICTED_CUSTODY_CLASSES or not manifest.policy.allow_public_garden_export:
+        dest_hint = f" to {destination!r}" if destination else ""
+        raise CustodyLatticeViolation.for_action(
+            manifest,
+            "public_garden_export",
+            f"Public garden export{dest_hint} is forbidden when custody_class={manifest.custody_class!r} "
+            f"and allow_public_garden_export={manifest.policy.allow_public_garden_export}",
         )
 
 

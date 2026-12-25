@@ -1068,8 +1068,13 @@ class KbRegistry:
         output_path: Path,
         *,
         include_private: bool = False,
+        public_garden: bool = False,
     ) -> dict[str, Any]:
         record = self.kb_get(kb_id)
+        if public_garden:
+            from .federation import check_public_garden_export_allowed
+
+            check_public_garden_export_allowed(record.manifest, destination=str(output_path))
         if record.manifest.custody_class == "owner_private" and not include_private:
             raise NoesisError(
                 "private_export_blocked",
