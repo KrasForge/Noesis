@@ -79,6 +79,15 @@ TOP = (
     "shredded_file_count",
     "deleted_row_count",
     "verified",
+    "csr_sha256",
+    "node_count",
+    "model_sha256",
+    "input_provenance_merkle_root",
+    "chora_status",
+    "missing_parameters",
+    "trajectories_executed",
+    "backend",
+    "witness_sha256",
 )
 
 
