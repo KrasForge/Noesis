@@ -1,36 +1,28 @@
 [tools]
-python = "3.11"
+python = "3.12"
 uv = "0.8.22"
+duckdb = "latest"
+ruff = "latest"
+"pipx:mypy" = "latest"
 
-# pytest and ruff are unpinned to match CI (.github/workflows/*.yml), which
-# installs their latest releases.
 [tasks.bootstrap]
-description = "Create the project-local core verification environment"
+description = "Create the project-local v2.1 evidence engine environment"
 run = [
-  "uv venv --allow-existing --python 3.11 .venv",
-  "uv pip install --python .venv/bin/python --editable '.[server]' pytest ruff",
+  "uv venv --allow-existing --python 3.12 .venv",
+  "uv pip install --python .venv/bin/python --editable '.[dev]'",
 ]
 
 [tasks.check]
-description = "Run the maintained Noesis core CLI and contract acceptance gate"
+description = "Lint, strict type-check, and run the v2.1 evidence engine test suite"
 depends = ["bootstrap"]
 run = [
-  ".venv/bin/python -m pytest -q tests/unit/cli tests/unit/kb/test_source_planner.py tests/unit/kb/test_maintenance.py tests/unit/kb/test_contract.py tests/unit/kb/test_schema_registry.py tests/unit/test_contracts_manual.py",
-  ".venv/bin/ruff check src/integrations tests/unit/integrations",
+  ".venv/bin/ruff check src/noesis tests/",
+  ".venv/bin/ruff format --check src/noesis",
+  ".venv/bin/mypy --strict --python-executable .venv/bin/python -p noesis",
+  ".venv/bin/python -m pytest -c pytest.engine.ini",
 ]
 
 [tasks.check-engine]
-description = "Lint, types and tests of the evidence engine in src/noesis"
-run = [
-  "uv venv --allow-existing --python 3.12 .venv-engine",
-  "uv pip install --python .venv-engine/bin/python -r deploy/engine/requirements.txt pytest ruff mypy types-jsonschema pyarrow-stubs",
-  ".venv-engine/bin/ruff check src/noesis",
-  ".venv-engine/bin/ruff format --check src/noesis",
-  ".venv-engine/bin/mypy --python-executable .venv-engine/bin/python -p noesis",
-  ".venv-engine/bin/python -m pytest -c pytest.engine.ini",
-]
-
-[tasks.check-full]
-description = "Run the broad dependency suite; requires the repository's full test environment"
-depends = ["bootstrap"]
-run = ".venv/bin/python -m pytest tests -q"
+description = "Alias for check using the v2.1 evidence engine environment"
+depends = ["check"]
+run = "true"

@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-"""Repository-local launcher for the supported Noesis CLI."""
+"""Repository-local launcher for the v2.1 Noesis evidence engine CLI."""
 
-from src.noesis_cli.app import main
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_SRC = str(Path(__file__).resolve().parent / "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
+
+from noesis.cli import main  # noqa: E402
 
 raise SystemExit(main())
