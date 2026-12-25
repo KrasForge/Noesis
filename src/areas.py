@@ -19,11 +19,27 @@ import importlib
 import json
 import os
 import sys
+import tomllib
 from collections.abc import Callable, Iterable, MutableSequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+try:
+    from noesis.packs.decimal import (
+        DecimalMeta,
+        known_schedule_catalog,
+        parse_area_selection,
+        validate_selectors,
+    )
+except ImportError:
+    from src.noesis.packs.decimal import (
+        DecimalMeta,
+        known_schedule_catalog,
+        parse_area_selection,
+        validate_selectors,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = "noesis-areas-v1"
@@ -66,6 +82,10 @@ class Area:
     projectors: dict[str, str] = field(default_factory=dict)  # record schema -> "module:Class"
     server: dict[str, str] | None = None  # an MCP server of its own: its name and the path of its file
     external: bool = False
+    decimal_class: str | None = None
+    decimal_division: str | None = None
+    decimal_sections: tuple[str, ...] = ()
+    decimal_id: str | None = None
 
     def module(self) -> Any:
         return importlib.import_module(self.tools) if self.tools else None
@@ -124,6 +144,87 @@ def available() -> dict[str, Area]:
     return _known(packs_dir())
 
 
+def _decimal_index(known: dict[str, Area]) -> dict[str, DecimalMeta]:
+    """Map known area ids to their ADR-008 decimal metadata from Area entries, pack.toml, and taxonomy.json."""
+    index: dict[str, DecimalMeta] = {}
+    for key, area in known.items():
+        if area.decimal_class or area.decimal_division or area.decimal_sections or area.decimal_id:
+            index[key] = DecimalMeta(
+                decimal_class=area.decimal_class,
+                decimal_division=area.decimal_division,
+                decimal_sections=tuple(area.decimal_sections),
+                decimal_id=area.decimal_id,
+            )
+
+    alias_to_key: dict[str, str] = {}
+    for key in known:
+        alias_to_key[key] = key
+        alias_to_key[key.replace("-", "_")] = key
+        alias_to_key[key.replace("_", "-")] = key
+
+    roots = [ROOT]
+    if (extra := packs_dir()) is not None and extra != ROOT:
+        roots.append(extra)
+
+    for base in roots:
+        for place in ("areas", "cold"):
+            folder = base / place
+            if not folder.is_dir():
+                continue
+            for pack_toml in sorted(folder.glob("*/pack.toml")):
+                try:
+                    raw = tomllib.loads(pack_toml.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                candidates = [pack_toml.parent.name]
+                if isinstance(raw.get("area"), str):
+                    candidates.append(raw["area"])
+                if isinstance(raw.get("python"), dict) and isinstance(raw["python"].get("id"), str):
+                    candidates.append(raw["python"]["id"])
+                target = next((alias_to_key[c] for c in candidates if c in alias_to_key), None)
+                if target is None or target in index:
+                    continue
+                meta = DecimalMeta(
+                    decimal_class=raw.get("decimal_class") if isinstance(raw.get("decimal_class"), str) else None,
+                    decimal_division=(
+                        raw.get("decimal_division") if isinstance(raw.get("decimal_division"), str) else None
+                    ),
+                    decimal_sections=tuple(
+                        str(sec) for sec in raw.get("decimal_sections", ()) if isinstance(sec, str)
+                    ),
+                    decimal_id=raw.get("decimal_id") if isinstance(raw.get("decimal_id"), str) else None,
+                )
+                if meta.codes() or meta.decimal_id:
+                    index[target] = meta
+
+        taxonomy_path = base / "packs/taxonomy.json"
+        if taxonomy_path.is_file():
+            try:
+                taxonomy = json.loads(taxonomy_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                taxonomy = None
+            if isinstance(taxonomy, dict) and isinstance(taxonomy.get("divisions"), dict):
+                for div_code, entry in taxonomy["divisions"].items():
+                    if not isinstance(entry, dict):
+                        continue
+                    for pack in entry.get("packs", ()):
+                        if not isinstance(pack, dict):
+                            continue
+                        area_name = pack.get("area")
+                        if not isinstance(area_name, str):
+                            continue
+                        target = alias_to_key.get(area_name) or alias_to_key.get(area_name.replace("_", "-"))
+                        if target is None or target in index:
+                            continue
+                        index[target] = DecimalMeta(
+                            decimal_class=str(entry.get("main_class") or f"{str(div_code)[0]}00"),
+                            decimal_division=str(div_code),
+                            decimal_sections=tuple(str(sec) for sec in pack.get("decimal_sections", ())),
+                            decimal_id=pack.get("decimal_id") if isinstance(pack.get("decimal_id"), str) else None,
+                        )
+    return index
+
+
 def enabled() -> dict[str, Area]:
     """The areas that are switched on."""
     known, wanted = available(), os.environ.get("NOESIS_AREAS", "").strip()
@@ -133,13 +234,41 @@ def enabled() -> dict[str, Area]:
         return dict(known)
     if wanted == "none":
         return {}
-    names = [name.strip() for name in wanted.removeprefix("+").split(",") if name.strip()]
+    try:
+        everything, legacy, selectors = parse_area_selection(wanted, normalize_hyphens=False)
+    except ValueError as error:
+        raise AreaError(f"NOESIS_AREAS: {error}") from error
+    if everything:
+        return dict(known)
+
+    selected: set[str] = set(legacy)
     if wanted.startswith("+"):
-        names += [key for key, area in known.items() if not area.external]
-    unknown = sorted(set(names) - set(known))
+        selected.update(key for key, area in known.items() if not area.external)
+
+    unknown = sorted(legacy - set(known))
     if unknown:
         raise AreaError("NOESIS_AREAS names unknown areas: " + ", ".join(unknown))
-    return {name: known[name] for name in known if name in names}
+
+    if selectors:
+        roots = [ROOT]
+        if (extra := packs_dir()) is not None and extra != ROOT:
+            roots.append(extra)
+        known_codes, known_ids = known_schedule_catalog(roots)
+        decimal_index = _decimal_index(known)
+        try:
+            validate_selectors(
+                selectors,
+                known_codes=known_codes,
+                known_decimal_ids=known_ids,
+                pack_metas=decimal_index.values(),
+            )
+        except ValueError as error:
+            raise AreaError(f"NOESIS_AREAS: {error}") from error
+        for key, meta in decimal_index.items():
+            if any(selector.matches_meta(meta) for selector in selectors):
+                selected.add(key)
+
+    return {name: known[name] for name in known if name in selected}
 
 
 def register_tools(mcp: Any, safe: Callable[..., Any], context: Callable[[], Any]) -> None:
