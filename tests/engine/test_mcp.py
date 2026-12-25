@@ -51,6 +51,9 @@ TOOLS = {
     "init_audit_kb",
     "spec_claim_crosswalk",
     "triage_reachable_cves",
+    "register_airgap_audit_scope",
+    "export_engagement_airgap_bloom",
+    "check_airgap_exclusion",
 }
 
 
@@ -74,6 +77,8 @@ def test_thirteen_tools(service):
         "command_intake_mode",
         "kb_manage_corpora",
         "init_audit_kb",
+        "register_airgap_audit_scope",
+        "export_engagement_airgap_bloom",
     }
 
 
