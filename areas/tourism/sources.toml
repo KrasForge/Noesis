@@ -1,0 +1,47 @@
+# guests: from the country (DOM), from abroad (FOR) and all.
+pack_api = "v1"
+area = "tourism"
+title = "Tourism"
+
+[[tables]]
+id = "eurostat_tourism_nights"
+title = "Nights spent in hotels and other places to stay, monthly (Eurostat tour_occ_nim)"
+version = 1
+key = ["country", "guests", "month"]
+
+[tables.source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tour_occ_nim/M..NR.I551-I553.?format=SDMX-CSV&startPeriod=2019"
+format = "csv"
+
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "guests"
+type = "text"
+required = true
+[[tables.columns]]
+name = "month"
+type = "date"
+required = true
+[[tables.columns]]
+name = "nights"
+type = "number"
+unit = "nights"
+[[tables.columns]]
+name = "flag"
+type = "text"
+
+[tables.checks]
+event_time = "month"
+min_rows = 7000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nim/default/table"

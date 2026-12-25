@@ -1,0 +1,35 @@
+[[matchers]]
+id = "nhtsa_same_recall"
+asset = "nhtsa_recalls"
+blocking = [["recall_id"], ["lower(manufacturer)", "received_on"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "recall_id"
+method = "exact_non_null"
+weight = 4
+
+[[matchers.compare]]
+column = "manufacturer"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "component"
+method = "token_set"
+weight = 2
+
+[[matchers.compare]]
+column = "subject"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "affected"
+method = "relative_tolerance"
+tolerance = 0.05
+weight = 1
+when_missing = "ignore"

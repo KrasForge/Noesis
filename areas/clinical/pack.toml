@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "clinical"
+title = "Clinical evidence, medicines and medical devices"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eurostat_hospital_beds"
+title = "Hospital beds by kind, yearly (Eurostat hlth_rs_bds1)"
+key = ["country", "unit", "kind", "care", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "beds"
+unit = "unit"
+
+[python]
+id = "clinical"

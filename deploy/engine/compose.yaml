@@ -12,12 +12,12 @@ services:
       NOESIS_AREAS: ${NOESIS_AREAS:-}  # for example labour,housing,vulnerabilities; empty: every area is off
       NOESIS_MCP_AUTH_TOKENS_FILE: /run/noesis/tokens.json
     volumes:
-      - ${PACKS_DIR:?a clone of noesis-packs}:/srv/packs:ro
+      - ${PACKS_DIR:-../..}:/srv/packs:ro
       - ${DATA_DIR:?}/noesis:/srv/data/noesis
       - ${DATA_DIR}/metron:/srv/data/metron:ro
       - ${DATA_DIR}/cold:/srv/data/cold:ro
       - ${NOESIS_TOKENS:?a token file that only user 10001 can read}:/run/noesis/tokens.json:ro
-    ports: ["127.0.0.1:${NOESIS_PORT:-8101}:8101"]
+    ports: ["127.0.0.1:${NOESIS_PORT:-8100}:8100"]
     mem_limit: ${NOESIS_MEM_LIMIT:?}
     memswap_limit: ${NOESIS_MEM_LIMIT}
     cpus: ${NOESIS_CPUS:?}
@@ -42,7 +42,7 @@ services:
       METRON_MAX_WORKERS: ${METRON_MAX_WORKERS:?}
       METRON_PACK_SANDBOX: none  # Bubblewrap does not work in here; mount only packs you trust
     volumes:
-      - ${PACKS_DIR}:/srv/packs:ro
+      - ${PACKS_DIR:-../..}:/srv/packs:ro
       - ${DATA_DIR}/metron:/srv/data/metron
     mem_limit: ${METRON_MEM_LIMIT:?}
     memswap_limit: ${METRON_MEM_LIMIT}

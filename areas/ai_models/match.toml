@@ -1,0 +1,30 @@
+[[matchers]]
+id = "ai_models_same_model"
+asset = "epoch_ai_models"
+blocking = [["organization", "left(lower(model), 4)"], ["lower(model)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "model"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "organization"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "parameters"
+method = "relative_tolerance"
+tolerance = 0.05
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "published_on"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

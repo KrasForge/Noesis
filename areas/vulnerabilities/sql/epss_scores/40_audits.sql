@@ -1,0 +1,1 @@
+SELECT * FROM gold WHERE probability NOT BETWEEN 0 AND 1 OR percentile NOT BETWEEN 0 AND 1;

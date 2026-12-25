@@ -1,0 +1,40 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<ListOfIRPublicDetail xmlns="http://intragate.ec.europa.eu/transparencyregister/odp">
+  <metaData xmlns=""><exportDate>2099-03-20T21:00:00.034+00:00</exportDate><numberOfIR>2</numberOfIR></metaData>
+  <resultList xmlns="">
+    <interestRepresentative>
+      <identificationCode>000000000301-01</identificationCode>
+      <registrationDate>2098-05-02T09:51:42.605+00:00</registrationDate>
+      <lastUpdateDate>2099-02-02T17:18:39.097+00:00</lastUpdateDate>
+      <name><originalName>Fictional Storage Company</originalName></name>
+      <entityForm>Company (fictional)</entityForm>
+      <webSiteURL>https://storage.example/</webSiteURL>
+      <registrationCategory>Companies &amp; groups</registrationCategory>
+      <headOffice><address>2 Example Allee</address><postCode>10999</postCode><city>Fictionburg</city><country>GERMANY</country></headOffice>
+      <goals>Storage&#x2;of fictional power.</goals>
+      <EULegislativeProposals>Proposal 2099/0101(COD) on fictional grid tariffs</EULegislativeProposals>
+      <interests><interest><name>Energy</name></interest></interests>
+      <financialData><newOrganisation>false</newOrganisation>
+        <closedYear type="ClosedYearIntermediaryFinancialInformation"><startDate>2098-01-01</startDate><endDate>2098-12-01</endDate>
+          <intermediaries><intermediary><name>Example Public Affairs SARL</name><representationCosts type="CostRange" currency="€"><range><min>50000</min><max>99999</max></range></representationCosts></intermediary></intermediaries>
+          <costs type="CostRange" currency="€"><range><min>200000</min><max>299999</max></range></costs>
+          <grants><grant><source>Fictional Research Programme</source><amount currency="€"><absoluteCost>82484</absoluteCost></amount></grant></grants>
+        </closedYear>
+        <currentYear><grants/></currentYear></financialData>
+    </interestRepresentative>
+    <interestRepresentative>
+      <identificationCode>000000000302-02</identificationCode>
+      <registrationDate>2098-06-02T09:51:42.605+00:00</registrationDate>
+      <name><originalName>Example Public Affairs SARL</originalName></name>
+      <entityForm>SARL</entityForm>
+      <registrationCategory>Professional consultancies</registrationCategory>
+      <headOffice><address>3 Example Street</address><postCode>1000</postCode><city>Brussels</city><country>BELGIUM</country></headOffice>
+      <interests><interest><name>Energy</name></interest></interests>
+      <financialData><newOrganisation>false</newOrganisation>
+        <closedYear><startDate>2098-01-01</startDate><endDate>2098-12-01</endDate>
+          <totalAnnualRevenue currency="€"><range><min>60000</min><max>199999</max></range></totalAnnualRevenue>
+          <clients><client><name>Fictional Storage Company</name><revenue currency="€"><range><max>10000</max></range></revenue><proposal>2099/0101(COD)</proposal></client></clients>
+        </closedYear></financialData>
+    </interestRepresentative>
+  </resultList>
+</ListOfIRPublicDetail>

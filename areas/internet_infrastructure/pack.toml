@@ -1,0 +1,13 @@
+pack_api = "v1"
+area = "internet_infrastructure"
+title = "Internet infrastructure"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "peeringdb_exchanges"
+title = "Internet exchange points (PeeringDB)"
+key = ["exchange_id"]
+
+[python]
+id = "internet-infrastructure"

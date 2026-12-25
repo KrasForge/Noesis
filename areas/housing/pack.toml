@@ -1,0 +1,23 @@
+pack_api = "v1"
+area = "housing"
+title = "Housing"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "berlin_land_values"
+title = "Standard land values, Berlin, 1 January 2026 (Bodenrichtwerte)"
+key = ["zone_id"]
+valid_column = "valued_on"
+
+[datasets.statistics]
+value = "land_value"
+unit = { is = "EUR per square metre" }
+
+[[datasets]]
+id = "berlin_development_plans"
+title = "Binding development plans, Berlin (Bebauungspläne)"
+key = ["plan_id"]
+
+[python]
+id = "housing"

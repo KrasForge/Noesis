@@ -1,0 +1,49 @@
+# The EPA gives each edition a new address, about twice a year.
+pack_api = "v1"
+area = "substances"
+title = "Chemicals"
+
+[[tables]]
+id = "epa_tsca_inventory"
+title = "Chemicals that may be made or used in the United States (TSCA Inventory, public part)"
+version = 1
+key = ["cas_number"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://www.epa.gov/system/files/other-files/2026-05/csv-non-cbi-tsca-inventory.zip"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "cas_number"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "active"
+type = "text"
+[[tables.columns]]
+name = "uvcb"
+type = "text"
+[[tables.columns]]
+name = "flags"
+type = "text"
+[[tables.columns]]
+name = "definition"
+type = "text"
+
+[tables.checks]
+min_rows = 60000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "U.S. Environmental Protection Agency"
+licence = "public domain (U.S. Government)"
+dataset = "https://www.epa.gov/tsca-inventory/how-access-tsca-inventory"

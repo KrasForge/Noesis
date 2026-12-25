@@ -1,0 +1,36 @@
+[[matchers]]
+id = "fact_checks_same_claim"
+asset = "published_fact_checks"
+blocking = [["lower(url)"], ["lower(publisher)", "left(lower(claim), 16)"]]
+auto_merge = 0.9
+review_band_min = 0.7
+
+[[matchers.compare]]
+column = "url"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "claim"
+method = "token_set"
+weight = 3
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "claimed_by"
+method = "token_set"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "publisher"
+method = "jaro_winkler"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "verdict"
+method = "token_set"
+weight = 1
+when_missing = "ignore"

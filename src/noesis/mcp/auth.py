@@ -18,6 +18,7 @@ from fastmcp.server.auth import AccessToken, TokenVerifier
 from ..errors import NoesisError
 
 READ, REVIEW, MONITOR = "knowledge:read", "knowledge:reviews:write", "knowledge:subscriptions:write"
+EMBEDDINGS = "embeddings:create"
 EVERYTHING = frozenset({READ, REVIEW, MONITOR})
 FILE, OPEN = "NOESIS_MCP_AUTH_TOKENS_FILE", "NOESIS_MCP_ALLOW_UNAUTHENTICATED"
 

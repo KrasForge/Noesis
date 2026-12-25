@@ -1,0 +1,41 @@
+[[matchers]]
+id = "sanctions_same_subject"
+asset = "uk_sanctions_list"
+blocking = [["sanction_id"], ["un_reference"], ["imo_number"], ["regime", "left(lower(name), 4)"]]
+auto_merge = 0.92
+review_band_min = 0.68
+
+[[matchers.compare]]
+column = "sanction_id"
+method = "exact_non_null"
+weight = 4
+
+[[matchers.compare]]
+column = "un_reference"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "imo_number"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "name"
+method = "token_set"
+weight = 3
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "kind"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "nationality"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

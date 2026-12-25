@@ -1,0 +1,13 @@
+pack_api = "v1"
+area = "federal_statutes"
+title = "Federal statutes"
+tier = "A"
+status = "active"
+
+[[datasets]]
+id = "german_federal_laws"
+title = "German federal laws and regulations in force, with the address of their text"
+key = ["law"]
+
+[python]
+id = "federal-statutes"

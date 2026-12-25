@@ -13,11 +13,11 @@ from fastmcp.exceptions import ResourceError, ToolError
 from fastmcp.server.auth import AuthProvider
 from fastmcp.server.dependencies import get_access_token
 from mcp.types import ToolAnnotations
-from pydantic import Field
+from pydantic import Field, ValidationError
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from .. import __version__
+from .. import __version__, embeddings
 from ..errors import NoesisError
 from ..service import Service, Worker
 from . import auth
@@ -271,6 +271,27 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
     @server.custom_route("/health", methods=["GET"])
     async def health(_: Request) -> JSONResponse:
         return JSONResponse({"status": "ok", "version": __version__})
+
+    @server.custom_route("/api/v1/embeddings", methods=["POST"])
+    async def create_embeddings(request: Request) -> JSONResponse:
+        token_value = ""
+        header = request.headers.get("authorization", "")
+        if header.lower().startswith("bearer "):
+            token_value = header[7:].strip()
+        elif api_key := request.headers.get("x-api-key", "").strip():
+            token_value = api_key
+        access = await provider.verify_token(token_value) if (provider is not None and token_value) else None
+        if access is None or auth.EMBEDDINGS not in access.scopes:
+            return JSONResponse({"detail": {"code": "embeddings_denied", "required": auth.EMBEDDINGS}}, status_code=403)
+        try:
+            payload = await request.json()
+            parsed = embeddings.EmbeddingRequest.model_validate(payload)
+        except (ValueError, ValidationError):
+            return JSONResponse({"detail": {"code": "invalid_embeddings_request"}}, status_code=422)
+        try:
+            return JSONResponse(embeddings.embed_texts(parsed.texts))
+        except embeddings.EmbeddingError as error:
+            return JSONResponse({"detail": error.detail}, status_code=error.status)
 
     return server
 

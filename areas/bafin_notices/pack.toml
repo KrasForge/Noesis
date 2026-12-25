@@ -1,0 +1,13 @@
+pack_api = "v1"
+area = "bafin_notices"
+title = "BaFin notices"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "bafin_companies"
+title = "Companies that BaFin supervises, with their permissions (Unternehmensdatenbank)"
+key = ["entry"]
+
+[python]
+id = "bafin-notices"

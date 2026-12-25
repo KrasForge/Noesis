@@ -1,0 +1,24 @@
+pack_api = "v1"
+area = "vulnerabilities"
+title = "Vulnerabilities"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "cisa_kev"
+title = "Known exploited vulnerabilities (CISA)"
+key = ["cve"]
+valid_column = "added_on"
+
+[[datasets]]
+id = "epss_scores"
+title = "Probability that a vulnerability is attacked in the next 30 days (FIRST EPSS)"
+key = ["cve"]
+valid_column = "scored_on"
+
+[datasets.statistics]
+value = "probability"
+unit = { is = "share" }
+
+[python]
+id = "vulnerabilities"

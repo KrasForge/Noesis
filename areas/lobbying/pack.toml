@@ -1,0 +1,14 @@
+pack_api = "v1"
+area = "lobbying"
+title = "Lobbying"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eu_transparency_register"
+title = "Organisations in the Transparency Register of the EU"
+key = ["register_id"]
+valid_column = "updated_on"
+
+[python]
+id = "lobbying"

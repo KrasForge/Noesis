@@ -1,0 +1,39 @@
+[[matchers]]
+id = "dsa_same_statement"
+asset = "dsa_statements_of_reasons"
+blocking = [["platform_uid", "application_date", "category"]]
+auto_merge = 0.95
+review_band_min = 0.78
+
+[[matchers.compare]]
+column = "platform_uid"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "category"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "decision_ground"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "content_type"
+method = "exact_non_null"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "content_date"
+method = "exact_non_null"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "territorial_scope"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"

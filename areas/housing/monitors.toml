@@ -1,0 +1,9 @@
+[[monitors]]
+asset = "berlin_land_values"
+max_age_hours = 1440
+max_row_delta = 0.1
+
+[[monitors]]
+asset = "berlin_development_plans"
+max_age_hours = 336
+max_row_delta = 0.05

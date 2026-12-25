@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "dsa_statements_of_reasons"
+max_age_hours = 72
+max_row_delta = 0.5

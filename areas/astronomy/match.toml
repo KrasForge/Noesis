@@ -1,0 +1,30 @@
+[[matchers]]
+id = "exoplanets_same_planet"
+asset = "nasa_exoplanets"
+blocking = [["lower(star)"], ["left(lower(planet), 6)"]]
+auto_merge = 0.94
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "planet"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "star"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "orbit_days"
+method = "relative_tolerance"
+tolerance = 0.02
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "radius"
+method = "relative_tolerance"
+tolerance = 0.05
+weight = 1
+when_missing = "ignore"

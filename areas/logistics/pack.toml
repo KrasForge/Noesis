@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "logistics"
+title = "Logistics"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eurostat_port_freight"
+title = "Goods handled in ports, yearly (Eurostat mar_go_aa)"
+key = ["port", "direction", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "weight"
+unit = { is = "1000 tonnes" }
+
+[python]
+id = "logistics"

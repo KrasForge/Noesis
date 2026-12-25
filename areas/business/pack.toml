@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "business"
+title = "Business statistics"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eurostat_industrial_production"
+title = "Industrial production, index, monthly (Eurostat sts_inpr_m)"
+key = ["country", "month"]
+valid_column = "month"
+
+[datasets.statistics]
+value = "production"
+unit = { is = "index, 2021 = 100" }
+
+[python]
+id = "business"

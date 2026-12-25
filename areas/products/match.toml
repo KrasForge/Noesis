@@ -1,0 +1,34 @@
+[[matchers]]
+id = "products_same_recall"
+asset = "cpsc_recalls"
+blocking = [["recall_number"], ["recalled_on", "left(lower(title), 8)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "recall_number"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "title"
+method = "token_set"
+weight = 3
+
+[[matchers.compare]]
+column = "product"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "recalled_on"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "hazard"
+method = "token_set"
+weight = 1
+when_missing = "ignore"

@@ -1,0 +1,29 @@
+[[matchers]]
+id = "humanitarian_same_country_year"
+asset = "unhcr_displaced_people"
+blocking = [["iso_code", "year"], ["year", "left(lower(country), 4)"]]
+auto_merge = 0.94
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "iso_code"
+method = "exact_non_null"
+weight = 4
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "country"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "year"
+method = "exact_non_null"
+weight = 2
+
+[[matchers.compare]]
+column = "refugees"
+method = "relative_tolerance"
+tolerance = 0.02
+weight = 1.5
+when_missing = "ignore"

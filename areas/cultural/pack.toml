@@ -1,0 +1,13 @@
+pack_api = "v1"
+area = "cultural"
+title = "Cultural objects and media"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "unesco_world_heritage"
+title = "World Heritage sites (UNESCO)"
+key = ["site_id"]
+
+[python]
+id = "cultural"

@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "procurement"
+title = "Procurement"
+tier = "A"
+status = "active"
+
+[[datasets]]
+id = "german_procurement_notices"
+title = "Public procurement notices in Germany, last full month (oeffentlichevergabe.de)"
+key = ["notice_id", "notice_version"]
+valid_column = "published_on"
+
+[datasets.statistics]
+value = "estimated_value"
+unit = "currency"
+
+[python]
+id = "procurement"

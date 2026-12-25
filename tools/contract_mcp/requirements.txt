@@ -1,3 +1,0 @@
-# MCP server framework for the data-contract server
-fastmcp>=3.0
-jsonschema>=4.0

@@ -1,0 +1,14 @@
+pack_api = "v1"
+area = "sanctions"
+title = "Sanctions"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "uk_sanctions_list"
+title = "Persons, companies and ships under sanctions of the United Kingdom"
+key = ["entry"]
+valid_column = "updated_on"
+
+[python]
+id = "sanctions"

@@ -1,0 +1,238 @@
+# Made by `noesis lock-packs`. A pack that is not this version is quarantined.
+pack_api = "v1"
+
+[packs.agrifood]
+status = "active"
+sha256 = "0431784d157a8054329dd424eecbd9299651e7505ad1e04f329a6566fd34b6f8"
+
+[packs.ai_models]
+status = "active"
+sha256 = "7e71be0ac88046d98897c83dedf1bdfba5ffbf3990a1cd2d5a1e2b5565fb877b"
+
+[packs.astronomy]
+status = "active"
+sha256 = "73acf7c728e16dcaa4223cde0cd89b2e0ecfa8294827fb714c47e64b84b3e04d"
+
+[packs.astronomy_registration]
+status = "active"
+sha256 = "2503086679787bcdcc2c2937f3c2acfeeb564cdd2bfd868a1f343a78aea1e59e"
+
+[packs.bafin_notices]
+status = "active"
+sha256 = "a7966966a2c367ac3875c2c77d6b83bf97aa290c9ae72f96918fdfc89927431d"
+
+[packs.business]
+status = "active"
+sha256 = "0ee888d764871beaa5ebc5c24168d6255aa3f3190ea589fa1199c43f3f7e0888"
+
+[packs.campaign_finance]
+status = "active"
+sha256 = "1e5fd94f9fc40daaeb5296a0209f07cad88bf22fe9cde6c3819f5fc70004298a"
+
+[packs.clinical]
+status = "active"
+sha256 = "8bccbef2ff69c95dc721f4b994b39394a4ed6816a13ca4c6f718f4f6f7956293"
+
+[packs.cultural]
+status = "active"
+sha256 = "a483b4542a42e0ab93d9ad67ce1ab7034c5e580de7a067f34e7815b9eeb254c0"
+
+[packs.demographics]
+status = "active"
+sha256 = "ee97a6970346c327ba416ff4b780a77b8a45fae645e165a59a547f92d7ed6e48"
+
+[packs.development_finance]
+status = "active"
+sha256 = "14cd58d0770a8952bc7ab12ef546f770a6e202e894df25ea453fb7ee517eca62"
+
+[packs.economic_releases]
+status = "active"
+sha256 = "b810816e52e47bbdf5fec40bd106a189472ebd5ef77dec4a2e3a86c8297ab501"
+
+[packs.education_statistics]
+status = "active"
+sha256 = "21a3343aa1f3ef9b4db9844a96b1d86cb9475f1722c47adf50006d27bc7f6304"
+
+[packs.elections]
+status = "active"
+sha256 = "5a8e837228b3dcd7d95591198dda676ee68828f51ff0797c0c01dbb03346b191"
+
+[packs.energy]
+status = "active"
+sha256 = "fc346376ff5f8cc8e2c45e49f31490d2f228b4a778b4f527ccb9c63ee6062e1f"
+
+[packs.engineering_safety]
+status = "active"
+sha256 = "9bcf3314b5471088590ad08a9731f73703f01c3ba22540913b055b5cabf0e46d"
+
+[packs.environment]
+status = "active"
+sha256 = "7fa93b0a47830458433469510265ffbf85d34686820dfcbe13bc3f06cd2fbad1"
+
+[packs.extractives]
+status = "active"
+sha256 = "7eaedf4364d7fe7f6212d5f67c18216ccbe5d0be4326f0a2dc752324abcd7ac7"
+
+[packs.fact_checks]
+status = "active"
+sha256 = "9348998bba53f69eaf7663c158cfc43eb14b1f7cd23cbd70cb422bd154811453"
+
+[packs.federal_statutes]
+status = "active"
+sha256 = "71567ef22e0be77f71badbc2cfcfad1fcc33da22e3387dc0032cfecdcb273bf6"
+
+[packs.fisheries]
+status = "frozen"
+sha256 = "0df6d5ae02314674ee15c608c29ca61baa158406503fd9423f759d6285818e87"
+
+[packs.funding]
+status = "active"
+sha256 = "817a5083d59a29ff01a764d2ee905eea3926acd448882a737e90f1c3a967e7ad"
+
+[packs.hazards]
+status = "active"
+sha256 = "fe4d8b8a8bfa100aeceb0ce272ec35a96d9a10e610bae6f68ad8014ee664b428"
+
+[packs.housing]
+status = "active"
+sha256 = "2cd39cd363ea6600f2e6cce69e9d0dd3d2292868ad8e02b7b7f5c465c503c480"
+
+[packs.humanitarian]
+status = "active"
+sha256 = "bc4a5dc9e15b2aa80bf108bc11dd1a30da9e154facdd313b22d281ee9596a14e"
+
+[packs.infrastructure]
+status = "active"
+sha256 = "e4a448d773baba5b286a930c1565fa7ee396558c1fedb6b3583c91122f6a5d3b"
+
+[packs.internet_infrastructure]
+status = "active"
+sha256 = "5744662e32f756c39dc551099ea5d0ca7f0f0bf9d2c860cdedcd433fc0e33aa1"
+
+[packs.labour]
+status = "active"
+sha256 = "44fd72f95d42818a950e4c2357e7f273a877ba36b48b140bad0302718e6008f4"
+
+[packs.legal]
+status = "active"
+sha256 = "21c2c3064f5c30def66b6a6ba5475fa54c4ef65d9c2102b0a4c9dcc48a3c97fd"
+
+[packs.legislation]
+status = "active"
+sha256 = "0bf5c5a389094c224a13c2b14311e9416ac100bb94b10741d12320ec4a06bddf"
+
+[packs.life_sciences]
+status = "active"
+sha256 = "7b7fc0717c21281ae59f2c81a9aa6f92bc4d4c19677b39fb925784936a76d39f"
+
+[packs.linguistics]
+status = "active"
+sha256 = "ce9f903aec57b9a63fdeb2b18f0426330d9c00414b5d0493a89eb509ec3a4a43"
+
+[packs.lobbying]
+status = "active"
+sha256 = "a97cba2478714e57890b6c090db781c74c463196b51bba634f116949001e0c3f"
+
+[packs.logistics]
+status = "active"
+sha256 = "3b0384d45948cf985c876115d4f94ff724a9307417e72491775468b667a552ff"
+
+[packs.market]
+status = "active"
+sha256 = "3a9ab647dbdd35479899a3161386ca614d9c5d5f3511db4f86eeb5a2b8531e0e"
+
+[packs.materials]
+status = "active"
+sha256 = "4ea509d398cdea1c5367a4657b4c29e50408233d7e1bf8391bde6fa1f2b8fcba"
+
+[packs.mathematics]
+status = "active"
+sha256 = "3be856026e2ae2e86d7e1fbe0c989271e71a513ea1deb1cc6af758878be7faf9"
+
+[packs.oss_ecosystems]
+status = "active"
+sha256 = "f491b345ea46dcfe3589e0b986d177fea2ff2b06d92655e9d63793dbf0c4a524"
+
+[packs.patents]
+status = "active"
+sha256 = "d5b727a33603255953a39f4a5175b2bf3262fc9d714aceee11e256b98fe989a8"
+
+[packs.platform_transparency]
+status = "active"
+sha256 = "9124443343c1aa3e40f25973e4900b09fd184704e74dfb06bb85e85e49f315c9"
+
+[packs.procurement]
+status = "active"
+sha256 = "540226524e0e3bf7c6eac446f59271657ca8eba1ebf268338c2f54c805bd23aa"
+
+[packs.products]
+status = "active"
+sha256 = "a234c9bfe22b39b38fc32324372b80fe87c5fddad43e46fa27f2443d5cf9ee63"
+
+[packs.public_finance]
+status = "active"
+sha256 = "38b145f985855e0cc14c066986490e9a5ea0bd8644d6c76a486c9988bcd406e7"
+
+[packs.real_estate]
+status = "active"
+sha256 = "90a841d9ff514abd7a9ea5e1c503d2c273170f5709262ee00223de16e32a5955"
+
+[packs.research_entities]
+status = "active"
+sha256 = "c10779be12bac3599d64783595f3a31fb615d7dad9d7ba896721d24e4576cf34"
+
+[packs.sanctions]
+status = "active"
+sha256 = "e47de30d7a2438e900c7a37b8b04d1b340b42c6ba8b1775224e7e483339af4e5"
+
+[packs.social_protection]
+status = "active"
+sha256 = "9ee734516b3e8b21634f81ea2e4d7d45bfbb58579df62e1ce23dcc434138b8e1"
+
+[packs.society_income]
+status = "active"
+sha256 = "bcc690862c29a4fb1216f775d5fc37c662d0d7299cdaa3e45dc21775b59714b6"
+
+[packs.sports]
+status = "active"
+sha256 = "a3141fd54a6aaeb27f22024d6cbd01cc166ea310fb3a35ff5b68d3b7acbf73e6"
+
+[packs.standards]
+status = "active"
+sha256 = "d892ab486bb16a78b43d0501244680bb3d10d14bd1bee0232f6f79b3336f11b7"
+
+[packs.substances]
+status = "active"
+sha256 = "7a90118da5d99caf588a5965cb21ad7f539aa4e18943c39fd84047e0a8dec9ea"
+
+[packs.tax]
+status = "active"
+sha256 = "b3ff0ee6f6e280cd000e74af4ffd214ae8024768a3f10ae8ee363f03cf18b80c"
+
+[packs.tourism]
+status = "active"
+sha256 = "2258f608b43a9da565fba7b6bfd74caa7a571ce4fc194098a4adde7c7c08027a"
+
+[packs.trade]
+status = "active"
+sha256 = "ad51a741dafa0834d0edbb7775d71c821aa5d8ea8ccf41d4b7f1f2286f380d6c"
+
+[packs.transit]
+status = "active"
+sha256 = "dbaf90804b639de7f81db881bfec3321a240816ccb429f9c05532e5d1fa990de"
+
+[packs.vulnerabilities]
+status = "active"
+sha256 = "4c3ddf42d3582edb864eeeb853e1af06104c0aafa2d0646b15df0c48b28df4b4"
+
+[packs.waste]
+status = "active"
+sha256 = "d50389958768d3ac3fc8b9ac88a095726928a1e1c0584488d7df4f053a19aaf0"
+
+[packs.wealth]
+status = "active"
+sha256 = "60d50f131b499db8b5d0a826c17d83f68eb683e213eb20889b9ce98b9c86c3b0"
+
+[packs.weather]
+status = "active"
+sha256 = "a10c9ff10f07bc5c15f2f8871a4a36338883fc2ef2677b295edab3557cfa07b6"

@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "wealth"
+title = "Wealth distribution"
+tier = "A"
+status = "active"
+
+[[datasets]]
+id = "ecb_household_wealth"
+title = "How the wealth of households is distributed, quarterly (ECB Distributional Wealth Accounts)"
+key = ["series", "quarter"]
+valid_column = "quarter"
+
+[datasets.statistics]
+value = "value"
+unit = "unit"
+
+[python]
+id = "wealth"
