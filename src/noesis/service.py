@@ -12,7 +12,14 @@ from functools import cached_property
 from typing import Any
 
 from . import monitors
-from .control import Control
+from .control import (
+    Control,
+    command_intake_mode,
+    export_modulo_intake_handoff,
+    preflight_intake_mode,
+    route_intake_mode,
+    start_intake_mode,
+)
 from .errors import NoesisError
 from .federation import Federation, Table
 from .kb.search import search
@@ -383,6 +390,89 @@ class Service:
         self, after: int = 0, area: str | None = None, monitor_id: str | None = None, limit: int = 50
     ) -> dict[str, Any]:
         return self.control.alerts(after=after, area=area, watch=monitor_id, limit=_limit(limit))
+
+    # 10-Mode Information Intake (NOESIS-3201)
+
+    def route_intake_mode(
+        self,
+        prompt_or_signals: str | Mapping[str, Any] | None = None,
+        *,
+        signals: Mapping[str, Any] | None = None,
+        override: str | None = None,
+        decimal_packs: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        return route_intake_mode(prompt_or_signals, signals=signals, override=override, decimal_packs=decimal_packs)
+
+    def preflight_intake_mode(
+        self,
+        mode: str,
+        *,
+        decimal_packs: Sequence[str] | None = None,
+        token_scopes: Sequence[str] | None = None,
+        max_metron_age_hours: float | None = None,
+        licenses_accepted: Sequence[str] | Mapping[str, bool] | None = None,
+    ) -> dict[str, Any]:
+        return preflight_intake_mode(
+            mode,
+            decimal_packs=decimal_packs,
+            metron_root=self.settings.metron,
+            packs_root=self.settings.packs,
+            packs=self.packs,
+            token_scopes=token_scopes,
+            max_metron_age_hours=max_metron_age_hours,
+            licenses_accepted=licenses_accepted,
+        )
+
+    def start_intake_mode(
+        self,
+        mode: str,
+        *,
+        intent: str = "",
+        time_budget_min: int | None = None,
+        origin_session_id: str | None = None,
+        decimal_packs: Sequence[str] | None = None,
+        owner: str = "local",
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return start_intake_mode(
+            self.control,
+            mode,
+            intent=intent,
+            time_budget_min=time_budget_min,
+            origin_session_id=origin_session_id,
+            decimal_packs=decimal_packs,
+            owner=owner,
+            metadata=metadata,
+        )
+
+    def command_intake_mode(
+        self,
+        session_id: str,
+        action: str,
+        *,
+        artifact: Mapping[str, Any] | None = None,
+        extend_minutes: int | None = None,
+        promote_to_mode: str | None = None,
+        promote_intent: str | None = None,
+        promote_budget_min: int | None = None,
+        note: str | None = None,
+        actor: str = "local",
+    ) -> dict[str, Any]:
+        return command_intake_mode(
+            self.control,
+            session_id,
+            action,
+            artifact=artifact,
+            extend_minutes=extend_minutes,
+            promote_to_mode=promote_to_mode,
+            promote_intent=promote_intent,
+            promote_budget_min=promote_budget_min,
+            note=note,
+            actor=actor,
+        )
+
+    def export_modulo_intake_handoff(self, session_id: str) -> dict[str, Any]:
+        return export_modulo_intake_handoff(self.control, session_id)
 
     # Work in the background
 

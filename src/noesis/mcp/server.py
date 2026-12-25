@@ -65,7 +65,7 @@ INSTRUCTIONS = (
 )
 
 
-def caller(scope: str) -> str:
+def caller(scope: str | tuple[str, ...]) -> str:
     """The name of who is calling. Raises if they may not."""
     token = get_access_token()
     if token is None:  # stdio, or served without tokens on this machine
@@ -73,8 +73,9 @@ def caller(scope: str) -> str:
             os.environ.get("NOESIS_MCP_PRINCIPAL", "").strip()
             or f"local:{getpass.getuser() if os.environ.get('USER') else os.getuid()}"
         )
-    if scope not in token.scopes:
-        raise ToolError(f"missing_scope: this needs the scope {scope}")
+    allowed = (scope,) if isinstance(scope, str) else scope
+    if not any(required in token.scopes for required in allowed):
+        raise ToolError(f"missing_scope: this needs the scope {' or '.join(allowed)}")
     return str(token.client_id)
 
 
@@ -94,7 +95,7 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
         "noesis", version=__version__, instructions=INSTRUCTIONS, auth=provider, lifespan=life, mask_error_details=True
     )
 
-    def run(scope: str, work: Callable[[str], dict[str, Any]]) -> dict[str, Any]:
+    def run(scope: str | tuple[str, ...], work: Callable[[str], dict[str, Any]]) -> dict[str, Any]:
         who = caller(scope)
         try:
             return spill(service.settings.artifacts, work(who))
@@ -264,6 +265,97 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
     ) -> dict[str, Any]:
         """Alerts in order, with a cursor to go on from."""
         return run(auth.READ, lambda _: service.list_monitor_alerts(after, area, monitor_id, limit))
+
+    @tool()
+    def route_intake_mode(
+        prompt: str | None = None,
+        signals: dict[str, Any] | None = None,
+        override: str | None = None,
+        decimal_packs: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Deterministically route a prompt or signal flags to one of the 10 intake modes."""
+        return run(
+            auth.READ,
+            lambda _: service.route_intake_mode(
+                prompt, signals=signals, override=override, decimal_packs=decimal_packs
+            ),
+        )
+
+    @tool()
+    def preflight_intake_mode(
+        mode: str,
+        decimal_packs: list[str] | None = None,
+        max_metron_age_hours: float | None = None,
+        licenses_accepted: list[str] | dict[str, bool] | None = None,
+    ) -> dict[str, Any]:
+        """Check ADR-008 decimal packs, license acceptance, Metron freshness and token scopes before starting."""
+        token = get_access_token()
+        scopes = list(token.scopes) if token is not None else None
+        return run(
+            auth.READ,
+            lambda _: service.preflight_intake_mode(
+                mode,
+                decimal_packs=decimal_packs,
+                token_scopes=scopes,
+                max_metron_age_hours=max_metron_age_hours,
+                licenses_accepted=licenses_accepted,
+            ),
+        )
+
+    @tool(writes=True)
+    def start_intake_mode(
+        mode: str,
+        intent: str = "",
+        time_budget_min: int | None = None,
+        origin_session_id: str | None = None,
+        decimal_packs: list[str] | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Open a time-boxed intake session in SQLite; spawns a child session when origin_session_id is given."""
+        return run(
+            (auth.INTAKE_WRITE, auth.REVIEW),
+            lambda who: service.start_intake_mode(
+                mode,
+                intent=intent,
+                time_budget_min=time_budget_min,
+                origin_session_id=origin_session_id,
+                decimal_packs=decimal_packs,
+                owner=who,
+                metadata=metadata,
+            ),
+        )
+
+    @tool(writes=True)
+    def command_intake_mode(
+        session_id: str,
+        action: Literal["pause", "resume", "park", "extend", "promote", "complete"],
+        artifact: dict[str, Any] | None = None,
+        extend_minutes: int | None = None,
+        promote_to_mode: str | None = None,
+        promote_intent: str | None = None,
+        promote_budget_min: int | None = None,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        """Pause, resume, park, extend, promote, or complete an intake session with exit-artifact enforcement."""
+        return run(
+            (auth.INTAKE_WRITE, auth.REVIEW),
+            lambda who: service.command_intake_mode(
+                session_id,
+                action,
+                artifact=artifact,
+                extend_minutes=extend_minutes,
+                promote_to_mode=promote_to_mode,
+                promote_intent=promote_intent,
+                promote_budget_min=promote_budget_min,
+                note=note,
+                actor=who,
+            ),
+        )
+
+    @tool()
+    def export_modulo_intake_handoff(session_id: str) -> dict[str, Any]:
+        """Export an intake session handoff payload for Modulo Knowledge and Inbox hubs."""
+        return run(auth.READ, lambda _: service.export_modulo_intake_handoff(session_id))
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
         try:
