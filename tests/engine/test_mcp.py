@@ -54,6 +54,10 @@ TOOLS = {
     "register_airgap_audit_scope",
     "export_engagement_airgap_bloom",
     "check_airgap_exclusion",
+    "init_d008_datasheet_kb",
+    "datasheet_pin_errata_crosswalk",
+    "distill_session_artifacts",
+    "purge_enclave",
 }
 
 
@@ -79,6 +83,8 @@ def test_thirteen_tools(service):
         "init_audit_kb",
         "register_airgap_audit_scope",
         "export_engagement_airgap_bloom",
+        "init_d008_datasheet_kb",
+        "purge_enclave",
     }
 
 
