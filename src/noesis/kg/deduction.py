@@ -20,6 +20,7 @@ from typing import Any
 
 from ..errors import NoesisError
 from ..kb.text import sha256 as sha256_text
+from ..mcp.tracing import trace_outgoing_call
 from ..times import AsOf
 from .ppr_bridge import KgAssertionRow, ProjectedGraph, project_bitemporal_graph, verify_assertion_evidence
 from .registry import KbRegistry, load_predicates
@@ -279,21 +280,49 @@ def solve_minimal_cutset_locally(clauses: Sequence[Sequence[str]]) -> list[str]:
     return sorted(chosen_list)
 
 
-def _try_logos_post(logos_url: str, path: str, payload: Mapping[str, Any]) -> dict[str, Any] | None:
-    req = urllib.request.Request(
-        logos_url.rstrip("/") + path,
-        data=json.dumps(payload, sort_keys=True).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
+def _try_logos_post(
+    logos_url: str,
+    path: str,
+    payload: Mapping[str, Any],
+    *,
+    tool_name: str | None = None,
+    custody_class: str | None = None,
+) -> dict[str, Any] | None:
+    resolved_tool = tool_name or (
+        "logos/datalog_check"
+        if "datalog" in path
+        else "logos/solve_opt"
+        if "solve-opt" in path
+        else f"logos/{path.strip('/').split('/')[-1].replace('-', '_')}"
     )
-    try:
-        with urllib.request.urlopen(req, timeout=2.0) as resp:
-            if resp.status != 200:
+    body_payload: dict[str, Any] = dict(payload)
+    headers: dict[str, str] = {"Content-Type": "application/json"}
+    with trace_outgoing_call(resolved_tool, custody_class=custody_class, args_payload=payload) as call:
+        if call.meta:
+            body_payload["_meta"] = dict(call.meta)
+            headers.update(call.headers)
+        req = urllib.request.Request(
+            logos_url.rstrip("/") + path,
+            data=json.dumps(body_payload, sort_keys=True).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=2.0) as resp:
+                if resp.status != 200:
+                    call.record_http_status(int(resp.status))
+                    return None
+                decoded = json.loads(resp.read().decode("utf-8"))
+                if isinstance(decoded, dict):
+                    call.record_response(decoded, http_status=int(resp.status))
+                    return decoded
                 return None
-            decoded = json.loads(resp.read().decode("utf-8"))
-            return decoded if isinstance(decoded, dict) else None
-    except (OSError, urllib.error.URLError, ValueError):
-        return None
+        except urllib.error.HTTPError as exc:
+            call.record_http_status(int(exc.code))
+            return None
+        except (OSError, urllib.error.URLError, ValueError) as exc:
+            call.record_exception(exc)
+            return None
 
 
 def _enumerate_simple_paths(
@@ -390,8 +419,20 @@ def audit_path(
     cutset_origins: list[str] | None = None
 
     if endpoint:
-        remote_dl = _try_logos_post(endpoint, "/api/v1/datalog-check", datalog_payload)
-        remote_opt = _try_logos_post(endpoint, "/api/v1/solve-opt", cutset_payload)
+        remote_dl = _try_logos_post(
+            endpoint,
+            "/api/v1/datalog-check",
+            datalog_payload,
+            tool_name="logos/datalog_check",
+            custody_class=record.manifest.custody_class,
+        )
+        remote_opt = _try_logos_post(
+            endpoint,
+            "/api/v1/solve-opt",
+            cutset_payload,
+            tool_name="logos/solve_opt",
+            custody_class=record.manifest.custody_class,
+        )
         if remote_dl is not None and remote_opt is not None:
             datalog_result = remote_dl
             raw_cut = remote_opt.get("cutset")
