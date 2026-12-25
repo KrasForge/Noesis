@@ -25,7 +25,8 @@ from noesis.mcp.spill import LIMIT
 
 TOOLS = {"list_areas", "describe_area_schema", "query_area_tables", "search_evidence", "verify_claim", "get_citation_span",
          "diff_vintage", "export_evidence_bundle", "run_entity_match", "list_review_queue", "resolve_review_item", "manage_monitor",
-         "list_monitor_alerts"}
+         "list_monitor_alerts", "route_intake_mode", "preflight_intake_mode", "start_intake_mode", "command_intake_mode",
+         "export_modulo_intake_handoff", "verify_quantitative_claim"}
 
 
 def talk(service, work):
@@ -40,7 +41,9 @@ def test_thirteen_tools(service):
     tools = talk(service, lambda client: client.list_tools())
     assert {one.name for one in tools} == TOOLS
     assert all(one.description and len(one.description) < 200 for one in tools)
-    assert {one.name for one in tools if not one.annotations.readOnlyHint} == {"run_entity_match", "resolve_review_item", "manage_monitor"}
+    assert {one.name for one in tools if not one.annotations.readOnlyHint} == {
+        "run_entity_match", "resolve_review_item", "manage_monitor", "start_intake_mode", "command_intake_mode"
+    }
 
 
 def test_every_tool_answers(service):
@@ -127,9 +130,11 @@ def test_over_http_with_tokens(tmp_path):
 
         async def work():
             async with Client(f"{url}/mcp", auth="reader-0123456789abcdef") as reader:
-                assert len(await reader.list_tools()) == 13
+                assert len(await reader.list_tools()) == len(TOOLS)
                 with pytest.raises(ToolError, match="missing_scope"):
                     await reader.call_tool("resolve_review_item", {"item_id": item, "decision": "accepted"})
+                with pytest.raises(ToolError, match="missing_scope"):
+                    await reader.call_tool("start_intake_mode", {"mode": "awareness"})
             async with Client(f"{url}/mcp", auth="writer-0123456789abcdef") as writer:
                 done = (await writer.call_tool("resolve_review_item", {"item_id": item, "decision": "accepted"})).data
                 assert done["decided_by"] == "modulo"

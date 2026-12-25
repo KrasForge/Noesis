@@ -12,16 +12,24 @@ from functools import cached_property
 from typing import Any
 
 from . import monitors
-from .control import Control
+from .control import (
+    Control,
+    command_intake_mode,
+    export_modulo_intake_handoff,
+    preflight_intake_mode,
+    route_intake_mode,
+    start_intake_mode,
+)
 from .errors import NoesisError
 from .federation import Federation, Table
 from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
+from .origins import OriginRegistry
 from .packs import Dataset, Pack, Packs
 from .settings import Settings
 from .times import AsOf
-from .verifier import bundle, engine
+from .verifier import bundle, engine, verify_quantitative_claim
 from .verifier.spans import check_span, cite
 
 log = logging.getLogger("noesis")
@@ -39,6 +47,7 @@ class Service:
         self.settings = settings
         self.packs = Packs(settings.packs, settings.areas)
         self.federation = Federation(settings)
+        self.origin_registry = OriginRegistry()
 
     @cached_property
     def warehouse(self) -> Warehouse:
@@ -154,7 +163,14 @@ class Service:
                 )
             return engine.verify_figure(self.federation, pack, claim, as_of, quantity)
         return engine.verify(
-            self.warehouse, claim, as_of, area=area, min_origins=self._least(pack), evidence=evidence, caller=caller
+            self.warehouse,
+            claim,
+            as_of,
+            area=area,
+            min_origins=self._least(pack),
+            evidence=evidence,
+            caller=caller,
+            registry=None if self.origin_registry.empty() else self.origin_registry,
         )
 
     def verify_claim(
@@ -258,7 +274,9 @@ class Service:
         caller: str = "local",
     ) -> dict[str, Any]:
         made = bundle.make(self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller))
-        bundle.verify(made)  # what cannot be checked offline is not handed out
+        bundle.verify(
+            made, registry=None if self.origin_registry.empty() else self.origin_registry
+        )  # what cannot be checked offline is not handed out
         return made
 
     # Matching, reviews and monitors
@@ -383,6 +401,129 @@ class Service:
         self, after: int = 0, area: str | None = None, monitor_id: str | None = None, limit: int = 50
     ) -> dict[str, Any]:
         return self.control.alerts(after=after, area=area, watch=monitor_id, limit=_limit(limit))
+
+    # 10-Mode Information Intake (NOESIS-3201)
+
+    def route_intake_mode(
+        self,
+        prompt_or_signals: str | Mapping[str, Any] | None = None,
+        *,
+        signals: Mapping[str, Any] | None = None,
+        override: str | None = None,
+        decimal_packs: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        return route_intake_mode(prompt_or_signals, signals=signals, override=override, decimal_packs=decimal_packs)
+
+    def preflight_intake_mode(
+        self,
+        mode: str,
+        *,
+        decimal_packs: Sequence[str] | None = None,
+        token_scopes: Sequence[str] | None = None,
+        max_metron_age_hours: float | None = None,
+        licenses_accepted: Sequence[str] | Mapping[str, bool] | None = None,
+    ) -> dict[str, Any]:
+        return preflight_intake_mode(
+            mode,
+            decimal_packs=decimal_packs,
+            metron_root=self.settings.metron,
+            packs_root=self.settings.packs,
+            packs=self.packs,
+            token_scopes=token_scopes,
+            max_metron_age_hours=max_metron_age_hours,
+            licenses_accepted=licenses_accepted,
+        )
+
+    def start_intake_mode(
+        self,
+        mode: str,
+        *,
+        intent: str = "",
+        time_budget_min: int | None = None,
+        origin_session_id: str | None = None,
+        decimal_packs: Sequence[str] | None = None,
+        owner: str = "local",
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return start_intake_mode(
+            self.control,
+            mode,
+            intent=intent,
+            time_budget_min=time_budget_min,
+            origin_session_id=origin_session_id,
+            decimal_packs=decimal_packs,
+            owner=owner,
+            metadata=metadata,
+        )
+
+    def command_intake_mode(
+        self,
+        session_id: str,
+        action: str,
+        *,
+        artifact: Mapping[str, Any] | None = None,
+        extend_minutes: int | None = None,
+        promote_to_mode: str | None = None,
+        promote_intent: str | None = None,
+        promote_budget_min: int | None = None,
+        note: str | None = None,
+        actor: str = "local",
+    ) -> dict[str, Any]:
+        return command_intake_mode(
+            self.control,
+            session_id,
+            action,
+            artifact=artifact,
+            extend_minutes=extend_minutes,
+            promote_to_mode=promote_to_mode,
+            promote_intent=promote_intent,
+            promote_budget_min=promote_budget_min,
+            note=note,
+            actor=actor,
+        )
+
+    def export_modulo_intake_handoff(self, session_id: str) -> dict[str, Any]:
+        return export_modulo_intake_handoff(self.control, session_id)
+
+    # Bitemporal Metron Vintage Claim Verifier (NOESIS-3202)
+
+    def verify_quantitative_claim(
+        self,
+        asset: str,
+        series_id: str,
+        period_start: str,
+        claimed_value: str | int | float,
+        claim_timestamp: str,
+        *,
+        comparison: Any = "equals",
+        tolerance: float | None = None,
+        claim: str | None = None,
+        where: Mapping[str, Any] | None = None,
+        value_column: str = "value",
+        series_column: str = "series_id",
+        period_column: str = "period_start",
+        released_column: str = "released_at",
+        honesty_metadata: Mapping[str, Any] | None = None,
+        statistical: bool = True,
+    ) -> dict[str, Any]:
+        return verify_quantitative_claim(
+            asset,
+            series_id,
+            period_start,
+            claimed_value,
+            claim_timestamp,
+            metron_root=self.settings.metron,
+            comparison=comparison,
+            tolerance=tolerance,
+            claim=claim,
+            where=where,
+            value_column=value_column,
+            series_column=series_column,
+            period_column=period_column,
+            released_column=released_column,
+            honesty_metadata=honesty_metadata,
+            statistical=statistical,
+        )
 
     # Work in the background
 

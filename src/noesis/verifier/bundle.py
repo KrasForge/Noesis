@@ -11,6 +11,7 @@ from typing import Any
 from ..errors import NoesisError
 from ..kb.store import Publication
 from ..kb.text import sha256
+from ..origins import OriginRegistry
 from ..schemas import problems
 from ..times import AsOf, now
 from .engine import Evidence, conclude, identify
@@ -30,7 +31,7 @@ def make(found: Evidence) -> dict[str, Any]:
     return bundle | {"bundle_sha256": identify(bundle)}
 
 
-def verify(bundle: Any) -> dict[str, Any]:
+def verify(bundle: Any, *, registry: OriginRegistry | None = None) -> dict[str, Any]:
     """Raises if anything is not right. Uses nothing but the bundle."""
     if wrong := problems("noesis.evidence-bundle-v1", bundle):
         raise NoesisError("invalid_bundle", "; ".join(wrong[:5]))
@@ -68,6 +69,7 @@ def verify(bundle: Any) -> dict[str, Any]:
         bodies,
         table,
         gaps,
+        registry=registry,
     )
     if again != answer:
         differ = sorted(key for key in again if again[key] != answer.get(key))

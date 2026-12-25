@@ -17,6 +17,38 @@ from typing import Any
 from ..errors import NoesisError
 from ..kb.text import sha256
 from ..times import now
+from .intake import (
+    INTAKE_TABLES,
+    MODE_SLUGS,
+    MODES,
+    IntakeLedger,
+    ModeSpec,
+    command_intake_mode,
+    export_modulo_intake_handoff,
+    normalize_mode,
+    preflight_intake_mode,
+    route_intake_mode,
+    start_intake_mode,
+    validate_exit_artifact,
+)
+
+__all__ = [
+    "Control",
+    "DECISIONS",
+    "INTAKE_TABLES",
+    "IntakeLedger",
+    "MODES",
+    "MODE_SLUGS",
+    "ModeSpec",
+    "TABLES",
+    "command_intake_mode",
+    "export_modulo_intake_handoff",
+    "normalize_mode",
+    "preflight_intake_mode",
+    "route_intake_mode",
+    "start_intake_mode",
+    "validate_exit_artifact",
+]
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS review_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, area TEXT, subject TEXT NOT NULL,
@@ -49,6 +81,11 @@ class Control:
         self._lock = threading.Lock()  # one writer of this process at a time; others wait in SQLite
         self._closed = False
         self._db().executescript(TABLES)
+        self._db().executescript(INTAKE_TABLES)
+
+    @property
+    def intake(self) -> IntakeLedger:
+        return IntakeLedger(self)
 
     def _db(self) -> sqlite3.Connection:
         """A connection for each thread. Readers never wait in WAL mode."""

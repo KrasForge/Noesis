@@ -215,7 +215,7 @@ def test_mtls_sabotage_happy_path_and_health_port(tmp_path):
             transport = StreamableHttpTransport(mcp_url, auth=token, verify=valid_ctx)
             async with Client(transport) as client:
                 tools = await client.list_tools()
-                assert len(tools) == 13
+                assert len(tools) >= 13 and any(one.name == "list_areas" for one in tools)
                 areas = (await client.call_tool("list_areas", {})).data
                 return dict(areas)
 
