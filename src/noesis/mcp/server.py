@@ -104,7 +104,12 @@ def build(
     )
 
     def _resolve_tool_custody(tool_name: str, arguments: Mapping[str, Any] | None) -> str | None:
-        if tool_name == "init_audit_kb":
+        if tool_name in {
+            "init_audit_kb",
+            "register_airgap_audit_scope",
+            "export_engagement_airgap_bloom",
+            "check_airgap_exclusion",
+        }:
             return "engagement_airgap"
         if not arguments:
             return None
@@ -625,6 +630,62 @@ def build(
                 advisories,
                 call_edges,
                 entrypoints=entrypoints,
+            ),
+        )
+
+    @tool(writes=True)
+    def register_airgap_audit_scope(
+        engagement_id: str,
+        contract_addresses: list[str] | None = None,
+        bytecode_hashes: list[str] | None = None,
+        repo_remotes: list[str] | None = None,
+        deployers: list[str] | None = None,
+        status: Literal["active", "historical"] = "active",
+    ) -> dict[str, Any]:
+        """Register hashed addresses, bytecode hashes, repo remotes, and deployers for an engagement_airgap audit."""
+        return run_kb(
+            lambda scopes: service.register_airgap_audit_scope(
+                engagement_id,
+                contract_addresses=contract_addresses or (),
+                bytecode_hashes=bytecode_hashes or (),
+                repo_remotes=repo_remotes or (),
+                deployers=deployers or (),
+                status=status,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool(writes=True)
+    def export_engagement_airgap_bloom(
+        output_path: str | None = None,
+        false_positive_rate: Annotated[float, Field(gt=0.0, lt=1.0)] = 1e-6,
+        min_bits: Annotated[int, Field(ge=64, le=67_108_864)] = 4096,
+    ) -> dict[str, Any]:
+        """Emit a deterministic 0600 engagement_airgap.bloom artifact with SHA-256 hashes and zero plaintext."""
+        return run_kb(
+            lambda scopes: service.export_engagement_airgap_bloom(
+                output_path=output_path,
+                false_positive_rate=false_positive_rate,
+                min_bits=min_bits,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def check_airgap_exclusion(
+        candidate: dict[str, Any] | str,
+        bloom_path: str | None = None,
+        use_registry: bool = False,
+        raise_on_block: bool = False,
+    ) -> dict[str, Any]:
+        """Screen a MEV candidate at Gate G0, enforcing fail-closed CUSTODY_BLOCKED_AUDIT_SCOPE on match or corruption."""
+        return run(
+            auth.READ,
+            lambda _: service.check_airgap_exclusion(
+                candidate,
+                bloom_path=bloom_path,
+                use_registry=use_registry,
+                raise_on_block=raise_on_block,
             ),
         )
 

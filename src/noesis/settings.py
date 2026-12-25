@@ -47,6 +47,14 @@ class Settings:
     def kbs(self) -> Path:
         return self.home / "kbs"
 
+    @property
+    def airgap_registry(self) -> Path:
+        return self.home / "custody" / "engagement_airgap_registry.duckdb"
+
+    @property
+    def airgap_bloom(self) -> Path:
+        return self.home / "custody" / "engagement_airgap.bloom"
+
     @classmethod
     def load(cls, environment: Mapping[str, str] | None = None) -> Settings:
         env = os.environ if environment is None else environment

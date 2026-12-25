@@ -57,6 +57,12 @@ TOP = (
     "matched_advisory_count",
     "reachable_count",
     "unreachable_count",
+    "airgap_registry_sha256",
+    "reason_code",
+    "blocked",
+    "allowed",
+    "entry_count",
+    "engagement_count",
 )
 
 

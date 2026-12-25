@@ -27,19 +27,23 @@ from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
 from .kg import (
+    AirgapAuditScopeRegistry,
     AuditKb,
     FederatedKbSession,
     KbRegistry,
     apply_wiki_sync,
     audit_path,
+    check_airgap_exclusion,
     check_public_garden_export_allowed,
     compile_wiki,
+    export_engagement_airgap_bloom,
     export_wiki_bundle,
     init_audit_kb,
     query_subgraph,
     spec_claim_crosswalk,
     sync_wiki_against_existing,
 )
+from .kg.airgap_registry import DEFAULT_BLOOM_FPR, DEFAULT_BLOOM_MIN_BITS, EngagementStatus
 from .mcp import auth as mcp_auth
 from .origins import OriginRegistry
 from .packs import Dataset, Pack, Packs, triage_reachable_cves
@@ -76,6 +80,14 @@ class Service:
     @cached_property
     def kb_registry(self) -> KbRegistry:
         return KbRegistry(self.settings.kbs, memory=self.settings.memory, threads=self.settings.threads)
+
+    @cached_property
+    def airgap_registry(self) -> AirgapAuditScopeRegistry:
+        return AirgapAuditScopeRegistry(
+            self.settings.airgap_registry,
+            memory=self.settings.memory,
+            threads=self.settings.threads,
+        )
 
     def close(self) -> None:
         for name in ("warehouse", "control"):
@@ -904,6 +916,68 @@ class Service:
         entrypoints: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         return triage_reachable_cves(dependencies, advisories, call_edges, entrypoints=entrypoints)
+
+    # Domain I v3.0 Air-Gap Audit Scope Custody Registry & Gate G0 Exclusion (MEV-101 / SAB-MEV-01)
+
+    def register_airgap_audit_scope(
+        self,
+        engagement_id: str,
+        *,
+        contract_addresses: Sequence[str] = (),
+        bytecode_hashes: Sequence[str] = (),
+        repo_remotes: Sequence[str] = (),
+        deployers: Sequence[str] = (),
+        status: EngagementStatus = "active",
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        target_kb_id = (
+            engagement_id.strip().lower()
+            if engagement_id.strip().lower().startswith("kb_audit_")
+            else f"kb_audit_{engagement_id.strip().lower()}"
+        )
+        if token_scopes is not None:
+            mcp_auth.require_kb_scope(token_scopes, target_kb_id, "admin")
+        return self.airgap_registry.register_audit_scope(
+            engagement_id,
+            contract_addresses=contract_addresses,
+            bytecode_hashes=bytecode_hashes,
+            repo_remotes=repo_remotes,
+            deployers=deployers,
+            status=status,
+        )
+
+    def export_engagement_airgap_bloom(
+        self,
+        output_path: str | Path | None = None,
+        *,
+        false_positive_rate: float = DEFAULT_BLOOM_FPR,
+        min_bits: int = DEFAULT_BLOOM_MIN_BITS,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        if token_scopes is not None:
+            mcp_auth.require_kb_scope(token_scopes, "kb_audit_*", "admin")
+        dest = Path(output_path) if output_path is not None else self.settings.airgap_bloom
+        return export_engagement_airgap_bloom(
+            self.airgap_registry,
+            dest,
+            false_positive_rate=false_positive_rate,
+            min_bits=min_bits,
+        )
+
+    def check_airgap_exclusion(
+        self,
+        candidate: Mapping[str, Any] | str,
+        *,
+        bloom_path: str | Path | None = None,
+        use_registry: bool = False,
+        raise_on_block: bool = False,
+    ) -> dict[str, Any]:
+        source: AirgapAuditScopeRegistry | Path = (
+            self.airgap_registry
+            if use_registry
+            else (Path(bloom_path) if bloom_path is not None else self.settings.airgap_bloom)
+        )
+        return check_airgap_exclusion(source, candidate, raise_on_block=raise_on_block)
 
     # Work in the background
 
