@@ -69,6 +69,36 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("--database", type=Path, required=True)
     one.add_argument("--area", required=True)
     one.add_argument("--table", action="append", required=True)
+    kb_cmd = commands.add_parser("kb", help="manage ADR-009 isolated knowledge bases and compiled Modulo wikis")
+    kb_sub = kb_cmd.add_subparsers(dest="kb_command", required=True)
+    kb_sub.add_parser("list", help="list registered knowledge bases")
+    kb_create_p = kb_sub.add_parser("create", help="create a knowledge base from a kb.toml file or flags")
+    kb_create_p.add_argument("target", help="path to kb.toml or a new kb_id")
+    kb_create_p.add_argument("--title", help="human title when creating by kb_id")
+    kb_create_p.add_argument(
+        "--custody-class",
+        choices=("public_reference", "topical_corpus", "engagement_airgap", "owner_private"),
+        default="topical_corpus",
+    )
+    kb_create_p.add_argument("--overwrite", action="store_true")
+    kb_status_p = kb_sub.add_parser("status", help="show counts, custody class, and federation status of a KB")
+    kb_status_p.add_argument("kb_id")
+    kb_export_p = kb_sub.add_parser("export", help="export a verifiable snapshot archive (.tar.gz or .tar.zst)")
+    kb_export_p.add_argument("kb_id")
+    kb_export_p.add_argument("--output", type=Path, required=True)
+    kb_export_p.add_argument("--include-private", action="store_true")
+    kb_verify_p = kb_sub.add_parser("verify", help="verify a live KB or snapshot archive; exit code 3 on failure")
+    kb_verify_p.add_argument("target", help="kb_id or path to snapshot archive")
+    kb_wiki_p = kb_sub.add_parser("compile-wiki", help="compile a KB into a deterministic Modulo Markdown wiki")
+    kb_wiki_p.add_argument("kb_id")
+    kb_wiki_p.add_argument("--output", type=Path, help="directory or .zip archive path")
+    kb_wiki_p.add_argument("--format", dest="export_format", choices=("dir", "zip", "pack-v2"), default="dir")
+    kb_wiki_p.add_argument("--decimal-division", help="filter entities to one 3-digit ADR-008 division")
+    kb_wiki_p.add_argument("--cluster-id", help="filter entities to one Louvain cluster")
+    kb_wiki_p.add_argument("--query", help="seed PPR subgraph filter query")
+    kb_wiki_p.add_argument("--valid-at")
+    kb_wiki_p.add_argument("--recorded-at")
+    kb_wiki_p.add_argument("--sync", action="store_true", help="non-destructive sync against existing --output dir")
     one = commands.add_parser("serve", help="the MCP server")
     one.add_argument("--transport", choices=("stdio", "http"), default="stdio")
     one.add_argument("--tls-cert", type=Path, help="server TLS certificate PEM (NOESIS_TLS_CERT)")
@@ -144,6 +174,64 @@ def _ingest(settings: Settings, args: argparse.Namespace) -> dict[str, Any]:
         service.close()
 
 
+def _kb_cli(settings: Settings, args: argparse.Namespace) -> tuple[Any, int]:
+    from .service import Service
+
+    service = Service(settings)
+    try:
+        cmd = args.kb_command
+        if cmd == "list":
+            return service.kb_manage_corpora("list"), 0
+        if cmd == "create":
+            target = Path(args.target)
+            manifest: Any = (
+                target
+                if target.is_file()
+                else {
+                    "kb_id": args.target,
+                    "title": args.title or args.target,
+                    "custody_class": args.custody_class,
+                }
+            )
+            return service.kb_manage_corpora("create", manifest=manifest, overwrite=args.overwrite), 0
+        if cmd == "status":
+            return service.kb_manage_corpora("status", args.kb_id), 0
+        if cmd == "export":
+            return (
+                service.kb_manage_corpora(
+                    "snapshot_export",
+                    args.kb_id,
+                    output_path=args.output,
+                    include_private=args.include_private,
+                ),
+                0,
+            )
+        if cmd == "verify":
+            report = service.kb_registry.kb_verify(args.target)
+            return report, 0 if report["ok"] else NOT_IN_ORDER
+        if cmd == "compile-wiki":
+            if args.sync and args.output is None:
+                raise NoesisError("invalid_query", "--sync requires --output <dir>")
+            if args.sync and args.export_format != "dir":
+                raise NoesisError("invalid_query", "--sync only applies to --format dir")
+            out = service.kg_compile_wiki(
+                kb_id=args.kb_id,
+                decimal_division=args.decimal_division,
+                cluster_id=args.cluster_id,
+                query=args.query,
+                valid_at=args.valid_at,
+                recorded_at=args.recorded_at,
+                existing_dir=args.output if args.sync else None,
+                apply_sync=bool(args.sync),
+                output_path=None if args.sync else args.output,
+                export_format=args.export_format,
+            )
+            return out, NOT_IN_ORDER if out.get("sync", {}).get("has_conflicts") else 0
+        raise NoesisError("invalid_action", f"unknown kb command: {cmd!r}")
+    finally:
+        service.close()
+
+
 def run(args: argparse.Namespace) -> tuple[Any, int]:
     if args.command == "verify-bundle":
         from .verifier import bundle
@@ -181,6 +269,8 @@ def run(args: argparse.Namespace) -> tuple[Any, int]:
         from .federation.cold import export
 
         return export(args.database, args.area, args.table, settings.cold), 0
+    if args.command == "kb":
+        return _kb_cli(settings, args)
     if args.command == "doctor":
         report = _doctor(settings)
         return report, 0 if report["ok"] else NOT_IN_ORDER

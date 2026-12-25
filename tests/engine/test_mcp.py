@@ -47,6 +47,7 @@ TOOLS = {
     "kg_resolve_entity",
     "kg_query_subgraph",
     "kg_audit_path",
+    "kg_compile_wiki",
 }
 
 

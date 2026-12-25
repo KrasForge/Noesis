@@ -497,6 +497,38 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
             )
         )
 
+    @tool()
+    def kg_compile_wiki(
+        kb_id: str = "main",
+        decimal_division: str | None = None,
+        cluster_id: str | None = None,
+        query: str | None = None,
+        seed_entities: list[str] | None = None,
+        valid_at: ValidAt = None,
+        recorded_at: RecordedAt = None,
+        attach_kbs: list[str] | None = None,
+        export_format: Literal["dir", "zip", "pack-v2"] | None = None,
+        output_path: str | None = None,
+        include_content: bool = False,
+    ) -> dict[str, Any]:
+        """Compile kb_id or a filtered subgraph into a deterministic Modulo Markdown wiki."""
+        return run_kb(
+            lambda scopes: service.kg_compile_wiki(
+                kb_id=kb_id,
+                decimal_division=decimal_division,
+                cluster_id=cluster_id,
+                query=query,
+                seed_entities=seed_entities or (),
+                valid_at=valid_at,
+                recorded_at=recorded_at,
+                attach_kbs=attach_kbs,
+                export_format=export_format,
+                output_path=output_path,
+                include_content=include_content,
+                token_scopes=scopes,
+            )
+        )
+
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
         try:
             caller(auth.READ)

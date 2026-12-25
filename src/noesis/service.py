@@ -26,7 +26,16 @@ from .federation import Federation, Table
 from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
-from .kg import FederatedKbSession, KbRegistry, audit_path, query_subgraph
+from .kg import (
+    FederatedKbSession,
+    KbRegistry,
+    apply_wiki_sync,
+    audit_path,
+    compile_wiki,
+    export_wiki_bundle,
+    query_subgraph,
+    sync_wiki_against_existing,
+)
 from .mcp import auth as mcp_auth
 from .origins import OriginRegistry
 from .packs import Dataset, Pack, Packs
@@ -696,6 +705,60 @@ class Service:
             logos_url=logos_url,
             artifacts_dir=self.settings.artifacts,
         )
+
+    def kg_compile_wiki(
+        self,
+        kb_id: str = "main",
+        *,
+        decimal_division: str | None = None,
+        cluster_id: str | None = None,
+        query: str | None = None,
+        seed_entities: Sequence[str] = (),
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        attach_kbs: Sequence[str] | None = None,
+        existing_dir: str | Path | None = None,
+        apply_sync: bool = False,
+        output_path: str | Path | None = None,
+        export_format: str | None = None,
+        include_content: bool = False,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        if attach_kbs:
+            for extra in attach_kbs:
+                self._check_kb_access(extra, "read", token_scopes)
+        compiled = compile_wiki(
+            self.kb_registry,
+            kb_id,
+            decimal_division=decimal_division,
+            cluster_id=cluster_id,
+            query=query,
+            seed_entities=seed_entities,
+            valid_at=valid_at,
+            recorded_at=recorded_at,
+            attach_kb_ids=attach_kbs,
+        )
+        result: dict[str, Any] = compiled.as_summary()
+        if include_content:
+            result["page_contents"] = compiled.page_map()
+        if existing_dir is not None:
+            sync_plan = sync_wiki_against_existing(compiled, Path(existing_dir))
+            result["sync"] = {
+                "counts": sync_plan["counts"],
+                "writes_required": sync_plan["writes_required"],
+                "has_conflicts": sync_plan["has_conflicts"],
+                "items": [
+                    {k: v for k, v in item.items() if k not in ("content", "proposed_content")}
+                    for item in sync_plan["items"]
+                ],
+            }
+            if apply_sync:
+                result["applied"] = apply_wiki_sync(Path(existing_dir), compiled, sync_plan)
+        if output_path is not None:
+            fmt = export_format or ("zip" if str(output_path).lower().endswith(".zip") else "dir")
+            result["export"] = export_wiki_bundle(compiled, Path(output_path), export_format=fmt)
+        return result
 
     # Work in the background
 
