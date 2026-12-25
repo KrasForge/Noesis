@@ -154,6 +154,19 @@ def build(
             manifest_custody = manifest.get("custody_class")
             if isinstance(manifest_custody, str) and manifest_custody:
                 candidates.append(manifest_custody)
+        direct_custody = arguments.get("custody_class")
+        if isinstance(direct_custody, str) and direct_custody:
+            candidates.append(direct_custody)
+        csr_payload = arguments.get("csr_payload")
+        if isinstance(csr_payload, Mapping):
+            csr_custody = csr_payload.get("custody_class")
+            if isinstance(csr_custody, str) and csr_custody:
+                candidates.append(csr_custody)
+        claim_spec = arguments.get("claim_spec")
+        if isinstance(claim_spec, Mapping):
+            claim_custody = claim_spec.get("custody_class")
+            if isinstance(claim_custody, str) and claim_custody:
+                candidates.append(claim_custody)
         return tracing.resolve_custody_class(*candidates) if candidates else None
 
     server.add_middleware(
@@ -794,6 +807,85 @@ def build(
                 shred_passes=shred_passes,
                 token_scopes=scopes,
             )
+        )
+
+    @tool()
+    def export_bitemporal_csr(
+        kb_id: str,
+        valid_at: str,
+        known_at: str,
+        custody_class: str | None = None,
+        edge_types: list[str] | None = None,
+        weight_attr: str = "confidence",
+    ) -> dict[str, Any]:
+        """Export a read-only point-in-time chora.csr-v1 slice filtered by (valid_at, known_at)."""
+        return run_kb(
+            lambda scopes: service.export_bitemporal_csr(
+                kb_id,
+                valid_at=valid_at,
+                known_at=known_at,
+                custody_class=custody_class,
+                edge_types=edge_types,
+                weight_attr=weight_attr,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def analyze_bitemporal_kg_via_chora(
+        csr_payload: dict[str, Any] | None = None,
+        kb_id: str | None = None,
+        valid_at: str | None = None,
+        known_at: str | None = None,
+        custody_class: str | None = None,
+        edge_types: list[str] | None = None,
+        weight_attr: str = "confidence",
+        operators: list[Literal["pagerank", "centrality", "wcc"]] | None = None,
+        chora_endpoint: str | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        """Run Chora CSR PageRank, bottleneck centrality, WCC, and CHORAVP1 layout on a read-only CSR slice."""
+        ops = tuple(operators) if operators else ("pagerank", "centrality", "wcc")
+        if kb_id is not None and csr_payload is None:
+            return run_kb(
+                lambda scopes: service.analyze_bitemporal_kg_via_chora(
+                    None,
+                    kb_id=kb_id,
+                    valid_at=valid_at,
+                    known_at=known_at,
+                    custody_class=custody_class,
+                    edge_types=edge_types,
+                    weight_attr=weight_attr,
+                    operators=ops,
+                    chora_endpoint=chora_endpoint,
+                    traceparent=traceparent,
+                    token_scopes=scopes,
+                )
+            )
+        return run(
+            auth.READ,
+            lambda _: service.analyze_bitemporal_kg_via_chora(
+                csr_payload,
+                operators=ops,
+                chora_endpoint=chora_endpoint,
+                traceparent=traceparent,
+            ),
+        )
+
+    @tool()
+    def audit_quantitative_claim(
+        claim_spec: dict[str, Any],
+        kb_spans: dict[str, Any] | list[dict[str, Any]] | None = None,
+        allow_caller_assumed: bool = False,
+    ) -> dict[str, Any]:
+        """Lower a paper/filing quantitative claim to chora.model-v1 and emit signed VERIFIED/REFUTED/ABSTAIN receipt."""
+        return run(
+            auth.READ,
+            lambda _: service.audit_quantitative_claim(
+                claim_spec,
+                kb_spans=kb_spans,
+                allow_caller_assumed=allow_caller_assumed,
+            ),
         )
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:

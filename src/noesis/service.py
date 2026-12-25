@@ -29,18 +29,23 @@ from .kb.text import sha256
 from .kg import (
     AirgapAuditScopeRegistry,
     AuditKb,
+    ChoraHttpClient,
+    ChoraModelRunner,
     DatasheetCustodyMode,
     DatasheetKb,
     FederatedKbSession,
     KbRegistry,
     PurgeableCustodyTier,
+    analyze_bitemporal_kg_via_chora,
     apply_wiki_sync,
     audit_path,
+    audit_quantitative_claim,
     check_airgap_exclusion,
     check_public_garden_export_allowed,
     compile_wiki,
     datasheet_pin_errata_crosswalk,
     distill_session_artifacts,
+    export_bitemporal_csr,
     export_engagement_airgap_bloom,
     export_wiki_bundle,
     init_audit_kb,
@@ -1086,6 +1091,89 @@ class Service:
             signed_order=signed_order,
             trusted_public_keys=trusted_public_keys,
             shred_passes=shred_passes,
+        )
+
+    # ADR-0017 Chora CSR Graph Kernel & Quantitative Claim Auditing (NOESIS-3510)
+
+    def export_bitemporal_csr(
+        self,
+        kb_id: str,
+        *,
+        valid_at: str,
+        known_at: str,
+        custody_class: str | None = None,
+        edge_types: Sequence[str] | None = None,
+        weight_attr: str = "confidence",
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        record = self.kb_registry.kb_get(kb_id)
+        effective_custody = custody_class or record.manifest.custody_class
+        with self.kb_registry.open_store(kb_id, read_only=True) as store:
+            return export_bitemporal_csr(
+                store,
+                valid_at=valid_at,
+                known_at=known_at,
+                custody_class=effective_custody,
+                edge_types=edge_types,
+                weight_attr=weight_attr,
+            )
+
+    def analyze_bitemporal_kg_via_chora(
+        self,
+        csr_payload: Mapping[str, Any] | None = None,
+        *,
+        kb_id: str | None = None,
+        valid_at: str | None = None,
+        known_at: str | None = None,
+        custody_class: str | None = None,
+        edge_types: Sequence[str] | None = None,
+        weight_attr: str = "confidence",
+        operators: Sequence[str] = ("pagerank", "centrality", "wcc"),
+        chora_endpoint: str | None = None,
+        traceparent: str | None = None,
+        http_client: ChoraHttpClient | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        payload_to_send: Mapping[str, Any]
+        if csr_payload is not None:
+            payload_to_send = csr_payload
+        else:
+            if not kb_id or not valid_at or not known_at:
+                raise NoesisError(
+                    "invalid_query",
+                    "analyze_bitemporal_kg_via_chora requires either csr_payload or (kb_id, valid_at, known_at)",
+                )
+            payload_to_send = self.export_bitemporal_csr(
+                kb_id,
+                valid_at=valid_at,
+                known_at=known_at,
+                custody_class=custody_class,
+                edge_types=edge_types,
+                weight_attr=weight_attr,
+                token_scopes=token_scopes,
+            )
+        return analyze_bitemporal_kg_via_chora(
+            payload_to_send,
+            operators=operators,
+            chora_endpoint=chora_endpoint,
+            traceparent=traceparent,
+            http_client=http_client,
+        )
+
+    def audit_quantitative_claim(
+        self,
+        claim_spec: Mapping[str, Any],
+        *,
+        chora_runner: ChoraModelRunner | None = None,
+        kb_spans: Mapping[str, Any] | Sequence[Any] | None = None,
+        allow_caller_assumed: bool = False,
+    ) -> dict[str, Any]:
+        return audit_quantitative_claim(
+            claim_spec,
+            chora_runner=chora_runner,
+            kb_spans=kb_spans,
+            allow_caller_assumed=allow_caller_assumed,
         )
 
     # Work in the background

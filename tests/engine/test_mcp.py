@@ -58,6 +58,9 @@ TOOLS = {
     "datasheet_pin_errata_crosswalk",
     "distill_session_artifacts",
     "purge_enclave",
+    "export_bitemporal_csr",
+    "analyze_bitemporal_kg_via_chora",
+    "audit_quantitative_claim",
 }
 
 
