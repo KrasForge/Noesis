@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS kg_evidence_spans (
     assertion_id         VARCHAR NOT NULL REFERENCES kg_assertions(assertion_id),
     span_id              VARCHAR NOT NULL,
     artifact_sha256      CHAR(64) NOT NULL,
-    locator_kind         VARCHAR NOT NULL CHECK (locator_kind IN ('utf8_char_range', 'pdf_bbox', 'metron_row_key')),
+    locator_kind         VARCHAR NOT NULL CHECK (locator_kind IN ('utf8_char_range', 'pdf_bbox', 'metron_row_key', 'zktls_presentation')),
     start_offset         INTEGER,
     end_offset           INTEGER,
     bbox_json            VARCHAR,
