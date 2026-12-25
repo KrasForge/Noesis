@@ -1,0 +1,908 @@
+{
+  "schema": "noesis.depth-v2",
+  "license": "CC0-1.0",
+  "adr": "ADR-006",
+  "taxonomy_ref": "packs/taxonomy.json",
+  "min_independent_origins": 2,
+  "summary": {
+    "total_divisions": 100,
+    "covered_divisions": 29,
+    "stub_divisions": 71,
+    "corroborated_count": 15,
+    "thin_count": 14
+  },
+  "corroborated_divisions": [
+    "000",
+    "060",
+    "320",
+    "330",
+    "340",
+    "350",
+    "360",
+    "380",
+    "400",
+    "520",
+    "540",
+    "550",
+    "600",
+    "620",
+    "710"
+  ],
+  "thin_divisions": [
+    "070",
+    "300",
+    "370",
+    "510",
+    "570",
+    "610",
+    "630",
+    "640",
+    "660",
+    "670",
+    "690",
+    "700",
+    "790",
+    "910"
+  ],
+  "stub_divisions": [
+    "010",
+    "020",
+    "030",
+    "040",
+    "050",
+    "080",
+    "090",
+    "100",
+    "110",
+    "120",
+    "130",
+    "140",
+    "150",
+    "160",
+    "170",
+    "180",
+    "190",
+    "200",
+    "210",
+    "220",
+    "230",
+    "240",
+    "250",
+    "260",
+    "270",
+    "280",
+    "290",
+    "310",
+    "390",
+    "410",
+    "420",
+    "430",
+    "440",
+    "450",
+    "460",
+    "470",
+    "480",
+    "490",
+    "500",
+    "530",
+    "560",
+    "580",
+    "590",
+    "650",
+    "680",
+    "720",
+    "730",
+    "740",
+    "750",
+    "760",
+    "770",
+    "780",
+    "800",
+    "810",
+    "820",
+    "830",
+    "840",
+    "850",
+    "860",
+    "870",
+    "880",
+    "890",
+    "900",
+    "920",
+    "930",
+    "940",
+    "950",
+    "960",
+    "970",
+    "980",
+    "990"
+  ],
+  "divisions": {
+    "000": {
+      "decimal_id": "d000_computing_general",
+      "status": "active_corroborated",
+      "depth": 5,
+      "origin_orgs": [
+        "gov.cisa",
+        "org.endoflife",
+        "org.epochai",
+        "org.first",
+        "org.peeringdb"
+      ],
+      "provider_count": 5
+    },
+    "010": {
+      "decimal_id": "d010_bibliography",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "020": {
+      "decimal_id": "d020_libraries_archives",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "030": {
+      "decimal_id": "d030_encyclopedias",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "040": {
+      "decimal_id": "d040_general_collections_unassigned",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "050": {
+      "decimal_id": "d050_serial_publications",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "060": {
+      "decimal_id": "d060_organizations_museums",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "europa.op",
+        "org.ror"
+      ],
+      "provider_count": 2
+    },
+    "070": {
+      "decimal_id": "d070_news_media",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "org.datacommons"
+      ],
+      "provider_count": 1
+    },
+    "080": {
+      "decimal_id": "d080_collections_speeches",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "090": {
+      "decimal_id": "d090_manuscripts_rare_books",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "100": {
+      "decimal_id": "d100_philosophy_general",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "110": {
+      "decimal_id": "d110_metaphysics_ontology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "120": {
+      "decimal_id": "d120_epistemology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "130": {
+      "decimal_id": "d130_esoteric_traditions",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "140": {
+      "decimal_id": "d140_philosophical_schools",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "150": {
+      "decimal_id": "d150_psychology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "160": {
+      "decimal_id": "d160_formal_logic",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "170": {
+      "decimal_id": "d170_ethics_bioethics",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "180": {
+      "decimal_id": "d180_ancient_eastern_philosophy",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "190": {
+      "decimal_id": "d190_modern_western_philosophy",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "200": {
+      "decimal_id": "d200_religion_comparative",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "210": {
+      "decimal_id": "d210_philosophy_of_religion",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "220": {
+      "decimal_id": "d220_scriptural_theology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "230": {
+      "decimal_id": "d230_systematic_theology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "240": {
+      "decimal_id": "d240_devotional_practice",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "250": {
+      "decimal_id": "d250_ecclesiastical_practice",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "260": {
+      "decimal_id": "d260_social_theology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "270": {
+      "decimal_id": "d270_history_of_religion",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "280": {
+      "decimal_id": "d280_denominations",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "290": {
+      "decimal_id": "d290_world_religions",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "300": {
+      "decimal_id": "d300_sociology_demographics",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 1
+    },
+    "310": {
+      "decimal_id": "d310_general_statistics",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "320": {
+      "decimal_id": "d320_political_science",
+      "status": "active_corroborated",
+      "depth": 4,
+      "origin_orgs": [
+        "de.bundeswahlleiterin",
+        "europa.ec",
+        "org.unitedstates",
+        "uk.electoralcommission"
+      ],
+      "provider_count": 4
+    },
+    "330": {
+      "decimal_id": "d330_economics_markets",
+      "status": "active_corroborated",
+      "depth": 4,
+      "origin_orgs": [
+        "de.bafin",
+        "europa.ecb",
+        "europa.estat",
+        "org.oecd"
+      ],
+      "provider_count": 13
+    },
+    "340": {
+      "decimal_id": "d340_law_jurisprudence",
+      "status": "active_corroborated",
+      "depth": 3,
+      "origin_orgs": [
+        "de.bmj",
+        "europa.ec",
+        "europa.op"
+      ],
+      "provider_count": 3
+    },
+    "350": {
+      "decimal_id": "d350_public_administration",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "de.bmi.bescha",
+        "uk.fcdo"
+      ],
+      "provider_count": 2
+    },
+    "360": {
+      "decimal_id": "d360_social_problems_crime",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "europa.estat",
+        "org.unhcr"
+      ],
+      "provider_count": 3
+    },
+    "370": {
+      "decimal_id": "d370_education",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 1
+    },
+    "380": {
+      "decimal_id": "d380_commerce_transport",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "eu.trainline",
+        "europa.estat"
+      ],
+      "provider_count": 3
+    },
+    "390": {
+      "decimal_id": "d390_customs_folklore",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "400": {
+      "decimal_id": "d400_linguistics_typology",
+      "status": "active_corroborated",
+      "depth": 3,
+      "origin_orgs": [
+        "de.mpg.eva",
+        "org.phoible",
+        "org.sil"
+      ],
+      "provider_count": 5
+    },
+    "410": {
+      "decimal_id": "d410_comparative_linguistics",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "420": {
+      "decimal_id": "d420_english_language",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "430": {
+      "decimal_id": "d430_germanic_languages",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "440": {
+      "decimal_id": "d440_french_language",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "450": {
+      "decimal_id": "d450_italian_language",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "460": {
+      "decimal_id": "d460_iberian_languages",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "470": {
+      "decimal_id": "d470_latin_italic_languages",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "480": {
+      "decimal_id": "d480_greek_languages",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "490": {
+      "decimal_id": "d490_global_languages",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "500": {
+      "decimal_id": "d500_science_standards",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "510": {
+      "decimal_id": "d510_mathematics",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "org.oeis"
+      ],
+      "provider_count": 1
+    },
+    "520": {
+      "decimal_id": "d520_astronomy_geodesy",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "gov.nasa",
+        "org.planet4589.gcat"
+      ],
+      "provider_count": 2
+    },
+    "530": {
+      "decimal_id": "d530_physics",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "540": {
+      "decimal_id": "d540_chemistry_crystallography",
+      "status": "active_corroborated",
+      "depth": 4,
+      "origin_orgs": [
+        "gov.epa",
+        "gov.nih.ncbi",
+        "gov.nist",
+        "org.zenodo"
+      ],
+      "provider_count": 5
+    },
+    "550": {
+      "decimal_id": "d550_earth_sciences",
+      "status": "active_corroborated",
+      "depth": 3,
+      "origin_orgs": [
+        "de.wsv",
+        "gov.nasa",
+        "gov.usgs"
+      ],
+      "provider_count": 3
+    },
+    "560": {
+      "decimal_id": "d560_paleontology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "570": {
+      "decimal_id": "d570_life_sciences_ecology",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "org.genenames"
+      ],
+      "provider_count": 1
+    },
+    "580": {
+      "decimal_id": "d580_botany",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "590": {
+      "decimal_id": "d590_zoology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "600": {
+      "decimal_id": "d600_technology_standards",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "europa.estat",
+        "org.ietf"
+      ],
+      "provider_count": 2
+    },
+    "610": {
+      "decimal_id": "d610_medicine_health",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 1
+    },
+    "620": {
+      "decimal_id": "d620_engineering_systems",
+      "status": "active_corroborated",
+      "depth": 3,
+      "origin_orgs": [
+        "europa.estat",
+        "gov.nhtsa",
+        "org.wri"
+      ],
+      "provider_count": 3
+    },
+    "630": {
+      "decimal_id": "d630_agriculture_forestry",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 2
+    },
+    "640": {
+      "decimal_id": "d640_nutrition_consumer",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "gov.cpsc"
+      ],
+      "provider_count": 1
+    },
+    "650": {
+      "decimal_id": "d650_accounting_management",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "660": {
+      "decimal_id": "d660_chemical_metallurgy",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "gov.usgs"
+      ],
+      "provider_count": 1
+    },
+    "670": {
+      "decimal_id": "d670_manufacturing",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 1
+    },
+    "680": {
+      "decimal_id": "d680_precision_crafts",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "690": {
+      "decimal_id": "d690_construction_buildings",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 1
+    },
+    "700": {
+      "decimal_id": "d700_visual_arts_general",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "org.unesco"
+      ],
+      "provider_count": 1
+    },
+    "710": {
+      "decimal_id": "d710_urban_spatial_planning",
+      "status": "active_corroborated",
+      "depth": 2,
+      "origin_orgs": [
+        "at.wien.ogd",
+        "de.berlin.sensbw"
+      ],
+      "provider_count": 4
+    },
+    "720": {
+      "decimal_id": "d720_architecture_monuments",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "730": {
+      "decimal_id": "d730_sculpture_ceramics",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "740": {
+      "decimal_id": "d740_graphic_decorative_arts",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "750": {
+      "decimal_id": "d750_painting",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "760": {
+      "decimal_id": "d760_printmaking",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "770": {
+      "decimal_id": "d770_photography_imaging",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "780": {
+      "decimal_id": "d780_music_acoustics",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "790": {
+      "decimal_id": "d790_performing_arts_sports",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "de.openligadb"
+      ],
+      "provider_count": 1
+    },
+    "800": {
+      "decimal_id": "d800_literature_rhetoric",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "810": {
+      "decimal_id": "d810_american_literature",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "820": {
+      "decimal_id": "d820_english_literature",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "830": {
+      "decimal_id": "d830_germanic_literatures",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "840": {
+      "decimal_id": "d840_french_literature",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "850": {
+      "decimal_id": "d850_italian_literature",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "860": {
+      "decimal_id": "d860_iberian_literatures",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "870": {
+      "decimal_id": "d870_latin_literature",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "880": {
+      "decimal_id": "d880_greek_literature",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "890": {
+      "decimal_id": "d890_world_literatures",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "900": {
+      "decimal_id": "d900_world_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "910": {
+      "decimal_id": "d910_geography_gazetteers",
+      "status": "active_single_origin",
+      "depth": 1,
+      "origin_orgs": [
+        "europa.estat"
+      ],
+      "provider_count": 1
+    },
+    "920": {
+      "decimal_id": "d920_biography_prosopography",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "930": {
+      "decimal_id": "d930_ancient_archaeology",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "940": {
+      "decimal_id": "d940_european_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "950": {
+      "decimal_id": "d950_asian_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "960": {
+      "decimal_id": "d960_african_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "970": {
+      "decimal_id": "d970_north_american_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "980": {
+      "decimal_id": "d980_south_american_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    },
+    "990": {
+      "decimal_id": "d990_oceania_polar_history",
+      "status": "catalog_stub",
+      "depth": 0,
+      "origin_orgs": [],
+      "provider_count": 0
+    }
+  }
+}

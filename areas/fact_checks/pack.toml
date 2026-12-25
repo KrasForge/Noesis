@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "fact_checks"
 title = "Fact checks"
 tier = "B"
 status = "active"
+decimal_class = "000"
+decimal_division = "070"
+decimal_sections = ["070"]
+decimal_id = "d070_news_media"
+gate = "public"
+record_shapes = ["document_corpus", "event_ledger"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "published_fact_checks"
@@ -11,3 +18,15 @@ key = ["entry"]
 
 [python]
 id = "fact-checks"
+
+[crosswalks]
+wikidata_p1036 = "070"
+wikidata_qid = "Q11030"
+dcat_themes = ["SOCI"]
+
+[[providers]]
+id = "published_fact_checks"
+publisher = "Data Commons, from the publishers of the fact checks"
+origin_org = "org.datacommons"
+license = "CC BY for the feed; the articles belong to their publishers"
+live_verified = true

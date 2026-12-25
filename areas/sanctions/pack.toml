@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "sanctions"
 title = "Sanctions"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "350"
+decimal_sections = ["355"]
+decimal_id = "d355_military_security"
+gate = "public"
+record_shapes = ["entity_registry", "normative_rule"]
+jurisdictions = ["GB", "INTL"]
 
 [[datasets]]
 id = "uk_sanctions_list"
@@ -12,3 +19,15 @@ valid_column = "updated_on"
 
 [python]
 id = "sanctions"
+
+[crosswalks]
+wikidata_p1036 = "355"
+wikidata_qid = "Q31728"
+dcat_themes = ["INTR", "JUST"]
+
+[[providers]]
+id = "uk_sanctions_list"
+publisher = "Foreign, Commonwealth & Development Office"
+origin_org = "uk.fcdo"
+license = "Open Government Licence v3.0"
+live_verified = true

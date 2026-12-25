@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "federal_statutes"
 title = "Federal statutes"
 tier = "A"
 status = "active"
+decimal_class = "300"
+decimal_division = "340"
+decimal_sections = ["340", "348"]
+decimal_id = "d340_law_jurisprudence"
+gate = "public"
+record_shapes = ["normative_rule", "document_corpus"]
+jurisdictions = ["DE"]
 
 [[datasets]]
 id = "german_federal_laws"
@@ -11,3 +18,15 @@ key = ["law"]
 
 [python]
 id = "federal-statutes"
+
+[crosswalks]
+wikidata_p1036 = "340"
+wikidata_qid = "Q7748"
+dcat_themes = ["JUST"]
+
+[[providers]]
+id = "german_federal_laws"
+publisher = "Bundesministerium der Justiz, Bundesamt für Justiz"
+origin_org = "de.bmj"
+license = "official works, no copyright (§ 5 UrhG)"
+live_verified = true

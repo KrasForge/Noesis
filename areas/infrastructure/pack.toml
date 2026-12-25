@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "infrastructure"
 title = "Infrastructure"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "620"
+decimal_sections = ["620", "621"]
+decimal_id = "d620_engineering_systems"
+gate = "public"
+record_shapes = ["spatial_layer", "entity_registry"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "global_power_plants"
@@ -15,3 +22,15 @@ unit = { is = "megawatt" }
 
 [python]
 id = "infrastructure"
+
+[crosswalks]
+wikidata_p1036 = "620"
+wikidata_qid = "Q11023"
+dcat_themes = ["ENER", "REGI"]
+
+[[providers]]
+id = "global_power_plants"
+publisher = "World Resources Institute"
+origin_org = "org.wri"
+license = "CC BY 4.0"
+live_verified = true

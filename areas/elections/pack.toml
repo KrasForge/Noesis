@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "elections"
 title = "Elections"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "320"
+decimal_sections = ["320", "324"]
+decimal_id = "d320_political_science"
+gate = "public"
+record_shapes = ["event_ledger", "time_series"]
+jurisdictions = ["DE"]
 
 [[datasets]]
 id = "bundestag_results_2025"
@@ -16,3 +23,15 @@ unit = { is = "percent" }
 
 [python]
 id = "elections"
+
+[crosswalks]
+wikidata_p1036 = "320"
+wikidata_qid = "Q36442"
+dcat_themes = ["GOVE"]
+
+[[providers]]
+id = "bundestag_results_2025"
+publisher = "Die Bundeswahlleiterin"
+origin_org = "de.bundeswahlleiterin"
+license = "dl-de/by-2-0"
+live_verified = true

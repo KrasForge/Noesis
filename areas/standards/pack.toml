@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "standards"
 title = "Standards"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "600"
+decimal_sections = ["600", "604"]
+decimal_id = "d600_technology_standards"
+gate = "public"
+record_shapes = ["normative_rule", "document_corpus"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "ietf_rfcs"
@@ -12,3 +19,15 @@ valid_column = "published_on"
 
 [python]
 id = "standards"
+
+[crosswalks]
+wikidata_p1036 = "600"
+wikidata_qid = "Q11016"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "ietf_rfcs"
+publisher = "RFC Editor"
+origin_org = "org.ietf"
+license = "IETF Trust Legal Provisions"
+live_verified = true

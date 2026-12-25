@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "labour"
 title = "Labour statistics"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "330"
+decimal_sections = ["330", "331"]
+decimal_id = "d330_economics_markets"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 # Eurostat publishes no interval with these rates, so a claim about a value ends in ABSTAIN.
 [[datasets]]
@@ -17,3 +24,15 @@ unit = { is = "percent" }
 
 [python]
 id = "labour"
+
+[crosswalks]
+wikidata_p1036 = "330"
+wikidata_qid = "Q8134"
+dcat_themes = ["ECON", "SOCI"]
+
+[[providers]]
+id = "eurostat_employment"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

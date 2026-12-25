@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "agrifood"
 title = "Agrifood"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "630"
+decimal_sections = ["630", "633"]
+decimal_id = "d630_agriculture_forestry"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_crops"
@@ -15,3 +22,15 @@ value = "value"
 
 [python]
 id = "agrifood"
+
+[crosswalks]
+wikidata_p1036 = "630"
+wikidata_qid = "Q11451"
+dcat_themes = ["AGRI"]
+
+[[providers]]
+id = "eurostat_crops"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

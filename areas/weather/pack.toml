@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "weather"
 title = "Weather"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "550"
+decimal_sections = ["550", "551"]
+decimal_id = "d550_earth_sciences"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "nasa_global_temperature"
@@ -15,3 +22,15 @@ unit = { is = "kelvin above the mean of 1951 to 1980" }
 
 [python]
 id = "weather"
+
+[crosswalks]
+wikidata_p1036 = "550"
+wikidata_qid = "Q8008"
+dcat_themes = ["ENVI"]
+
+[[providers]]
+id = "nasa_global_temperature"
+publisher = "NASA Goddard Institute for Space Studies"
+origin_org = "gov.nasa"
+license = "public domain (U.S. Government)"
+live_verified = true

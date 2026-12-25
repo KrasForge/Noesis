@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "legal"
 title = "Law, courts, enforcement and treaties"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "340"
+decimal_sections = ["340", "341"]
+decimal_id = "d340_law_jurisprudence"
+gate = "public"
+record_shapes = ["normative_rule", "document_corpus"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eu_regulations"
@@ -12,3 +19,15 @@ valid_column = "dated"
 
 [python]
 id = "legal"
+
+[crosswalks]
+wikidata_p1036 = "340"
+wikidata_qid = "Q7748"
+dcat_themes = ["JUST"]
+
+[[providers]]
+id = "eu_regulations"
+publisher = "Publications Office of the European Union"
+origin_org = "europa.op"
+license = "CC BY 4.0"
+live_verified = true

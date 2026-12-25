@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "hazards"
 title = "Hazards"
 tier = "A"
 status = "active"
+decimal_class = "500"
+decimal_division = "550"
+decimal_sections = ["550", "551"]
+decimal_id = "d550_earth_sciences"
+gate = "public"
+record_shapes = ["event_ledger", "spatial_layer"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "usgs_strong_earthquakes"
@@ -15,3 +22,15 @@ value = "magnitude"
 
 [python]
 id = "hazards"
+
+[crosswalks]
+wikidata_p1036 = "550"
+wikidata_qid = "Q8008"
+dcat_themes = ["ENVI"]
+
+[[providers]]
+id = "usgs_strong_earthquakes"
+publisher = "U.S. Geological Survey"
+origin_org = "gov.usgs"
+license = "public domain (U.S. Government)"
+live_verified = true

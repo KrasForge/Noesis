@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "vulnerabilities"
 title = "Vulnerabilities"
 tier = "B"
 status = "active"
+decimal_class = "000"
+decimal_division = "000"
+decimal_sections = ["005"]
+decimal_id = "d005_software_security"
+gate = "public"
+record_shapes = ["event_ledger", "artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "cisa_kev"
@@ -22,3 +29,22 @@ unit = { is = "share" }
 
 [python]
 id = "vulnerabilities"
+
+[crosswalks]
+wikidata_p1036 = "005"
+wikidata_qid = "Q21198"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "cisa_kev"
+publisher = "Cybersecurity and Infrastructure Security Agency (CISA)"
+origin_org = "gov.cisa"
+license = "CC0 1.0"
+live_verified = true
+
+[[providers]]
+id = "epss_scores"
+publisher = "FIRST, EPSS Special Interest Group"
+origin_org = "org.first"
+license = "Free use with acknowledgement of FIRST.org"
+live_verified = true

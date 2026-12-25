@@ -51,6 +51,16 @@ class Dataset:
 
 
 @dataclass(frozen=True)
+class Provider:
+    id: str
+    publisher: str
+    origin_org: str
+    license: str
+    evidence_doc: str | None = None
+    live_verified: bool | None = None
+
+
+@dataclass(frozen=True)
 class Pack:
     area: str
     status: str  # active, frozen, available (switched off) or quarantined
@@ -66,6 +76,12 @@ class Pack:
     decimal_division: str | None = None
     decimal_sections: tuple[str, ...] = ()
     decimal_id: str | None = None
+    gate: str | None = None
+    record_shapes: tuple[str, ...] = ()
+    jurisdictions: tuple[str, ...] = ()
+    crosswalks: Mapping[str, Any] = field(default_factory=dict)
+    providers: tuple[Provider, ...] = ()
+    pack_api: str = "v1"
 
     @property
     def decimal_meta(self) -> DecimalMeta:
@@ -116,12 +132,19 @@ def _toml(path: Path, root: Path) -> dict[str, Any]:
 def read(directory: Path, root: Path) -> Pack:
     """Raises ``ValueError`` or ``OSError`` with what is wrong."""
     raw, place = _toml(directory / "pack.toml", root), PLACES[directory.parent.name]
-    if wrong := problems("noesis.pack-v1", raw):
+    schema_name = "noesis.pack-v2" if raw.get("pack_api") == "v2" else "noesis.pack-v1"
+    if wrong := problems(schema_name, raw):
         raise ValueError(f"pack.toml: {'; '.join(wrong[:5])}")
     if raw["area"] != directory.name:
         raise ValueError(f"pack.toml: the area is called {raw['area']}, its directory {directory.name}")
     if raw["status"] != place:
         raise ValueError(f"pack.toml: a pack in {directory.parent.name}/ is {place}, not {raw['status']}")
+    decimal_class = raw.get("decimal_class")
+    decimal_division = raw.get("decimal_division")
+    if decimal_class and decimal_division and decimal_division[0] != decimal_class[0]:
+        raise ValueError(
+            f"pack.toml: decimal_division {decimal_division!r} does not belong to decimal_class {decimal_class!r}"
+        )
     datasets: dict[str, Dataset] = {}
     for one in raw.get("datasets", []):
         if one["id"] in datasets:
@@ -133,6 +156,22 @@ def read(directory: Path, root: Path) -> Pack:
         )
     if place == "active" and not datasets and "python" not in raw:
         raise ValueError("pack.toml: the pack has neither datasets nor [python]")
+    providers: list[Provider] = []
+    seen_providers: set[str] = set()
+    for one in raw.get("providers", []):
+        if one["id"] in seen_providers:
+            raise ValueError(f"pack.toml: the provider {one['id']} is there twice")
+        seen_providers.add(one["id"])
+        providers.append(
+            Provider(
+                id=one["id"],
+                publisher=one["publisher"],
+                origin_org=one["origin_org"],
+                license=one["license"],
+                evidence_doc=one.get("evidence_doc"),
+                live_verified=one.get("live_verified"),
+            )
+        )
     matchers: dict[str, str] = {}
     monitors: tuple[Mapping[str, Any], ...] = ()
     if place == "active":
@@ -157,10 +196,16 @@ def read(directory: Path, root: Path) -> Pack:
         matchers,
         monitors,
         raw.get("python", {}).get("id"),
-        decimal_class=raw.get("decimal_class"),
-        decimal_division=raw.get("decimal_division"),
+        decimal_class=decimal_class,
+        decimal_division=decimal_division,
         decimal_sections=tuple(raw.get("decimal_sections", ())),
         decimal_id=raw.get("decimal_id"),
+        gate=raw.get("gate"),
+        record_shapes=tuple(raw.get("record_shapes", ())),
+        jurisdictions=tuple(raw.get("jurisdictions", ())),
+        crosswalks=dict(raw.get("crosswalks", {})),
+        providers=tuple(providers),
+        pack_api=str(raw["pack_api"]),
     )
 
 

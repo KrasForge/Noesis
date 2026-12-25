@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "education_statistics"
 title = "Education statistics"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "370"
+decimal_sections = ["370", "378"]
+decimal_id = "d370_education"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_research_spending"
@@ -16,3 +23,15 @@ unit = { is = "percent of GDP" }
 
 [python]
 id = "education-statistics"
+
+[crosswalks]
+wikidata_p1036 = "370"
+wikidata_qid = "Q8434"
+dcat_themes = ["EDUC"]
+
+[[providers]]
+id = "eurostat_research_spending"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

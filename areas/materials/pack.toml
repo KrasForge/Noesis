@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "materials"
 title = "Materials"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "540"
+decimal_sections = ["540", "546", "548"]
+decimal_id = "d540_chemistry_crystallography"
+gate = "public"
+record_shapes = ["artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "pubchem_elements"
@@ -42,3 +49,36 @@ unit = { is = "electronvolt" }
 
 [python]
 id = "materials"
+
+[crosswalks]
+wikidata_p1036 = "540"
+wikidata_qid = "Q2329"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "pubchem_elements"
+publisher = "National Center for Biotechnology Information"
+origin_org = "gov.nih.ncbi"
+license = "public domain (U.S. Government)"
+live_verified = true
+
+[[providers]]
+id = "steel_properties"
+publisher = "Zenodo record 24231683"
+origin_org = "org.zenodo"
+license = "CC BY 4.0"
+live_verified = true
+
+[[providers]]
+id = "titanium_alloys"
+publisher = "Zenodo record 5727737"
+origin_org = "org.zenodo"
+license = "CC BY 4.0"
+live_verified = true
+
+[[providers]]
+id = "jarvis_materials"
+publisher = "National Institute of Standards and Technology"
+origin_org = "gov.nist"
+license = "NIST data: no copyright in the United States (17 U.S.C. 105)"
+live_verified = true

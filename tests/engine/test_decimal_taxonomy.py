@@ -144,16 +144,114 @@ def test_license_hygiene_zero_trademark_strings() -> None:
         PACKS_DIR / "taxonomy.json",
         PACKS_DIR / "depth.json",
         PACKS_DIR / "toolsets.json",
+        ROOT / "PROVENANCE.tsv",
     ]
-    checked = 0
     for path in targets:
-        if not path.is_file():
-            continue
-        checked += 1
+        assert path.is_file(), f"required clean-room taxonomy artifact missing: {path}"
         text = path.read_text(encoding="utf-8").lower()
         for term in FORBIDDEN_TERMS:
             assert term not in text, f"forbidden trademark term {term!r} found in {path.name}"
-    assert checked >= 1
+
+
+def test_pack_api_v1_and_v2_native_support(tmp_path: Path) -> None:
+    root = tmp_path / "mixed"
+    # Minimal v1 pack
+    v1_dir = root / "areas" / "legacy_v1"
+    v1_dir.mkdir(parents=True)
+    (v1_dir / "pack.toml").write_text(
+        'pack_api = "v1"\n'
+        'area = "legacy_v1"\n'
+        'title = "Legacy v1"\n'
+        'tier = "A"\n'
+        'status = "active"\n\n'
+        "[[datasets]]\n"
+        'id = "main"\n'
+        'title = "Main"\n'
+        'key = ["id"]\n',
+        encoding="utf-8",
+    )
+    # Full v2 pack
+    v2_dir = root / "areas" / "modern_v2"
+    v2_dir.mkdir(parents=True)
+    (v2_dir / "pack.toml").write_text(
+        'pack_api = "v2"\n'
+        'area = "modern_v2"\n'
+        'title = "Modern v2"\n'
+        'tier = "B"\n'
+        'status = "active"\n'
+        'decimal_class = "300"\n'
+        'decimal_division = "330"\n'
+        'decimal_sections = ["330", "332"]\n'
+        'decimal_id = "d330_economics_markets"\n'
+        'gate = "public"\n'
+        'record_shapes = ["time_series", "document_corpus"]\n'
+        'jurisdictions = ["EU", "DE"]\n\n'
+        "[[datasets]]\n"
+        'id = "series"\n'
+        'title = "Series"\n'
+        'key = ["id"]\n\n'
+        "[crosswalks]\n"
+        'wikidata_p1036 = "330"\n'
+        'wikidata_qid = "Q8134"\n'
+        'dcat_themes = ["ECON"]\n\n'
+        "[[providers]]\n"
+        'id = "ecb"\n'
+        'publisher = "European Central Bank"\n'
+        'origin_org = "europa.ecb"\n'
+        'license = "ECB-Statistical-Reuse-Open"\n'
+        'evidence_doc = "evidence/ecb.md"\n'
+        "live_verified = true\n",
+        encoding="utf-8",
+    )
+    # Invalid v2 pack (missing required providers & mismatched decimal_division)
+    bad_dir = root / "areas" / "bad_v2"
+    bad_dir.mkdir(parents=True)
+    (bad_dir / "pack.toml").write_text(
+        'pack_api = "v2"\n'
+        'area = "bad_v2"\n'
+        'title = "Bad v2"\n'
+        'tier = "A"\n'
+        'status = "active"\n'
+        'decimal_class = "300"\n'
+        'decimal_division = "520"\n'
+        'decimal_id = "d520_astronomy_geodesy"\n'
+        'gate = "public"\n'
+        'record_shapes = ["time_series"]\n',
+        encoding="utf-8",
+    )
+
+    loaded = Packs(root, "all", locked=False).all()
+    assert loaded["legacy_v1"].status == "active"
+    assert loaded["legacy_v1"].pack_api == "v1"
+    assert loaded["modern_v2"].status == "active"
+    assert loaded["modern_v2"].pack_api == "v2"
+    assert loaded["modern_v2"].decimal_id == "d330_economics_markets"
+    assert loaded["modern_v2"].gate == "public"
+    assert loaded["modern_v2"].record_shapes == ("time_series", "document_corpus")
+    assert loaded["modern_v2"].providers[0].origin_org == "europa.ecb"
+    assert loaded["bad_v2"].status == "quarantined"
+
+
+def test_repo_taxonomy_depth_provenance_and_toolsets_end_to_end() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("check_taxonomy", ROOT / "scripts/check_taxonomy.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    report = module.check_all(ROOT)
+    assert report["ok"], f"check_taxonomy errors: {report['errors']}"
+    assert report["areas"] == 59
+    assert report["quarantined"] == 0
+    assert report["covered"] + report["stubs"] == 100
+
+    # Verify live repo selector resolution with pack-lock.toml enabled
+    econ = {a for a, p in Packs(ROOT, "d33*").all().items() if p.status == "active"}
+    assert {"labour", "market", "public_finance", "tax", "wealth"} <= econ
+    sec = {a for a, p in Packs(ROOT, "d005*,d355*").all().items() if p.status == "active"}
+    assert sec == {"oss_ecosystems", "sanctions", "vulnerabilities"}
+    sci = {a for a, p in Packs(ROOT, "d500..599").all().items() if p.status == "active"}
+    assert {"astronomy", "astronomy_registration", "environment", "hazards", "life_sciences", "materials", "mathematics", "substances", "weather"} == sci
 
 
 def test_decimal_selector_parsing_and_matching() -> None:

@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "research_entities"
 title = "Research entities"
 tier = "B"
 status = "active"
+decimal_class = "000"
+decimal_division = "060"
+decimal_sections = ["060"]
+decimal_id = "d060_organizations_museums"
+gate = "public"
+record_shapes = ["entity_registry"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "ror_organisations"
@@ -11,3 +18,15 @@ key = ["ror_id"]
 
 [python]
 id = "research-entities"
+
+[crosswalks]
+wikidata_p1036 = "060"
+wikidata_qid = "Q43229"
+dcat_themes = ["TECH", "EDUC"]
+
+[[providers]]
+id = "ror_organisations"
+publisher = "Research Organization Registry"
+origin_org = "org.ror"
+license = "CC0 1.0"
+live_verified = true

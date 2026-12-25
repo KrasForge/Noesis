@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "legislation"
 title = "Legislation (US and UK)"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "320"
+decimal_sections = ["320", "328"]
+decimal_id = "d320_political_science"
+gate = "public"
+record_shapes = ["entity_registry", "normative_rule"]
+jurisdictions = ["US"]
 
 [[datasets]]
 id = "us_congress_members"
@@ -11,3 +18,15 @@ key = ["member_id"]
 
 [python]
 id = "legislation"
+
+[crosswalks]
+wikidata_p1036 = "320"
+wikidata_qid = "Q36442"
+dcat_themes = ["GOVE"]
+
+[[providers]]
+id = "us_congress_members"
+publisher = "The @unitedstates project"
+origin_org = "org.unitedstates"
+license = "CC0 1.0"
+live_verified = true

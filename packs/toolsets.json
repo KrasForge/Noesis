@@ -1,0 +1,167 @@
+{
+  "schema": "noesis.toolsets-v1",
+  "license": "CC0-1.0",
+  "taxonomy_ref": "packs/taxonomy.json",
+  "toolsets": {
+    "everyday": {
+      "description": "Everyday general lookup across computing, economics, weather, consumer products, urban planning, sports, and travel.",
+      "main_classes": [
+        "000",
+        "300",
+        "500",
+        "600",
+        "700",
+        "900"
+      ],
+      "selector": "d005*,d006*,d33*,d55*,d64*,d71*,d79*,d91*",
+      "areas": [
+        "ai_models",
+        "bafin_notices",
+        "development_finance",
+        "economic_releases",
+        "environment",
+        "hazards",
+        "housing",
+        "labour",
+        "market",
+        "oss_ecosystems",
+        "products",
+        "public_finance",
+        "society_income",
+        "sports",
+        "tax",
+        "tourism",
+        "vulnerabilities",
+        "wealth",
+        "weather"
+      ],
+      "area_count": 19
+    },
+    "research": {
+      "description": "Scholarly, scientific, linguistic, legal, political, and cultural research.",
+      "main_classes": [
+        "000",
+        "300",
+        "400",
+        "500",
+        "600",
+        "700"
+      ],
+      "selector": "d00*,d06*,d07*,d30*,d32*,d34*,d37*,d40*,d500..599,d61*,d70*",
+      "areas": [
+        "ai_models",
+        "astronomy",
+        "astronomy_registration",
+        "campaign_finance",
+        "clinical",
+        "cultural",
+        "demographics",
+        "education_statistics",
+        "elections",
+        "environment",
+        "fact_checks",
+        "federal_statutes",
+        "funding",
+        "hazards",
+        "internet_infrastructure",
+        "legal",
+        "legislation",
+        "life_sciences",
+        "linguistics",
+        "lobbying",
+        "materials",
+        "mathematics",
+        "oss_ecosystems",
+        "platform_transparency",
+        "research_entities",
+        "substances",
+        "vulnerabilities",
+        "weather"
+      ],
+      "area_count": 28
+    },
+    "security": {
+      "description": "Network infrastructure, software vulnerabilities, sanctions, law enforcement, and incident ledgers.",
+      "main_classes": [
+        "000",
+        "300"
+      ],
+      "selector": "d004*,d005*,d34*,d355*,d36*",
+      "areas": [
+        "federal_statutes",
+        "humanitarian",
+        "internet_infrastructure",
+        "legal",
+        "oss_ecosystems",
+        "platform_transparency",
+        "sanctions",
+        "social_protection",
+        "vulnerabilities",
+        "waste"
+      ],
+      "area_count": 10
+    },
+    "economics": {
+      "description": "Macroeconomics, financial markets, public finance, procurement, trade, industry, and real estate.",
+      "main_classes": [
+        "300",
+        "600",
+        "700"
+      ],
+      "selector": "d30*,d33*,d35*,d38*,d67*,d69*,d71*",
+      "areas": [
+        "bafin_notices",
+        "business",
+        "demographics",
+        "development_finance",
+        "economic_releases",
+        "housing",
+        "labour",
+        "logistics",
+        "market",
+        "procurement",
+        "public_finance",
+        "real_estate",
+        "sanctions",
+        "society_income",
+        "tax",
+        "trade",
+        "transit",
+        "wealth"
+      ],
+      "area_count": 18
+    },
+    "engineering": {
+      "description": "Computing systems, mathematics, materials/chemistry, earth systems, technical standards, engineering, and construction.",
+      "main_classes": [
+        "000",
+        "500",
+        "600"
+      ],
+      "selector": "d004*,d005*,d006*,d51*,d52*,d54*,d55*,d60*,d62*,d66*,d67*,d69*",
+      "areas": [
+        "ai_models",
+        "astronomy",
+        "astronomy_registration",
+        "business",
+        "energy",
+        "engineering_safety",
+        "environment",
+        "extractives",
+        "hazards",
+        "infrastructure",
+        "internet_infrastructure",
+        "materials",
+        "mathematics",
+        "oss_ecosystems",
+        "patents",
+        "real_estate",
+        "standards",
+        "substances",
+        "vulnerabilities",
+        "weather"
+      ],
+      "area_count": 20
+    }
+  }
+}

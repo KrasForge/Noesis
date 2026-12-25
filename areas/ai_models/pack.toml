@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "ai_models"
 title = "AI models"
 tier = "B"
 status = "active"
+decimal_class = "000"
+decimal_division = "000"
+decimal_sections = ["006"]
+decimal_id = "d006_ai_models"
+gate = "public"
+record_shapes = ["entity_registry", "artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "epoch_ai_models"
@@ -11,3 +18,15 @@ key = ["model", "entry"]
 
 [python]
 id = "ai-models"
+
+[crosswalks]
+wikidata_p1036 = "006"
+wikidata_qid = "Q21198"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "epoch_ai_models"
+publisher = "Epoch AI"
+origin_org = "org.epochai"
+license = "CC BY 4.0"
+live_verified = true

@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "tourism"
 title = "Tourism"
 tier = "B"
 status = "active"
+decimal_class = "900"
+decimal_division = "910"
+decimal_sections = ["910"]
+decimal_id = "d910_geography_gazetteers"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_tourism_nights"
@@ -16,3 +23,15 @@ unit = { is = "nights" }
 
 [python]
 id = "tourism"
+
+[crosswalks]
+wikidata_p1036 = "910"
+wikidata_qid = "Q1071"
+dcat_themes = ["ECON", "REGI"]
+
+[[providers]]
+id = "eurostat_tourism_nights"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true
