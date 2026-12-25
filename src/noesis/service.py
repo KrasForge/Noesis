@@ -29,16 +29,23 @@ from .kb.text import sha256
 from .kg import (
     AirgapAuditScopeRegistry,
     AuditKb,
+    DatasheetCustodyMode,
+    DatasheetKb,
     FederatedKbSession,
     KbRegistry,
+    PurgeableCustodyTier,
     apply_wiki_sync,
     audit_path,
     check_airgap_exclusion,
     check_public_garden_export_allowed,
     compile_wiki,
+    datasheet_pin_errata_crosswalk,
+    distill_session_artifacts,
     export_engagement_airgap_bloom,
     export_wiki_bundle,
     init_audit_kb,
+    init_d008_datasheet_kb,
+    purge_enclave,
     query_subgraph,
     spec_claim_crosswalk,
     sync_wiki_against_existing,
@@ -978,6 +985,108 @@ class Service:
             else (Path(bloom_path) if bloom_path is not None else self.settings.airgap_bloom)
         )
         return check_airgap_exclusion(source, candidate, raise_on_block=raise_on_block)
+
+    # ADR-0018 Hardware/EDA d008 Datasheets & PDK Seams (MORPHE-108)
+
+    def init_d008_datasheet_kb(
+        self,
+        kb_or_pdk_id: str,
+        datasheet_files: Sequence[str | Path] = (),
+        *,
+        custody_mode: DatasheetCustodyMode = "open_pdk_local",
+        pdk_name: str | None = None,
+        root_dir: str | Path | None = None,
+        title: str | None = None,
+        overwrite: bool = False,
+        live_network: bool = False,
+        allow_public_garden_export: bool | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        raw_slug = kb_or_pdk_id.strip().lower()
+        target_kb_id = raw_slug if raw_slug.startswith("d008_") else f"d008_{raw_slug}"
+        if token_scopes is not None:
+            mcp_auth.require_kb_scope(token_scopes, target_kb_id, "admin")
+        kb = init_d008_datasheet_kb(
+            kb_or_pdk_id,
+            Path(root_dir) if root_dir is not None else self.settings.kbs,
+            datasheet_files,
+            custody_mode=custody_mode,
+            pdk_name=pdk_name,
+            title=title,
+            overwrite=overwrite,
+            live_network=live_network,
+            allow_public_garden_export=allow_public_garden_export,
+            memory=self.settings.memory,
+            threads=self.settings.threads,
+        )
+        return kb.as_dict()
+
+    def datasheet_pin_errata_crosswalk(
+        self,
+        kb_id: str,
+        design_pins_or_queries: Sequence[Mapping[str, Any] | str],
+        *,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        kb = DatasheetKb.open(self.kb_registry, kb_id)
+        return datasheet_pin_errata_crosswalk(kb, design_pins_or_queries)
+
+    # ADR-0019 Modulo Session Distillation & Enclave Cryptographic Purge (MODULO-205, MODULO-208)
+
+    def distill_session_artifacts(
+        self,
+        session_bundle: Mapping[str, Any],
+        *,
+        target_custody_tier: str | None = None,
+        target_tlp: str | None = None,
+        model_profile: str | None = None,
+        allow_cloud_llm: bool = False,
+    ) -> dict[str, Any]:
+        return distill_session_artifacts(
+            session_bundle,
+            target_custody_tier=target_custody_tier,
+            target_tlp=target_tlp,
+            model_profile=model_profile,
+            allow_cloud_llm=allow_cloud_llm,
+        )
+
+    def purge_enclave(
+        self,
+        enclave_id: str,
+        custody_tier: PurgeableCustodyTier | str,
+        stores: Mapping[str, Any] | Sequence[Any],
+        *,
+        signed_order: Mapping[str, Any] | None,
+        trusted_public_keys: Mapping[str, str] | None = None,
+        shred_passes: int = 2,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        if token_scopes is not None:
+            mcp_auth.require_kb_scope(token_scopes, enclave_id, "admin")
+        resolved_stores: Mapping[str, Any] | Sequence[Any] = stores
+        if isinstance(stores, Mapping) and ("kb_ids" in stores or "kb_id" in stores):
+            expanded = dict(stores)
+            kb_ids_raw = expanded.pop("kb_ids", None)
+            single_kb_id = expanded.pop("kb_id", None)
+            kb_id_list: list[str] = []
+            if isinstance(single_kb_id, str) and single_kb_id.strip():
+                kb_id_list.append(single_kb_id.strip())
+            if isinstance(kb_ids_raw, Sequence) and not isinstance(kb_ids_raw, (str, bytes)):
+                kb_id_list.extend(str(x).strip() for x in kb_ids_raw if str(x).strip())
+            existing_kbs = list(expanded.get("noesis_kbs", ()))
+            for kb_id in kb_id_list:
+                existing_kbs.append(self.kb_registry.kb_get(kb_id))
+            expanded["noesis_kbs"] = existing_kbs
+            resolved_stores = expanded
+        return purge_enclave(
+            enclave_id,
+            custody_tier,
+            resolved_stores,
+            signed_order=signed_order,
+            trusted_public_keys=trusted_public_keys,
+            shred_passes=shred_passes,
+        )
 
     # Work in the background
 

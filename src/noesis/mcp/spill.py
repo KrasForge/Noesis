@@ -63,6 +63,22 @@ TOP = (
     "allowed",
     "entry_count",
     "engagement_count",
+    "custody_mode",
+    "custody_tier",
+    "tlp_level",
+    "pdk_name",
+    "errata_count",
+    "strapping_count",
+    "footprint_count",
+    "takeaway_count",
+    "decision_count",
+    "card_count",
+    "edge_count",
+    "enclave_id",
+    "receipt_sha256",
+    "shredded_file_count",
+    "deleted_row_count",
+    "verified",
 )
 
 

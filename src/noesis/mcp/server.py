@@ -109,8 +109,33 @@ def build(
             "register_airgap_audit_scope",
             "export_engagement_airgap_bloom",
             "check_airgap_exclusion",
+            "purge_enclave",
         }:
             return "engagement_airgap"
+        if tool_name == "init_d008_datasheet_kb":
+            if arguments and arguments.get("custody_mode") == "pdk_nda_airgap":
+                return "engagement_airgap"
+            return "topical_corpus"
+        if tool_name == "distill_session_artifacts":
+            tier_map = {
+                "engagement_airgap": "engagement_airgap",
+                "pdk_nda_airgap": "engagement_airgap",
+                "personal_vault": "owner_private",
+                "internal_eng": "topical_corpus",
+            }
+            bundle_arg = arguments.get("session_bundle") if arguments else None
+            if not isinstance(bundle_arg, Mapping):
+                return "tlp_restricted"
+            distill_candidates: list[str | None] = []
+            raw_tier = bundle_arg.get("custody_tier")
+            if isinstance(raw_tier, str) and raw_tier.strip() in tier_map:
+                distill_candidates.append(tier_map[raw_tier.strip()])
+            else:
+                distill_candidates.append("tlp_restricted")
+            raw_tlp = bundle_arg.get("tlp_level") or bundle_arg.get("source_tlp")
+            if isinstance(raw_tlp, str) and raw_tlp.strip().upper() in {"TLP:RED", "TLP:AMBER+STRICT"}:
+                distill_candidates.append("tlp_restricted")
+            return tracing.resolve_custody_class(*distill_candidates)
         if not arguments:
             return None
         candidates: list[str | None] = []
@@ -687,6 +712,88 @@ def build(
                 use_registry=use_registry,
                 raise_on_block=raise_on_block,
             ),
+        )
+
+    @tool(writes=True)
+    def init_d008_datasheet_kb(
+        kb_or_pdk_id: str,
+        datasheet_files: list[str] | None = None,
+        custody_mode: Literal["open_pdk_local", "pdk_nda_airgap"] = "open_pdk_local",
+        pdk_name: str | None = None,
+        title: str | None = None,
+        overwrite: bool = False,
+        live_network: bool = False,
+        allow_public_garden_export: bool | None = None,
+    ) -> dict[str, Any]:
+        """Initialize an air-gapped d008_datasheets_pdk KB with 0600 DuckDB and INV-01 character/page spans."""
+        return run_kb(
+            lambda scopes: service.init_d008_datasheet_kb(
+                kb_or_pdk_id,
+                datasheet_files or (),
+                custody_mode=custody_mode,
+                pdk_name=pdk_name,
+                title=title,
+                overwrite=overwrite,
+                live_network=live_network,
+                allow_public_garden_export=allow_public_garden_export,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def datasheet_pin_errata_crosswalk(
+        kb_id: str,
+        design_pins_or_queries: list[dict[str, Any] | str],
+    ) -> dict[str, Any]:
+        """Crosswalk design pins or queries against d008_datasheets_pdk limits, strapping, errata, and footprints."""
+        return run_kb(
+            lambda scopes: service.datasheet_pin_errata_crosswalk(
+                kb_id,
+                design_pins_or_queries,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def distill_session_artifacts(
+        session_bundle: dict[str, Any],
+        target_custody_tier: str | None = None,
+        target_tlp: str | None = None,
+        model_profile: str | None = None,
+        allow_cloud_llm: bool = False,
+    ) -> dict[str, Any]:
+        """Distill grounded takeaways, decisions, FSRS cards, and bitemporal KG edges preserving custody verbatim."""
+        return run(
+            auth.READ,
+            lambda _: service.distill_session_artifacts(
+                session_bundle,
+                target_custody_tier=target_custody_tier,
+                target_tlp=target_tlp,
+                model_profile=model_profile,
+                allow_cloud_llm=allow_cloud_llm,
+            ),
+        )
+
+    @tool(writes=True)
+    def purge_enclave(
+        enclave_id: str,
+        custody_tier: Literal["engagement_airgap", "pdk_nda_airgap"],
+        stores: dict[str, Any] | list[Any],
+        signed_order: dict[str, Any] | None = None,
+        trusted_public_keys: dict[str, str] | None = None,
+        shred_passes: Annotated[int, Field(ge=2, le=7)] = 2,
+    ) -> dict[str, Any]:
+        """Cryptographically shred a completed air-gapped enclave with a signed order and emit purge_receipt-v1."""
+        return run_kb(
+            lambda scopes: service.purge_enclave(
+                enclave_id,
+                custody_tier,
+                stores,
+                signed_order=signed_order,
+                trusted_public_keys=trusted_public_keys,
+                shred_passes=shred_passes,
+                token_scopes=scopes,
+            )
         )
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
