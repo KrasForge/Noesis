@@ -4,5 +4,15 @@ title = "Campaign finance"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "uk_party_donations"
+title = "Donations to parties and politicians in the United Kingdom since 2015 (Electoral Commission)"
+key = ["reference"]
+valid_column = "reported_on"
+
+[datasets.statistics]
+value = "amount"
+unit = { is = "GBP" }
+
 [python]
 id = "campaign-finance"

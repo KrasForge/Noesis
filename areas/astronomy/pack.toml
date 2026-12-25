@@ -4,5 +4,10 @@ title = "Astronomy"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "nasa_exoplanets"
+title = "Confirmed planets of other stars (NASA Exoplanet Archive, pscomppars)"
+key = ["planet"]
+
 [python]
 id = "astronomy"

@@ -4,5 +4,15 @@ title = "Patents"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_patent_applications"
+title = "Applications to the European Patent Office, yearly (Eurostat pat_ep_tot)"
+key = ["country", "counted_by", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "applications"
+unit = { is = "applications" }
+
 [python]
 id = "patents"

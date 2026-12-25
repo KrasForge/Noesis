@@ -4,5 +4,15 @@ title = "Income distribution"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_income_inequality"
+title = "Inequality of income, Gini coefficient, yearly (Eurostat ilc_di12)"
+key = ["country", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "gini"
+unit = { is = "Gini coefficient (0 to 100)" }
+
 [python]
 id = "society-income"

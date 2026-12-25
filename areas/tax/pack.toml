@@ -4,5 +4,15 @@ title = "Tax transparency"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_tax_revenue"
+title = "Taxes and social contributions, yearly (Eurostat gov_10a_taxag)"
+key = ["country", "tax", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "revenue"
+unit = { is = "percent of GDP" }
+
 [python]
 id = "tax"

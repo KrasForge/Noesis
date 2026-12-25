@@ -4,5 +4,14 @@ title = "Infrastructure"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "global_power_plants"
+title = "Power plants of the world (WRI Global Power Plant Database)"
+key = ["plant_id"]
+
+[datasets.statistics]
+value = "capacity"
+unit = { is = "megawatt" }
+
 [python]
 id = "infrastructure"

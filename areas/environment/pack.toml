@@ -4,5 +4,10 @@ title = "Environment, biodiversity and water"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "pegelonline_stations"
+title = "Water gauges on German waterways (PEGELONLINE)"
+key = ["station_id"]
+
 [python]
 id = "environment"

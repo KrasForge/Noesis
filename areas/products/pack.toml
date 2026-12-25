@@ -4,5 +4,11 @@ title = "Products, safety notices and food composition"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "cpsc_recalls"
+title = "Recalls of consumer products in the United States since 2015 (CPSC)"
+key = ["recall_id"]
+valid_column = "recalled_on"
+
 [python]
 id = "products"

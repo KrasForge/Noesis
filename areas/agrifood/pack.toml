@@ -4,5 +4,14 @@ title = "Agrifood"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_crops"
+title = "Area, harvest and yield of main crops, yearly (Eurostat apro_cpsh1)"
+key = ["country", "crop", "measure", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "value"
+
 [python]
 id = "agrifood"

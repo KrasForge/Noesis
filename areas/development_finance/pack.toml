@@ -4,5 +4,15 @@ title = "Development finance"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "oecd_official_development_assistance"
+title = "Official development assistance by donor, yearly (OECD DAC1)"
+key = ["donor", "measure", "flow", "price_base", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "amount"
+unit = { is = "million USD" }
+
 [python]
 id = "development-finance"

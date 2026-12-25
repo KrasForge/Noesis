@@ -4,5 +4,30 @@ title = "Linguistics"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "iso_639_languages"
+title = "Codes of the languages of the world (ISO 639-3)"
+key = ["code"]
+
+[[datasets]]
+id = "glottolog_languages"
+title = "Languages, dialects and families of the world, and how endangered they are (Glottolog)"
+key = ["code"]
+
+[[datasets]]
+id = "wals_features"
+title = "Features of languages: sounds, grammar and words (WALS)"
+key = ["language_code", "feature_code"]
+
+[[datasets]]
+id = "grambank_features"
+title = "Answers to 195 questions about the grammar of languages (Grambank)"
+key = ["language_code", "feature_code"]
+
+[[datasets]]
+id = "phoible_phonemes"
+title = "The sounds of languages (PHOIBLE)"
+key = ["id"]
+
 [python]
 id = "linguistics"

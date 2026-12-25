@@ -4,5 +4,10 @@ title = "Transit"
 tier = "A"
 status = "active"
 
+[[datasets]]
+id = "european_rail_stations"
+title = "Railway and bus stations in Europe (Trainline)"
+key = ["station_id"]
+
 [python]
 id = "transit"

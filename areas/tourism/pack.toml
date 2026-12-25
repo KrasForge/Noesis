@@ -4,5 +4,15 @@ title = "Tourism"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_tourism_nights"
+title = "Nights spent in hotels and other places to stay, monthly (Eurostat tour_occ_nim)"
+key = ["country", "guests", "month"]
+valid_column = "month"
+
+[datasets.statistics]
+value = "nights"
+unit = { is = "nights" }
+
 [python]
 id = "tourism"

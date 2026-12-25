@@ -4,5 +4,11 @@ title = "Engineering safety"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "nhtsa_recalls"
+title = "Recalls of vehicles and equipment in the United States (NHTSA)"
+key = ["recall_id", "component", "entry"]
+valid_column = "received_on"
+
 [python]
 id = "engineering-safety"

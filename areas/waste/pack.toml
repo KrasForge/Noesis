@@ -4,5 +4,15 @@ title = "Waste"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_municipal_waste"
+title = "Municipal waste by treatment, yearly (Eurostat env_wasmun)"
+key = ["country", "treatment", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "waste"
+unit = { is = "kilogram per inhabitant" }
+
 [python]
 id = "waste"

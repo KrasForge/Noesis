@@ -4,5 +4,15 @@ title = "Economic releases and comparisons"
 tier = "A"
 status = "active"
 
+[[datasets]]
+id = "eurostat_inflation"
+title = "Inflation, change to the same month of the year before (Eurostat prc_hicp_minr)"
+key = ["country", "month"]
+valid_column = "month"
+
+[datasets.statistics]
+value = "inflation"
+unit = { is = "percent" }
+
 [python]
 id = "economic-releases"

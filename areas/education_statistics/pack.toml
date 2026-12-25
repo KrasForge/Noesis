@@ -4,5 +4,15 @@ title = "Education statistics"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_research_spending"
+title = "Spending on research and development, yearly (Eurostat rd_e_gerdtot)"
+key = ["country", "sector", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "spending"
+unit = { is = "percent of GDP" }
+
 [python]
 id = "education-statistics"

@@ -4,5 +4,10 @@ title = "Sports"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "bundesliga_matches"
+title = "Matches of the Bundesliga, season 2026/27 (OpenLigaDB)"
+key = ["match_id"]
+
 [python]
 id = "sports"

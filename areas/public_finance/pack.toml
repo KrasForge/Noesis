@@ -4,5 +4,15 @@ title = "Public finance"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_public_debt"
+title = "Deficit and debt of governments, yearly (Eurostat gov_10dd_edpt1)"
+key = ["country", "item", "unit", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "value"
+unit = "unit"
+
 [python]
 id = "public-finance"

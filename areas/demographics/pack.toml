@@ -4,5 +4,14 @@ title = "Demographics"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_population_change"
+title = "Population, births, deaths and migration, yearly (Eurostat demo_gind)"
+key = ["country", "indicator", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "value"
+
 [python]
 id = "demographics"

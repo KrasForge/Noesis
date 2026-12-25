@@ -4,5 +4,10 @@ title = "AI models"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "epoch_ai_models"
+title = "AI models: who made them, when, parameters and training compute (Epoch AI)"
+key = ["model", "entry"]
+
 [python]
 id = "ai-models"

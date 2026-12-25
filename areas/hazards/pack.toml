@@ -4,5 +4,14 @@ title = "Hazards"
 tier = "A"
 status = "active"
 
+[[datasets]]
+id = "usgs_strong_earthquakes"
+title = "Earthquakes of magnitude 6 and more since 2000 (USGS)"
+key = ["event_id"]
+valid_column = "happened_at"
+
+[datasets.statistics]
+value = "magnitude"
+
 [python]
 id = "hazards"

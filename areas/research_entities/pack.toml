@@ -4,5 +4,10 @@ title = "Research entities"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "ror_organisations"
+title = "Research organisations of the world (Research Organization Registry)"
+key = ["ror_id"]
+
 [python]
 id = "research-entities"

@@ -4,5 +4,15 @@ title = "Elections"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "bundestag_results_2025"
+title = "Bundestag election of 23 February 2025: results by constituency, state and party"
+key = ["area_kind", "area_id", "group_kind", "group_name", "vote"]
+valid_column = "held_on"
+
+[datasets.statistics]
+value = "share"
+unit = { is = "percent" }
+
 [python]
 id = "elections"

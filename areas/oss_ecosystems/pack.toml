@@ -4,5 +4,10 @@ title = "Open-source ecosystems"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "software_end_of_life"
+title = "Releases of software, and until when they get updates (endoflife.date)"
+key = ["product", "release"]
+
 [python]
 id = "oss-ecosystems"

@@ -4,5 +4,15 @@ title = "Energy"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_renewable_energy"
+title = "Share of renewable energy, yearly (Eurostat nrg_ind_ren)"
+key = ["country", "use", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "share"
+unit = { is = "percent" }
+
 [python]
 id = "energy"

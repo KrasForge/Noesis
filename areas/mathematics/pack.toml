@@ -4,5 +4,10 @@ title = "Mathematics"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "oeis_sequences"
+title = "Names of the sequences in the On-Line Encyclopedia of Integer Sequences"
+key = ["sequence"]
+
 [python]
 id = "mathematics"

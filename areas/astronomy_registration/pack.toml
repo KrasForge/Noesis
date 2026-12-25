@@ -4,5 +4,10 @@ title = "Astronomy registration"
 tier = "A"
 status = "active"
 
+[[datasets]]
+id = "gcat_satellites"
+title = "Artificial objects in space since 1957 (General Catalog of Artificial Space Objects)"
+key = ["jcat"]
+
 [python]
 id = "astronomy-registration"

@@ -4,5 +4,15 @@ title = "Humanitarian"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "unhcr_displaced_people"
+title = "Refugees, asylum seekers and displaced people by country of asylum, yearly (UNHCR)"
+key = ["country_id", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "refugees"
+unit = { is = "persons" }
+
 [python]
 id = "humanitarian"

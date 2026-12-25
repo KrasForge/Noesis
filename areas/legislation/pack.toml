@@ -4,5 +4,10 @@ title = "Legislation (US and UK)"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "us_congress_members"
+title = "Members of the Congress of the United States"
+key = ["member_id"]
+
 [python]
 id = "legislation"

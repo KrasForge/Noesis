@@ -4,5 +4,10 @@ title = "Fact checks"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "published_fact_checks"
+title = "Fact checks that publishers mark up as ClaimReview (Data Commons feed)"
+key = ["entry"]
+
 [python]
 id = "fact-checks"

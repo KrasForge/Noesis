@@ -4,5 +4,14 @@ title = "Trade"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "eurostat_eu_trade"
+title = "Trade of the EU with each partner, yearly (Eurostat ext_lt_maineu)"
+key = ["partner", "measure", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "value"
+
 [python]
 id = "trade"

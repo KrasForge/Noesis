@@ -4,5 +4,41 @@ title = "Materials"
 tier = "B"
 status = "active"
 
+[[datasets]]
+id = "pubchem_elements"
+title = "The chemical elements and their properties (PubChem)"
+key = ["atomic_number"]
+
+[datasets.statistics]
+value = "atomic_weight"
+unit = { is = "unified atomic mass unit" }
+
+[[datasets]]
+id = "steel_properties"
+title = "Measured strength, hardness and toughness of steels, from 945 articles"
+key = ["id"]
+
+[datasets.statistics]
+value = "value"
+unit = "unit"
+
+[[datasets]]
+id = "titanium_alloys"
+title = "Measured mechanical properties of titanium alloys (dax-ti)"
+key = ["id"]
+
+[datasets.statistics]
+value = "tensile_strength"
+unit = { is = "megapascal" }
+
+[[datasets]]
+id = "jarvis_materials"
+title = "Computed properties of crystalline materials (JARVIS-DFT)"
+key = ["jid"]
+
+[datasets.statistics]
+value = "band_gap"
+unit = { is = "electronvolt" }
+
 [python]
 id = "materials"
