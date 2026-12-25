@@ -1,7 +1,7 @@
 ---
 type: reference
 title: "Decisions"
-description: "The binding architecture decisions ADR-001 to ADR-008, with what each one still requires."
+description: "The binding architecture decisions ADR-001 to ADR-009, with what each one still requires."
 tags: ["adr", "decisions", "taxonomy", "coverage", "genui"]
 verified:
   - by: openwiki/0.11.0
@@ -34,6 +34,7 @@ accepted one; say which it replaces. The full original texts are in
 | [ADR-006](#adr-006-source-depth) | Source depth | accepted (preserved by ADR-008) |
 | [ADR-007](#adr-007-the-culture-bundle) | The culture bundle | superseded by ADR-008 |
 | [ADR-008](#adr-008-universal-decimal-pack-taxonomy) | Universal decimal pack taxonomy | accepted |
+| [ADR-009](#adr-009-bitemporal-knowledge-graph-multi-corpus-kbs--modulo-wiki-compiler) | Bitemporal knowledge graph, multi-corpus KBs & Modulo wiki compiler | accepted |
 
 ## ADR-001: Tools that feed a panel
 
@@ -94,3 +95,17 @@ privacy gates, jurisdictions, crosswalks, and `[[providers]]` (with `origin_org`
 `packs/depth.json`) while remaining compatible with `pack_api = "v1"` and existing `areas/<area>/` layouts. `NOESIS_AREAS`
 supports class/division prefix globs (`d33*`, `d005*`) and ranges (`d500..599`) with fail-closed validation. Full text:
 [ADR-008-decimal-pack-taxonomy.md](decisions/ADR-008-decimal-pack-taxonomy.md).
+
+## ADR-009: Bitemporal knowledge graph, multi-corpus KBs & Modulo wiki compiler
+
+Extends ADR-003 and ADR-008 without adding a standalone or archived graph server (`Neo4j`, `Memgraph`, `FalkorDB`, `KuzuDB`
+are explicitly rejected). `src/noesis/kg/` manages physically isolated Knowledge Bases (`kb_id`) described by `kb.toml`
+(`noesis.kb-manifest-v1`) across four custody classes (`public_reference`, `topical_corpus`, `engagement_airgap`,
+`owner_private`), each with its own normalized DuckDB schema (`kb_metadata`, `kg_entities`, `kg_entity_aliases`,
+`kg_assertions`, `kg_evidence_spans`, `kg_passage_mentions`), append-only assertion write guard, and custody-lattice
+`ATTACH ... (READ_ONLY)` federation. Stateless coprocessor bridges project bitemporal subgraphs to `Chora` (deterministic
+Personalized PageRank, communities, `CHORAVP1` viewport) and `Logos` (stratified Datalog closure and minimal epistemic
+cutsets), exposed via per-KB scoped MCP tools (`kb_manage_corpora`, `kg_resolve_entity`, `kg_query_subgraph`,
+`kg_audit_path`, `kg_compile_wiki`) alongside a deterministic KB-to-Modulo Markdown Wiki compiler with fenced managed
+regions and custody-propagated `private_vault` visibility. Full text:
+[ADR-009-bitemporal-knowledge-graph.md](decisions/ADR-009-bitemporal-knowledge-graph.md).
