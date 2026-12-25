@@ -26,7 +26,7 @@ from noesis.mcp.spill import LIMIT
 TOOLS = {"list_areas", "describe_area_schema", "query_area_tables", "search_evidence", "verify_claim", "get_citation_span",
          "diff_vintage", "export_evidence_bundle", "run_entity_match", "list_review_queue", "resolve_review_item", "manage_monitor",
          "list_monitor_alerts", "route_intake_mode", "preflight_intake_mode", "start_intake_mode", "command_intake_mode",
-         "export_modulo_intake_handoff"}
+         "export_modulo_intake_handoff", "verify_quantitative_claim"}
 
 
 def talk(service, work):

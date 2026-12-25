@@ -28,7 +28,7 @@ from .kb.text import sha256
 from .packs import Dataset, Pack, Packs
 from .settings import Settings
 from .times import AsOf
-from .verifier import bundle, engine
+from .verifier import bundle, engine, verify_quantitative_claim
 from .verifier.spans import check_span, cite
 
 log = logging.getLogger("noesis")
@@ -473,6 +473,46 @@ class Service:
 
     def export_modulo_intake_handoff(self, session_id: str) -> dict[str, Any]:
         return export_modulo_intake_handoff(self.control, session_id)
+
+    # Bitemporal Metron Vintage Claim Verifier (NOESIS-3202)
+
+    def verify_quantitative_claim(
+        self,
+        asset: str,
+        series_id: str,
+        period_start: str,
+        claimed_value: str | int | float,
+        claim_timestamp: str,
+        *,
+        comparison: Any = "equals",
+        tolerance: float | None = None,
+        claim: str | None = None,
+        where: Mapping[str, Any] | None = None,
+        value_column: str = "value",
+        series_column: str = "series_id",
+        period_column: str = "period_start",
+        released_column: str = "released_at",
+        honesty_metadata: Mapping[str, Any] | None = None,
+        statistical: bool = True,
+    ) -> dict[str, Any]:
+        return verify_quantitative_claim(
+            asset,
+            series_id,
+            period_start,
+            claimed_value,
+            claim_timestamp,
+            metron_root=self.settings.metron,
+            comparison=comparison,
+            tolerance=tolerance,
+            claim=claim,
+            where=where,
+            value_column=value_column,
+            series_column=series_column,
+            period_column=period_column,
+            released_column=released_column,
+            honesty_metadata=honesty_metadata,
+            statistical=statistical,
+        )
 
     # Work in the background
 

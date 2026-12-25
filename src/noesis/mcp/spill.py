@@ -21,6 +21,8 @@ MAX_LINES = 400
 #: Shown in the handle, so that a caller seldom has to read the file.
 TOP = (
     "verdict",
+    "classification",
+    "degraded_numeracy",
     "reason",
     "effective_origins",
     "min_independent_origins",

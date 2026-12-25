@@ -357,6 +357,46 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
         """Export an intake session handoff payload for Modulo Knowledge and Inbox hubs."""
         return run(auth.READ, lambda _: service.export_modulo_intake_handoff(session_id))
 
+    @tool()
+    def verify_quantitative_claim(
+        asset: str,
+        series_id: str,
+        period_start: str,
+        claimed_value: str | int | float,
+        claim_timestamp: str,
+        comparison: Literal["equals", "above", "below"] = "equals",
+        tolerance: float | None = None,
+        claim: str | None = None,
+        where: dict[str, Any] | None = None,
+        value_column: str = "value",
+        series_column: str = "series_id",
+        period_column: str = "period_start",
+        released_column: str = "released_at",
+        honesty_metadata: dict[str, Any] | None = None,
+        statistical: bool = True,
+    ) -> dict[str, Any]:
+        """Cross-check a numeric claim against bitemporal Metron vintages with INV-04 and INV-05 honesty checks."""
+        return run(
+            auth.READ,
+            lambda _: service.verify_quantitative_claim(
+                asset,
+                series_id,
+                period_start,
+                claimed_value,
+                claim_timestamp,
+                comparison=comparison,
+                tolerance=tolerance,
+                claim=claim,
+                where=where,
+                value_column=value_column,
+                series_column=series_column,
+                period_column=period_column,
+                released_column=released_column,
+                honesty_metadata=honesty_metadata,
+                statistical=statistical,
+            ),
+        )
+
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
         try:
             caller(auth.READ)
