@@ -71,6 +71,18 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("--table", action="append", required=True)
     one = commands.add_parser("serve", help="the MCP server")
     one.add_argument("--transport", choices=("stdio", "http"), default="stdio")
+    one.add_argument("--tls-cert", type=Path, help="server TLS certificate PEM (NOESIS_TLS_CERT)")
+    one.add_argument("--tls-key", type=Path, help="server TLS private key PEM (NOESIS_TLS_KEY)")
+    one.add_argument(
+        "--tls-client-ca",
+        type=Path,
+        help="CA bundle PEM to verify client certificates for mTLS (NOESIS_TLS_CLIENT_CA)",
+    )
+    one.add_argument(
+        "--health-port",
+        type=int,
+        help="separate plain-HTTP port serving only GET /health (NOESIS_HEALTH_PORT)",
+    )
     return top
 
 
@@ -174,6 +186,20 @@ def run(args: argparse.Namespace) -> tuple[Any, int]:
         return report, 0 if report["ok"] else NOT_IN_ORDER
     if args.command == "ingest":
         return _ingest(settings, args), 0
+    if args.command == "serve":
+        overrides: dict[str, Any] = {}
+        if args.tls_cert is not None:
+            overrides["tls_cert"] = args.tls_cert
+        if args.tls_key is not None:
+            overrides["tls_key"] = args.tls_key
+        if args.tls_client_ca is not None:
+            overrides["tls_client_ca"] = args.tls_client_ca
+        if args.health_port is not None:
+            if not 1 <= args.health_port <= 65535:
+                raise NoesisError("invalid_setting", "--health-port is a TCP port between 1 and 65535")
+            overrides["health_port"] = args.health_port
+        if overrides:
+            settings = replace(settings, **overrides)
     from .service import Service
 
     service = Service(settings)
