@@ -1,0 +1,2845 @@
+{
+  "schema": "noesis.taxonomy-v2",
+  "license": "CC0-1.0",
+  "schedule_ref": "packs/decimal_schedule.json",
+  "record_shapes": [
+    "entity_registry",
+    "relation_graph",
+    "event_ledger",
+    "time_series",
+    "document_corpus",
+    "normative_rule",
+    "spatial_layer",
+    "artifact_catalogue"
+  ],
+  "summary": {
+    "total_divisions": 100,
+    "covered": 29,
+    "stubs": 71,
+    "corroborated": 15,
+    "thin": 14,
+    "active_packs": 58,
+    "frozen_packs": 1,
+    "legacy_core_areas": 2,
+    "metron_public_assets": 6
+  },
+  "divisions": {
+    "000": {
+      "main_class": "000",
+      "decimal_id": "d000_computing_general",
+      "caption": "Computer science, knowledge & systems",
+      "wikidata_qid": "Q21198",
+      "status": "active_corroborated",
+      "origin_depth": 5,
+      "packs": [
+        {
+          "area": "ai_models",
+          "place": "areas",
+          "decimal_id": "d006_ai_models",
+          "decimal_sections": [
+            "006"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "artifact_catalogue"
+          ]
+        },
+        {
+          "area": "internet_infrastructure",
+          "place": "areas",
+          "decimal_id": "d004_computing_networks",
+          "decimal_sections": [
+            "004"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "relation_graph"
+          ]
+        },
+        {
+          "area": "oss_ecosystems",
+          "place": "areas",
+          "decimal_id": "d005_software_security",
+          "decimal_sections": [
+            "005"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "artifact_catalogue",
+            "event_ledger"
+          ]
+        },
+        {
+          "area": "vulnerabilities",
+          "place": "areas",
+          "decimal_id": "d005_software_security",
+          "decimal_sections": [
+            "005"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "ai_models:epoch_ai_models",
+          "source_pack": "ai_models",
+          "publisher": "Epoch AI",
+          "origin_org": "org.epochai",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "internet_infrastructure:peeringdb_exchanges",
+          "source_pack": "internet_infrastructure",
+          "publisher": "PeeringDB",
+          "origin_org": "org.peeringdb",
+          "license": "PeeringDB acceptable use policy: not for advertising, and ask PeeringDB before you pass the data on",
+          "live_verified": true
+        },
+        {
+          "id": "oss_ecosystems:software_end_of_life",
+          "source_pack": "oss_ecosystems",
+          "publisher": "endoflife.date",
+          "origin_org": "org.endoflife",
+          "license": "MIT",
+          "live_verified": true
+        },
+        {
+          "id": "vulnerabilities:cisa_kev",
+          "source_pack": "vulnerabilities",
+          "publisher": "Cybersecurity and Infrastructure Security Agency (CISA)",
+          "origin_org": "gov.cisa",
+          "license": "CC0 1.0",
+          "live_verified": true
+        },
+        {
+          "id": "vulnerabilities:epss_scores",
+          "source_pack": "vulnerabilities",
+          "publisher": "FIRST, EPSS Special Interest Group",
+          "origin_org": "org.first",
+          "license": "Free use with acknowledgement of FIRST.org",
+          "live_verified": true
+        }
+      ]
+    },
+    "010": {
+      "main_class": "000",
+      "decimal_id": "d010_bibliography",
+      "caption": "Bibliography & scholarly metadata",
+      "wikidata_qid": "Q134995",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "020": {
+      "main_class": "000",
+      "decimal_id": "d020_libraries_archives",
+      "caption": "Library, archive & information sciences",
+      "wikidata_qid": "Q199655",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "030": {
+      "main_class": "000",
+      "decimal_id": "d030_encyclopedias",
+      "caption": "General encyclopedic works & reference",
+      "wikidata_qid": "Q5292",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "040": {
+      "main_class": "000",
+      "decimal_id": "d040_general_collections_unassigned",
+      "caption": "General thematic collections (unassigned)",
+      "wikidata_qid": "Q486902",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "050": {
+      "main_class": "000",
+      "decimal_id": "d050_serial_publications",
+      "caption": "General serial publications & journals",
+      "wikidata_qid": "Q1002697",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "060": {
+      "main_class": "000",
+      "decimal_id": "d060_organizations_museums",
+      "caption": "General organizations, associations & museums",
+      "wikidata_qid": "Q43229",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "funding",
+          "place": "areas",
+          "decimal_id": "d060_organizations_museums",
+          "decimal_sections": [
+            "060"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "event_ledger"
+          ]
+        },
+        {
+          "area": "research_entities",
+          "place": "areas",
+          "decimal_id": "d060_organizations_museums",
+          "decimal_sections": [
+            "060"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "funding:horizon_europe_projects",
+          "source_pack": "funding",
+          "publisher": "Publications Office of the European Union",
+          "origin_org": "europa.op",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "research_entities:ror_organisations",
+          "source_pack": "research_entities",
+          "publisher": "Research Organization Registry",
+          "origin_org": "org.ror",
+          "license": "CC0 1.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "070": {
+      "main_class": "000",
+      "decimal_id": "d070_news_media",
+      "caption": "Documentary media, journalism & publishing",
+      "wikidata_qid": "Q11030",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "fact_checks",
+          "place": "areas",
+          "decimal_id": "d070_news_media",
+          "decimal_sections": [
+            "070"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "document_corpus",
+            "event_ledger"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "fact_checks:published_fact_checks",
+          "source_pack": "fact_checks",
+          "publisher": "Data Commons, from the publishers of the fact checks",
+          "origin_org": "org.datacommons",
+          "license": "CC BY for the feed; the articles belong to their publishers",
+          "live_verified": true
+        }
+      ]
+    },
+    "080": {
+      "main_class": "000",
+      "decimal_id": "d080_collections_speeches",
+      "caption": "General collections & primary speeches",
+      "wikidata_qid": "Q2668072",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "090": {
+      "main_class": "000",
+      "decimal_id": "d090_manuscripts_rare_books",
+      "caption": "Manuscripts & rare books",
+      "wikidata_qid": "Q87167",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "100": {
+      "main_class": "100",
+      "decimal_id": "d100_philosophy_general",
+      "caption": "Philosophy & general philosophical theory",
+      "wikidata_qid": "Q5891",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "110": {
+      "main_class": "100",
+      "decimal_id": "d110_metaphysics_ontology",
+      "caption": "Metaphysics & ontology",
+      "wikidata_qid": "Q35277",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "120": {
+      "main_class": "100",
+      "decimal_id": "d120_epistemology",
+      "caption": "Epistemology, causation & human nature",
+      "wikidata_qid": "Q9471",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "130": {
+      "main_class": "100",
+      "decimal_id": "d130_esoteric_traditions",
+      "caption": "Parapsychology & esoteric traditions",
+      "wikidata_qid": "Q178934",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "140": {
+      "main_class": "100",
+      "decimal_id": "d140_philosophical_schools",
+      "caption": "Specific philosophical schools & viewpoints",
+      "wikidata_qid": "Q12765852",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "150": {
+      "main_class": "100",
+      "decimal_id": "d150_psychology",
+      "caption": "Psychology & cognitive science",
+      "wikidata_qid": "Q9418",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "160": {
+      "main_class": "100",
+      "decimal_id": "d160_formal_logic",
+      "caption": "Formal & philosophical logic",
+      "wikidata_qid": "Q8078",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "170": {
+      "main_class": "100",
+      "decimal_id": "d170_ethics_bioethics",
+      "caption": "Ethics & moral philosophy",
+      "wikidata_qid": "Q9465",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "180": {
+      "main_class": "100",
+      "decimal_id": "d180_ancient_eastern_philosophy",
+      "caption": "Ancient, medieval & Eastern philosophy",
+      "wikidata_qid": "Q49611",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "190": {
+      "main_class": "100",
+      "decimal_id": "d190_modern_western_philosophy",
+      "caption": "Modern Western philosophy",
+      "wikidata_qid": "Q860746",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "200": {
+      "main_class": "200",
+      "decimal_id": "d200_religion_comparative",
+      "caption": "Religion & comparative religious studies",
+      "wikidata_qid": "Q9174",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "210": {
+      "main_class": "200",
+      "decimal_id": "d210_philosophy_of_religion",
+      "caption": "Philosophy & theory of religion",
+      "wikidata_qid": "Q209295",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "220": {
+      "main_class": "200",
+      "decimal_id": "d220_scriptural_theology",
+      "caption": "Biblical & scriptural corpora",
+      "wikidata_qid": "Q1845",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "230": {
+      "main_class": "200",
+      "decimal_id": "d230_systematic_theology",
+      "caption": "Systematic theology & doctrine",
+      "wikidata_qid": "Q34178",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "240": {
+      "main_class": "200",
+      "decimal_id": "d240_devotional_practice",
+      "caption": "Moral & devotional practice",
+      "wikidata_qid": "Q131140",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "250": {
+      "main_class": "200",
+      "decimal_id": "d250_ecclesiastical_practice",
+      "caption": "Local ecclesiastical organization & pastoral practice",
+      "wikidata_qid": "Q1530022",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "260": {
+      "main_class": "200",
+      "decimal_id": "d260_social_theology",
+      "caption": "Social & ecclesiastical theology",
+      "wikidata_qid": "Q216545",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "270": {
+      "main_class": "200",
+      "decimal_id": "d270_history_of_religion",
+      "caption": "History of religious institutions",
+      "wikidata_qid": "Q193786",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "280": {
+      "main_class": "200",
+      "decimal_id": "d280_denominations",
+      "caption": "Denominations & confessional traditions",
+      "wikidata_qid": "Q879146",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "290": {
+      "main_class": "200",
+      "decimal_id": "d290_world_religions",
+      "caption": "World religions & comparative mythology",
+      "wikidata_qid": "Q9134",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "300": {
+      "main_class": "300",
+      "decimal_id": "d300_sociology_demographics",
+      "caption": "Sociology, demographics & social structure",
+      "wikidata_qid": "Q21201",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "demographics",
+          "place": "areas",
+          "decimal_id": "d300_sociology_demographics",
+          "decimal_sections": [
+            "300",
+            "304"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "demographics:eurostat_population_change",
+          "source_pack": "demographics",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "310": {
+      "main_class": "300",
+      "decimal_id": "d310_general_statistics",
+      "caption": "General official statistics",
+      "wikidata_qid": "Q12483",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "320": {
+      "main_class": "300",
+      "decimal_id": "d320_political_science",
+      "caption": "Political science, elections & governance",
+      "wikidata_qid": "Q36442",
+      "status": "active_corroborated",
+      "origin_depth": 4,
+      "packs": [
+        {
+          "area": "campaign_finance",
+          "place": "areas",
+          "decimal_id": "d320_political_science",
+          "decimal_sections": [
+            "320",
+            "324"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "relation_graph"
+          ]
+        },
+        {
+          "area": "elections",
+          "place": "areas",
+          "decimal_id": "d320_political_science",
+          "decimal_sections": [
+            "320",
+            "324"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "time_series"
+          ]
+        },
+        {
+          "area": "legislation",
+          "place": "areas",
+          "decimal_id": "d320_political_science",
+          "decimal_sections": [
+            "320",
+            "328"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "normative_rule"
+          ]
+        },
+        {
+          "area": "lobbying",
+          "place": "areas",
+          "decimal_id": "d320_political_science",
+          "decimal_sections": [
+            "320",
+            "324"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "relation_graph"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "campaign_finance:uk_party_donations",
+          "source_pack": "campaign_finance",
+          "publisher": "The Electoral Commission",
+          "origin_org": "uk.electoralcommission",
+          "license": "Open Government Licence v3.0",
+          "live_verified": true
+        },
+        {
+          "id": "elections:bundestag_results_2025",
+          "source_pack": "elections",
+          "publisher": "Die Bundeswahlleiterin",
+          "origin_org": "de.bundeswahlleiterin",
+          "license": "dl-de/by-2-0",
+          "live_verified": true
+        },
+        {
+          "id": "legislation:us_congress_members",
+          "source_pack": "legislation",
+          "publisher": "The @unitedstates project",
+          "origin_org": "org.unitedstates",
+          "license": "CC0 1.0",
+          "live_verified": true
+        },
+        {
+          "id": "lobbying:eu_transparency_register",
+          "source_pack": "lobbying",
+          "publisher": "European Parliament, Council of the EU and European Commission",
+          "origin_org": "europa.ec",
+          "license": "European Commission reuse notice: free reuse with the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "330": {
+      "main_class": "300",
+      "decimal_id": "d330_economics_markets",
+      "caption": "Economics, macro vintages & financial markets",
+      "wikidata_qid": "Q8134",
+      "status": "active_corroborated",
+      "origin_depth": 4,
+      "packs": [
+        {
+          "area": "bafin_notices",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "332"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "event_ledger"
+          ]
+        },
+        {
+          "area": "development_finance",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "338"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "economic_releases",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "332",
+            "339"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "labour",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "331"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "market",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "332"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "public_finance",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "336"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "society_income",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "339"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "tax",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "336"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "wealth",
+          "place": "areas",
+          "decimal_id": "d330_economics_markets",
+          "decimal_sections": [
+            "330",
+            "339"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [
+        {
+          "asset": "eurostat_unemployment",
+          "decimal_id": "d330_economics_markets",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "CC-BY-4.0"
+        },
+        {
+          "asset": "eurostat_house_prices",
+          "decimal_id": "d330_economics_markets",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "CC-BY-4.0"
+        },
+        {
+          "asset": "macro_vintages",
+          "decimal_id": "d330_economics_markets",
+          "publisher": "European Central Bank",
+          "origin_org": "europa.ecb",
+          "license": "ECB-Statistical-Reuse-Open"
+        },
+        {
+          "asset": "market_equities",
+          "decimal_id": "d330_economics_markets",
+          "publisher": "OECD",
+          "origin_org": "org.oecd",
+          "license": "OECD-Terms-Attribution"
+        }
+      ],
+      "providers": [
+        {
+          "id": "bafin_notices:bafin_companies",
+          "source_pack": "bafin_notices",
+          "publisher": "Bundesanstalt für Finanzdienstleistungsaufsicht",
+          "origin_org": "de.bafin",
+          "license": "public register, no licence stated",
+          "live_verified": true
+        },
+        {
+          "id": "development_finance:oecd_official_development_assistance",
+          "source_pack": "development_finance",
+          "publisher": "OECD",
+          "origin_org": "org.oecd",
+          "license": "OECD terms and conditions: free use with credit to the OECD",
+          "live_verified": true
+        },
+        {
+          "id": "economic_releases:eurostat_inflation",
+          "source_pack": "economic_releases",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "labour:eurostat_employment",
+          "source_pack": "labour",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "market:ecb_exchange_rates",
+          "source_pack": "market",
+          "publisher": "European Central Bank",
+          "origin_org": "europa.ecb",
+          "license": "free reuse with the source",
+          "live_verified": true
+        },
+        {
+          "id": "public_finance:eurostat_public_debt",
+          "source_pack": "public_finance",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "society_income:eurostat_income_inequality",
+          "source_pack": "society_income",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "tax:eurostat_tax_revenue",
+          "source_pack": "tax",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "wealth:ecb_household_wealth",
+          "source_pack": "wealth",
+          "publisher": "European Central Bank",
+          "origin_org": "europa.ecb",
+          "license": "free reuse with the source",
+          "live_verified": true
+        },
+        {
+          "id": "metron:eurostat_unemployment",
+          "source_pack": "metron",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "CC-BY-4.0",
+          "live_verified": true
+        },
+        {
+          "id": "metron:eurostat_house_prices",
+          "source_pack": "metron",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "CC-BY-4.0",
+          "live_verified": true
+        },
+        {
+          "id": "metron:macro_vintages",
+          "source_pack": "metron",
+          "publisher": "European Central Bank",
+          "origin_org": "europa.ecb",
+          "license": "ECB-Statistical-Reuse-Open",
+          "live_verified": true
+        },
+        {
+          "id": "metron:market_equities",
+          "source_pack": "metron",
+          "publisher": "OECD",
+          "origin_org": "org.oecd",
+          "license": "OECD-Terms-Attribution",
+          "live_verified": true
+        }
+      ]
+    },
+    "340": {
+      "main_class": "300",
+      "decimal_id": "d340_law_jurisprudence",
+      "caption": "Law, jurisprudence & legislation",
+      "wikidata_qid": "Q7748",
+      "status": "active_corroborated",
+      "origin_depth": 3,
+      "packs": [
+        {
+          "area": "federal_statutes",
+          "place": "areas",
+          "decimal_id": "d340_law_jurisprudence",
+          "decimal_sections": [
+            "340",
+            "348"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "normative_rule",
+            "document_corpus"
+          ]
+        },
+        {
+          "area": "legal",
+          "place": "areas",
+          "decimal_id": "d340_law_jurisprudence",
+          "decimal_sections": [
+            "340",
+            "341"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "normative_rule",
+            "document_corpus"
+          ]
+        },
+        {
+          "area": "platform_transparency",
+          "place": "areas",
+          "decimal_id": "d340_law_jurisprudence",
+          "decimal_sections": [
+            "340",
+            "343"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "normative_rule"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "federal_statutes:german_federal_laws",
+          "source_pack": "federal_statutes",
+          "publisher": "Bundesministerium der Justiz, Bundesamt für Justiz",
+          "origin_org": "de.bmj",
+          "license": "official works, no copyright (§ 5 UrhG)",
+          "live_verified": true
+        },
+        {
+          "id": "legal:eu_regulations",
+          "source_pack": "legal",
+          "publisher": "Publications Office of the European Union",
+          "origin_org": "europa.op",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "platform_transparency:dsa_statements_of_reasons",
+          "source_pack": "platform_transparency",
+          "publisher": "European Commission, DSA Transparency Database",
+          "origin_org": "europa.ec",
+          "license": "Commission reuse policy (Decision 2011/833/EU), CC BY 4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "350": {
+      "main_class": "300",
+      "decimal_id": "d350_public_administration",
+      "caption": "Public administration & procurement",
+      "wikidata_qid": "Q31728",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "procurement",
+          "place": "areas",
+          "decimal_id": "d350_public_administration",
+          "decimal_sections": [
+            "350",
+            "352"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "relation_graph"
+          ]
+        },
+        {
+          "area": "sanctions",
+          "place": "areas",
+          "decimal_id": "d355_military_security",
+          "decimal_sections": [
+            "355"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "normative_rule"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "procurement:german_procurement_notices",
+          "source_pack": "procurement",
+          "publisher": "Beschaffungsamt des BMI, Datenservice Öffentlicher Einkauf",
+          "origin_org": "de.bmi.bescha",
+          "license": "CC0 1.0",
+          "live_verified": true
+        },
+        {
+          "id": "sanctions:uk_sanctions_list",
+          "source_pack": "sanctions",
+          "publisher": "Foreign, Commonwealth & Development Office",
+          "origin_org": "uk.fcdo",
+          "license": "Open Government Licence v3.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "360": {
+      "main_class": "300",
+      "decimal_id": "d360_social_problems_crime",
+      "caption": "Social services, welfare, crime & disasters",
+      "wikidata_qid": "Q180711",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "humanitarian",
+          "place": "areas",
+          "decimal_id": "d360_social_problems_crime",
+          "decimal_sections": [
+            "360",
+            "363"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series",
+            "event_ledger"
+          ]
+        },
+        {
+          "area": "social_protection",
+          "place": "areas",
+          "decimal_id": "d360_social_problems_crime",
+          "decimal_sections": [
+            "360",
+            "368"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "waste",
+          "place": "areas",
+          "decimal_id": "d360_social_problems_crime",
+          "decimal_sections": [
+            "360",
+            "363"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "humanitarian:unhcr_displaced_people",
+          "source_pack": "humanitarian",
+          "publisher": "UNHCR",
+          "origin_org": "org.unhcr",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "social_protection:eurostat_social_spending",
+          "source_pack": "social_protection",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "waste:eurostat_municipal_waste",
+          "source_pack": "waste",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "370": {
+      "main_class": "300",
+      "decimal_id": "d370_education",
+      "caption": "Education & schooling systems",
+      "wikidata_qid": "Q8434",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "education_statistics",
+          "place": "areas",
+          "decimal_id": "d370_education",
+          "decimal_sections": [
+            "370",
+            "378"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "education_statistics:eurostat_research_spending",
+          "source_pack": "education_statistics",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "380": {
+      "main_class": "300",
+      "decimal_id": "d380_commerce_transport",
+      "caption": "Commerce, corporate registries, trade & transport",
+      "wikidata_qid": "Q15065",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "logistics",
+          "place": "areas",
+          "decimal_id": "d380_commerce_transport",
+          "decimal_sections": [
+            "380",
+            "387"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "trade",
+          "place": "areas",
+          "decimal_id": "d380_commerce_transport",
+          "decimal_sections": [
+            "380",
+            "382"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "transit",
+          "place": "areas",
+          "decimal_id": "d380_commerce_transport",
+          "decimal_sections": [
+            "380",
+            "385"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "spatial_layer",
+            "entity_registry"
+          ]
+        }
+      ],
+      "legacy_core_areas": [
+        {
+          "area": "companies",
+          "decimal_id": "d380_commerce_transport",
+          "status": "archived_v1_core",
+          "archive_tag": "v1-areas-archive",
+          "notes": "Purged from Noesis core in v2.1 cutover; mapped to d380_commerce_transport"
+        },
+        {
+          "area": "ownership",
+          "decimal_id": "d380_commerce_transport",
+          "status": "archived_v1_core",
+          "archive_tag": "v1-areas-archive",
+          "notes": "Purged from Noesis core in v2.1 cutover; mapped to d380_commerce_transport"
+        }
+      ],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "logistics:eurostat_port_freight",
+          "source_pack": "logistics",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "trade:eurostat_eu_trade",
+          "source_pack": "trade",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "transit:european_rail_stations",
+          "source_pack": "transit",
+          "publisher": "Trainline",
+          "origin_org": "eu.trainline",
+          "license": "ODbL 1.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "390": {
+      "main_class": "300",
+      "decimal_id": "d390_customs_folklore",
+      "caption": "Customs, statutory calendars & folklore",
+      "wikidata_qid": "Q36192",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "400": {
+      "main_class": "400",
+      "decimal_id": "d400_linguistics_typology",
+      "caption": "Language & general linguistics",
+      "wikidata_qid": "Q8162",
+      "status": "active_corroborated",
+      "origin_depth": 3,
+      "packs": [
+        {
+          "area": "linguistics",
+          "place": "areas",
+          "decimal_id": "d400_linguistics_typology",
+          "decimal_sections": [
+            "400",
+            "410"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "linguistics:iso_639_languages",
+          "source_pack": "linguistics",
+          "publisher": "SIL International",
+          "origin_org": "org.sil",
+          "license": "free use under the terms of the ISO 639-3 registration authority",
+          "live_verified": true
+        },
+        {
+          "id": "linguistics:glottolog_languages",
+          "source_pack": "linguistics",
+          "publisher": "Max Planck Institute for Evolutionary Anthropology",
+          "origin_org": "de.mpg.eva",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "linguistics:wals_features",
+          "source_pack": "linguistics",
+          "publisher": "Max Planck Institute for Evolutionary Anthropology",
+          "origin_org": "de.mpg.eva",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "linguistics:grambank_features",
+          "source_pack": "linguistics",
+          "publisher": "Max Planck Institute for Evolutionary Anthropology",
+          "origin_org": "de.mpg.eva",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "linguistics:phoible_phonemes",
+          "source_pack": "linguistics",
+          "publisher": "Steven Moran and Daniel McCloy (eds.), PHOIBLE 2.0",
+          "origin_org": "org.phoible",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "410": {
+      "main_class": "400",
+      "decimal_id": "d410_comparative_linguistics",
+      "caption": "Comparative & structural linguistics",
+      "wikidata_qid": "Q213250",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "420": {
+      "main_class": "400",
+      "decimal_id": "d420_english_language",
+      "caption": "English & Old English languages",
+      "wikidata_qid": "Q1860",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "430": {
+      "main_class": "400",
+      "decimal_id": "d430_germanic_languages",
+      "caption": "German & Germanic languages",
+      "wikidata_qid": "Q188",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "440": {
+      "main_class": "400",
+      "decimal_id": "d440_french_language",
+      "caption": "French & related Romance languages",
+      "wikidata_qid": "Q150",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "450": {
+      "main_class": "400",
+      "decimal_id": "d450_italian_language",
+      "caption": "Italian & related Romance languages",
+      "wikidata_qid": "Q652",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "460": {
+      "main_class": "400",
+      "decimal_id": "d460_iberian_languages",
+      "caption": "Spanish, Portuguese & Ibero-Romance languages",
+      "wikidata_qid": "Q1321",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "470": {
+      "main_class": "400",
+      "decimal_id": "d470_latin_italic_languages",
+      "caption": "Latin & Italic languages",
+      "wikidata_qid": "Q397",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "480": {
+      "main_class": "400",
+      "decimal_id": "d480_greek_languages",
+      "caption": "Classical & modern Greek languages",
+      "wikidata_qid": "Q9129",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "490": {
+      "main_class": "400",
+      "decimal_id": "d490_global_languages",
+      "caption": "Global & non-Indo-European languages",
+      "wikidata_qid": "Q34770",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "500": {
+      "main_class": "500",
+      "decimal_id": "d500_science_standards",
+      "caption": "Natural sciences & measurement standards",
+      "wikidata_qid": "Q7991",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "510": {
+      "main_class": "500",
+      "decimal_id": "d510_mathematics",
+      "caption": "Mathematics & number theory",
+      "wikidata_qid": "Q395",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "mathematics",
+          "place": "areas",
+          "decimal_id": "d510_mathematics",
+          "decimal_sections": [
+            "510",
+            "512"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "mathematics:oeis_sequences",
+          "source_pack": "mathematics",
+          "publisher": "The OEIS Foundation",
+          "origin_org": "org.oeis",
+          "license": "CC BY-SA 4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "520": {
+      "main_class": "500",
+      "decimal_id": "d520_astronomy_geodesy",
+      "caption": "Astronomy, orbital catalogs & geodesy",
+      "wikidata_qid": "Q333",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "astronomy",
+          "place": "areas",
+          "decimal_id": "d520_astronomy_geodesy",
+          "decimal_sections": [
+            "520",
+            "523"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "artifact_catalogue"
+          ]
+        },
+        {
+          "area": "astronomy_registration",
+          "place": "areas",
+          "decimal_id": "d520_astronomy_geodesy",
+          "decimal_sections": [
+            "520",
+            "521"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "event_ledger"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "astronomy:nasa_exoplanets",
+          "source_pack": "astronomy",
+          "publisher": "NASA Exoplanet Archive",
+          "origin_org": "gov.nasa",
+          "license": "public, with the acknowledgement the archive asks for",
+          "live_verified": true
+        },
+        {
+          "id": "astronomy_registration:gcat_satellites",
+          "source_pack": "astronomy_registration",
+          "publisher": "Jonathan McDowell, General Catalog of Artificial Space Objects",
+          "origin_org": "org.planet4589.gcat",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "530": {
+      "main_class": "500",
+      "decimal_id": "d530_physics",
+      "caption": "Physics & experimental constants",
+      "wikidata_qid": "Q413",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "540": {
+      "main_class": "500",
+      "decimal_id": "d540_chemistry_crystallography",
+      "caption": "Chemistry, substances & crystallography",
+      "wikidata_qid": "Q2329",
+      "status": "active_corroborated",
+      "origin_depth": 4,
+      "packs": [
+        {
+          "area": "materials",
+          "place": "areas",
+          "decimal_id": "d540_chemistry_crystallography",
+          "decimal_sections": [
+            "540",
+            "546",
+            "548"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "artifact_catalogue"
+          ]
+        },
+        {
+          "area": "substances",
+          "place": "areas",
+          "decimal_id": "d540_chemistry_crystallography",
+          "decimal_sections": [
+            "540"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "normative_rule"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "materials:pubchem_elements",
+          "source_pack": "materials",
+          "publisher": "National Center for Biotechnology Information",
+          "origin_org": "gov.nih.ncbi",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        },
+        {
+          "id": "materials:steel_properties",
+          "source_pack": "materials",
+          "publisher": "Zenodo record 24231683",
+          "origin_org": "org.zenodo",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "materials:titanium_alloys",
+          "source_pack": "materials",
+          "publisher": "Zenodo record 5727737",
+          "origin_org": "org.zenodo",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        },
+        {
+          "id": "materials:jarvis_materials",
+          "source_pack": "materials",
+          "publisher": "National Institute of Standards and Technology",
+          "origin_org": "gov.nist",
+          "license": "NIST data: no copyright in the United States (17 U.S.C. 105)",
+          "live_verified": true
+        },
+        {
+          "id": "substances:epa_tsca_inventory",
+          "source_pack": "substances",
+          "publisher": "U.S. Environmental Protection Agency",
+          "origin_org": "gov.epa",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        }
+      ]
+    },
+    "550": {
+      "main_class": "500",
+      "decimal_id": "d550_earth_sciences",
+      "caption": "Earth sciences, meteorology & natural hazards",
+      "wikidata_qid": "Q8008",
+      "status": "active_corroborated",
+      "origin_depth": 3,
+      "packs": [
+        {
+          "area": "environment",
+          "place": "areas",
+          "decimal_id": "d550_earth_sciences",
+          "decimal_sections": [
+            "550",
+            "551"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "spatial_layer",
+            "time_series"
+          ]
+        },
+        {
+          "area": "hazards",
+          "place": "areas",
+          "decimal_id": "d550_earth_sciences",
+          "decimal_sections": [
+            "550",
+            "551"
+          ],
+          "tier": "A",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "spatial_layer"
+          ]
+        },
+        {
+          "area": "weather",
+          "place": "areas",
+          "decimal_id": "d550_earth_sciences",
+          "decimal_sections": [
+            "550",
+            "551"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "environment:pegelonline_stations",
+          "source_pack": "environment",
+          "publisher": "Wasserstraßen- und Schifffahrtsverwaltung des Bundes",
+          "origin_org": "de.wsv",
+          "license": "dl-de/zero-2-0",
+          "live_verified": true
+        },
+        {
+          "id": "hazards:usgs_strong_earthquakes",
+          "source_pack": "hazards",
+          "publisher": "U.S. Geological Survey",
+          "origin_org": "gov.usgs",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        },
+        {
+          "id": "weather:nasa_global_temperature",
+          "source_pack": "weather",
+          "publisher": "NASA Goddard Institute for Space Studies",
+          "origin_org": "gov.nasa",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        }
+      ]
+    },
+    "560": {
+      "main_class": "500",
+      "decimal_id": "d560_paleontology",
+      "caption": "Paleontology & stratigraphy",
+      "wikidata_qid": "Q7205",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "570": {
+      "main_class": "500",
+      "decimal_id": "d570_life_sciences_ecology",
+      "caption": "Life sciences, genomics & ecology",
+      "wikidata_qid": "Q420",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "life_sciences",
+          "place": "areas",
+          "decimal_id": "d570_life_sciences_ecology",
+          "decimal_sections": [
+            "570",
+            "572"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "life_sciences:hgnc_genes",
+          "source_pack": "life_sciences",
+          "publisher": "HUGO Gene Nomenclature Committee",
+          "origin_org": "org.genenames",
+          "license": "CC0 1.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "580": {
+      "main_class": "500",
+      "decimal_id": "d580_botany",
+      "caption": "Botany & plant sciences",
+      "wikidata_qid": "Q441",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "590": {
+      "main_class": "500",
+      "decimal_id": "d590_zoology",
+      "caption": "Zoology & animal sciences",
+      "wikidata_qid": "Q431",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "600": {
+      "main_class": "600",
+      "decimal_id": "d600_technology_standards",
+      "caption": "Technology, technical standards & patents",
+      "wikidata_qid": "Q11016",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "patents",
+          "place": "areas",
+          "decimal_id": "d600_technology_standards",
+          "decimal_sections": [
+            "600",
+            "608"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "standards",
+          "place": "areas",
+          "decimal_id": "d600_technology_standards",
+          "decimal_sections": [
+            "600",
+            "604"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "normative_rule",
+            "document_corpus"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "patents:eurostat_patent_applications",
+          "source_pack": "patents",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "standards:ietf_rfcs",
+          "source_pack": "standards",
+          "publisher": "RFC Editor",
+          "origin_org": "org.ietf",
+          "license": "IETF Trust Legal Provisions",
+          "live_verified": true
+        }
+      ]
+    },
+    "610": {
+      "main_class": "600",
+      "decimal_id": "d610_medicine_health",
+      "caption": "Medicine, clinical trials & public health",
+      "wikidata_qid": "Q11190",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "clinical",
+          "place": "areas",
+          "decimal_id": "d610_medicine_health",
+          "decimal_sections": [
+            "610",
+            "614"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series",
+            "entity_registry"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "clinical:eurostat_hospital_beds",
+          "source_pack": "clinical",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "620": {
+      "main_class": "600",
+      "decimal_id": "d620_engineering_systems",
+      "caption": "Engineering, energy grids & infrastructure",
+      "wikidata_qid": "Q11023",
+      "status": "active_corroborated",
+      "origin_depth": 3,
+      "packs": [
+        {
+          "area": "energy",
+          "place": "areas",
+          "decimal_id": "d620_engineering_systems",
+          "decimal_sections": [
+            "620",
+            "621"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "engineering_safety",
+          "place": "areas",
+          "decimal_id": "d620_engineering_systems",
+          "decimal_sections": [
+            "620",
+            "629"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "artifact_catalogue"
+          ]
+        },
+        {
+          "area": "infrastructure",
+          "place": "areas",
+          "decimal_id": "d620_engineering_systems",
+          "decimal_sections": [
+            "620",
+            "621"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "spatial_layer",
+            "entity_registry"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "energy:eurostat_renewable_energy",
+          "source_pack": "energy",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "engineering_safety:nhtsa_recalls",
+          "source_pack": "engineering_safety",
+          "publisher": "National Highway Traffic Safety Administration",
+          "origin_org": "gov.nhtsa",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        },
+        {
+          "id": "infrastructure:global_power_plants",
+          "source_pack": "infrastructure",
+          "publisher": "World Resources Institute",
+          "origin_org": "org.wri",
+          "license": "CC BY 4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "630": {
+      "main_class": "600",
+      "decimal_id": "d630_agriculture_forestry",
+      "caption": "Agriculture, forestry & fisheries",
+      "wikidata_qid": "Q11451",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "agrifood",
+          "place": "areas",
+          "decimal_id": "d630_agriculture_forestry",
+          "decimal_sections": [
+            "630",
+            "633"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        },
+        {
+          "area": "fisheries",
+          "place": "cold",
+          "decimal_id": "d630_agriculture_forestry",
+          "decimal_sections": [
+            "630",
+            "639"
+          ],
+          "tier": "C1",
+          "status": "frozen",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "agrifood:eurostat_crops",
+          "source_pack": "agrifood",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        },
+        {
+          "id": "fisheries:eurostat_catches",
+          "source_pack": "fisheries",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "640": {
+      "main_class": "600",
+      "decimal_id": "d640_nutrition_consumer",
+      "caption": "Nutrition, consumer goods & product safety",
+      "wikidata_qid": "Q2138622",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "products",
+          "place": "areas",
+          "decimal_id": "d640_nutrition_consumer",
+          "decimal_sections": [
+            "640",
+            "641"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger",
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "products:cpsc_recalls",
+          "source_pack": "products",
+          "publisher": "U.S. Consumer Product Safety Commission",
+          "origin_org": "gov.cpsc",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        }
+      ]
+    },
+    "650": {
+      "main_class": "600",
+      "decimal_id": "d650_accounting_management",
+      "caption": "Management, accounting & corporate disclosures",
+      "wikidata_qid": "Q2920921",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "660": {
+      "main_class": "600",
+      "decimal_id": "d660_chemical_metallurgy",
+      "caption": "Chemical engineering, metallurgy & industrial materials",
+      "wikidata_qid": "Q83588",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "extractives",
+          "place": "areas",
+          "decimal_id": "d660_chemical_metallurgy",
+          "decimal_sections": [
+            "660",
+            "669"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series",
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "extractives:usgs_mineral_commodities",
+          "source_pack": "extractives",
+          "publisher": "U.S. Geological Survey",
+          "origin_org": "gov.usgs",
+          "license": "public domain (U.S. Government)",
+          "live_verified": true
+        }
+      ]
+    },
+    "670": {
+      "main_class": "600",
+      "decimal_id": "d670_manufacturing",
+      "caption": "Manufacturing & industrial production",
+      "wikidata_qid": "Q187939",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "business",
+          "place": "areas",
+          "decimal_id": "d670_manufacturing",
+          "decimal_sections": [
+            "670"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "business:eurostat_industrial_production",
+          "source_pack": "business",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "680": {
+      "main_class": "600",
+      "decimal_id": "d680_precision_crafts",
+      "caption": "Precision manufacturing & specialized crafts",
+      "wikidata_qid": "Q217101",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "690": {
+      "main_class": "600",
+      "decimal_id": "d690_construction_buildings",
+      "caption": "Construction, buildings & real estate structures",
+      "wikidata_qid": "Q385378",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "real_estate",
+          "place": "areas",
+          "decimal_id": "d690_construction_buildings",
+          "decimal_sections": [
+            "690"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "real_estate:eurostat_house_price_index",
+          "source_pack": "real_estate",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "700": {
+      "main_class": "700",
+      "decimal_id": "d700_visual_arts_general",
+      "caption": "Visual arts & cultural heritage",
+      "wikidata_qid": "Q735",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "cultural",
+          "place": "areas",
+          "decimal_id": "d700_visual_arts_general",
+          "decimal_sections": [
+            "700",
+            "720"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "entity_registry",
+            "artifact_catalogue"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "cultural:unesco_world_heritage",
+          "source_pack": "cultural",
+          "publisher": "UNESCO World Heritage Centre",
+          "origin_org": "org.unesco",
+          "license": "CC BY-SA 4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "710": {
+      "main_class": "700",
+      "decimal_id": "d710_urban_spatial_planning",
+      "caption": "Urban planning, cadastres & built landscape",
+      "wikidata_qid": "Q69883",
+      "status": "active_corroborated",
+      "origin_depth": 2,
+      "packs": [
+        {
+          "area": "housing",
+          "place": "areas",
+          "decimal_id": "d710_urban_spatial_planning",
+          "decimal_sections": [
+            "710",
+            "711"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "spatial_layer",
+            "normative_rule"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [
+        {
+          "asset": "vienna_josefstadt_buildings",
+          "decimal_id": "d710_urban_spatial_planning",
+          "publisher": "Stadt Wien Open Government Data",
+          "origin_org": "at.wien.ogd",
+          "license": "CC-BY-4.0"
+        },
+        {
+          "asset": "vienna_josefstadt_heights",
+          "decimal_id": "d710_urban_spatial_planning",
+          "publisher": "Stadt Wien Open Government Data",
+          "origin_org": "at.wien.ogd",
+          "license": "CC-BY-4.0"
+        }
+      ],
+      "providers": [
+        {
+          "id": "housing:berlin_land_values",
+          "source_pack": "housing",
+          "publisher": "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin",
+          "origin_org": "de.berlin.sensbw",
+          "license": "dl-de/zero-2-0",
+          "live_verified": true
+        },
+        {
+          "id": "housing:berlin_development_plans",
+          "source_pack": "housing",
+          "publisher": "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin",
+          "origin_org": "de.berlin.sensbw",
+          "license": "dl-de/zero-2-0",
+          "live_verified": true
+        },
+        {
+          "id": "metron:vienna_josefstadt_buildings",
+          "source_pack": "metron",
+          "publisher": "Stadt Wien Open Government Data",
+          "origin_org": "at.wien.ogd",
+          "license": "CC-BY-4.0",
+          "live_verified": true
+        },
+        {
+          "id": "metron:vienna_josefstadt_heights",
+          "source_pack": "metron",
+          "publisher": "Stadt Wien Open Government Data",
+          "origin_org": "at.wien.ogd",
+          "license": "CC-BY-4.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "720": {
+      "main_class": "700",
+      "decimal_id": "d720_architecture_monuments",
+      "caption": "Architecture & built monuments",
+      "wikidata_qid": "Q12271",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "730": {
+      "main_class": "700",
+      "decimal_id": "d730_sculpture_ceramics",
+      "caption": "Sculpture, ceramics & numismatics",
+      "wikidata_qid": "Q11634",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "740": {
+      "main_class": "700",
+      "decimal_id": "d740_graphic_decorative_arts",
+      "caption": "Graphic & decorative arts",
+      "wikidata_qid": "Q93184",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "750": {
+      "main_class": "700",
+      "decimal_id": "d750_painting",
+      "caption": "Painting & pictorial works",
+      "wikidata_qid": "Q11629",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "760": {
+      "main_class": "700",
+      "decimal_id": "d760_printmaking",
+      "caption": "Printmaking & graphic prints",
+      "wikidata_qid": "Q11060274",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "770": {
+      "main_class": "700",
+      "decimal_id": "d770_photography_imaging",
+      "caption": "Photography, imaging & archival visuals",
+      "wikidata_qid": "Q11633",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "780": {
+      "main_class": "700",
+      "decimal_id": "d780_music_acoustics",
+      "caption": "Music, acoustics & musical works",
+      "wikidata_qid": "Q638",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "790": {
+      "main_class": "700",
+      "decimal_id": "d790_performing_arts_sports",
+      "caption": "Performing arts, cinema, games & competitive sports",
+      "wikidata_qid": "Q184485",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "sports",
+          "place": "areas",
+          "decimal_id": "d790_performing_arts_sports",
+          "decimal_sections": [
+            "790",
+            "796"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "event_ledger"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "sports:bundesliga_matches",
+          "source_pack": "sports",
+          "publisher": "OpenLigaDB",
+          "origin_org": "de.openligadb",
+          "license": "ODbL 1.0",
+          "live_verified": true
+        }
+      ]
+    },
+    "800": {
+      "main_class": "800",
+      "decimal_id": "d800_literature_rhetoric",
+      "caption": "Literature, rhetoric & literary theory",
+      "wikidata_qid": "Q8242",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "810": {
+      "main_class": "800",
+      "decimal_id": "d810_american_literature",
+      "caption": "American literature in English",
+      "wikidata_qid": "Q233762",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "820": {
+      "main_class": "800",
+      "decimal_id": "d820_english_literature",
+      "caption": "English & Old English literatures",
+      "wikidata_qid": "Q186579",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "830": {
+      "main_class": "800",
+      "decimal_id": "d830_germanic_literatures",
+      "caption": "German & Germanic literatures",
+      "wikidata_qid": "Q181287",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "840": {
+      "main_class": "800",
+      "decimal_id": "d840_french_literature",
+      "caption": "French & Romance literatures",
+      "wikidata_qid": "Q6689",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "850": {
+      "main_class": "800",
+      "decimal_id": "d850_italian_literature",
+      "caption": "Italian & related literatures",
+      "wikidata_qid": "Q74252",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "860": {
+      "main_class": "800",
+      "decimal_id": "d860_iberian_literatures",
+      "caption": "Spanish, Portuguese & Iberian literatures",
+      "wikidata_qid": "Q199636",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "870": {
+      "main_class": "800",
+      "decimal_id": "d870_latin_literature",
+      "caption": "Latin & Italic literatures",
+      "wikidata_qid": "Q184890",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "880": {
+      "main_class": "800",
+      "decimal_id": "d880_greek_literature",
+      "caption": "Classical & modern Greek literatures",
+      "wikidata_qid": "Q108914",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "890": {
+      "main_class": "800",
+      "decimal_id": "d890_world_literatures",
+      "caption": "World literatures",
+      "wikidata_qid": "Q1054149",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "900": {
+      "main_class": "900",
+      "decimal_id": "d900_world_history",
+      "caption": "World history & historical chronologies",
+      "wikidata_qid": "Q309",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "910": {
+      "main_class": "900",
+      "decimal_id": "d910_geography_gazetteers",
+      "caption": "Geography, gazetteers & travel",
+      "wikidata_qid": "Q1071",
+      "status": "active_single_origin",
+      "origin_depth": 1,
+      "packs": [
+        {
+          "area": "tourism",
+          "place": "areas",
+          "decimal_id": "d910_geography_gazetteers",
+          "decimal_sections": [
+            "910"
+          ],
+          "tier": "B",
+          "status": "active",
+          "gate": "public",
+          "record_shapes": [
+            "time_series"
+          ]
+        }
+      ],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": [
+        {
+          "id": "tourism:eurostat_tourism_nights",
+          "source_pack": "tourism",
+          "publisher": "Eurostat",
+          "origin_org": "europa.estat",
+          "license": "Eurostat reuse policy: free reuse with acknowledgement of the source",
+          "live_verified": true
+        }
+      ]
+    },
+    "920": {
+      "main_class": "900",
+      "decimal_id": "d920_biography_prosopography",
+      "caption": "Biography, genealogy & prosopography",
+      "wikidata_qid": "Q36279",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "930": {
+      "main_class": "900",
+      "decimal_id": "d930_ancient_archaeology",
+      "caption": "Ancient history & archaeology",
+      "wikidata_qid": "Q23498",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "940": {
+      "main_class": "900",
+      "decimal_id": "d940_european_history",
+      "caption": "History of Europe",
+      "wikidata_qid": "Q7787",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "950": {
+      "main_class": "900",
+      "decimal_id": "d950_asian_history",
+      "caption": "History of Asia",
+      "wikidata_qid": "Q627590",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "960": {
+      "main_class": "900",
+      "decimal_id": "d960_african_history",
+      "caption": "History of Africa",
+      "wikidata_qid": "Q149813",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "970": {
+      "main_class": "900",
+      "decimal_id": "d970_north_american_history",
+      "caption": "History of North America",
+      "wikidata_qid": "Q149509",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "980": {
+      "main_class": "900",
+      "decimal_id": "d980_south_american_history",
+      "caption": "History of South America",
+      "wikidata_qid": "Q470040",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    },
+    "990": {
+      "main_class": "900",
+      "decimal_id": "d990_oceania_polar_history",
+      "caption": "History of Oceania, polar regions & other areas",
+      "wikidata_qid": "Q149514",
+      "status": "catalog_stub",
+      "origin_depth": 0,
+      "packs": [],
+      "legacy_core_areas": [],
+      "metron_public_assets": [],
+      "providers": []
+    }
+  }
+}

@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "mathematics"
 title = "Mathematics"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "510"
+decimal_sections = ["510", "512"]
+decimal_id = "d510_mathematics"
+gate = "public"
+record_shapes = ["artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "oeis_sequences"
@@ -11,3 +18,15 @@ key = ["sequence"]
 
 [python]
 id = "mathematics"
+
+[crosswalks]
+wikidata_p1036 = "510"
+wikidata_qid = "Q395"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "oeis_sequences"
+publisher = "The OEIS Foundation"
+origin_org = "org.oeis"
+license = "CC BY-SA 4.0"
+live_verified = true

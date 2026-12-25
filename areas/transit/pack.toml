@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "transit"
 title = "Transit"
 tier = "A"
 status = "active"
+decimal_class = "300"
+decimal_division = "380"
+decimal_sections = ["380", "385"]
+decimal_id = "d380_commerce_transport"
+gate = "public"
+record_shapes = ["spatial_layer", "entity_registry"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "european_rail_stations"
@@ -11,3 +18,15 @@ key = ["station_id"]
 
 [python]
 id = "transit"
+
+[crosswalks]
+wikidata_p1036 = "380"
+wikidata_qid = "Q15065"
+dcat_themes = ["TRAN"]
+
+[[providers]]
+id = "european_rail_stations"
+publisher = "Trainline"
+origin_org = "eu.trainline"
+license = "ODbL 1.0"
+live_verified = true

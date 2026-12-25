@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "market"
 title = "Markets and insurance"
 tier = "A"
 status = "active"
+decimal_class = "300"
+decimal_division = "330"
+decimal_sections = ["330", "332"]
+decimal_id = "d330_economics_markets"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU", "INTL"]
 
 [[datasets]]
 id = "ecb_exchange_rates"
@@ -16,3 +23,15 @@ unit = { is = "units of the currency for 1 EUR" }
 
 [python]
 id = "market"
+
+[crosswalks]
+wikidata_p1036 = "330"
+wikidata_qid = "Q8134"
+dcat_themes = ["ECON"]
+
+[[providers]]
+id = "ecb_exchange_rates"
+publisher = "European Central Bank"
+origin_org = "europa.ecb"
+license = "free reuse with the source"
+live_verified = true

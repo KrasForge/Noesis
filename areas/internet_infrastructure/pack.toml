@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "internet_infrastructure"
 title = "Internet infrastructure"
 tier = "B"
 status = "active"
+decimal_class = "000"
+decimal_division = "000"
+decimal_sections = ["004"]
+decimal_id = "d004_computing_networks"
+gate = "public"
+record_shapes = ["entity_registry", "relation_graph"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "peeringdb_exchanges"
@@ -11,3 +18,15 @@ key = ["exchange_id"]
 
 [python]
 id = "internet-infrastructure"
+
+[crosswalks]
+wikidata_p1036 = "004"
+wikidata_qid = "Q21198"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "peeringdb_exchanges"
+publisher = "PeeringDB"
+origin_org = "org.peeringdb"
+license = "PeeringDB acceptable use policy: not for advertising, and ask PeeringDB before you pass the data on"
+live_verified = true

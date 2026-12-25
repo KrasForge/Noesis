@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "environment"
 title = "Environment, biodiversity and water"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "550"
+decimal_sections = ["550", "551"]
+decimal_id = "d550_earth_sciences"
+gate = "public"
+record_shapes = ["spatial_layer", "time_series"]
+jurisdictions = ["DE"]
 
 [[datasets]]
 id = "pegelonline_stations"
@@ -11,3 +18,15 @@ key = ["station_id"]
 
 [python]
 id = "environment"
+
+[crosswalks]
+wikidata_p1036 = "550"
+wikidata_qid = "Q8008"
+dcat_themes = ["ENVI"]
+
+[[providers]]
+id = "pegelonline_stations"
+publisher = "Wasserstraßen- und Schifffahrtsverwaltung des Bundes"
+origin_org = "de.wsv"
+license = "dl-de/zero-2-0"
+live_verified = true

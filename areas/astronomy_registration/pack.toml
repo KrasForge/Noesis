@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "astronomy_registration"
 title = "Astronomy registration"
 tier = "A"
 status = "active"
+decimal_class = "500"
+decimal_division = "520"
+decimal_sections = ["520", "521"]
+decimal_id = "d520_astronomy_geodesy"
+gate = "public"
+record_shapes = ["entity_registry", "event_ledger"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "gcat_satellites"
@@ -11,3 +18,15 @@ key = ["jcat"]
 
 [python]
 id = "astronomy-registration"
+
+[crosswalks]
+wikidata_p1036 = "520"
+wikidata_qid = "Q333"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "gcat_satellites"
+publisher = "Jonathan McDowell, General Catalog of Artificial Space Objects"
+origin_org = "org.planet4589.gcat"
+license = "CC BY 4.0"
+live_verified = true

@@ -1,7 +1,7 @@
 ---
 type: reference
 title: "Decisions"
-description: "The binding architecture decisions ADR-001 to ADR-007, with what each one still requires."
+description: "The binding architecture decisions ADR-001 to ADR-008, with what each one still requires."
 tags: ["adr", "decisions", "taxonomy", "coverage", "genui"]
 verified:
   - by: openwiki/0.11.0
@@ -29,10 +29,11 @@ accepted one; say which it replaces. The full original texts are in
 | [ADR-001](#adr-001-tools-that-feed-a-panel) | Tools that feed a panel | accepted |
 | [ADR-002](#adr-002-panel-data-over-mcp) | Panel data over MCP | accepted with conditions |
 | [ADR-003](#adr-003-composition-state) | Composition state | accepted |
-| [ADR-004](#adr-004-taxonomy-of-the-packs) | Taxonomy of the packs | accepted, one clause replaced by ADR-005 |
-| [ADR-005](#adr-005-coverage) | Coverage | accepted |
-| [ADR-006](#adr-006-source-depth) | Source depth | accepted |
-| [ADR-007](#adr-007-the-culture-bundle) | The culture bundle | accepted with amendments |
+| [ADR-004](#adr-004-taxonomy-of-the-packs) | Taxonomy of the packs | superseded by ADR-008 |
+| [ADR-005](#adr-005-coverage) | Coverage | superseded by ADR-008 |
+| [ADR-006](#adr-006-source-depth) | Source depth | accepted (preserved by ADR-008) |
+| [ADR-007](#adr-007-the-culture-bundle) | The culture bundle | superseded by ADR-008 |
+| [ADR-008](#adr-008-universal-decimal-pack-taxonomy) | Universal decimal pack taxonomy | accepted |
 
 ## ADR-001: Tools that feed a panel
 
@@ -82,3 +83,14 @@ of independent origins of an answer, because two publishers can share one origin
 Film, stage, games, archives and religion get a new bundle, `culture`. It arrives together with its first provider, because the
 test refuses an empty bundle. No existing provider moves. The tracks share one reader for Wikidata, which keeps statement id,
 rank, qualifiers and references, and a record is always presented as what Wikidata states. Ownership of broadcasters stays out.
+
+## ADR-008: Universal decimal pack taxonomy
+
+Replaces ADR-004, ADR-005, and ADR-007 while preserving ADR-006. Every subject pack maps to a closed 100-division decimal
+backbone (`000`–`990`) defined under CC0-1.0 in `packs/decimal_schedule.json` with zero proprietary or trademarked schedule
+prose. Record shapes expand from six to eight (`entity_registry`, `relation_graph`, `event_ledger`, `time_series`,
+`document_corpus`, `normative_rule`, `spatial_layer`, `artifact_catalogue`). `pack_api = "v2"` adds decimal classification,
+privacy gates, jurisdictions, crosswalks, and `[[providers]]` (with `origin_org` for ADR-006 depth computation in
+`packs/depth.json`) while remaining compatible with `pack_api = "v1"` and existing `areas/<area>/` layouts. `NOESIS_AREAS`
+supports class/division prefix globs (`d33*`, `d005*`) and ranges (`d500..599`) with fail-closed validation. Full text:
+[ADR-008-decimal-pack-taxonomy.md](decisions/ADR-008-decimal-pack-taxonomy.md).

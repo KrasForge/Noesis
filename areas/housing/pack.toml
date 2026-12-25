@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "housing"
 title = "Housing"
 tier = "B"
 status = "active"
+decimal_class = "700"
+decimal_division = "710"
+decimal_sections = ["710", "711"]
+decimal_id = "d710_urban_spatial_planning"
+gate = "public"
+record_shapes = ["spatial_layer", "normative_rule"]
+jurisdictions = ["DE-BE"]
 
 [[datasets]]
 id = "berlin_land_values"
@@ -21,3 +28,22 @@ key = ["plan_id"]
 
 [python]
 id = "housing"
+
+[crosswalks]
+wikidata_p1036 = "710"
+wikidata_qid = "Q69883"
+dcat_themes = ["REGI"]
+
+[[providers]]
+id = "berlin_land_values"
+publisher = "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin"
+origin_org = "de.berlin.sensbw"
+license = "dl-de/zero-2-0"
+live_verified = true
+
+[[providers]]
+id = "berlin_development_plans"
+publisher = "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin"
+origin_org = "de.berlin.sensbw"
+license = "dl-de/zero-2-0"
+live_verified = true

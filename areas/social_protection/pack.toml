@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "social_protection"
 title = "Social protection"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "360"
+decimal_sections = ["360", "368"]
+decimal_id = "d360_social_problems_crime"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_social_spending"
@@ -16,3 +23,15 @@ unit = { is = "percent of GDP" }
 
 [python]
 id = "social-protection"
+
+[crosswalks]
+wikidata_p1036 = "360"
+wikidata_qid = "Q180711"
+dcat_themes = ["SOCI"]
+
+[[providers]]
+id = "eurostat_social_spending"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

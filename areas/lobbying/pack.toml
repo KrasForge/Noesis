@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "lobbying"
 title = "Lobbying"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "320"
+decimal_sections = ["320", "324"]
+decimal_id = "d320_political_science"
+gate = "public"
+record_shapes = ["entity_registry", "relation_graph"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eu_transparency_register"
@@ -12,3 +19,15 @@ valid_column = "updated_on"
 
 [python]
 id = "lobbying"
+
+[crosswalks]
+wikidata_p1036 = "320"
+wikidata_qid = "Q36442"
+dcat_themes = ["GOVE"]
+
+[[providers]]
+id = "eu_transparency_register"
+publisher = "European Parliament, Council of the EU and European Commission"
+origin_org = "europa.ec"
+license = "European Commission reuse notice: free reuse with the source"
+live_verified = true

@@ -25,6 +25,12 @@ from typing import Any
 
 from ..errors import NoesisError
 from ..schemas import problems
+from .decimal import (
+    DecimalMeta,
+    known_schedule_catalog,
+    parse_area_selection,
+    validate_selectors,
+)
 
 MAX_BYTES = 256 * 1024
 LOCK = "pack-lock.toml"
@@ -45,6 +51,16 @@ class Dataset:
 
 
 @dataclass(frozen=True)
+class Provider:
+    id: str
+    publisher: str
+    origin_org: str
+    license: str
+    evidence_doc: str | None = None
+    live_verified: bool | None = None
+
+
+@dataclass(frozen=True)
 class Pack:
     area: str
     status: str  # active, frozen, available (switched off) or quarantined
@@ -56,6 +72,25 @@ class Pack:
     monitors: tuple[Mapping[str, Any], ...] = ()
     python: str | None = None
     problem: str | None = None
+    decimal_class: str | None = None
+    decimal_division: str | None = None
+    decimal_sections: tuple[str, ...] = ()
+    decimal_id: str | None = None
+    gate: str | None = None
+    record_shapes: tuple[str, ...] = ()
+    jurisdictions: tuple[str, ...] = ()
+    crosswalks: Mapping[str, Any] = field(default_factory=dict)
+    providers: tuple[Provider, ...] = ()
+    pack_api: str = "v1"
+
+    @property
+    def decimal_meta(self) -> DecimalMeta:
+        return DecimalMeta(
+            decimal_class=self.decimal_class,
+            decimal_division=self.decimal_division,
+            decimal_sections=self.decimal_sections,
+            decimal_id=self.decimal_id,
+        )
 
     def as_dict(self) -> dict[str, Any]:
         found: dict[str, Any] = {
@@ -65,6 +100,12 @@ class Pack:
             "title": self.title,
             "datasets": len(self.datasets),
         }
+        if self.decimal_id:
+            found["decimal_id"] = self.decimal_id
+        if self.decimal_class:
+            found["decimal_class"] = self.decimal_class
+        if self.decimal_division:
+            found["decimal_division"] = self.decimal_division
         if self.python:
             found["served_by"] = "python"
         if self.problem:
@@ -91,12 +132,19 @@ def _toml(path: Path, root: Path) -> dict[str, Any]:
 def read(directory: Path, root: Path) -> Pack:
     """Raises ``ValueError`` or ``OSError`` with what is wrong."""
     raw, place = _toml(directory / "pack.toml", root), PLACES[directory.parent.name]
-    if wrong := problems("noesis.pack-v1", raw):
+    schema_name = "noesis.pack-v2" if raw.get("pack_api") == "v2" else "noesis.pack-v1"
+    if wrong := problems(schema_name, raw):
         raise ValueError(f"pack.toml: {'; '.join(wrong[:5])}")
     if raw["area"] != directory.name:
         raise ValueError(f"pack.toml: the area is called {raw['area']}, its directory {directory.name}")
     if raw["status"] != place:
         raise ValueError(f"pack.toml: a pack in {directory.parent.name}/ is {place}, not {raw['status']}")
+    decimal_class = raw.get("decimal_class")
+    decimal_division = raw.get("decimal_division")
+    if decimal_class and decimal_division and decimal_division[0] != decimal_class[0]:
+        raise ValueError(
+            f"pack.toml: decimal_division {decimal_division!r} does not belong to decimal_class {decimal_class!r}"
+        )
     datasets: dict[str, Dataset] = {}
     for one in raw.get("datasets", []):
         if one["id"] in datasets:
@@ -108,6 +156,22 @@ def read(directory: Path, root: Path) -> Pack:
         )
     if place == "active" and not datasets and "python" not in raw:
         raise ValueError("pack.toml: the pack has neither datasets nor [python]")
+    providers: list[Provider] = []
+    seen_providers: set[str] = set()
+    for one in raw.get("providers", []):
+        if one["id"] in seen_providers:
+            raise ValueError(f"pack.toml: the provider {one['id']} is there twice")
+        seen_providers.add(one["id"])
+        providers.append(
+            Provider(
+                id=one["id"],
+                publisher=one["publisher"],
+                origin_org=one["origin_org"],
+                license=one["license"],
+                evidence_doc=one.get("evidence_doc"),
+                live_verified=one.get("live_verified"),
+            )
+        )
     matchers: dict[str, str] = {}
     monitors: tuple[Mapping[str, Any], ...] = ()
     if place == "active":
@@ -132,6 +196,16 @@ def read(directory: Path, root: Path) -> Pack:
         matchers,
         monitors,
         raw.get("python", {}).get("id"),
+        decimal_class=decimal_class,
+        decimal_division=decimal_division,
+        decimal_sections=tuple(raw.get("decimal_sections", ())),
+        decimal_id=raw.get("decimal_id"),
+        gate=raw.get("gate"),
+        record_shapes=tuple(raw.get("record_shapes", ())),
+        jurisdictions=tuple(raw.get("jurisdictions", ())),
+        crosswalks=dict(raw.get("crosswalks", {})),
+        providers=tuple(providers),
+        pack_api=str(raw["pack_api"]),
     )
 
 
@@ -156,13 +230,39 @@ def lock(root: Path) -> str:
 class Packs:
     def __init__(self, root: Path, areas: str = "", *, locked: bool = True) -> None:
         self.root = root
-        names = areas.strip().removeprefix("+").split(",")
-        self._everything = areas.strip() == "all"
-        self.wanted = {name.strip().replace("-", "_") for name in names if name.strip()} - {"all", "none"}
+        try:
+            self._everything, self.wanted, self._selectors = parse_area_selection(areas, normalize_hyphens=True)
+        except ValueError as error:
+            raise NoesisError("invalid_areas", f"NOESIS_AREAS: {error}") from error
         self._locked = locked
         self._lock = threading.Lock()
         self._seen: object = None
         self._packs: dict[str, Pack] = {}
+        if self._selectors:
+            self._validate_selectors()
+
+    def _validate_selectors(self) -> None:
+        known_codes, known_ids = known_schedule_catalog((self.root,))
+        metas: list[DecimalMeta] = []
+        for directory in self._directories():
+            try:
+                raw = _toml(directory / "pack.toml", self.root)
+            except (OSError, ValueError, RecursionError):
+                continue
+            metas.append(
+                DecimalMeta(
+                    decimal_class=raw.get("decimal_class") if isinstance(raw.get("decimal_class"), str) else None,
+                    decimal_division=(
+                        raw.get("decimal_division") if isinstance(raw.get("decimal_division"), str) else None
+                    ),
+                    decimal_sections=tuple(str(sec) for sec in raw.get("decimal_sections", ()) if isinstance(sec, str)),
+                    decimal_id=raw.get("decimal_id") if isinstance(raw.get("decimal_id"), str) else None,
+                )
+            )
+        try:
+            validate_selectors(self._selectors, known_codes=known_codes, known_decimal_ids=known_ids, pack_metas=metas)
+        except ValueError as error:
+            raise NoesisError("invalid_areas", f"NOESIS_AREAS: {error}") from error
 
     def _directories(self) -> list[Path]:
         return [
@@ -207,7 +307,11 @@ class Packs:
                 pack = read(directory, self.root)
                 if locked is not None and locked.get(area) != digest(directory):
                     raise ValueError(f"this is not the version in {LOCK}; if it is meant, run `noesis lock-packs`")
-                on = self._everything or area in self.wanted
+                on = (
+                    self._everything
+                    or area in self.wanted
+                    or any(selector.matches_meta(pack.decimal_meta) for selector in self._selectors)
+                )
                 found[area] = pack if on else replace(pack, status="available")
             except (OSError, ValueError, RecursionError) as error:  # TOML and UTF-8 errors are ValueErrors
                 text = "there is no pack.toml" if isinstance(error, FileNotFoundError) else str(error)

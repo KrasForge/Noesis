@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "astronomy"
 title = "Astronomy"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "520"
+decimal_sections = ["520", "523"]
+decimal_id = "d520_astronomy_geodesy"
+gate = "public"
+record_shapes = ["entity_registry", "artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "nasa_exoplanets"
@@ -11,3 +18,15 @@ key = ["planet"]
 
 [python]
 id = "astronomy"
+
+[crosswalks]
+wikidata_p1036 = "520"
+wikidata_qid = "Q333"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "nasa_exoplanets"
+publisher = "NASA Exoplanet Archive"
+origin_org = "gov.nasa"
+license = "public, with the acknowledgement the archive asks for"
+live_verified = true

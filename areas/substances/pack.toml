@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "substances"
 title = "Substances"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "540"
+decimal_sections = ["540"]
+decimal_id = "d540_chemistry_crystallography"
+gate = "public"
+record_shapes = ["entity_registry", "normative_rule"]
+jurisdictions = ["US"]
 
 [[datasets]]
 id = "epa_tsca_inventory"
@@ -11,3 +18,15 @@ key = ["cas_number"]
 
 [python]
 id = "substances"
+
+[crosswalks]
+wikidata_p1036 = "540"
+wikidata_qid = "Q2329"
+dcat_themes = ["ENVI", "HEAL"]
+
+[[providers]]
+id = "epa_tsca_inventory"
+publisher = "U.S. Environmental Protection Agency"
+origin_org = "gov.epa"
+license = "public domain (U.S. Government)"
+live_verified = true

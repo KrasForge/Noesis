@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "demographics"
 title = "Demographics"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "300"
+decimal_sections = ["300", "304"]
+decimal_id = "d300_sociology_demographics"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_population_change"
@@ -15,3 +22,15 @@ value = "value"
 
 [python]
 id = "demographics"
+
+[crosswalks]
+wikidata_p1036 = "300"
+wikidata_qid = "Q21201"
+dcat_themes = ["SOCI"]
+
+[[providers]]
+id = "eurostat_population_change"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

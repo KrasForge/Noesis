@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "products"
 title = "Products, safety notices and food composition"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "640"
+decimal_sections = ["640", "641"]
+decimal_id = "d640_nutrition_consumer"
+gate = "public"
+record_shapes = ["event_ledger", "artifact_catalogue"]
+jurisdictions = ["US"]
 
 [[datasets]]
 id = "cpsc_recalls"
@@ -12,3 +19,15 @@ valid_column = "recalled_on"
 
 [python]
 id = "products"
+
+[crosswalks]
+wikidata_p1036 = "640"
+wikidata_qid = "Q2138622"
+dcat_themes = ["HEAL", "SOCI"]
+
+[[providers]]
+id = "cpsc_recalls"
+publisher = "U.S. Consumer Product Safety Commission"
+origin_org = "gov.cpsc"
+license = "public domain (U.S. Government)"
+live_verified = true

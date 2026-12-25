@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "sports"
 title = "Sports"
 tier = "B"
 status = "active"
+decimal_class = "700"
+decimal_division = "790"
+decimal_sections = ["790", "796"]
+decimal_id = "d790_performing_arts_sports"
+gate = "public"
+record_shapes = ["event_ledger"]
+jurisdictions = ["DE"]
 
 [[datasets]]
 id = "bundesliga_matches"
@@ -11,3 +18,15 @@ key = ["match_id"]
 
 [python]
 id = "sports"
+
+[crosswalks]
+wikidata_p1036 = "790"
+wikidata_qid = "Q184485"
+dcat_themes = ["SOCI"]
+
+[[providers]]
+id = "bundesliga_matches"
+publisher = "OpenLigaDB"
+origin_org = "de.openligadb"
+license = "ODbL 1.0"
+live_verified = true

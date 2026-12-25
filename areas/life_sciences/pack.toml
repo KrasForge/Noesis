@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "life_sciences"
 title = "Life sciences"
 tier = "B"
 status = "active"
+decimal_class = "500"
+decimal_division = "570"
+decimal_sections = ["570", "572"]
+decimal_id = "d570_life_sciences_ecology"
+gate = "public"
+record_shapes = ["entity_registry", "artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "hgnc_genes"
@@ -11,3 +18,15 @@ key = ["gene_id"]
 
 [python]
 id = "life-sciences"
+
+[crosswalks]
+wikidata_p1036 = "570"
+wikidata_qid = "Q420"
+dcat_themes = ["HEAL", "TECH"]
+
+[[providers]]
+id = "hgnc_genes"
+publisher = "HUGO Gene Nomenclature Committee"
+origin_org = "org.genenames"
+license = "CC0 1.0"
+live_verified = true

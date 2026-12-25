@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "clinical"
 title = "Clinical evidence, medicines and medical devices"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "610"
+decimal_sections = ["610", "614"]
+decimal_id = "d610_medicine_health"
+gate = "public"
+record_shapes = ["time_series", "entity_registry"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_hospital_beds"
@@ -16,3 +23,15 @@ unit = "unit"
 
 [python]
 id = "clinical"
+
+[crosswalks]
+wikidata_p1036 = "610"
+wikidata_qid = "Q11190"
+dcat_themes = ["HEAL"]
+
+[[providers]]
+id = "eurostat_hospital_beds"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

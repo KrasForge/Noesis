@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "linguistics"
 title = "Linguistics"
 tier = "B"
 status = "active"
+decimal_class = "400"
+decimal_division = "400"
+decimal_sections = ["400", "410"]
+decimal_id = "d400_linguistics_typology"
+gate = "public"
+record_shapes = ["entity_registry", "artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "iso_639_languages"
@@ -31,3 +38,43 @@ key = ["id"]
 
 [python]
 id = "linguistics"
+
+[crosswalks]
+wikidata_p1036 = "400"
+wikidata_qid = "Q8162"
+dcat_themes = ["EDUC"]
+
+[[providers]]
+id = "iso_639_languages"
+publisher = "SIL International"
+origin_org = "org.sil"
+license = "free use under the terms of the ISO 639-3 registration authority"
+live_verified = true
+
+[[providers]]
+id = "glottolog_languages"
+publisher = "Max Planck Institute for Evolutionary Anthropology"
+origin_org = "de.mpg.eva"
+license = "CC BY 4.0"
+live_verified = true
+
+[[providers]]
+id = "wals_features"
+publisher = "Max Planck Institute for Evolutionary Anthropology"
+origin_org = "de.mpg.eva"
+license = "CC BY 4.0"
+live_verified = true
+
+[[providers]]
+id = "grambank_features"
+publisher = "Max Planck Institute for Evolutionary Anthropology"
+origin_org = "de.mpg.eva"
+license = "CC BY 4.0"
+live_verified = true
+
+[[providers]]
+id = "phoible_phonemes"
+publisher = "Steven Moran and Daniel McCloy (eds.), PHOIBLE 2.0"
+origin_org = "org.phoible"
+license = "CC BY 4.0"
+live_verified = true

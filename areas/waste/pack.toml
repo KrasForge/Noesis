@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "waste"
 title = "Waste"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "360"
+decimal_sections = ["360", "363"]
+decimal_id = "d360_social_problems_crime"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_municipal_waste"
@@ -16,3 +23,15 @@ unit = { is = "kilogram per inhabitant" }
 
 [python]
 id = "waste"
+
+[crosswalks]
+wikidata_p1036 = "360"
+wikidata_qid = "Q180711"
+dcat_themes = ["ENVI"]
+
+[[providers]]
+id = "eurostat_municipal_waste"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

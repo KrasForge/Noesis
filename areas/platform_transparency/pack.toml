@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "platform_transparency"
 title = "Platform transparency"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "340"
+decimal_sections = ["340", "343"]
+decimal_id = "d340_law_jurisprudence"
+gate = "public"
+record_shapes = ["event_ledger", "normative_rule"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "dsa_statements_of_reasons"
@@ -12,3 +19,15 @@ valid_column = "application_date"
 
 [python]
 id = "platform-transparency"
+
+[crosswalks]
+wikidata_p1036 = "340"
+wikidata_qid = "Q7748"
+dcat_themes = ["JUST", "TECH"]
+
+[[providers]]
+id = "dsa_statements_of_reasons"
+publisher = "European Commission, DSA Transparency Database"
+origin_org = "europa.ec"
+license = "Commission reuse policy (Decision 2011/833/EU), CC BY 4.0"
+live_verified = true

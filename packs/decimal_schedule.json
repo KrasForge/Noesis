@@ -1,0 +1,649 @@
+{
+  "schema": "noesis.decimal-schedule-v1",
+  "license": "CC0-1.0",
+  "provenance": "Clean-room pre-1923 public-domain Melvil Decimal structure + Wikidata P1036 numeric crosswalks",
+  "main_classes": {
+    "000": "Computer science, information & general works",
+    "100": "Philosophy, logic & psychology",
+    "200": "Religion & comparative theology",
+    "300": "Social sciences, economics, law & public administration",
+    "400": "Language, linguistics & lexicography",
+    "500": "Natural sciences & mathematics",
+    "600": "Technology, medicine, engineering & applied sciences",
+    "700": "Arts, urban planning, architecture, music & recreation",
+    "800": "Literature & rhetoric",
+    "900": "History, geography & auxiliary disciplines"
+  },
+  "divisions": {
+    "000": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "Computer science, knowledge & systems",
+      "wikidata_qid": "Q21198"
+    },
+    "004": {
+      "main_class": "000",
+      "kind": "section",
+      "caption": "Computing systems & network architectures",
+      "wikidata_qid": "Q1299"
+    },
+    "005": {
+      "main_class": "000",
+      "kind": "section",
+      "caption": "Software, packages & computer security",
+      "wikidata_qid": "Q7397"
+    },
+    "006": {
+      "main_class": "000",
+      "kind": "section",
+      "caption": "Artificial intelligence & machine learning",
+      "wikidata_qid": "Q11660"
+    },
+    "010": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "Bibliography & scholarly metadata",
+      "wikidata_qid": "Q134995"
+    },
+    "020": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "Library, archive & information sciences",
+      "wikidata_qid": "Q199655"
+    },
+    "030": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "General encyclopedic works & reference",
+      "wikidata_qid": "Q5292"
+    },
+    "040": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "General thematic collections (unassigned)",
+      "wikidata_qid": "Q486902"
+    },
+    "050": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "General serial publications & journals",
+      "wikidata_qid": "Q1002697"
+    },
+    "060": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "General organizations, associations & museums",
+      "wikidata_qid": "Q43229"
+    },
+    "070": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "Documentary media, journalism & publishing",
+      "wikidata_qid": "Q11030"
+    },
+    "080": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "General collections & primary speeches",
+      "wikidata_qid": "Q2668072"
+    },
+    "090": {
+      "main_class": "000",
+      "kind": "division",
+      "caption": "Manuscripts & rare books",
+      "wikidata_qid": "Q87167"
+    },
+    "100": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Philosophy & general philosophical theory",
+      "wikidata_qid": "Q5891"
+    },
+    "110": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Metaphysics & ontology",
+      "wikidata_qid": "Q35277"
+    },
+    "120": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Epistemology, causation & human nature",
+      "wikidata_qid": "Q9471"
+    },
+    "130": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Parapsychology & esoteric traditions",
+      "wikidata_qid": "Q178934"
+    },
+    "140": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Specific philosophical schools & viewpoints",
+      "wikidata_qid": "Q12765852"
+    },
+    "150": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Psychology & cognitive science",
+      "wikidata_qid": "Q9418"
+    },
+    "160": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Formal & philosophical logic",
+      "wikidata_qid": "Q8078"
+    },
+    "170": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Ethics & moral philosophy",
+      "wikidata_qid": "Q9465"
+    },
+    "180": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Ancient, medieval & Eastern philosophy",
+      "wikidata_qid": "Q49611"
+    },
+    "190": {
+      "main_class": "100",
+      "kind": "division",
+      "caption": "Modern Western philosophy",
+      "wikidata_qid": "Q860746"
+    },
+    "200": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Religion & comparative religious studies",
+      "wikidata_qid": "Q9174"
+    },
+    "210": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Philosophy & theory of religion",
+      "wikidata_qid": "Q209295"
+    },
+    "220": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Biblical & scriptural corpora",
+      "wikidata_qid": "Q1845"
+    },
+    "230": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Systematic theology & doctrine",
+      "wikidata_qid": "Q34178"
+    },
+    "240": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Moral & devotional practice",
+      "wikidata_qid": "Q131140"
+    },
+    "250": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Local ecclesiastical organization & pastoral practice",
+      "wikidata_qid": "Q1530022"
+    },
+    "260": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Social & ecclesiastical theology",
+      "wikidata_qid": "Q216545"
+    },
+    "270": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "History of religious institutions",
+      "wikidata_qid": "Q193786"
+    },
+    "280": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "Denominations & confessional traditions",
+      "wikidata_qid": "Q879146"
+    },
+    "290": {
+      "main_class": "200",
+      "kind": "division",
+      "caption": "World religions & comparative mythology",
+      "wikidata_qid": "Q9134"
+    },
+    "300": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Sociology, demographics & social structure",
+      "wikidata_qid": "Q21201"
+    },
+    "310": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "General official statistics",
+      "wikidata_qid": "Q12483"
+    },
+    "320": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Political science, elections & governance",
+      "wikidata_qid": "Q36442"
+    },
+    "330": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Economics, macro vintages & financial markets",
+      "wikidata_qid": "Q8134"
+    },
+    "340": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Law, jurisprudence & legislation",
+      "wikidata_qid": "Q7748"
+    },
+    "350": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Public administration & procurement",
+      "wikidata_qid": "Q31728"
+    },
+    "355": {
+      "main_class": "300",
+      "kind": "section",
+      "caption": "Military affairs, sanctions & security",
+      "wikidata_qid": "Q8473"
+    },
+    "360": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Social services, welfare, crime & disasters",
+      "wikidata_qid": "Q180711"
+    },
+    "370": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Education & schooling systems",
+      "wikidata_qid": "Q8434"
+    },
+    "380": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Commerce, corporate registries, trade & transport",
+      "wikidata_qid": "Q15065"
+    },
+    "390": {
+      "main_class": "300",
+      "kind": "division",
+      "caption": "Customs, statutory calendars & folklore",
+      "wikidata_qid": "Q36192"
+    },
+    "400": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Language & general linguistics",
+      "wikidata_qid": "Q8162"
+    },
+    "410": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Comparative & structural linguistics",
+      "wikidata_qid": "Q213250"
+    },
+    "420": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "English & Old English languages",
+      "wikidata_qid": "Q1860"
+    },
+    "430": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "German & Germanic languages",
+      "wikidata_qid": "Q188"
+    },
+    "440": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "French & related Romance languages",
+      "wikidata_qid": "Q150"
+    },
+    "450": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Italian & related Romance languages",
+      "wikidata_qid": "Q652"
+    },
+    "460": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Spanish, Portuguese & Ibero-Romance languages",
+      "wikidata_qid": "Q1321"
+    },
+    "470": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Latin & Italic languages",
+      "wikidata_qid": "Q397"
+    },
+    "480": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Classical & modern Greek languages",
+      "wikidata_qid": "Q9129"
+    },
+    "490": {
+      "main_class": "400",
+      "kind": "division",
+      "caption": "Global & non-Indo-European languages",
+      "wikidata_qid": "Q34770"
+    },
+    "500": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Natural sciences & measurement standards",
+      "wikidata_qid": "Q7991"
+    },
+    "510": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Mathematics & number theory",
+      "wikidata_qid": "Q395"
+    },
+    "520": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Astronomy, orbital catalogs & geodesy",
+      "wikidata_qid": "Q333"
+    },
+    "530": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Physics & experimental constants",
+      "wikidata_qid": "Q413"
+    },
+    "540": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Chemistry, substances & crystallography",
+      "wikidata_qid": "Q2329"
+    },
+    "550": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Earth sciences, meteorology & natural hazards",
+      "wikidata_qid": "Q8008"
+    },
+    "560": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Paleontology & stratigraphy",
+      "wikidata_qid": "Q7205"
+    },
+    "570": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Life sciences, genomics & ecology",
+      "wikidata_qid": "Q420"
+    },
+    "580": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Botany & plant sciences",
+      "wikidata_qid": "Q441"
+    },
+    "590": {
+      "main_class": "500",
+      "kind": "division",
+      "caption": "Zoology & animal sciences",
+      "wikidata_qid": "Q431"
+    },
+    "600": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Technology, technical standards & patents",
+      "wikidata_qid": "Q11016"
+    },
+    "610": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Medicine, clinical trials & public health",
+      "wikidata_qid": "Q11190"
+    },
+    "620": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Engineering, energy grids & infrastructure",
+      "wikidata_qid": "Q11023"
+    },
+    "621": {
+      "main_class": "600",
+      "kind": "section",
+      "caption": "Applied physics, electrical & power engineering",
+      "wikidata_qid": "Q192776"
+    },
+    "630": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Agriculture, forestry & fisheries",
+      "wikidata_qid": "Q11451"
+    },
+    "640": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Nutrition, consumer goods & product safety",
+      "wikidata_qid": "Q2138622"
+    },
+    "650": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Management, accounting & corporate disclosures",
+      "wikidata_qid": "Q2920921"
+    },
+    "660": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Chemical engineering, metallurgy & industrial materials",
+      "wikidata_qid": "Q83588"
+    },
+    "670": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Manufacturing & industrial production",
+      "wikidata_qid": "Q187939"
+    },
+    "680": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Precision manufacturing & specialized crafts",
+      "wikidata_qid": "Q217101"
+    },
+    "690": {
+      "main_class": "600",
+      "kind": "division",
+      "caption": "Construction, buildings & real estate structures",
+      "wikidata_qid": "Q385378"
+    },
+    "700": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Visual arts & cultural heritage",
+      "wikidata_qid": "Q735"
+    },
+    "710": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Urban planning, cadastres & built landscape",
+      "wikidata_qid": "Q69883"
+    },
+    "720": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Architecture & built monuments",
+      "wikidata_qid": "Q12271"
+    },
+    "730": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Sculpture, ceramics & numismatics",
+      "wikidata_qid": "Q11634"
+    },
+    "740": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Graphic & decorative arts",
+      "wikidata_qid": "Q93184"
+    },
+    "750": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Painting & pictorial works",
+      "wikidata_qid": "Q11629"
+    },
+    "760": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Printmaking & graphic prints",
+      "wikidata_qid": "Q11060274"
+    },
+    "770": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Photography, imaging & archival visuals",
+      "wikidata_qid": "Q11633"
+    },
+    "780": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Music, acoustics & musical works",
+      "wikidata_qid": "Q638"
+    },
+    "790": {
+      "main_class": "700",
+      "kind": "division",
+      "caption": "Performing arts, cinema, games & competitive sports",
+      "wikidata_qid": "Q184485"
+    },
+    "800": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "Literature, rhetoric & literary theory",
+      "wikidata_qid": "Q8242"
+    },
+    "810": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "American literature in English",
+      "wikidata_qid": "Q233762"
+    },
+    "820": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "English & Old English literatures",
+      "wikidata_qid": "Q186579"
+    },
+    "830": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "German & Germanic literatures",
+      "wikidata_qid": "Q181287"
+    },
+    "840": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "French & Romance literatures",
+      "wikidata_qid": "Q6689"
+    },
+    "850": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "Italian & related literatures",
+      "wikidata_qid": "Q74252"
+    },
+    "860": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "Spanish, Portuguese & Iberian literatures",
+      "wikidata_qid": "Q199636"
+    },
+    "870": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "Latin & Italic literatures",
+      "wikidata_qid": "Q184890"
+    },
+    "880": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "Classical & modern Greek literatures",
+      "wikidata_qid": "Q108914"
+    },
+    "890": {
+      "main_class": "800",
+      "kind": "division",
+      "caption": "World literatures",
+      "wikidata_qid": "Q1054149"
+    },
+    "900": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "World history & historical chronologies",
+      "wikidata_qid": "Q309"
+    },
+    "910": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "Geography, gazetteers & travel",
+      "wikidata_qid": "Q1071"
+    },
+    "920": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "Biography, genealogy & prosopography",
+      "wikidata_qid": "Q36279"
+    },
+    "930": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "Ancient history & archaeology",
+      "wikidata_qid": "Q23498"
+    },
+    "940": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "History of Europe",
+      "wikidata_qid": "Q7787"
+    },
+    "950": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "History of Asia",
+      "wikidata_qid": "Q627590"
+    },
+    "960": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "History of Africa",
+      "wikidata_qid": "Q149813"
+    },
+    "970": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "History of North America",
+      "wikidata_qid": "Q149509"
+    },
+    "980": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "History of South America",
+      "wikidata_qid": "Q470040"
+    },
+    "990": {
+      "main_class": "900",
+      "kind": "division",
+      "caption": "History of Oceania, polar regions & other areas",
+      "wikidata_qid": "Q149514"
+    }
+  }
+}

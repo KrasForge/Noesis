@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "extractives"
 title = "Extractives"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "660"
+decimal_sections = ["660", "669"]
+decimal_id = "d660_chemical_metallurgy"
+gate = "public"
+record_shapes = ["time_series", "artifact_catalogue"]
+jurisdictions = ["GLOBAL", "US"]
 
 [[datasets]]
 id = "usgs_mineral_commodities"
@@ -15,3 +22,15 @@ unit = "unit"
 
 [python]
 id = "extractives"
+
+[crosswalks]
+wikidata_p1036 = "660"
+wikidata_qid = "Q83588"
+dcat_themes = ["ENVI", "ECON"]
+
+[[providers]]
+id = "usgs_mineral_commodities"
+publisher = "U.S. Geological Survey"
+origin_org = "gov.usgs"
+license = "public domain (U.S. Government)"
+live_verified = true

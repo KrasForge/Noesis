@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "logistics"
 title = "Logistics"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "380"
+decimal_sections = ["380", "387"]
+decimal_id = "d380_commerce_transport"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_port_freight"
@@ -16,3 +23,15 @@ unit = { is = "1000 tonnes" }
 
 [python]
 id = "logistics"
+
+[crosswalks]
+wikidata_p1036 = "380"
+wikidata_qid = "Q15065"
+dcat_themes = ["TRAN"]
+
+[[providers]]
+id = "eurostat_port_freight"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

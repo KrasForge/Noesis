@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "engineering_safety"
 title = "Engineering safety"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "620"
+decimal_sections = ["620", "629"]
+decimal_id = "d620_engineering_systems"
+gate = "public"
+record_shapes = ["event_ledger", "artifact_catalogue"]
+jurisdictions = ["US"]
 
 [[datasets]]
 id = "nhtsa_recalls"
@@ -12,3 +19,15 @@ valid_column = "received_on"
 
 [python]
 id = "engineering-safety"
+
+[crosswalks]
+wikidata_p1036 = "620"
+wikidata_qid = "Q11023"
+dcat_themes = ["TRAN", "TECH"]
+
+[[providers]]
+id = "nhtsa_recalls"
+publisher = "National Highway Traffic Safety Administration"
+origin_org = "gov.nhtsa"
+license = "public domain (U.S. Government)"
+live_verified = true

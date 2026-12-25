@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "economic_releases"
 title = "Economic releases and comparisons"
 tier = "A"
 status = "active"
+decimal_class = "300"
+decimal_division = "330"
+decimal_sections = ["330", "332", "339"]
+decimal_id = "d330_economics_markets"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_inflation"
@@ -16,3 +23,15 @@ unit = { is = "percent" }
 
 [python]
 id = "economic-releases"
+
+[crosswalks]
+wikidata_p1036 = "330"
+wikidata_qid = "Q8134"
+dcat_themes = ["ECON"]
+
+[[providers]]
+id = "eurostat_inflation"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true

@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "cultural"
 title = "Cultural objects and media"
 tier = "B"
 status = "active"
+decimal_class = "700"
+decimal_division = "700"
+decimal_sections = ["700", "720"]
+decimal_id = "d700_visual_arts_general"
+gate = "public"
+record_shapes = ["entity_registry", "artifact_catalogue"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "unesco_world_heritage"
@@ -11,3 +18,15 @@ key = ["site_id"]
 
 [python]
 id = "cultural"
+
+[crosswalks]
+wikidata_p1036 = "700"
+wikidata_qid = "Q735"
+dcat_themes = ["EDUC"]
+
+[[providers]]
+id = "unesco_world_heritage"
+publisher = "UNESCO World Heritage Centre"
+origin_org = "org.unesco"
+license = "CC BY-SA 4.0"
+live_verified = true

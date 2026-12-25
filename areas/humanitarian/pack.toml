@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "humanitarian"
 title = "Humanitarian"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "360"
+decimal_sections = ["360", "363"]
+decimal_id = "d360_social_problems_crime"
+gate = "public"
+record_shapes = ["time_series", "event_ledger"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "unhcr_displaced_people"
@@ -16,3 +23,15 @@ unit = { is = "persons" }
 
 [python]
 id = "humanitarian"
+
+[crosswalks]
+wikidata_p1036 = "360"
+wikidata_qid = "Q180711"
+dcat_themes = ["SOCI", "INTR"]
+
+[[providers]]
+id = "unhcr_displaced_people"
+publisher = "UNHCR"
+origin_org = "org.unhcr"
+license = "CC BY 4.0"
+live_verified = true

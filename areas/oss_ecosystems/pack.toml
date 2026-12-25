@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "oss_ecosystems"
 title = "Open-source ecosystems"
 tier = "B"
 status = "active"
+decimal_class = "000"
+decimal_division = "000"
+decimal_sections = ["005"]
+decimal_id = "d005_software_security"
+gate = "public"
+record_shapes = ["artifact_catalogue", "event_ledger"]
+jurisdictions = ["GLOBAL"]
 
 [[datasets]]
 id = "software_end_of_life"
@@ -11,3 +18,15 @@ key = ["product", "release"]
 
 [python]
 id = "oss-ecosystems"
+
+[crosswalks]
+wikidata_p1036 = "005"
+wikidata_qid = "Q21198"
+dcat_themes = ["TECH"]
+
+[[providers]]
+id = "software_end_of_life"
+publisher = "endoflife.date"
+origin_org = "org.endoflife"
+license = "MIT"
+live_verified = true

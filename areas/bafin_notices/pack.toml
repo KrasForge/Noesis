@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "bafin_notices"
 title = "BaFin notices"
 tier = "B"
 status = "active"
+decimal_class = "300"
+decimal_division = "330"
+decimal_sections = ["330", "332"]
+decimal_id = "d330_economics_markets"
+gate = "public"
+record_shapes = ["entity_registry", "event_ledger"]
+jurisdictions = ["DE"]
 
 [[datasets]]
 id = "bafin_companies"
@@ -11,3 +18,15 @@ key = ["entry"]
 
 [python]
 id = "bafin-notices"
+
+[crosswalks]
+wikidata_p1036 = "330"
+wikidata_qid = "Q8134"
+dcat_themes = ["ECON"]
+
+[[providers]]
+id = "bafin_companies"
+publisher = "Bundesanstalt für Finanzdienstleistungsaufsicht"
+origin_org = "de.bafin"
+license = "public register, no licence stated"
+live_verified = true

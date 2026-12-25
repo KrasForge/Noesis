@@ -1,8 +1,15 @@
-pack_api = "v1"
+pack_api = "v2"
 area = "energy"
 title = "Energy"
 tier = "B"
 status = "active"
+decimal_class = "600"
+decimal_division = "620"
+decimal_sections = ["620", "621"]
+decimal_id = "d620_engineering_systems"
+gate = "public"
+record_shapes = ["time_series"]
+jurisdictions = ["EU"]
 
 [[datasets]]
 id = "eurostat_renewable_energy"
@@ -16,3 +23,15 @@ unit = { is = "percent" }
 
 [python]
 id = "energy"
+
+[crosswalks]
+wikidata_p1036 = "620"
+wikidata_qid = "Q11023"
+dcat_themes = ["ENER"]
+
+[[providers]]
+id = "eurostat_renewable_energy"
+publisher = "Eurostat"
+origin_org = "europa.estat"
+license = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+live_verified = true
