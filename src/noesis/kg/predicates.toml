@@ -1,0 +1,320 @@
+schema = "noesis.kg-predicates-v1"
+
+[predicates.owns_equity]
+display_label = "Owns Equity"
+inverse_label = "Equity Owned By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = true
+allow_literal_text = false
+decimal_divisions = ["330", "380"]
+
+[predicates.controls]
+display_label = "Controls"
+inverse_label = "Controlled By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["330", "350", "380"]
+
+[predicates.subsidiary_of]
+display_label = "Subsidiary Of"
+inverse_label = "Has Subsidiary"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["330", "380"]
+
+[predicates.beneficial_owner_of]
+display_label = "Beneficial Owner Of"
+inverse_label = "Beneficially Owned By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = true
+allow_literal_text = false
+decimal_divisions = ["330", "350", "380"]
+
+[predicates.affiliated_with]
+display_label = "Affiliated With"
+inverse_label = "Affiliated With"
+functional = false
+symmetric = true
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["300", "330", "380"]
+
+[predicates.board_member_of]
+display_label = "Board Member Of"
+inverse_label = "Has Board Member"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["330", "380"]
+
+[predicates.headquartered_in]
+display_label = "Headquartered In"
+inverse_label = "Headquarters Of"
+functional = true
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["330", "380", "910"]
+
+[predicates.incorporated_in]
+display_label = "Incorporated In"
+inverse_label = "Jurisdiction Of Incorporation For"
+functional = true
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["340", "380"]
+
+[predicates.ceo_of]
+display_label = "Chief Executive Of"
+inverse_label = "Chief Executive"
+functional = true
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["330", "380"]
+
+[predicates.legal_status]
+display_label = "Legal Status"
+inverse_label = "Legal Status Of"
+functional = true
+symmetric = false
+requires_unit = false
+allow_object_entity = false
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["340", "380"]
+
+[predicates.depends_on]
+display_label = "Depends On"
+inverse_label = "Depended On By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["005", "620"]
+
+[predicates.supplies_to]
+display_label = "Supplies To"
+inverse_label = "Supplied By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["380", "620"]
+
+[predicates.implements_standard]
+display_label = "Implements Standard"
+inverse_label = "Implemented By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["005", "620"]
+
+[predicates.exposes_hook]
+display_label = "Exposes Hook Lifecycle"
+inverse_label = "Hook Exposed By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["005"]
+
+[predicates.affected_by_advisory]
+display_label = "Affected By Advisory"
+inverse_label = "Advisory Affects"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["005", "355"]
+
+[predicates.known_risk_class]
+display_label = "Known Risk Class"
+inverse_label = "Risk Class Of"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["005", "355", "360"]
+
+[predicates.maintained_by]
+display_label = "Maintained By"
+inverse_label = "Maintains"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["005", "020"]
+
+[predicates.published_by]
+display_label = "Published By"
+inverse_label = "Publishes"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["010", "020", "070"]
+
+[predicates.awarded_contract]
+display_label = "Awarded Contract"
+inverse_label = "Contract Awarded To"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = true
+allow_literal_text = true
+decimal_divisions = ["330", "350", "380"]
+
+[predicates.sanctioned_by]
+display_label = "Sanctioned By"
+inverse_label = "Sanctions"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["340", "355"]
+
+[predicates.regulated_by]
+display_label = "Regulated By"
+inverse_label = "Regulates"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["340", "350"]
+
+[predicates.enacted_by]
+display_label = "Enacted By"
+inverse_label = "Enacted"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["340", "350"]
+
+[predicates.cites_statute]
+display_label = "Cites Statute"
+inverse_label = "Cited By"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["340"]
+
+[predicates.located_in]
+display_label = "Located In"
+inverse_label = "Contains"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["710", "910"]
+
+[predicates.reported_metric]
+display_label = "Reported Metric"
+inverse_label = "Metric Reported For"
+functional = false
+symmetric = false
+requires_unit = true
+allow_object_entity = false
+allow_literal_num = true
+allow_literal_text = true
+decimal_divisions = ["330", "500", "600"]
+
+[predicates.measured_value]
+display_label = "Measured Value"
+inverse_label = "Measurement Of"
+functional = false
+symmetric = false
+requires_unit = true
+allow_object_entity = false
+allow_literal_num = true
+allow_literal_text = true
+decimal_divisions = ["500", "600", "620"]
+
+[predicates.related_to]
+display_label = "Related To"
+inverse_label = "Related To"
+functional = false
+symmetric = true
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = true
+decimal_divisions = ["000"]
+
+[predicates.part_of]
+display_label = "Part Of"
+inverse_label = "Has Part"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["000"]
+
+[predicates.derived_from]
+display_label = "Derived From"
+inverse_label = "Source Of"
+functional = false
+symmetric = false
+requires_unit = false
+allow_object_entity = true
+allow_literal_num = false
+allow_literal_text = false
+decimal_divisions = ["000", "010"]

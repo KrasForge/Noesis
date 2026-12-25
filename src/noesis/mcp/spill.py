@@ -38,6 +38,15 @@ TOP = (
     "area",
     "dataset",
     "status",
+    "kb_id",
+    "custody_class",
+    "viewport_sha256",
+    "viewport_uri",
+    "entity_count",
+    "assertion_count",
+    "path_count",
+    "cutset_size",
+    "page_count",
 )
 
 

@@ -52,6 +52,7 @@ include = ["noesis", "noesis.*"]
 
 [tool.setuptools.package-data]
 "noesis.schemas" = ["*.json"]
+"noesis.kg" = ["*.sql", "*.toml"]
 
 [tool.ruff]
 line-length = 120
