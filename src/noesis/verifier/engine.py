@@ -22,7 +22,7 @@ from ..federation import Federation
 from ..kb.search import Hit, search
 from ..kb.store import _FIELDS, LISTED, VISIBLE, Publication, Warehouse, publication
 from ..kb.text import sha256
-from ..origins import graph
+from ..origins import OriginRegistry, graph
 from ..packs import Pack
 from ..times import AsOf
 from . import quantity as quantities
@@ -54,6 +54,7 @@ def conclude(
     bodies: Mapping[str, str],
     table: dict[str, Any] | None = None,
     gaps: Iterable[str] = (),
+    registry: OriginRegistry | None = None,
 ) -> dict[str, Any]:
     """Check every citation, count origins, decide."""
     missing = list(gaps)
@@ -77,8 +78,9 @@ def conclude(
         quotes: dict[str, list[str]] = {}
         for one in cited:
             quotes.setdefault(one["pub_id"], []).append(one["quote"])
-        sides[stance] = graph.trace([publications[key] for key in quotes], bodies, quotes, lineage)
+        sides[stance] = graph.trace([publications[key] for key in quotes], bodies, quotes, lineage, registry=registry)
     yes, no = sides["supports"].effective, sides["refutes"].effective
+    retracted_all = [*sides["supports"].retracted, *sides["refutes"].retracted]
     if table is not None:
         verdict, reason = quantities.judge(table["figure"], table["comparison"], table["value"])
         if verdict == "ABSTAIN":
@@ -91,6 +93,14 @@ def conclude(
     elif max(yes, no) >= min_origins:
         verdict = "SUPPORTED" if yes else "REFUTED"
         reason = f"{max(yes, no)} independent origins say {'so' if yes else 'otherwise'}, {min_origins} are needed"
+    elif retracted_all:
+        verdict = "ABSTAIN"
+        retracted_ids = ", ".join(sorted({str(item["identifier"]) for item in retracted_all}))
+        reason = (
+            f"retracted_origin: {len(retracted_all)} cited source(s) retracted ({retracted_ids}); "
+            f"{max(yes, no)} non-retracted independent origins remain, {min_origins} are needed"
+        )
+        missing.append("retracted_origin")
     else:
         verdict = "ABSTAIN"
         reason = (
@@ -181,6 +191,7 @@ def verify(
     min_origins: int = 2,
     evidence: Sequence[Mapping[str, Any]] = (),
     caller: str = "caller",
+    registry: OriginRegistry | None = None,
 ) -> Evidence:
     """Check a claim against all documents that were known at ``as_of``."""
     claim = _claim(claim)
@@ -215,7 +226,18 @@ def verify(
     lineage = _lineage(warehouse, publications.values(), as_of)
     bodies = {one.doc_sha256: warehouse.body(one.doc_sha256) for one in (*publications.values(), *lineage)}
     gaps = [f"more than {MAX_CANDIDATES} sentences fit; make the claim more specific"] if more else []
-    answer = conclude(claim, as_of, area, min_origins, citations, publications, lineage, bodies, gaps=gaps)
+    answer = conclude(
+        claim,
+        as_of,
+        area,
+        min_origins,
+        citations,
+        publications,
+        lineage,
+        bodies,
+        gaps=gaps,
+        registry=registry,
+    )
     return Evidence(answer, tuple(publications.values()), tuple(lineage), bodies)
 
 

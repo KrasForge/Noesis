@@ -48,7 +48,23 @@
             "required": ["from", "to", "reason", "detail"],
             "properties": {
               "from": {"type": "string"}, "to": {"type": "string"}, "detail": {"type": "string"},
-              "reason": {"enum": ["same_publisher", "same_address", "upstream", "attribution", "near_copy", "verbatim_passage", "unknown_origin"]}
+              "reason": {"enum": ["same_publisher", "corporate_affiliation", "same_address", "upstream", "attribution", "near_copy", "verbatim_passage", "unknown_origin"]}
+            }
+          }
+        },
+        "retracted": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pub_id", "identifier", "kind", "reason"],
+            "properties": {
+              "pub_id": {"type": "string"},
+              "identifier": {"type": "string"},
+              "kind": {"enum": ["doi", "url", "doc_id"]},
+              "reason": {"type": "string"},
+              "notice_id": {"$ref": "#/$defs/text"},
+              "retracted_at": {"$ref": "#/$defs/text"},
+              "source_pack": {"type": "string"}
             }
           }
         }

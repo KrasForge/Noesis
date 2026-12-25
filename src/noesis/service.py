@@ -25,6 +25,7 @@ from .federation import Federation, Table
 from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
+from .origins import OriginRegistry
 from .packs import Dataset, Pack, Packs
 from .settings import Settings
 from .times import AsOf
@@ -46,6 +47,7 @@ class Service:
         self.settings = settings
         self.packs = Packs(settings.packs, settings.areas)
         self.federation = Federation(settings)
+        self.origin_registry = OriginRegistry()
 
     @cached_property
     def warehouse(self) -> Warehouse:
@@ -161,7 +163,14 @@ class Service:
                 )
             return engine.verify_figure(self.federation, pack, claim, as_of, quantity)
         return engine.verify(
-            self.warehouse, claim, as_of, area=area, min_origins=self._least(pack), evidence=evidence, caller=caller
+            self.warehouse,
+            claim,
+            as_of,
+            area=area,
+            min_origins=self._least(pack),
+            evidence=evidence,
+            caller=caller,
+            registry=None if self.origin_registry.empty() else self.origin_registry,
         )
 
     def verify_claim(
@@ -265,7 +274,9 @@ class Service:
         caller: str = "local",
     ) -> dict[str, Any]:
         made = bundle.make(self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller))
-        bundle.verify(made)  # what cannot be checked offline is not handed out
+        bundle.verify(
+            made, registry=None if self.origin_registry.empty() else self.origin_registry
+        )  # what cannot be checked offline is not handed out
         return made
 
     # Matching, reviews and monitors
