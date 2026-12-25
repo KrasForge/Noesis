@@ -1,4 +1,4 @@
-"""Settings, all from ``NOESIS_*`` environment variables. The profiles are in deploy/compose/.env.*."""
+"""Settings, all from ``NOESIS_*`` environment variables. The profiles are in deploy/engine/.env.*."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ class Settings:
     min_origins: int = 2
     tick_seconds: float = 30.0
     host: str = "127.0.0.1"
-    port: int = 8101
-    areas: str = ""  # NOESIS_AREAS, as src/areas.py reads it
+    port: int = 8100
+    areas: str = ""  # NOESIS_AREAS, comma-separated active area ids or "all"
 
     @property
     def warehouse(self) -> Path:
@@ -68,6 +68,6 @@ class Settings:
             min_origins=int(number("MIN_ORIGINS", "2", 1)),
             tick_seconds=number("TICK_SECONDS", "30", 0.05),
             host=text("MCP_HOST", "127.0.0.1"),
-            port=int(number("MCP_PORT", "8101", 1)),
+            port=int(number("MCP_PORT", "8100", 1)),
             areas=text("AREAS", ""),
         )

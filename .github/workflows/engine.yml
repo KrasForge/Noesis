@@ -3,20 +3,8 @@ name: Evidence engine
 on:
   workflow_dispatch:
   pull_request:
-    paths: &paths
-      - "src/noesis/**"
-      - "tests/engine/**"
-      - "tests/epistemic_sabotage/**"
-      - "tests/concurrency/**"
-      - "tests/fixtures/demo_pack/**"
-      - "deploy/engine/**"
-      - "pytest.engine.ini"
-      - "mypy.ini"
-      - "pyproject.toml"
-      - ".github/workflows/engine.yml"
   push:
     branches: [main]
-    paths: *paths
 
 permissions:
   contents: read
@@ -32,7 +20,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -r deploy/engine/requirements.txt pytest ruff mypy types-jsonschema pyarrow-stubs
-      - run: ruff check src/noesis && ruff format --check src/noesis
-      - run: mypy -p noesis
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check src/noesis tests/engine tests/epistemic_sabotage tests/concurrency scripts/area_inventory.py noesis && ruff format --check src/noesis
+      - run: mypy --strict src/noesis
       - run: python -m pytest -c pytest.engine.ini
+      - run: python -m pytest

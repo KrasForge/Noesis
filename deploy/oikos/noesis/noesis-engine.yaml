@@ -1,5 +1,5 @@
-# Wave 10 of Oikos: the engine beside the older `noesis` Deployment of apps/noesis, in the same namespace.
-# To use it, copy this directory to apps/noesis-engine in KrasForge/Oikos and set the digest. Not applied anywhere yet.
+# Wave 10 of Oikos: v2.1 13-tool Noesis evidence engine cut over to :8100 (NOESIS-209 / NOESIS-210).
+# Copy this directory to apps/noesis in KrasForge/Oikos and pin the published signed digest in kustomization.yaml.
 # It expects from the cluster: the namespace `noesis`, the Secret `noesis-clients` with mcp-tokens.json, and the claims
 # `noesis-packs`, `metron-gold` and `noesis-cold`, which others fill.
 apiVersion: v1
@@ -52,7 +52,7 @@ spec:
       containers:
       - name: noesis
         image: ghcr.io/krasforge/noesis-engine
-        ports: [{containerPort: 8101, name: mcp}]
+        ports: [{containerPort: 8100, name: mcp}]
         env:
         - {name: NOESIS_AREAS, value: 'labour,housing,vulnerabilities'}
         - {name: NOESIS_DUCKDB_MEM, value: 8GB}
@@ -87,4 +87,4 @@ metadata:
   annotations: {argocd.argoproj.io/sync-wave: '10'}
 spec:
   selector: {app: noesis-engine}
-  ports: [{name: mcp, port: 8101, targetPort: mcp}]
+  ports: [{name: mcp, port: 8100, targetPort: mcp}]

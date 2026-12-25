@@ -1,7 +1,6 @@
 [run]
 source =
-    src
-    services
+    src/noesis
 omit =
     */tests/*
     */test_*

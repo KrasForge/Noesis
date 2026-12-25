@@ -17,7 +17,7 @@ services:
       - ${DATA_DIR}/metron:/srv/data/metron:ro
       - ${DATA_DIR}/cold:/srv/data/cold:ro
       - ${NOESIS_TOKENS:?a token file that only user 10001 can read}:/run/noesis/tokens.json:ro
-    ports: ["127.0.0.1:${NOESIS_PORT:-8101}:8101"]
+    ports: ["127.0.0.1:${NOESIS_PORT:-8100}:8100"]
     mem_limit: ${NOESIS_MEM_LIMIT:?}
     memswap_limit: ${NOESIS_MEM_LIMIT}
     cpus: ${NOESIS_CPUS:?}
