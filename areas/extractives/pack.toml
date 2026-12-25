@@ -1,0 +1,17 @@
+pack_api = "v1"
+area = "extractives"
+title = "Extractives"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "usgs_mineral_commodities"
+title = "Minerals: production, trade, prices and reserves (USGS Mineral Commodity Summaries 2026)"
+key = ["entry"]
+
+[datasets.statistics]
+value = "value"
+unit = "unit"
+
+[python]
+id = "extractives"

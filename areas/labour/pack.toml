@@ -1,0 +1,19 @@
+pack_api = "v1"
+area = "labour"
+title = "Labour statistics"
+tier = "B"
+status = "active"
+
+# Eurostat publishes no interval with these rates, so a claim about a value ends in ABSTAIN.
+[[datasets]]
+id = "eurostat_employment"
+title = "Employment and activity rates by sex, age 20 to 64, yearly (Eurostat lfsi_emp_a)"
+key = ["country", "indicator", "sex", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "rate"
+unit = { is = "percent" }
+
+[python]
+id = "labour"

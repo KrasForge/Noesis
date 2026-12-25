@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "social_protection"
+title = "Social protection"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eurostat_social_spending"
+title = "Spending on social protection by purpose, yearly (Eurostat spr_exp_func)"
+key = ["country", "purpose", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "spending"
+unit = { is = "percent of GDP" }
+
+[python]
+id = "social-protection"

@@ -1,0 +1,42 @@
+# Reference rates. There are none on weekends.
+pack_api = "v1"
+area = "market"
+title = "Markets"
+
+[[tables]]
+id = "ecb_exchange_rates"
+title = "Exchange rates of the euro, daily since 1999 (European Central Bank)"
+version = 1
+key = ["currency", "day"]
+
+[tables.source]
+url = "https://data-api.ecb.europa.eu/service/data/EXR/D..EUR.SP00.A?format=csvdata&detail=dataonly"
+format = "csv"
+timeout_s = 300
+
+[[tables.columns]]
+name = "currency"
+type = "text"
+required = true
+[[tables.columns]]
+name = "day"
+type = "date"
+required = true
+[[tables.columns]]
+name = "rate"
+type = "number"
+unit = "units of the currency for 1 EUR"
+
+[tables.checks]
+event_time = "day"
+min_rows = 200000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "European Central Bank"
+licence = "free reuse with the source"
+licence_url = "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html"
+dataset = "https://data.ecb.europa.eu/data/datasets/EXR"

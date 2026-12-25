@@ -25,3 +25,4 @@ jobs:
       - run: mypy --strict src/noesis
       - run: python -m pytest -c pytest.engine.ini
       - run: python -m pytest
+      - run: python -m noesis.cli validate-packs .

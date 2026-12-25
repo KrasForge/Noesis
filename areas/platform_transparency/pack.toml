@@ -1,0 +1,14 @@
+pack_api = "v1"
+area = "platform_transparency"
+title = "Platform transparency"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "dsa_statements_of_reasons"
+title = "Content moderation statements of reasons submitted under Article 24(5) DSA (European Commission)"
+key = ["statement_id"]
+valid_column = "application_date"
+
+[python]
+id = "platform-transparency"

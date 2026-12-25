@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<meetings file_generated_on="2099-02-12">
+    <meeting>
+        <cabinet>Cabinet of Commissioner Fictional Person</cabinet>
+        <date>2099-02-09</date>
+        <location>Brussels</location>
+        <subject>Network tariffs, 2099/0101(COD)</subject>
+        <entities>
+            <entity><name>Example Public Affairs SARL</name><id>000000000202-02</id></entity>
+            <entity><name>Unregistered Example</name></entity>
+        </entities>
+        <representatives>
+            <representative><name>Fictional Member One</name><title>Cabinet member</title></representative>
+            <representative><name>Fictional Member Two</name><title>Head of Cabinet</title></representative>
+        </representatives>
+    </meeting>
+</meetings>

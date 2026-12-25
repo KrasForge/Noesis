@@ -1,0 +1,13 @@
+pack_api = "v1"
+area = "life_sciences"
+title = "Life sciences"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "hgnc_genes"
+title = "Human genes and their approved names (HGNC)"
+key = ["gene_id"]
+
+[python]
+id = "life-sciences"

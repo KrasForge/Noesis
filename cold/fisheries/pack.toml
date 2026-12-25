@@ -1,0 +1,17 @@
+# Frozen Tier C1 pack (NOESIS-201B / NOESIS-207). Served read-only from /srv/data/cold/fisheries/*.parquet.
+pack_api = "v1"
+area = "fisheries"
+title = "Fisheries"
+tier = "C1"
+status = "frozen"
+
+[[datasets]]
+id = "eurostat_catches"
+title = "Catches of fish by country and fishing area, yearly (Eurostat fish_ca_main)"
+file = "eurostat_catches.parquet"
+key = ["country", "area", "year"]
+valid_column = "year"
+
+[datasets.statistics]
+value = "catch"
+unit = { is = "tonnes live weight" }

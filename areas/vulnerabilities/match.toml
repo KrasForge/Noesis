@@ -1,0 +1,32 @@
+[[matchers]]
+id = "vulnerabilities_same_advisory"
+asset = "cisa_kev"
+blocking = [["lower(vendor)", "lower(product)"], ["lower(vendor)", "added_on"]]
+auto_merge = 0.94
+review_band_min = 0.74
+
+[[matchers.compare]]
+column = "cve"
+method = "exact_non_null"
+weight = 4
+
+[[matchers.compare]]
+column = "vendor"
+method = "jaro_winkler"
+weight = 2
+
+[[matchers.compare]]
+column = "product"
+method = "jaro_winkler"
+weight = 2
+
+[[matchers.compare]]
+column = "name"
+method = "token_set"
+weight = 2.5
+
+[[matchers.compare]]
+column = "weaknesses"
+method = "token_set"
+weight = 1.5
+when_missing = "ignore"

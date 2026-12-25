@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "published_fact_checks"
+max_age_hours = 48
+max_row_delta = 0.1

@@ -1,0 +1,17 @@
+pack_api = "v1"
+area = "weather"
+title = "Weather"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "nasa_global_temperature"
+title = "Global temperature by month since 1880, compared with 1951 to 1980 (NASA GISTEMP)"
+key = ["year"]
+
+[datasets.statistics]
+value = "annual"
+unit = { is = "kelvin above the mean of 1951 to 1980" }
+
+[python]
+id = "weather"

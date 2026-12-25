@@ -1,0 +1,14 @@
+pack_api = "v1"
+area = "legal"
+title = "Law, courts, enforcement and treaties"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eu_regulations"
+title = "Regulations of the EU since 2020, and whether they are in force (EUR-Lex)"
+key = ["celex"]
+valid_column = "dated"
+
+[python]
+id = "legal"

@@ -1,0 +1,81 @@
+# The final result. `vote` is 1 or 2, and - for the number of voters.
+pack_api = "v1"
+area = "elections"
+title = "Elections"
+
+[[tables]]
+id = "bundestag_results_2025"
+title = "Bundestag election of 23 February 2025: results by constituency, state and party"
+version = 1
+key = ["area_kind", "area_id", "group_kind", "group_name", "vote"]
+
+[tables.source]
+url = "https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata/btw25/csv/kerg2.csv"
+format = "csv"
+delimiter = ";"
+header = "Wahlart;Wahltag"   # a title stands above it
+
+[[tables.columns]]
+name = "held_on"
+type = "date"
+required = true
+[[tables.columns]]
+name = "area_kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "area_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "area"
+type = "text"
+required = true
+[[tables.columns]]
+name = "parent_kind"
+type = "text"
+[[tables.columns]]
+name = "parent_id"
+type = "text"
+[[tables.columns]]
+name = "group_kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "group_name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "vote"
+type = "text"
+required = true
+[[tables.columns]]
+name = "votes"
+type = "integer"
+unit = "votes or persons"
+[[tables.columns]]
+name = "share"
+type = "number"
+unit = "percent"
+[[tables.columns]]
+name = "votes_before"
+type = "integer"
+unit = "votes or persons"
+[[tables.columns]]
+name = "share_before"
+type = "number"
+unit = "percent"
+
+[tables.checks]
+event_time = "held_on"
+min_rows = 15000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Die Bundeswahlleiterin"
+licence = "dl-de/by-2-0"
+licence_url = "https://www.govdata.de/dl-de/by-2-0"
+dataset = "https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata.html"

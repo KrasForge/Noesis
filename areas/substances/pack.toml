@@ -1,0 +1,13 @@
+pack_api = "v1"
+area = "substances"
+title = "Substances"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "epa_tsca_inventory"
+title = "Chemicals that may be made or used in the United States (TSCA Inventory, public part)"
+key = ["cas_number"]
+
+[python]
+id = "substances"

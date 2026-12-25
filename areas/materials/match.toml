@@ -1,0 +1,65 @@
+[[matchers]]
+id = "materials_same_steel"
+asset = "steel_properties"
+blocking = [["lower(steel_class)", "left(lower(material), 4)"], ["doi", "state_id"]]
+auto_merge = 0.92
+review_band_min = 0.74
+
+[[matchers.compare]]
+column = "material"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "steel_class"
+method = "exact_non_null"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "composition"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "property"
+method = "exact_non_null"
+weight = 1.5
+
+[[matchers.compare]]
+column = "value_mpa"
+method = "relative_tolerance"
+tolerance = 0.02
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers]]
+id = "materials_same_titanium_alloy"
+asset = "titanium_alloys"
+blocking = [["lower(formula)"], ["left(lower(alloy), 5)"]]
+auto_merge = 0.92
+review_band_min = 0.74
+
+[[matchers.compare]]
+column = "alloy"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "formula"
+method = "exact_non_null"
+weight = 3
+
+[[matchers.compare]]
+column = "condition"
+method = "token_set"
+weight = 1.5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "tensile_strength"
+method = "relative_tolerance"
+tolerance = 0.03
+weight = 1.5
+when_missing = "ignore"

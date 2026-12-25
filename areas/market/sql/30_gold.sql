@@ -1,0 +1,2 @@
+SELECT CURRENCY AS currency, TIME_PERIOD AS day, OBS_VALUE AS rate
+FROM raw

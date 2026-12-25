@@ -1,0 +1,36 @@
+[[matchers]]
+id = "extractives_same_record"
+asset = "usgs_mineral_commodities"
+blocking = [["lower(commodity)", "lower(country)", "year"], ["lower(commodity)", "lower(section)", "year"]]
+auto_merge = 0.93
+review_band_min = 0.75
+
+[[matchers.compare]]
+column = "commodity"
+method = "exact_non_null"
+weight = 3
+
+[[matchers.compare]]
+column = "country"
+method = "jaro_winkler"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "statistic"
+method = "token_set"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "year"
+method = "exact_non_null"
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "value"
+method = "relative_tolerance"
+tolerance = 0.02
+weight = 1.5
+when_missing = "ignore"

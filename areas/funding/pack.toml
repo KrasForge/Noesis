@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "funding"
+title = "Funding"
+tier = "A"
+status = "active"
+
+[[datasets]]
+id = "horizon_europe_projects"
+title = "Research projects of Horizon Europe (CORDIS)"
+key = ["project_id"]
+valid_column = "signed_on"
+
+[datasets.statistics]
+value = "eu_contribution"
+unit = { is = "EUR" }
+
+[python]
+id = "funding"

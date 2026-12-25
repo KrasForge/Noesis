@@ -22,7 +22,7 @@ doctor:
 	noesis doctor
 
 validate-packs:
-	noesis validate-packs
+	noesis validate-packs .
 
 serve:
 	noesis serve --transport http

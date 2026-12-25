@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "market"
+title = "Markets and insurance"
+tier = "A"
+status = "active"
+
+[[datasets]]
+id = "ecb_exchange_rates"
+title = "Exchange rates of the euro, daily since 1999 (European Central Bank)"
+key = ["currency", "day"]
+valid_column = "day"
+
+[datasets.statistics]
+value = "rate"
+unit = { is = "units of the currency for 1 EUR" }
+
+[python]
+id = "market"

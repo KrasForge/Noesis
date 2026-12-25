@@ -1,0 +1,18 @@
+pack_api = "v1"
+area = "real_estate"
+title = "Real estate"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "eurostat_house_price_index"
+title = "Prices of houses and flats, index, quarterly (Eurostat prc_hpi_q)"
+key = ["country", "purchase", "quarter"]
+valid_column = "quarter"
+
+[datasets.statistics]
+value = "price_index"
+unit = { is = "index, 2015 = 100" }
+
+[python]
+id = "real-estate"

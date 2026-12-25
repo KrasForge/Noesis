@@ -1,0 +1,14 @@
+pack_api = "v1"
+area = "standards"
+title = "Standards"
+tier = "B"
+status = "active"
+
+[[datasets]]
+id = "ietf_rfcs"
+title = "Standards and other documents of the internet (RFC index)"
+key = ["rfc"]
+valid_column = "published_on"
+
+[python]
+id = "standards"

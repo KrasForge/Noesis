@@ -1,0 +1,71 @@
+# Safety recalls since 1966. The remedy can name the address where the manufacturer answers questions.
+pack_api = "v1"
+area = "engineering_safety"
+title = "Safety of technology"
+
+[[tables]]
+id = "nhtsa_recalls"
+title = "Recalls of vehicles and equipment in the United States (NHTSA)"
+version = 1
+key = ["recall_id", "component", "entry"]
+
+[tables.source]
+url = "https://datahub.transportation.gov/resource/6axg-epim.csv?$limit=100000&$order=:id"
+format = "csv"
+timeout_s = 300
+
+[[tables.columns]]
+name = "recall_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "component"
+type = "text"
+required = true
+[[tables.columns]]
+name = "entry"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "received_on"
+type = "date"
+required = true
+[[tables.columns]]
+name = "manufacturer"
+type = "text"
+[[tables.columns]]
+name = "subject"
+type = "text"
+[[tables.columns]]
+name = "kind"
+type = "text"
+[[tables.columns]]
+name = "affected"
+type = "integer"
+unit = "units"
+[[tables.columns]]
+name = "defect"
+type = "text"
+[[tables.columns]]
+name = "consequence"
+type = "text"
+[[tables.columns]]
+name = "remedy"
+type = "text"
+may_contain = ["personal_data"]
+[[tables.columns]]
+name = "do_not_drive"
+type = "text"
+
+[tables.checks]
+event_time = "received_on"
+min_rows = 25000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 10080
+
+[tables.meta]
+publisher = "National Highway Traffic Safety Administration"
+licence = "public domain (U.S. Government)"
+dataset = "https://datahub.transportation.gov/Automobiles/Recalls-Data/6axg-epim"

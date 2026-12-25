@@ -1,0 +1,34 @@
+[[matchers]]
+id = "environment_same_station"
+asset = "pegelonline_stations"
+blocking = [["number"], ["lower(water)", "left(lower(name), 4)"]]
+auto_merge = 0.92
+review_band_min = 0.72
+
+[[matchers.compare]]
+column = "number"
+method = "exact_non_null"
+weight = 4
+
+[[matchers.compare]]
+column = "name"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "water"
+method = "jaro_winkler"
+weight = 2
+
+[[matchers.compare]]
+column = "river_km"
+method = "relative_tolerance"
+tolerance = 0.02
+weight = 2
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "agency"
+method = "token_set"
+weight = 1
+when_missing = "ignore"

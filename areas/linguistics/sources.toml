@@ -1,0 +1,332 @@
+# iso_639_languages: scope: I one language, M a group of close ones, S special. kind: L living, E extinct, A ancient,
+# H historical, C constructed, S special.
+pack_api = "v1"
+area = "linguistics"
+title = "Languages"
+
+[[tables]]
+id = "iso_639_languages"
+title = "Codes of the languages of the world (ISO 639-3)"
+version = 1
+key = ["code"]
+
+[tables.source]
+url = "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab"
+format = "csv"
+delimiter = "\t"
+
+[[tables.columns]]
+name = "code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "scope"
+type = "text"
+required = true
+[[tables.columns]]
+name = "kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "code_639_1"
+type = "text"
+[[tables.columns]]
+name = "code_639_2"
+type = "text"
+
+[tables.checks]
+min_rows = 7000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "SIL International"
+licence = "free use under the terms of the ISO 639-3 registration authority"
+licence_url = "https://iso639-3.sil.org/code_tables/download_tables"
+dataset = "https://iso639-3.sil.org/"
+
+[[tables]]
+id = "glottolog_languages"
+title = "Languages, dialects and families of the world, and how endangered they are (Glottolog)"
+version = 1
+key = ["code"]
+
+# level: family, language or dialect. parent_code leads up the family tree. best_description: the best kind of work there is.
+[tables.source]
+connector = "connector.py"
+address = "https://raw.githubusercontent.com/glottolog/glottolog-cldf/master/cldf/"
+dataset = "glottolog_languages"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "level"
+type = "text"
+required = true
+[[tables.columns]]
+name = "category"
+type = "text"
+required = true
+[[tables.columns]]
+name = "parent_code"
+type = "text"
+[[tables.columns]]
+name = "family_code"
+type = "text"
+[[tables.columns]]
+name = "family"
+type = "text"
+[[tables.columns]]
+name = "language_code"
+type = "text"
+[[tables.columns]]
+name = "iso_639_3"
+type = "text"
+[[tables.columns]]
+name = "is_isolate"
+type = "boolean"
+[[tables.columns]]
+name = "macroarea"
+type = "text"
+[[tables.columns]]
+name = "countries"
+type = "text"
+[[tables.columns]]
+name = "latitude"
+type = "number"
+unit = "degree"
+[[tables.columns]]
+name = "longitude"
+type = "number"
+unit = "degree"
+[[tables.columns]]
+name = "endangerment"
+type = "text"
+[[tables.columns]]
+name = "best_description"
+type = "text"
+
+[tables.checks]
+min_rows = 26000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Max Planck Institute for Evolutionary Anthropology"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://glottolog.org/"
+
+[[tables]]
+id = "wals_features"
+title = "Features of languages: sounds, grammar and words (WALS)"
+version = 1
+key = ["language_code", "feature_code"]
+
+# One row for each language and feature.
+[tables.source]
+connector = "connector.py"
+address = "https://raw.githubusercontent.com/cldf-datasets/wals/master/cldf/"
+dataset = "wals_features"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "language_code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "language"
+type = "text"
+required = true
+[[tables.columns]]
+name = "glottocode"
+type = "text"
+[[tables.columns]]
+name = "iso_639_3"
+type = "text"
+[[tables.columns]]
+name = "family"
+type = "text"
+[[tables.columns]]
+name = "genus"
+type = "text"
+[[tables.columns]]
+name = "feature_code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "feature"
+type = "text"
+required = true
+[[tables.columns]]
+name = "value_code"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "value"
+type = "text"
+required = true
+[[tables.columns]]
+name = "source"
+type = "text"
+
+[tables.checks]
+min_rows = 75000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Max Planck Institute for Evolutionary Anthropology"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://wals.info/"
+
+[[tables]]
+id = "grambank_features"
+title = "Answers to 195 questions about the grammar of languages (Grambank)"
+version = 1
+key = ["language_code", "feature_code"]
+
+# An empty value: the sources do not say.
+[tables.source]
+connector = "connector.py"
+address = "https://raw.githubusercontent.com/grambank/grambank/master/cldf/"
+dataset = "grambank_features"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "language_code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "language"
+type = "text"
+required = true
+[[tables.columns]]
+name = "glottocode"
+type = "text"
+required = true
+[[tables.columns]]
+name = "iso_639_3"
+type = "text"
+[[tables.columns]]
+name = "family"
+type = "text"
+[[tables.columns]]
+name = "feature_code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "feature"
+type = "text"
+required = true
+[[tables.columns]]
+name = "value_code"
+type = "integer"
+[[tables.columns]]
+name = "value"
+type = "text"
+[[tables.columns]]
+name = "source"
+type = "text"
+
+[tables.checks]
+min_rows = 430000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Max Planck Institute for Evolutionary Anthropology"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://grambank.clld.org/"
+
+[[tables]]
+id = "phoible_phonemes"
+title = "The sounds of languages (PHOIBLE)"
+version = 1
+key = ["id"]
+
+# A language can have several inventories, each from another work. The address names the release.
+[tables.source]
+connector = "connector.py"
+address = "https://raw.githubusercontent.com/cldf-datasets/phoible/v2.0.1/cldf/"
+dataset = "phoible_phonemes"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "id"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "inventory"
+type = "integer"
+required = true
+[[tables.columns]]
+name = "collection"
+type = "text"
+required = true
+[[tables.columns]]
+name = "language_code"
+type = "text"
+required = true
+[[tables.columns]]
+name = "language"
+type = "text"
+required = true
+[[tables.columns]]
+name = "iso_639_3"
+type = "text"
+[[tables.columns]]
+name = "family"
+type = "text"
+[[tables.columns]]
+name = "phoneme"
+type = "text"
+required = true
+[[tables.columns]]
+name = "kind"
+type = "text"
+required = true
+[[tables.columns]]
+name = "is_marginal"
+type = "boolean"
+[[tables.columns]]
+name = "allophones"
+type = "text"
+
+[tables.checks]
+min_rows = 100000
+max_shrink_ratio = 0.1
+
+[tables.schedule]
+every_minutes = 43200
+
+[tables.meta]
+publisher = "Steven Moran and Daniel McCloy (eds.), PHOIBLE 2.0"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://phoible.org/"
