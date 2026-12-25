@@ -27,18 +27,22 @@ from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
 from .kg import (
+    AuditKb,
     FederatedKbSession,
     KbRegistry,
     apply_wiki_sync,
     audit_path,
+    check_public_garden_export_allowed,
     compile_wiki,
     export_wiki_bundle,
+    init_audit_kb,
     query_subgraph,
+    spec_claim_crosswalk,
     sync_wiki_against_existing,
 )
 from .mcp import auth as mcp_auth
 from .origins import OriginRegistry
-from .packs import Dataset, Pack, Packs
+from .packs import Dataset, Pack, Packs, triage_reachable_cves
 from .settings import Settings
 from .times import AsOf
 from .verifier import bundle, engine, steganos, verify_quantitative_claim
@@ -633,6 +637,7 @@ class Service:
         manifest: Mapping[str, Any] | str | Path | None = None,
         output_path: str | Path | None = None,
         include_private: bool = False,
+        public_garden: bool = False,
         overwrite: bool = False,
         token_scopes: Sequence[str] | None = None,
     ) -> dict[str, Any]:
@@ -668,6 +673,15 @@ class Service:
         if action == "verify":
             self._check_kb_access(kb_id, "read", token_scopes)
             return {"action": "verify"} | self.kb_registry.kb_verify(kb_id)
+        if action == "public_garden_export":
+            if token_scopes is not None:
+                mcp_auth.require_kb_scope(token_scopes, kb_id, "admin")
+            record = self.kb_registry.kb_get(kb_id)
+            dest = Path(output_path) if output_path is not None else self.settings.artifacts / f"{kb_id}_garden.tar.gz"
+            check_public_garden_export_allowed(record.manifest, destination=str(dest))
+            return {"action": "public_garden_export"} | self.kb_registry.kb_export_snapshot(
+                kb_id, dest, include_private=False, public_garden=True
+            )
         if action == "snapshot_export":
             if token_scopes is not None:
                 mcp_auth.require_kb_scope(token_scopes, kb_id, "admin")
@@ -675,9 +689,12 @@ class Service:
                 Path(output_path) if output_path is not None else self.settings.artifacts / f"{kb_id}_snapshot.tar.gz"
             )
             return {"action": "snapshot_export"} | self.kb_registry.kb_export_snapshot(
-                kb_id, dest, include_private=include_private
+                kb_id, dest, include_private=include_private, public_garden=public_garden
             )
-        raise NoesisError("invalid_action", "action must be list, create, status, verify, or snapshot_export")
+        raise NoesisError(
+            "invalid_action",
+            "action must be list, create, status, verify, snapshot_export, or public_garden_export",
+        )
 
     def kg_resolve_entity(
         self,
@@ -788,6 +805,7 @@ class Service:
         apply_sync: bool = False,
         output_path: str | Path | None = None,
         export_format: str | None = None,
+        public_garden: bool = False,
         include_content: bool = False,
         token_scopes: Sequence[str] | None = None,
     ) -> dict[str, Any]:
@@ -824,8 +842,68 @@ class Service:
                 result["applied"] = apply_wiki_sync(Path(existing_dir), compiled, sync_plan)
         if output_path is not None:
             fmt = export_format or ("zip" if str(output_path).lower().endswith(".zip") else "dir")
-            result["export"] = export_wiki_bundle(compiled, Path(output_path), export_format=fmt)
+            result["export"] = export_wiki_bundle(
+                compiled, Path(output_path), export_format=fmt, public_garden=public_garden
+            )
+        elif public_garden and compiled.public_garden_blocked:
+            check_public_garden_export_allowed(self.kb_registry.kb_get(kb_id).manifest)
         return result
+
+    # ADR-0015 Basanos Noesis Seams (BASANOS-214, BASANOS-224, BASANOS-229)
+
+    def init_audit_kb(
+        self,
+        engagement_id: str,
+        spec_files: Sequence[str | Path] = (),
+        *,
+        root_dir: str | Path | None = None,
+        title: str | None = None,
+        overwrite: bool = False,
+        live_network: bool = False,
+        allow_public_garden_export: bool = False,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        target_kb_id = (
+            engagement_id.strip().lower()
+            if engagement_id.strip().lower().startswith("kb_audit_")
+            else f"kb_audit_{engagement_id.strip().lower()}"
+        )
+        if token_scopes is not None:
+            mcp_auth.require_kb_scope(token_scopes, target_kb_id, "admin")
+        audit_kb = init_audit_kb(
+            engagement_id,
+            Path(root_dir) if root_dir is not None else self.settings.kbs,
+            spec_files,
+            title=title,
+            overwrite=overwrite,
+            live_network=live_network,
+            allow_public_garden_export=allow_public_garden_export,
+            memory=self.settings.memory,
+            threads=self.settings.threads,
+        )
+        return audit_kb.as_dict()
+
+    def spec_claim_crosswalk(
+        self,
+        kb_id: str,
+        symbols: Sequence[Mapping[str, Any]],
+        *,
+        min_score: float = 0.25,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        audit_kb = AuditKb.open(self.kb_registry, kb_id)
+        return spec_claim_crosswalk(audit_kb, symbols, min_score=min_score)
+
+    def triage_reachable_cves(
+        self,
+        dependencies: Sequence[Mapping[str, Any]],
+        advisories: Sequence[Mapping[str, Any]],
+        call_edges: Sequence[Mapping[str, Any]],
+        *,
+        entrypoints: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        return triage_reachable_cves(dependencies, advisories, call_edges, entrypoints=entrypoints)
 
     # Work in the background
 

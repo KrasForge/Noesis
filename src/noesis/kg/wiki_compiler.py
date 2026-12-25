@@ -1129,8 +1129,14 @@ def export_wiki_bundle(
     output_path: Path,
     *,
     export_format: str = "dir",
+    public_garden: bool = False,
 ) -> dict[str, Any]:
     """Write compiled wiki deterministically as ``dir``, ``zip``, or ``pack-v2``."""
+    if public_garden and compiled.public_garden_blocked:
+        raise NoesisError(
+            "custody_lattice_violation",
+            f"Public garden export of {compiled.kb_id!r} ({compiled.custody_class}) is forbidden by the custody lattice",
+        )
     if export_format not in ("dir", "zip", "pack-v2"):
         raise NoesisError("invalid_format", "export_format must be 'dir', 'zip', or 'pack-v2'")
 

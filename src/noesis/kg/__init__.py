@@ -2,6 +2,17 @@
 
 from __future__ import annotations
 
+from .basanos import (
+    AUDIT_KB_SCHEMA,
+    SPEC_CROSSWALK_SCHEMA,
+    AuditKb,
+    CodeSymbol,
+    SpecClauseSpan,
+    SpecDocumentRecord,
+    init_audit_kb,
+    spec_claim_crosswalk,
+    triage_reachable_cves,
+)
 from .deduction import (
     DATALOG_SCHEMA,
     OPT_PROBLEM_SCHEMA,
@@ -10,7 +21,14 @@ from .deduction import (
     build_datalog_payload,
     solve_minimal_cutset_locally,
 )
-from .federation import AttachedKb, CustodyLatticeViolation, FederatedKbSession, check_attach_allowed
+from .federation import (
+    AttachedKb,
+    CustodyLatticeViolation,
+    FederatedKbSession,
+    check_attach_allowed,
+    check_live_network_allowed,
+    check_public_garden_export_allowed,
+)
 from .ppr_bridge import (
     CHORAVP1_MAGIC,
     DEFAULT_ALPHA,
@@ -67,6 +85,7 @@ from .wiki_compiler import (
 )
 
 __all__ = [
+    "AUDIT_KB_SCHEMA",
     "CHORAVP1_MAGIC",
     "CUSTODY_CLASSES",
     "DATALOG_SCHEMA",
@@ -76,10 +95,13 @@ __all__ = [
     "OPT_PROBLEM_SCHEMA",
     "PACK_V2_SCHEMA",
     "RESTRICTED_CUSTODY_CLASSES",
+    "SPEC_CROSSWALK_SCHEMA",
     "WIKI_MANIFEST_SCHEMA",
     "WIKI_PAGE_SCHEMA",
     "AssertionInput",
     "AttachedKb",
+    "AuditKb",
+    "CodeSymbol",
     "CompiledWiki",
     "CompiledWikiPage",
     "CustodyLatticeViolation",
@@ -96,6 +118,8 @@ __all__ = [
     "KgStore",
     "PredicateDef",
     "ProjectedGraph",
+    "SpecClauseSpan",
+    "SpecDocumentRecord",
     "apply_wiki_sync",
     "assert_sql_allowed",
     "audit_path",
@@ -104,6 +128,8 @@ __all__ = [
     "build_datalog_payload",
     "build_pack_manifest_v2",
     "check_attach_allowed",
+    "check_live_network_allowed",
+    "check_public_garden_export_allowed",
     "compile_wiki",
     "compute_assertion_id",
     "decode_choravp1",
@@ -111,6 +137,7 @@ __all__ = [
     "dump_kb_manifest",
     "encode_choravp1",
     "export_wiki_bundle",
+    "init_audit_kb",
     "kb_create",
     "kb_export_snapshot",
     "kb_list",
@@ -123,6 +150,8 @@ __all__ = [
     "query_subgraph",
     "slugify_wiki_title",
     "solve_minimal_cutset_locally",
+    "spec_claim_crosswalk",
     "sync_wiki_against_existing",
+    "triage_reachable_cves",
     "verify_assertion_evidence",
 ]

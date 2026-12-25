@@ -25,6 +25,27 @@ from typing import Any
 
 from ..errors import NoesisError
 from ..schemas import problems
+from .d005_triage import (
+    CVE_TRIAGE_SCHEMA as CVE_TRIAGE_SCHEMA,
+)
+from .d005_triage import (
+    D005_PACK_ID as D005_PACK_ID,
+)
+from .d005_triage import (
+    AdvisoryRecord as AdvisoryRecord,
+)
+from .d005_triage import (
+    CallEdgeRecord as CallEdgeRecord,
+)
+from .d005_triage import (
+    DependencyRecord as DependencyRecord,
+)
+from .d005_triage import (
+    parse_cargo_lock as parse_cargo_lock,
+)
+from .d005_triage import (
+    triage_reachable_cves as triage_reachable_cves,
+)
 from .decimal import (
     DecimalMeta,
     known_schedule_catalog,
