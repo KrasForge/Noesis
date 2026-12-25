@@ -26,6 +26,10 @@ class Settings:
     host: str = "127.0.0.1"
     port: int = 8100
     areas: str = ""  # NOESIS_AREAS, comma-separated active area ids or "all"
+    tls_cert: Path | None = None
+    tls_key: Path | None = None
+    tls_client_ca: Path | None = None
+    health_port: int | None = None
 
     @property
     def warehouse(self) -> Path:
@@ -55,6 +59,22 @@ class Settings:
                 raise NoesisError("invalid_setting", f"NOESIS_{name} is a number of at least {least:g}")
             return value
 
+        def optional_path(name: str) -> Path | None:
+            raw = env.get(f"NOESIS_{name}", "").strip()
+            return Path(raw).expanduser() if raw else None
+
+        def optional_port(name: str) -> int | None:
+            raw = env.get(f"NOESIS_{name}", "").strip()
+            if not raw:
+                return None
+            try:
+                value = int(raw)
+            except ValueError:
+                value = 0
+            if not 1 <= value <= 65535:
+                raise NoesisError("invalid_setting", f"NOESIS_{name} is a TCP port between 1 and 65535")
+            return value
+
         memory = text("DUCKDB_MEM", "2GB").upper()
         if not _MEMORY.fullmatch(memory):
             raise NoesisError("invalid_setting", "NOESIS_DUCKDB_MEM is a size like 2GB or 512MB")
@@ -70,4 +90,8 @@ class Settings:
             host=text("MCP_HOST", "127.0.0.1"),
             port=int(number("MCP_PORT", "8100", 1)),
             areas=text("AREAS", ""),
+            tls_cert=optional_path("TLS_CERT"),
+            tls_key=optional_path("TLS_KEY"),
+            tls_client_ca=optional_path("TLS_CLIENT_CA"),
+            health_port=optional_port("HEALTH_PORT"),
         )

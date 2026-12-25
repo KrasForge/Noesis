@@ -2,26 +2,40 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import getpass
+import logging
 import os
-from collections.abc import AsyncIterator, Callable
+import signal
+import ssl
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
+import uvicorn
 from fastmcp import FastMCP
 from fastmcp.exceptions import ResourceError, ToolError
 from fastmcp.server.auth import AuthProvider
 from fastmcp.server.dependencies import get_access_token
 from mcp.types import ToolAnnotations
 from pydantic import Field, ValidationError
+from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
+from starlette.routing import Route
 
 from .. import __version__, embeddings
 from ..errors import NoesisError
 from ..service import Service, Worker
+from ..settings import Settings
 from . import auth
 from .spill import fetch, spill
+
+logger = logging.getLogger("noesis.mcp")
+FOLLOW_SECONDS = 30.0
 
 Area = Annotated[str, Field(description="id from list_areas")]
 AnyArea = Annotated[str | None, Field(description="id from list_areas")]
@@ -296,15 +310,182 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
     return server
 
 
+@dataclass(frozen=True)
+class Tls:
+    """Mutual-TLS files (server certificate, server private key, client CA bundle)."""
+
+    cert: Path
+    key: Path
+    client_ca: Path
+
+
+def _build_ssl_context(tls: Tls) -> ssl.SSLContext:
+    try:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.verify_mode = ssl.CERT_REQUIRED
+        context.load_cert_chain(str(tls.cert), str(tls.key))
+        context.load_verify_locations(cafile=str(tls.client_ca))
+    except (OSError, ssl.SSLError) as error:
+        raise NoesisError("invalid_tls", f"TLS files are not usable: {error}") from error
+    return context
+
+
+def resolve_tls(settings: Settings) -> Tls | None:
+    """Return validated mTLS configuration, None if TLS is unconfigured, or fail closed on partial/invalid TLS."""
+    files = (settings.tls_cert, settings.tls_key, settings.tls_client_ca)
+    if not any(files):
+        return None
+    if not all(files):
+        raise NoesisError(
+            "invalid_tls",
+            "mTLS requires all three files together: --tls-cert, --tls-key, and --tls-client-ca",
+        )
+    cert, key, client_ca = files
+    assert cert is not None and key is not None and client_ca is not None
+    missing = [str(path) for path in (cert, key, client_ca) if not path.is_file()]
+    if missing:
+        raise NoesisError("invalid_tls", f"missing TLS file(s): {', '.join(missing)}")
+    tls = Tls(cert=cert, key=key, client_ca=client_ca)
+    _build_ssl_context(tls)
+    return tls
+
+
+class _TlsContextHolder:
+    """Holds the active mTLS SSLContext and swaps it atomically when cert, key, or client CA rotates."""
+
+    def __init__(self, tls: Tls) -> None:
+        self.tls = tls
+        self._current = _build_ssl_context(tls)
+        self.outer = _build_ssl_context(tls)
+        self.outer.sni_callback = self._select
+
+    def _select(
+        self,
+        ssl_socket: ssl.SSLSocket | ssl.SSLObject,
+        _server_name: str | None,
+        _initial: ssl.SSLContext,
+    ) -> None:
+        ssl_socket.context = self._current
+
+    def reload(self) -> None:
+        fresh = _build_ssl_context(self.tls)
+        self._current = fresh
+        self.outer.load_cert_chain(str(self.tls.cert), str(self.tls.key))
+
+
+def _tls_stamp(tls: Tls) -> tuple[tuple[int, int], ...]:
+    return tuple(
+        (stat.st_mtime_ns, stat.st_ino) for stat in (os.stat(tls.cert), os.stat(tls.key), os.stat(tls.client_ca))
+    )
+
+
+async def follow_tls(holder: _TlsContextHolder) -> None:
+    seen = _tls_stamp(holder.tls)
+    while True:
+        await asyncio.sleep(FOLLOW_SECONDS)
+        try:
+            now = _tls_stamp(holder.tls)
+            if now == seen:
+                continue
+            holder.reload()
+            seen = now
+            logger.info("reloaded mTLS certificate, key, and client CA")
+        except (OSError, NoesisError) as error:
+            logger.warning("renewed mTLS files are not usable yet: %s", error)
+
+
+class _Listener(uvicorn.Server):
+    """Two listeners may share one event loop, so neither captures process signals directly."""
+
+    @contextlib.contextmanager
+    def capture_signals(self) -> Iterator[None]:
+        yield
+
+
+async def _health_route(_: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok", "version": __version__})
+
+
+async def serve_http(
+    service: Service,
+    provider: AuthProvider | None,
+    *,
+    tls: Tls | None = None,
+    health_port: int | None = None,
+    stop: asyncio.Event | None = None,
+    background: bool = True,
+) -> None:
+    settings = service.settings
+    if health_port is not None and health_port == settings.port:
+        raise NoesisError("invalid_setting", "NOESIS_HEALTH_PORT must differ from NOESIS_MCP_PORT")
+    server = build(service, provider, background=background)
+    app = server.http_app(transport="http")
+    holder = _TlsContextHolder(tls) if tls else None
+    common: dict[str, Any] = {
+        "host": settings.host,
+        "server_header": False,
+        "timeout_graceful_shutdown": 30,
+        "ws": "websockets-sansio",
+    }
+    ssl_files: dict[str, Any] = (
+        {
+            "ssl_certfile": str(tls.cert),
+            "ssl_keyfile": str(tls.key),
+            "ssl_ca_certs": str(tls.client_ca),
+            "ssl_cert_reqs": ssl.CERT_REQUIRED,
+        }
+        if tls
+        else {}
+    )
+    config = uvicorn.Config(app, port=settings.port, lifespan="on", **common, **ssl_files)
+    config.load()
+    if holder is not None:
+        config.ssl = holder.outer
+    listeners = [_Listener(config)]
+    if health_port is not None:
+        probe = Starlette(routes=[Route("/health", _health_route, methods=["GET"])])
+        listeners.append(_Listener(uvicorn.Config(probe, port=health_port, access_log=False, **common)))
+    stop = stop or asyncio.Event()
+    for number in (signal.SIGTERM, signal.SIGINT):
+        with contextlib.suppress(ValueError, RuntimeError):
+            asyncio.get_running_loop().add_signal_handler(number, stop.set)
+    follower = asyncio.create_task(follow_tls(holder)) if holder is not None else None
+    stopping = asyncio.create_task(stop.wait())
+    running: list[asyncio.Task[None]] = []
+    for listener in listeners:
+        task = asyncio.create_task(listener.serve())
+        running.append(task)
+        while not listener.started and not task.done():
+            await asyncio.sleep(0.02)
+        if task.done():
+            break
+    await asyncio.wait([stopping, *running], return_when=asyncio.FIRST_COMPLETED)
+    for listener in listeners:
+        listener.should_exit = True
+    try:
+        await asyncio.gather(*running)
+    finally:
+        for bg in (stopping, follower):
+            if bg is not None:
+                bg.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await bg
+
+
 def serve(service: Service, transport: Literal["stdio", "http"]) -> None:
     settings = service.settings
-    provider = auth.for_http(settings.host) if transport == "http" else None
-    _ = service.warehouse, service.control  # a locked or broken file is an error now, not at the first call
-    server = build(service, provider)
     try:
         if transport == "http":
-            server.run(transport="http", host=settings.host, port=settings.port, show_banner=False)
+            tls = resolve_tls(settings)
+            if settings.health_port is not None and settings.health_port == settings.port:
+                raise NoesisError("invalid_setting", "NOESIS_HEALTH_PORT must differ from NOESIS_MCP_PORT")
+            provider = auth.for_http(settings.host)
+            _ = service.warehouse, service.control  # a locked or broken file is an error now, not at the first call
+            asyncio.run(serve_http(service, provider, tls=tls, health_port=settings.health_port))
         else:
+            _ = service.warehouse, service.control
+            server = build(service, None)
             server.run(transport="stdio", show_banner=False)
     finally:
         service.close()
