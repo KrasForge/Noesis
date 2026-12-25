@@ -43,6 +43,10 @@ class Settings:
     def artifacts(self) -> Path:
         return self.home / "artifacts"
 
+    @property
+    def kbs(self) -> Path:
+        return self.home / "kbs"
+
     @classmethod
     def load(cls, environment: Mapping[str, str] | None = None) -> Settings:
         env = os.environ if environment is None else environment

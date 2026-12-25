@@ -2,7 +2,29 @@
 
 from __future__ import annotations
 
+from .deduction import (
+    DATALOG_SCHEMA,
+    OPT_PROBLEM_SCHEMA,
+    audit_path,
+    build_cutset_payload,
+    build_datalog_payload,
+    solve_minimal_cutset_locally,
+)
 from .federation import AttachedKb, CustodyLatticeViolation, FederatedKbSession, check_attach_allowed
+from .ppr_bridge import (
+    CHORAVP1_MAGIC,
+    DEFAULT_ALPHA,
+    DEFAULT_TOL,
+    ProjectedGraph,
+    build_bipartite_arrow,
+    decode_choravp1,
+    detect_communities,
+    encode_choravp1,
+    personalized_pagerank,
+    project_bitemporal_graph,
+    query_subgraph,
+    verify_assertion_evidence,
+)
 from .registry import (
     CUSTODY_CLASSES,
     MANIFEST_SCHEMA,
@@ -33,8 +55,13 @@ from .registry import (
 )
 
 __all__ = [
+    "CHORAVP1_MAGIC",
     "CUSTODY_CLASSES",
+    "DATALOG_SCHEMA",
+    "DEFAULT_ALPHA",
+    "DEFAULT_TOL",
     "MANIFEST_SCHEMA",
+    "OPT_PROBLEM_SCHEMA",
     "RESTRICTED_CUSTODY_CLASSES",
     "AssertionInput",
     "AttachedKb",
@@ -51,10 +78,18 @@ __all__ = [
     "KbRegistry",
     "KgStore",
     "PredicateDef",
+    "ProjectedGraph",
     "assert_sql_allowed",
+    "audit_path",
+    "build_bipartite_arrow",
+    "build_cutset_payload",
+    "build_datalog_payload",
     "check_attach_allowed",
     "compute_assertion_id",
+    "decode_choravp1",
+    "detect_communities",
     "dump_kb_manifest",
+    "encode_choravp1",
     "kb_create",
     "kb_export_snapshot",
     "kb_list",
@@ -62,5 +97,10 @@ __all__ = [
     "kb_verify",
     "load_predicates",
     "parse_kb_manifest",
+    "personalized_pagerank",
+    "project_bitemporal_graph",
+    "query_subgraph",
     "slugify_wiki_title",
+    "solve_minimal_cutset_locally",
+    "verify_assertion_evidence",
 ]

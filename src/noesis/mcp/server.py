@@ -102,6 +102,16 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
         except NoesisError as error:
             raise ToolError(str(error)) from error
 
+    def run_kb(work: Callable[[list[str] | None], dict[str, Any]]) -> dict[str, Any]:
+        token = get_access_token()
+        scopes = list(token.scopes) if token is not None else None
+        try:
+            return spill(service.settings.artifacts, work(scopes))
+        except auth.KbAuthorizationError as error:
+            raise ToolError(str(error)) from error
+        except NoesisError as error:
+            raise ToolError(str(error)) from error
+
     def tool(*, writes: bool = False) -> Callable[[Callable[..., Any]], Any]:
         hints = ToolAnnotations(
             readOnlyHint=not writes, destructiveHint=False, idempotentHint=True, openWorldHint=False
@@ -395,6 +405,96 @@ def build(service: Service, provider: AuthProvider | None = None, *, background:
                 honesty_metadata=honesty_metadata,
                 statistical=statistical,
             ),
+        )
+
+    @tool(writes=True)
+    def kb_manage_corpora(
+        action: Literal["list", "create", "status", "verify", "snapshot_export"],
+        kb_id: str | None = None,
+        manifest: dict[str, Any] | None = None,
+        output_path: str | None = None,
+        include_private: bool = False,
+    ) -> dict[str, Any]:
+        """List, create, inspect, verify, or export isolated ADR-009 knowledge bases."""
+        return run_kb(
+            lambda scopes: service.kb_manage_corpora(
+                action,
+                kb_id,
+                manifest=manifest,
+                output_path=output_path,
+                include_private=include_private,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def kg_resolve_entity(
+        query: str,
+        kb_id: str = "main",
+        attach_kbs: list[str] | None = None,
+        limit: Annotated[int, Field(ge=1, le=200)] = 20,
+    ) -> dict[str, Any]:
+        """Resolve surface strings, QIDs, LEIs, RORs, or PURLs in kb_id and attached KBs."""
+        return run_kb(
+            lambda scopes: service.kg_resolve_entity(
+                query,
+                kb_id=kb_id,
+                attach_kbs=attach_kbs,
+                limit=limit,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def kg_query_subgraph(
+        kb_id: str = "main",
+        query: str | None = None,
+        seed_entities: list[str] | None = None,
+        mode: Literal["ppr", "k_hop"] = "ppr",
+        hops: Annotated[int, Field(ge=1, le=6)] = 2,
+        top_k: Annotated[int, Field(ge=1, le=200)] = 20,
+        valid_at: ValidAt = None,
+        recorded_at: RecordedAt = None,
+        attach_kbs: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Run bitemporal k-hop or HippoRAG-2 PPR retrieval inside kb_id with CHORAVP1 layout."""
+        return run_kb(
+            lambda scopes: service.kg_query_subgraph(
+                kb_id=kb_id,
+                query=query,
+                seed_entities=seed_entities or (),
+                mode=mode,
+                hops=hops,
+                top_k=top_k,
+                valid_at=valid_at,
+                recorded_at=recorded_at,
+                attach_kbs=attach_kbs,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def kg_audit_path(
+        source_entity: str,
+        target_entity: str,
+        kb_id: str = "main",
+        max_hops: Annotated[int, Field(ge=1, le=8)] = 4,
+        valid_at: ValidAt = None,
+        recorded_at: RecordedAt = None,
+        attach_kbs: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Audit supporting/refuting paths with Logos Datalog closure and minimal epistemic cutsets."""
+        return run_kb(
+            lambda scopes: service.kg_audit_path(
+                source_entity,
+                target_entity,
+                kb_id=kb_id,
+                max_hops=max_hops,
+                valid_at=valid_at,
+                recorded_at=recorded_at,
+                attach_kbs=attach_kbs,
+                token_scopes=scopes,
+            )
         )
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:

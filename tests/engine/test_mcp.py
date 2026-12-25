@@ -23,10 +23,31 @@ from noesis.mcp import auth
 from noesis.mcp.server import build
 from noesis.mcp.spill import LIMIT
 
-TOOLS = {"list_areas", "describe_area_schema", "query_area_tables", "search_evidence", "verify_claim", "get_citation_span",
-         "diff_vintage", "export_evidence_bundle", "run_entity_match", "list_review_queue", "resolve_review_item", "manage_monitor",
-         "list_monitor_alerts", "route_intake_mode", "preflight_intake_mode", "start_intake_mode", "command_intake_mode",
-         "export_modulo_intake_handoff", "verify_quantitative_claim"}
+TOOLS = {
+    "list_areas",
+    "describe_area_schema",
+    "query_area_tables",
+    "search_evidence",
+    "verify_claim",
+    "get_citation_span",
+    "diff_vintage",
+    "export_evidence_bundle",
+    "run_entity_match",
+    "list_review_queue",
+    "resolve_review_item",
+    "manage_monitor",
+    "list_monitor_alerts",
+    "route_intake_mode",
+    "preflight_intake_mode",
+    "start_intake_mode",
+    "command_intake_mode",
+    "export_modulo_intake_handoff",
+    "verify_quantitative_claim",
+    "kb_manage_corpora",
+    "kg_resolve_entity",
+    "kg_query_subgraph",
+    "kg_audit_path",
+}
 
 
 def talk(service, work):
@@ -42,7 +63,12 @@ def test_thirteen_tools(service):
     assert {one.name for one in tools} == TOOLS
     assert all(one.description and len(one.description) < 200 for one in tools)
     assert {one.name for one in tools if not one.annotations.readOnlyHint} == {
-        "run_entity_match", "resolve_review_item", "manage_monitor", "start_intake_mode", "command_intake_mode"
+        "run_entity_match",
+        "resolve_review_item",
+        "manage_monitor",
+        "start_intake_mode",
+        "command_intake_mode",
+        "kb_manage_corpora",
     }
 
 
@@ -105,16 +131,33 @@ def test_over_http_with_tokens(tmp_path):
     item = made.list_review_queue()["items"][0]["id"]
     made.close()
     tokens = tmp_path / "tokens.json"
-    tokens.write_text(json.dumps({"reader-0123456789abcdef": {"client_id": "techne", "scopes": [auth.READ]},
-                                  "writer-0123456789abcdef": {"client_id": "modulo", "scopes": [auth.READ, auth.REVIEW]}}))
+    tokens.write_text(
+        json.dumps(
+            {
+                "reader-0123456789abcdef": {"client_id": "techne", "scopes": [auth.READ]},
+                "writer-0123456789abcdef": {"client_id": "modulo", "scopes": [auth.READ, auth.REVIEW]},
+            }
+        )
+    )
     tokens.chmod(0o600)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    env = {**os.environ, "PYTHONPATH": str(Path(auth.__file__).parents[2]), "NOESIS_HOME": str(tmp_path / "home"),
-           "NOESIS_PACKS_ROOT": str(tmp_path / "packs"), "NOESIS_METRON_ROOT": str(tmp_path / "metron"),
-           "NOESIS_COLD_ROOT": str(tmp_path / "cold"), "NOESIS_AREAS": "all", "NOESIS_DUCKDB_MEM": "512MB", "NOESIS_MCP_PORT": str(port), auth.FILE: str(tokens)}
-    server = subprocess.Popen([sys.executable, "-m", "noesis", "serve", "--transport", "http"], env=env, stderr=subprocess.PIPE)
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(Path(auth.__file__).parents[2]),
+        "NOESIS_HOME": str(tmp_path / "home"),
+        "NOESIS_PACKS_ROOT": str(tmp_path / "packs"),
+        "NOESIS_METRON_ROOT": str(tmp_path / "metron"),
+        "NOESIS_COLD_ROOT": str(tmp_path / "cold"),
+        "NOESIS_AREAS": "all",
+        "NOESIS_DUCKDB_MEM": "512MB",
+        "NOESIS_MCP_PORT": str(port),
+        auth.FILE: str(tokens),
+    }
+    server = subprocess.Popen(
+        [sys.executable, "-m", "noesis", "serve", "--transport", "http"], env=env, stderr=subprocess.PIPE
+    )
     url = f"http://127.0.0.1:{port}"
     try:
         for _ in range(150):
@@ -125,7 +168,9 @@ def test_over_http_with_tokens(tmp_path):
                 assert server.poll() is None, server.stderr.read().decode()
                 time.sleep(0.1)
         with pytest.raises(urllib.error.HTTPError) as error:
-            urllib.request.urlopen(urllib.request.Request(f"{url}/mcp", b"{}", {"Content-Type": "application/json"}), timeout=5)
+            urllib.request.urlopen(
+                urllib.request.Request(f"{url}/mcp", b"{}", {"Content-Type": "application/json"}), timeout=5
+            )
         assert error.value.code == 401
 
         async def work():

@@ -9,6 +9,7 @@ import logging
 import threading
 from collections.abc import Mapping, Sequence
 from functools import cached_property
+from pathlib import Path
 from typing import Any
 
 from . import monitors
@@ -25,6 +26,8 @@ from .federation import Federation, Table
 from .kb.search import search
 from .kb.store import Document, Publication, Warehouse
 from .kb.text import sha256
+from .kg import FederatedKbSession, KbRegistry, audit_path, query_subgraph
+from .mcp import auth as mcp_auth
 from .origins import OriginRegistry
 from .packs import Dataset, Pack, Packs
 from .settings import Settings
@@ -56,6 +59,10 @@ class Service:
     @cached_property
     def control(self) -> Control:
         return Control(self.settings.control)
+
+    @cached_property
+    def kb_registry(self) -> KbRegistry:
+        return KbRegistry(self.settings.kbs, memory=self.settings.memory, threads=self.settings.threads)
 
     def close(self) -> None:
         for name in ("warehouse", "control"):
@@ -523,6 +530,171 @@ class Service:
             released_column=released_column,
             honesty_metadata=honesty_metadata,
             statistical=statistical,
+        )
+
+    # ADR-009 Bitemporal Knowledge Graph & Multi-KB Operations (NOESIS-3302)
+
+    def _check_kb_access(
+        self,
+        kb_id: str,
+        action: Any,
+        token_scopes: Sequence[str] | None,
+    ) -> str | None:
+        custody_class: str | None = None
+        try:
+            custody_class = self.kb_registry.kb_get(kb_id).manifest.custody_class
+        except NoesisError:
+            custody_class = None
+        if token_scopes is not None:
+            mcp_auth.require_kb_scope(token_scopes, kb_id, action, custody_class=custody_class)
+        return custody_class
+
+    def kb_manage_corpora(
+        self,
+        action: str,
+        kb_id: str | None = None,
+        *,
+        manifest: Mapping[str, Any] | str | Path | None = None,
+        output_path: str | Path | None = None,
+        include_private: bool = False,
+        overwrite: bool = False,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        if action == "list":
+            items = self.kb_registry.kb_list()
+            if token_scopes is not None:
+                items = [
+                    item
+                    for item in items
+                    if mcp_auth.has_kb_scope(
+                        token_scopes,
+                        str(item["kb_id"]),
+                        "read",
+                        custody_class=str(item["custody_class"]),
+                    )
+                ]
+            return {"action": "list", "count": len(items), "kbs": items}
+        if action == "create":
+            if manifest is None:
+                raise NoesisError("invalid_query", "action='create' requires manifest")
+            target_kb_id = (
+                str(manifest["kb_id"]) if isinstance(manifest, Mapping) and "kb_id" in manifest else (kb_id or "")
+            )
+            if token_scopes is not None:
+                mcp_auth.require_kb_scope(token_scopes, target_kb_id or "*", "admin")
+            created = self.kb_registry.kb_create(manifest, overwrite=overwrite)
+            return {"action": "create", "kb": created.as_dict(), "kb_id": created.manifest.kb_id}
+        if not kb_id:
+            raise NoesisError("invalid_query", f"action={action!r} requires kb_id")
+        if action == "status":
+            self._check_kb_access(kb_id, "read", token_scopes)
+            return {"action": "status"} | self.kb_registry.kb_status(kb_id)
+        if action == "verify":
+            self._check_kb_access(kb_id, "read", token_scopes)
+            return {"action": "verify"} | self.kb_registry.kb_verify(kb_id)
+        if action == "snapshot_export":
+            if token_scopes is not None:
+                mcp_auth.require_kb_scope(token_scopes, kb_id, "admin")
+            dest = (
+                Path(output_path) if output_path is not None else self.settings.artifacts / f"{kb_id}_snapshot.tar.gz"
+            )
+            return {"action": "snapshot_export"} | self.kb_registry.kb_export_snapshot(
+                kb_id, dest, include_private=include_private
+            )
+        raise NoesisError("invalid_action", "action must be list, create, status, verify, or snapshot_export")
+
+    def kg_resolve_entity(
+        self,
+        query: str,
+        *,
+        kb_id: str = "main",
+        attach_kbs: Sequence[str] | None = None,
+        limit: int = 20,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        if attach_kbs:
+            for extra in attach_kbs:
+                self._check_kb_access(extra, "read", token_scopes)
+        with FederatedKbSession(self.kb_registry, kb_id, attach_kb_ids=attach_kbs) as session:
+            matches = session.resolve_entities(query, limit=_limit(limit))
+            attached = [a.kb_id for a in session.attached]
+            custody = session.host_record.manifest.custody_class
+        return {
+            "kb_id": kb_id,
+            "custody_class": custody,
+            "attached_kbs": attached,
+            "query": query,
+            "count": len(matches),
+            "matches": matches,
+        }
+
+    def kg_query_subgraph(
+        self,
+        *,
+        kb_id: str = "main",
+        query: str | None = None,
+        seed_entities: Sequence[str] = (),
+        mode: str = "ppr",
+        hops: int = 2,
+        top_k: int = 20,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        alpha: float = 0.85,
+        tol: float = 1e-7,
+        attach_kbs: Sequence[str] | None = None,
+        chora_url: str | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        if attach_kbs:
+            for extra in attach_kbs:
+                self._check_kb_access(extra, "read", token_scopes)
+        return query_subgraph(
+            self.kb_registry,
+            kb_id,
+            query=query,
+            seed_entities=seed_entities,
+            mode=mode,
+            hops=hops,
+            top_k=top_k,
+            valid_at=valid_at,
+            recorded_at=recorded_at,
+            alpha=alpha,
+            tol=tol,
+            attach_kb_ids=attach_kbs,
+            artifacts_dir=self.settings.artifacts,
+            chora_url=chora_url,
+        )
+
+    def kg_audit_path(
+        self,
+        source_entity: str,
+        target_entity: str,
+        *,
+        kb_id: str = "main",
+        max_hops: int = 4,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        attach_kbs: Sequence[str] | None = None,
+        logos_url: str | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        if attach_kbs:
+            for extra in attach_kbs:
+                self._check_kb_access(extra, "read", token_scopes)
+        return audit_path(
+            self.kb_registry,
+            kb_id,
+            source_entity,
+            target_entity,
+            max_hops=max_hops,
+            valid_at=valid_at,
+            recorded_at=recorded_at,
+            attach_kb_ids=attach_kbs,
+            logos_url=logos_url,
+            artifacts_dir=self.settings.artifacts,
         )
 
     # Work in the background
