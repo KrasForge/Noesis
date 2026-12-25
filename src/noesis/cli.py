@@ -62,9 +62,52 @@ def parser() -> argparse.ArgumentParser:
             one.add_argument("--quantity", type=json.loads, help='{"dataset": ..., "where": {...}, "value": "10.6"}')
         if name == "export":
             one.add_argument("--output", type=Path, required=True)
+            one.add_argument(
+                "--redacted-attested",
+                action="store_true",
+                help="emit a Steganos redacted_attested bundle (commits restricted bodies + TEE/ZK quote)",
+            )
+            one.add_argument(
+                "--target-tlp",
+                choices=("TLP:CLEAR", "TLP:GREEN", "TLP:AMBER", "TLP:AMBER+STRICT", "TLP:RED"),
+                default="TLP:GREEN",
+                help="target TLP level for --redacted-attested export",
+            )
+            one.add_argument(
+                "--source-tlp",
+                choices=("TLP:CLEAR", "TLP:GREEN", "TLP:AMBER", "TLP:AMBER+STRICT", "TLP:RED"),
+                default="TLP:RED",
+                help="default source TLP classification for --redacted-attested export",
+            )
+            one.add_argument("--attestation-quote", type=Path, help="JSON file with signed TEE/ZK attestation quote")
+            one.add_argument(
+                "--commitment-salts",
+                type=Path,
+                help="optional JSON mapping of doc_sha256 -> commitment salt for deterministic attestation",
+            )
+            one.add_argument(
+                "--pinned-measurements",
+                type=Path,
+                help="JSON list of pinned Oikos publish-image.yml measurement digests",
+            )
+            one.add_argument(
+                "--pinned-attester-keys",
+                type=Path,
+                help="JSON mapping of attester_key_id -> PEM or TrustedKey dict",
+            )
     one = commands.add_parser("verify-bundle", help="check a bundle offline")
     one.add_argument("file", type=Path)
     one.add_argument("--expect", help="the bundle_sha256 you were given by someone you trust")
+    one.add_argument(
+        "--pinned-measurements",
+        type=Path,
+        help="JSON list of pinned Oikos publish-image.yml measurement digests (for redacted_attested bundles)",
+    )
+    one.add_argument(
+        "--pinned-attester-keys",
+        type=Path,
+        help="JSON mapping of attester_key_id -> PEM or TrustedKey dict (for redacted_attested bundles)",
+    )
     one = commands.add_parser("export-cold", help="freeze tables of a DuckDB file to Parquet, once")
     one.add_argument("--database", type=Path, required=True)
     one.add_argument("--area", required=True)
@@ -232,12 +275,27 @@ def _kb_cli(settings: Settings, args: argparse.Namespace) -> tuple[Any, int]:
         service.close()
 
 
+def _load_optional_json(path: Path | None, label: str) -> Any:
+    if path is None:
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise NoesisError("invalid_setting", f"{label} ({path}) is not valid JSON") from error
+
+
 def run(args: argparse.Namespace) -> tuple[Any, int]:
     if args.command == "verify-bundle":
         from .verifier import bundle
 
+        pinned_measurements = _load_optional_json(args.pinned_measurements, "--pinned-measurements")
+        pinned_attester_keys = _load_optional_json(args.pinned_attester_keys, "--pinned-attester-keys")
         try:
-            found = bundle.verify(json.loads(args.file.read_text(encoding="utf-8")))
+            found = bundle.verify(
+                json.loads(args.file.read_text(encoding="utf-8")),
+                pinned_measurements=pinned_measurements,
+                pinned_attester_keys=pinned_attester_keys,
+            )
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
             raise NoesisError("invalid_bundle", "the file is not JSON") from error
         if args.expect and args.expect != found["bundle_sha256"]:
@@ -318,12 +376,29 @@ def run(args: argparse.Namespace) -> tuple[Any, int]:
         }
         if args.command == "verify":
             return service.verify_claim(args.text, **given), 0
-        made = service.export_evidence_bundle(args.text, **given)
+        if args.redacted_attested:
+            quote_payload = _load_optional_json(args.attestation_quote, "--attestation-quote")
+            salts_payload = _load_optional_json(args.commitment_salts, "--commitment-salts")
+            measurements_payload = _load_optional_json(args.pinned_measurements, "--pinned-measurements") or ()
+            attester_keys_payload = _load_optional_json(args.pinned_attester_keys, "--pinned-attester-keys")
+            made = service.export_redacted_attested_bundle(
+                args.text,
+                **given,
+                target_tlp=args.target_tlp,
+                default_source_tlp=args.source_tlp,
+                commitment_salts=salts_payload,
+                attestation_quote=quote_payload,
+                pinned_measurements=measurements_payload,
+                pinned_attester_keys=attester_keys_payload,
+            )
+        else:
+            made = service.export_evidence_bundle(args.text, **given)
         args.output.write_text(json.dumps(made, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return {
             "file": str(args.output),
             "bundle_sha256": made["bundle_sha256"],
             "verdict": made["answer"]["verdict"],
+            **({"bundle_mode": made["bundle_mode"]} if "bundle_mode" in made else {}),
         }, 0
     finally:
         service.close()

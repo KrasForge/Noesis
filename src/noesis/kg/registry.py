@@ -43,7 +43,7 @@ CUSTODY_CLASSES: tuple[str, ...] = (
 RESTRICTED_CUSTODY_CLASSES: frozenset[str] = frozenset({"engagement_airgap", "owner_private"})
 VALID_STANCES: frozenset[str] = frozenset({"SUPPORTS", "REFUTES"})
 VALID_DERIVATIONS: frozenset[str] = frozenset({"EXTRACTED", "TABULAR_METRON", "LOGOS_INFERRED"})
-VALID_LOCATOR_KINDS: frozenset[str] = frozenset({"utf8_char_range", "pdf_bbox", "metron_row_key"})
+VALID_LOCATOR_KINDS: frozenset[str] = frozenset({"utf8_char_range", "pdf_bbox", "metron_row_key", "zktls_presentation"})
 VALID_ENTITY_KINDS: frozenset[str] = frozenset(
     {"organization", "person_public", "location", "software_pkg", "statute", "asset", "concept", "event"}
 )

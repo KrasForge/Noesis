@@ -41,7 +41,7 @@ from .origins import OriginRegistry
 from .packs import Dataset, Pack, Packs
 from .settings import Settings
 from .times import AsOf
-from .verifier import bundle, engine, verify_quantitative_claim
+from .verifier import bundle, engine, steganos, verify_quantitative_claim
 from .verifier.spans import check_span, cite
 
 log = logging.getLogger("noesis")
@@ -294,6 +294,73 @@ class Service:
             made, registry=None if self.origin_registry.empty() else self.origin_registry
         )  # what cannot be checked offline is not handed out
         return made
+
+    def export_redacted_attested_bundle(
+        self,
+        claim: str,
+        area: str | None = None,
+        valid_at: str | None = None,
+        recorded_at: str | None = None,
+        evidence: Sequence[Mapping[str, Any]] = (),
+        quantity: Mapping[str, Any] | None = None,
+        caller: str = "local",
+        *,
+        target_tlp: str = "TLP:GREEN",
+        default_source_tlp: str = "TLP:RED",
+        source_tlp_by_doc: Mapping[str, str] | None = None,
+        commitment_salts: Mapping[str, str] | None = None,
+        predicate_summary: Mapping[str, Any] | None = None,
+        attestation_quote: steganos.AttestationQuote | Mapping[str, Any] | None = None,
+        attestation_kind: steganos.AttestationKind = "intel_tdx",
+        measurement_digest: str | None = None,
+        attester_key_id: str | None = None,
+        attester_private_key: steganos.SigningPrivateKey | None = None,
+        image_ref: str | None = None,
+        pinned_measurements: Sequence[str] = (),
+        pinned_attester_keys: Mapping[str, steganos.TrustedKey | Mapping[str, Any] | str] | None = None,
+        allow_unredacted_restricted: bool = False,
+        production_profile: bool = True,
+    ) -> dict[str, Any]:
+        """Export a Steganos ``redacted_attested`` bundle with zero restricted-TLP plaintext leakage."""
+        found = self.evidence(claim, area, valid_at, recorded_at, evidence, quantity, caller)
+        return bundle.make_redacted_attested(
+            found,
+            target_tlp=target_tlp,
+            default_source_tlp=default_source_tlp,
+            source_tlp_by_doc=source_tlp_by_doc,
+            commitment_salts=commitment_salts,
+            predicate_summary=predicate_summary,
+            attestation_quote=attestation_quote,
+            attestation_kind=attestation_kind,
+            measurement_digest=measurement_digest,
+            attester_key_id=attester_key_id,
+            attester_private_key=attester_private_key,
+            image_ref=image_ref,
+            pinned_measurements=pinned_measurements,
+            pinned_attester_keys=pinned_attester_keys,
+            allow_unredacted_restricted=allow_unredacted_restricted,
+            production_profile=production_profile,
+        )
+
+    def verify_zktls_presentation(
+        self,
+        presentation: steganos.ZkTlsPresentation | Mapping[str, Any],
+        *,
+        pinned_notary_keys: Mapping[str, steganos.TrustedKey | Mapping[str, Any] | str],
+        pinned_root_certs: Sequence[str | bytes],
+        verified_at: str | None = None,
+        production_profile: bool = True,
+        raise_on_error: bool = True,
+    ) -> dict[str, Any]:
+        """Verify a Steganos ``zktls_presentation`` fail-closed and return its serialized report."""
+        return steganos.verify_zktls_presentation(
+            presentation,
+            pinned_notary_keys=pinned_notary_keys,
+            pinned_root_certs=pinned_root_certs,
+            verified_at=verified_at,
+            production_profile=production_profile,
+            raise_on_error=raise_on_error,
+        ).as_dict()
 
     # Matching, reviews and monitors
 

@@ -19,6 +19,7 @@ classifiers = [
 # mcp stays <2 with fastmcp 3: every fastmcp 3.x requires mcp<2, and mcp 2
 # needs fastmcp 4 (#2744). Raise both together.
 dependencies = [
+  "cryptography>=43",
   "duckdb>=1.4,<2.0",
   "fastmcp>=3.0,<4.0",
   "jsonschema>=4.23,<5.0",

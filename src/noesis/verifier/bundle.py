@@ -6,6 +6,7 @@ A bundle has the whole text of each cited document, because digest and offsets a
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ..errors import NoesisError
@@ -14,6 +15,7 @@ from ..kb.text import sha256
 from ..origins import OriginRegistry
 from ..schemas import problems
 from ..times import AsOf, now
+from . import steganos
 from .engine import Evidence, conclude, identify
 
 SCHEMA = "noesis.evidence-bundle-v1"
@@ -31,8 +33,65 @@ def make(found: Evidence) -> dict[str, Any]:
     return bundle | {"bundle_sha256": identify(bundle)}
 
 
-def verify(bundle: Any, *, registry: OriginRegistry | None = None) -> dict[str, Any]:
+def make_redacted_attested(
+    found: Evidence,
+    *,
+    target_tlp: str = "TLP:GREEN",
+    default_source_tlp: str = "TLP:RED",
+    source_tlp_by_doc: Mapping[str, str] | None = None,
+    commitment_salts: Mapping[str, str] | None = None,
+    predicate_summary: Mapping[str, Any] | None = None,
+    attestation_quote: steganos.AttestationQuote | Mapping[str, Any] | None = None,
+    attestation_kind: steganos.AttestationKind = "intel_tdx",
+    measurement_digest: str | None = None,
+    attester_key_id: str | None = None,
+    attester_private_key: steganos.SigningPrivateKey | None = None,
+    image_ref: str | None = None,
+    pinned_measurements: Sequence[str] = (),
+    pinned_attester_keys: Mapping[str, steganos.TrustedKey | Mapping[str, Any] | str] | None = None,
+    allow_unredacted_restricted: bool = False,
+    production_profile: bool = True,
+) -> dict[str, Any]:
+    """Emit a Steganos ``redacted_attested`` bundle replacing restricted bodies with commitments + TEE/ZK quote."""
+    return steganos.export_redacted_attested_bundle(
+        found=found,
+        target_tlp=target_tlp,
+        default_source_tlp=default_source_tlp,
+        source_tlp_by_doc=source_tlp_by_doc,
+        commitment_salts=commitment_salts,
+        predicate_summary=predicate_summary,
+        attestation_quote=attestation_quote,
+        attestation_kind=attestation_kind,
+        measurement_digest=measurement_digest,
+        attester_key_id=attester_key_id,
+        attester_private_key=attester_private_key,
+        image_ref=image_ref,
+        pinned_measurements=pinned_measurements,
+        pinned_attester_keys=pinned_attester_keys,
+        allow_unredacted_restricted=allow_unredacted_restricted,
+        production_profile=production_profile,
+    )
+
+
+def verify(
+    bundle: Any,
+    *,
+    registry: OriginRegistry | None = None,
+    pinned_measurements: Sequence[str] | None = None,
+    pinned_attester_keys: Mapping[str, steganos.TrustedKey | Mapping[str, Any] | str] | None = None,
+    forbidden_plaintexts: Sequence[str] = (),
+    production_profile: bool = True,
+) -> dict[str, Any]:
     """Raises if anything is not right. Uses nothing but the bundle."""
+    if isinstance(bundle, Mapping) and bundle.get("bundle_mode") == steganos.BUNDLE_MODE_REDACTED_ATTESTED:
+        return steganos.verify_redacted_attested_bundle(
+            bundle,
+            pinned_measurements=pinned_measurements,
+            pinned_attester_keys=pinned_attester_keys,
+            forbidden_plaintexts=forbidden_plaintexts,
+            production_profile=production_profile,
+            raise_on_error=True,
+        )
     if wrong := problems("noesis.evidence-bundle-v1", bundle):
         raise NoesisError("invalid_bundle", "; ".join(wrong[:5]))
     if identify({key: value for key, value in bundle.items() if key != "bundle_sha256"}) != bundle["bundle_sha256"]:
