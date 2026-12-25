@@ -1,0 +1,91 @@
+# Article 24(5) EU Digital Services Act statements of reasons, light daily dump.
+# Free-text fields that may carry personal data are dropped in connector.py and 30_gold.sql
+# (platform-transparency-minimisation-v1).
+pack_api = "v1"
+area = "platform_transparency"
+title = "Platform transparency"
+
+[[tables]]
+id = "dsa_statements_of_reasons"
+title = "Content moderation statements of reasons submitted under Article 24(5) DSA (European Commission)"
+version = 1
+key = ["statement_id"]
+
+[tables.source]
+connector = "connector.py"
+address = "https://transparency.dsa.ec.europa.eu/data-download"
+format = "csv"
+timeout_s = 200
+
+[[tables.columns]]
+name = "statement_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "platform_uid"
+type = "text"
+required = true
+[[tables.columns]]
+name = "platform_name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "category"
+type = "text"
+required = true
+[[tables.columns]]
+name = "decision_ground"
+type = "text"
+required = true
+[[tables.columns]]
+name = "decision_visibility"
+type = "text"
+[[tables.columns]]
+name = "decision_account"
+type = "text"
+[[tables.columns]]
+name = "account_type"
+type = "text"
+[[tables.columns]]
+name = "content_type"
+type = "text"
+[[tables.columns]]
+name = "content_language"
+type = "text"
+[[tables.columns]]
+name = "territorial_scope"
+type = "text"
+[[tables.columns]]
+name = "source_type"
+type = "text"
+[[tables.columns]]
+name = "automated_detection"
+type = "text"
+[[tables.columns]]
+name = "automated_decision"
+type = "text"
+[[tables.columns]]
+name = "content_date"
+type = "date"
+[[tables.columns]]
+name = "application_date"
+type = "date"
+required = true
+[[tables.columns]]
+name = "created_at"
+type = "timestamp"
+required = true
+
+[tables.checks]
+event_time = "application_date"
+min_rows = 1
+max_shrink_ratio = 0.5
+
+[tables.schedule]
+every_minutes = 1440
+
+[tables.meta]
+publisher = "European Commission, DSA Transparency Database"
+licence = "Commission reuse policy (Decision 2011/833/EU), CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+dataset = "https://transparency.dsa.ec.europa.eu/data-download"

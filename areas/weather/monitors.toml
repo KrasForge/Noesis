@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "nasa_global_temperature"
+max_age_hours = 720
+max_row_delta = 0.05

@@ -1,0 +1,4 @@
+[[monitors]]
+asset = "epa_tsca_inventory"
+max_age_hours = 1440
+max_row_delta = 0.05

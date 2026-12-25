@@ -1,0 +1,5 @@
+[[monitors]]
+asset = "eurostat_hospital_beds"
+max_age_hours = 336
+max_row_delta = 0.1
+max_drift = 0.2
