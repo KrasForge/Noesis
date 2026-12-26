@@ -67,6 +67,9 @@ TOOLS = {
     "check_regulatory_crosswalk",
     "ingest_laplace_postmortem",
     "correlate_laplace_crash_signatures",
+    "index_lockfile_apis",
+    "lookup_pinned_api",
+    "verify_epistemic_publish_gate",
 }
 
 
@@ -95,6 +98,7 @@ def test_thirteen_tools(service):
         "init_d008_datasheet_kb",
         "purge_enclave",
         "ingest_laplace_postmortem",
+        "index_lockfile_apis",
     }
 
 

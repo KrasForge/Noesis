@@ -636,7 +636,7 @@ class KgStore:
                (entity_id, kb_id, entity_kind, canonical_name, wiki_slug, summary_cited,
                 decimal_division, wikidata_qid, lei, ror_id, cpe_or_purl,
                 person_research_flag, recorded_at, superseded_by)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS TIMESTAMPTZ), NULL)""",
             [
                 entity.entity_id,
                 self.kb_id,
@@ -693,7 +693,7 @@ class KgStore:
         self._conn.execute(
             """INSERT INTO kg_entity_aliases
                (source_pack, raw_identifier, entity_id, resolution_method, confidence, receipt_or_card_id, recorded_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, CAST(? AS TIMESTAMPTZ))""",
             [
                 source_pack,
                 raw_identifier,
@@ -769,7 +769,8 @@ class KgStore:
                 unit_ucum, ci_lower, ci_upper, sample_size_n, stance, derivation_kind,
                 origin_cluster_id, valid_from, valid_to, recorded_at, superseded_at, superseded_by,
                 logos_receipt_id)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                       CAST(? AS TIMESTAMPTZ), CAST(? AS TIMESTAMPTZ), CAST(? AS TIMESTAMPTZ), NULL, NULL, ?)""",
             [
                 assertion_id,
                 assertion.subject_id,
@@ -853,7 +854,7 @@ class KgStore:
         recorded = parse(recorded_at) if recorded_at else now()
         self._conn.execute(
             """INSERT INTO kg_passage_mentions (passage_id, entity_id, mention_weight, recorded_at)
-               VALUES (?, ?, ?, ?)""",
+               VALUES (?, ?, ?, CAST(? AS TIMESTAMPTZ))""",
             [passage_id, entity_id, float(mention_weight), recorded],
         )
 
@@ -882,7 +883,7 @@ class KgStore:
             if new_id == prior_assertion_id:
                 raise NoesisError("invalid_supersession", "replacement assertion must have a distinct assertion_id")
             self._conn.execute(
-                "UPDATE kg_assertions SET superseded_at = ?, superseded_by = ? WHERE assertion_id = ?",
+                "UPDATE kg_assertions SET superseded_at = CAST(? AS TIMESTAMPTZ), superseded_by = ? WHERE assertion_id = ?",
                 [when, new_id, prior_assertion_id],
             )
             self._conn.execute("COMMIT")
@@ -890,6 +891,42 @@ class KgStore:
                 "prior_assertion_id": prior_assertion_id,
                 "superseded_by": new_id,
                 "superseded_at": when,
+            }
+        except BaseException:
+            with contextlib.suppress(duckdb.Error):
+                self._conn.execute("ROLLBACK")
+            raise
+
+    def retract_assertion(
+        self,
+        assertion_id: str,
+        *,
+        retracted_at: str | None = None,
+        reason: str = "RETRACTED",
+    ) -> dict[str, str]:
+        """Audited append-only bitemporal retraction: stamps ``superseded_at`` without deleting history."""
+        self._ensure_writable()
+        row = self._conn.execute(
+            "SELECT assertion_id, superseded_at IS NOT NULL FROM kg_assertions WHERE assertion_id = ?",
+            [assertion_id],
+        ).fetchone()
+        if row is None:
+            raise NoesisError("unknown_assertion", f"cannot retract unknown assertion {assertion_id!r}")
+        if bool(row[1]):
+            raise NoesisError("already_superseded", f"assertion {assertion_id!r} was already superseded or retracted")
+        when = parse(retracted_at) if retracted_at else now()
+        marker = f"retracted:{reason.strip() or 'RETRACTED'}"
+        self._conn.execute("BEGIN")
+        try:
+            self._conn.execute(
+                "UPDATE kg_assertions SET superseded_at = CAST(? AS TIMESTAMPTZ), superseded_by = ? WHERE assertion_id = ?",
+                [when, marker, assertion_id],
+            )
+            self._conn.execute("COMMIT")
+            return {
+                "assertion_id": assertion_id,
+                "retracted_at": when,
+                "superseded_by": marker,
             }
         except BaseException:
             with contextlib.suppress(duckdb.Error):

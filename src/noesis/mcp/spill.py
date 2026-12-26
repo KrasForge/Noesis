@@ -111,6 +111,20 @@ TOP = (
     "query_signature",
     "query_signature_sha256",
     "correlation_count",
+    "ecosystem",
+    "package",
+    "version",
+    "pinned",
+    "package_count",
+    "symbol_count",
+    "approved",
+    "error_code",
+    "target_tlp",
+    "span_resolution_rate",
+    "unresolved_contradiction_count",
+    "verified_span_count",
+    "claim_count",
+    "claims_merkle_root",
 )
 
 

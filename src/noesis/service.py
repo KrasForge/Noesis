@@ -54,14 +54,18 @@ from .kg import (
     export_bitemporal_csr,
     export_engagement_airgap_bloom,
     export_wiki_bundle,
+    index_lockfile_apis,
     ingest_laplace_postmortem,
     init_audit_kb,
     init_d008_datasheet_kb,
+    lookup_pinned_api,
     purge_enclave,
     query_subgraph,
     run_bitemporal_kg_deduction,
     spec_claim_crosswalk,
     sync_wiki_against_existing,
+    verify_duckdb_bitemporal_hygiene,
+    verify_epistemic_publish_gate,
 )
 from .kg.airgap_registry import DEFAULT_BLOOM_FPR, DEFAULT_BLOOM_MIN_BITS, EngagementStatus
 from .mcp import auth as mcp_auth
@@ -1367,6 +1371,85 @@ class Service:
                 valid_at=valid_at,
                 known_at=known_at,
             )
+
+    # NOESIS-3501 Lockfile-Pinned API Grounding, NOESIS-3502 Temporal Audit & Wave 4 #049 Publish Gate
+
+    def index_lockfile_apis(
+        self,
+        kb_id: str,
+        lockfile_paths: Sequence[str | Path] = (),
+        *,
+        api_docs: Sequence[str | Path | Mapping[str, Any]] | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "write", token_scopes)
+        with self.kb_registry.open_store(kb_id, read_only=False) as store:
+            return index_lockfile_apis(store, lockfile_paths, api_docs=api_docs)
+
+    def lookup_pinned_api(
+        self,
+        kb_id: str,
+        *,
+        ecosystem: str,
+        package: str,
+        version: str,
+        symbol: str | None = None,
+        max_bytes: int = 2048,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        with self.kb_registry.open_store(kb_id, read_only=True) as store:
+            return lookup_pinned_api(
+                store,
+                ecosystem=ecosystem,
+                package=package,
+                version=version,
+                symbol=symbol,
+                max_bytes=max_bytes,
+            )
+
+    def verify_epistemic_publish_gate(
+        self,
+        manuscript_claims: Sequence[Mapping[str, Any]],
+        *,
+        kb_id: str | None = None,
+        target_tlp: str = "TLP:CLEAR",
+        valid_at: str | None = None,
+        known_at: str | None = None,
+        source_documents: Mapping[str, str] | None = None,
+        custody_class: str | None = None,
+        custody_tier: str | None = None,
+        raise_on_error: bool = False,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        if kb_id is not None:
+            self._check_kb_access(kb_id, "read", token_scopes)
+            record = self.kb_registry.kb_get(kb_id)
+            return verify_epistemic_publish_gate(
+                record,
+                manuscript_claims,
+                target_tlp=target_tlp,
+                valid_at=valid_at,
+                known_at=known_at,
+                source_documents=source_documents,
+                custody_class=custody_class,
+                custody_tier=custody_tier,
+                raise_on_error=raise_on_error,
+            )
+        return verify_epistemic_publish_gate(
+            None,
+            manuscript_claims,
+            target_tlp=target_tlp,
+            valid_at=valid_at,
+            known_at=known_at,
+            source_documents=source_documents,
+            custody_class=custody_class,
+            custody_tier=custody_tier,
+            raise_on_error=raise_on_error,
+        )
+
+    def verify_duckdb_bitemporal_hygiene(self) -> dict[str, Any]:
+        return verify_duckdb_bitemporal_hygiene()
 
     # Work in the background
 
