@@ -100,6 +100,17 @@ TOP = (
     "receipt_id",
     "target_license",
     "linking_mode",
+    "postmortem_id",
+    "crash_signature",
+    "crash_signature_sha256",
+    "target_sha256",
+    "schedule_sha256",
+    "transcript_sha256",
+    "laplace_binary_sha256",
+    "ansi_bytes_stripped",
+    "query_signature",
+    "query_signature_sha256",
+    "correlation_count",
 )
 
 

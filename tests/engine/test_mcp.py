@@ -65,6 +65,8 @@ TOOLS = {
     "compute_epistemic_fragility_cutset",
     "check_spdx_license_compliance",
     "check_regulatory_crosswalk",
+    "ingest_laplace_postmortem",
+    "correlate_laplace_crash_signatures",
 }
 
 
@@ -92,6 +94,7 @@ def test_thirteen_tools(service):
         "export_engagement_airgap_bloom",
         "init_d008_datasheet_kb",
         "purge_enclave",
+        "ingest_laplace_postmortem",
     }
 
 
