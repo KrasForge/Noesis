@@ -35,6 +35,7 @@ from .kg import (
     DatasheetKb,
     FederatedKbSession,
     KbRegistry,
+    LaplaceCustodyTier,
     LogosHttpClient,
     PurgeableCustodyTier,
     analyze_bitemporal_kg_via_chora,
@@ -47,11 +48,13 @@ from .kg import (
     check_spdx_license_compliance,
     compile_wiki,
     compute_epistemic_fragility_cutset,
+    correlate_laplace_crash_signatures,
     datasheet_pin_errata_crosswalk,
     distill_session_artifacts,
     export_bitemporal_csr,
     export_engagement_airgap_bloom,
     export_wiki_bundle,
+    ingest_laplace_postmortem,
     init_audit_kb,
     init_d008_datasheet_kb,
     purge_enclave,
@@ -1300,6 +1303,70 @@ class Service:
             logos_client=logos_client,
             traceparent=traceparent,
         )
+
+    # ADR-0022 Laplace Verified Postmortem & Crash Signature Store (#3041)
+
+    def ingest_laplace_postmortem(
+        self,
+        kb_id: str,
+        *,
+        receipt: Mapping[str, Any],
+        slice_v1: Mapping[str, Any],
+        custody_tier: LaplaceCustodyTier | str = "d005_software_security",
+        transcript_sha256: str | None = None,
+        audit_id: str | None = None,
+        engagement_id: str | None = None,
+        target_name: str | None = None,
+        valid_from: str | None = None,
+        valid_to: str | None = None,
+        recorded_at: str | None = None,
+        origin_cluster_id: str | None = None,
+        include_sanitized_slice: bool = False,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "write", token_scopes)
+        with self.kb_registry.open_store(kb_id, read_only=False) as store:
+            return ingest_laplace_postmortem(
+                store,
+                receipt=receipt,
+                slice_v1=slice_v1,
+                custody_tier=custody_tier,
+                transcript_sha256=transcript_sha256,
+                audit_id=audit_id,
+                engagement_id=engagement_id,
+                target_name=target_name,
+                valid_from=valid_from,
+                valid_to=valid_to,
+                recorded_at=recorded_at,
+                origin_cluster_id=origin_cluster_id,
+                include_sanitized_slice=include_sanitized_slice,
+            )
+
+    def correlate_laplace_crash_signatures(
+        self,
+        kb_id: str,
+        *,
+        slice_v1_or_signature: Mapping[str, Any] | str,
+        custody_tier: LaplaceCustodyTier | str = "d005_software_security",
+        limit: int = 10,
+        min_score: float = 0.2,
+        engagement_id: str | None = None,
+        valid_at: str | None = None,
+        known_at: str | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        with self.kb_registry.open_store(kb_id, read_only=True) as store:
+            return correlate_laplace_crash_signatures(
+                store,
+                slice_v1_or_signature=slice_v1_or_signature,
+                custody_tier=custody_tier,
+                limit=limit,
+                min_score=min_score,
+                engagement_id=engagement_id,
+                valid_at=valid_at,
+                known_at=known_at,
+            )
 
     # Work in the background
 

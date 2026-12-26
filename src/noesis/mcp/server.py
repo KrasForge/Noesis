@@ -157,6 +157,17 @@ def build(
         direct_custody = arguments.get("custody_class")
         if isinstance(direct_custody, str) and direct_custody:
             candidates.append(direct_custody)
+        direct_tier = arguments.get("custody_tier")
+        if isinstance(direct_tier, str) and direct_tier:
+            tier_to_class = {
+                "engagement_airgap": "engagement_airgap",
+                "d005_software_security": "topical_corpus",
+                "pdk_nda_airgap": "engagement_airgap",
+                "personal_vault": "owner_private",
+                "internal_eng": "topical_corpus",
+            }
+            if direct_tier in tier_to_class:
+                candidates.append(tier_to_class[direct_tier])
         csr_payload = arguments.get("csr_payload")
         if isinstance(csr_payload, Mapping):
             csr_custody = csr_payload.get("custody_class")
@@ -999,6 +1010,68 @@ def build(
                 logos_endpoint=logos_endpoint,
                 traceparent=traceparent,
             ),
+        )
+
+    @tool(writes=True)
+    def ingest_laplace_postmortem(
+        kb_id: str,
+        receipt: dict[str, Any],
+        slice_v1: dict[str, Any],
+        custody_tier: Literal["d005_software_security", "engagement_airgap"] = "d005_software_security",
+        transcript_sha256: str | None = None,
+        audit_id: str | None = None,
+        engagement_id: str | None = None,
+        target_name: str | None = None,
+        valid_from: str | None = None,
+        valid_to: str | None = None,
+        recorded_at: str | None = None,
+        origin_cluster_id: str | None = None,
+        include_sanitized_slice: bool = False,
+    ) -> dict[str, Any]:
+        """Ingest a LAPLACE-INV-02 verified postmortem and normalized crash signature into a custody-isolated KB."""
+        return run_kb(
+            lambda scopes: service.ingest_laplace_postmortem(
+                kb_id,
+                receipt=receipt,
+                slice_v1=slice_v1,
+                custody_tier=custody_tier,
+                transcript_sha256=transcript_sha256,
+                audit_id=audit_id,
+                engagement_id=engagement_id,
+                target_name=target_name,
+                valid_from=valid_from,
+                valid_to=valid_to,
+                recorded_at=recorded_at,
+                origin_cluster_id=origin_cluster_id,
+                include_sanitized_slice=include_sanitized_slice,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def correlate_laplace_crash_signatures(
+        kb_id: str,
+        slice_v1_or_signature: dict[str, Any] | str,
+        custody_tier: Literal["d005_software_security", "engagement_airgap"] = "d005_software_security",
+        limit: Annotated[int, Field(ge=1, le=200)] = 10,
+        min_score: Annotated[float, Field(ge=0.0, le=1.0)] = 0.2,
+        engagement_id: str | None = None,
+        valid_at: ValidAt = None,
+        known_at: RecordedAt = None,
+    ) -> dict[str, Any]:
+        """Correlate recurring Laplace fault signatures across audits strictly within allowed custody tiers."""
+        return run_kb(
+            lambda scopes: service.correlate_laplace_crash_signatures(
+                kb_id,
+                slice_v1_or_signature=slice_v1_or_signature,
+                custody_tier=custody_tier,
+                limit=limit,
+                min_score=min_score,
+                engagement_id=engagement_id,
+                valid_at=valid_at,
+                known_at=known_at,
+                token_scopes=scopes,
+            )
         )
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
