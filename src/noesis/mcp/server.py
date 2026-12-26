@@ -1074,6 +1074,87 @@ def build(
             )
         )
 
+    @tool(writes=True)
+    def index_lockfile_apis(
+        kb_id: str,
+        lockfile_paths: list[str] | None = None,
+        api_docs: list[str | dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Parse lockfiles and API/ADR/OpenWiki docs into d005_software_packages tables with INV-01 spans."""
+        return run_kb(
+            lambda scopes: service.index_lockfile_apis(
+                kb_id,
+                lockfile_paths or (),
+                api_docs=api_docs,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def lookup_pinned_api(
+        kb_id: str,
+        ecosystem: str,
+        package: str,
+        version: str,
+        symbol: str | None = None,
+        max_bytes: Annotated[int, Field(ge=512, le=2048)] = 2048,
+    ) -> dict[str, Any]:
+        """Return sub-2 KiB lockfile-pinned API signatures, deprecations, and INV-01 SHA-256 character spans."""
+        return run_kb(
+            lambda scopes: service.lookup_pinned_api(
+                kb_id,
+                ecosystem=ecosystem,
+                package=package,
+                version=version,
+                symbol=symbol,
+                max_bytes=max_bytes,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def verify_epistemic_publish_gate(
+        manuscript_claims: list[dict[str, Any]],
+        kb_id: str | None = None,
+        target_tlp: str = "TLP:CLEAR",
+        valid_at: ValidAt = None,
+        known_at: RecordedAt = None,
+        source_documents: dict[str, str] | None = None,
+        custody_class: str | None = None,
+        custody_tier: str | None = None,
+        raise_on_error: bool = False,
+    ) -> dict[str, Any]:
+        """Run #049 epistemic publish gate verifying 100% SHA-256 citation spans, zero conflicts, and TLP custody."""
+        if kb_id is not None:
+            return run_kb(
+                lambda scopes: service.verify_epistemic_publish_gate(
+                    manuscript_claims,
+                    kb_id=kb_id,
+                    target_tlp=target_tlp,
+                    valid_at=valid_at,
+                    known_at=known_at,
+                    source_documents=source_documents,
+                    custody_class=custody_class,
+                    custody_tier=custody_tier,
+                    raise_on_error=raise_on_error,
+                    token_scopes=scopes,
+                )
+            )
+        return run(
+            auth.READ,
+            lambda _: service.verify_epistemic_publish_gate(
+                manuscript_claims,
+                kb_id=None,
+                target_tlp=target_tlp,
+                valid_at=valid_at,
+                known_at=known_at,
+                source_documents=source_documents,
+                custody_class=custody_class,
+                custody_tier=custody_tier,
+                raise_on_error=raise_on_error,
+            ),
+        )
+
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
         try:
             caller(auth.READ)

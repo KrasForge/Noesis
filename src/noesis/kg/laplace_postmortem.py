@@ -914,7 +914,10 @@ def ingest_laplace_postmortem(
         effective_kb_id = kb_id_meta or (active_store.kb_id if active_store is not None else "laplace_local")
 
         existing = conn.execute(
-            "SELECT assertion_ids_json, CAST(valid_from AS VARCHAR), CAST(valid_to AS VARCHAR), CAST(recorded_at AS VARCHAR) "
+            "SELECT assertion_ids_json, "
+            "strftime(valid_from AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%S.%fZ'), "
+            "CASE WHEN valid_to IS NULL THEN NULL ELSE strftime(valid_to AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%S.%fZ') END, "
+            "strftime(recorded_at AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%S.%fZ') "
             "FROM laplace_postmortems WHERE postmortem_id = ?",
             [postmortem_id],
         ).fetchone()
@@ -1325,8 +1328,10 @@ def correlate_laplace_crash_signatures(
             "crash_signature, crash_signature_sha256, trap_signal, causal_hop_kinds_json, "
             "symbol_family, feature_tokens_json, receipt_sha256, target_sha256, schedule_sha256, "
             "transcript_sha256, laplace_binary_sha256, post_state_sha256, slice_sha256, "
-            "assertion_ids_json, CAST(valid_from AS VARCHAR), CAST(valid_to AS VARCHAR), "
-            "CAST(recorded_at AS VARCHAR) "
+            "assertion_ids_json, "
+            "strftime(valid_from AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%S.%fZ'), "
+            "CASE WHEN valid_to IS NULL THEN NULL ELSE strftime(valid_to AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%S.%fZ') END, "
+            "strftime(recorded_at AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%S.%fZ') "
             "FROM laplace_postmortems "
             f"WHERE {' AND '.join(where_clauses)} "
             "ORDER BY recorded_at DESC, postmortem_id ASC"

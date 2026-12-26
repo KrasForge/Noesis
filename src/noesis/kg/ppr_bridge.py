@@ -231,7 +231,7 @@ def project_bitemporal_graph(
                     WHERE recorded_at <= CAST(? AS TIMESTAMPTZ)
                       AND (superseded_at IS NULL OR superseded_at > CAST(? AS TIMESTAMPTZ))
                       AND (valid_from IS NULL OR valid_from <= CAST(? AS TIMESTAMPTZ))
-                      AND (valid_to IS NULL OR valid_to >= CAST(? AS TIMESTAMPTZ))
+                      AND (valid_to IS NULL OR valid_to > CAST(? AS TIMESTAMPTZ))
                     ORDER BY assertion_id""",
                 [point.recorded_at, point.recorded_at, point.valid_at, point.valid_at],
             ).fetchall()
