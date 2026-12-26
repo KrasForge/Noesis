@@ -888,6 +888,119 @@ def build(
             ),
         )
 
+    @tool()
+    def run_bitemporal_kg_deduction(
+        kb_id: str,
+        valid_at: str | None,
+        known_at: str,
+        templates: list[Literal["ownership_rollup.dl", "bitemporal_conflict.dl"]] | None = None,
+        custody_class: str | None = None,
+        functional_predicates: list[str] | None = None,
+        control_threshold: Annotated[float, Field(gt=0.0, le=1.0)] = 0.25,
+        logos_endpoint: str | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        """Run Logos Souffle ownership rollup and bitemporal conflict deduction over read-only TSV facts."""
+        selected = tuple(templates) if templates else ("ownership_rollup.dl", "bitemporal_conflict.dl")
+        return run_kb(
+            lambda scopes: service.run_bitemporal_kg_deduction(
+                kb_id,
+                valid_at=valid_at,
+                known_at=known_at,
+                templates=selected,
+                custody_class=custody_class,
+                functional_predicates=functional_predicates,
+                control_threshold=control_threshold,
+                logos_endpoint=logos_endpoint,
+                traceparent=traceparent,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def compute_epistemic_fragility_cutset(
+        kb_id: str,
+        claim_assertion_id: str,
+        valid_at: str,
+        known_at: str,
+        custody_class: str | None = None,
+        max_hops: Annotated[int, Field(ge=1, le=10)] = 6,
+        support_paths: list[list[str]] | None = None,
+        logos_endpoint: str | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        """Compute minimal supporting assertion_id cutset invalidating a claim via Logos Clingo ASP."""
+        return run_kb(
+            lambda scopes: service.compute_epistemic_fragility_cutset(
+                kb_id,
+                claim_assertion_id,
+                valid_at=valid_at,
+                known_at=known_at,
+                custody_class=custody_class,
+                max_hops=max_hops,
+                support_paths=support_paths,
+                logos_endpoint=logos_endpoint,
+                traceparent=traceparent,
+                token_scopes=scopes,
+            )
+        )
+
+    @tool()
+    def check_spdx_license_compliance(
+        dependencies: list[dict[str, Any]],
+        target_license: str,
+        linking_mode: Literal["static", "dynamic", "network"] = "static",
+        dependency_edges: list[dict[str, Any]] | None = None,
+        root_package: str | None = None,
+        normative_rules: list[dict[str, Any]] | None = None,
+        custody_class: str = "topical_corpus",
+        logos_endpoint: str | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        """Check transitive SPDX dependency licenses against target distribution via ADR-008 Z3 lowering."""
+        return run(
+            auth.READ,
+            lambda _: service.check_spdx_license_compliance(
+                dependencies,
+                target_license,
+                linking_mode=linking_mode,
+                dependency_edges=dependency_edges,
+                root_package=root_package,
+                normative_rules=normative_rules,
+                custody_class=custody_class,
+                logos_endpoint=logos_endpoint,
+                traceparent=traceparent,
+            ),
+        )
+
+    @tool()
+    def check_regulatory_crosswalk(
+        frameworks: list[str],
+        evidence_artifacts: list[dict[str, Any]],
+        retention_mandates: list[dict[str, Any]] | None = None,
+        controls: list[dict[str, Any]] | None = None,
+        normative_rules: list[dict[str, Any]] | None = None,
+        as_of: str | None = None,
+        custody_class: str = "topical_corpus",
+        logos_endpoint: str | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        """Lower regulatory control obligations and retention/purge mandates into Logos Z3 compliance checks."""
+        return run(
+            auth.READ,
+            lambda _: service.check_regulatory_crosswalk(
+                frameworks,
+                evidence_artifacts,
+                retention_mandates=retention_mandates,
+                controls=controls,
+                normative_rules=normative_rules,
+                as_of=as_of,
+                custody_class=custody_class,
+                logos_endpoint=logos_endpoint,
+                traceparent=traceparent,
+            ),
+        )
+
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
         try:
             caller(auth.READ)
