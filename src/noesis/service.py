@@ -35,6 +35,7 @@ from .kg import (
     DatasheetKb,
     FederatedKbSession,
     KbRegistry,
+    LogosHttpClient,
     PurgeableCustodyTier,
     analyze_bitemporal_kg_via_chora,
     apply_wiki_sync,
@@ -42,7 +43,10 @@ from .kg import (
     audit_quantitative_claim,
     check_airgap_exclusion,
     check_public_garden_export_allowed,
+    check_regulatory_crosswalk,
+    check_spdx_license_compliance,
     compile_wiki,
+    compute_epistemic_fragility_cutset,
     datasheet_pin_errata_crosswalk,
     distill_session_artifacts,
     export_bitemporal_csr,
@@ -52,6 +56,7 @@ from .kg import (
     init_d008_datasheet_kb,
     purge_enclave,
     query_subgraph,
+    run_bitemporal_kg_deduction,
     spec_claim_crosswalk,
     sync_wiki_against_existing,
 )
@@ -1174,6 +1179,126 @@ class Service:
             chora_runner=chora_runner,
             kb_spans=kb_spans,
             allow_caller_assumed=allow_caller_assumed,
+        )
+
+    # ADR-0021 Logos Bitemporal KG Deduction, Epistemic Fragility Cutsets & Normative Z3 (LOGOS-228, LOGOS-229)
+
+    def run_bitemporal_kg_deduction(
+        self,
+        kb_id: str,
+        *,
+        valid_at: str | None,
+        known_at: str,
+        templates: Sequence[str] = ("ownership_rollup.dl", "bitemporal_conflict.dl"),
+        custody_class: str | None = None,
+        functional_predicates: Sequence[str] | None = None,
+        control_threshold: float = 0.25,
+        logos_endpoint: str | None = None,
+        logos_client: LogosHttpClient | None = None,
+        traceparent: str | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        record = self.kb_registry.kb_get(kb_id)
+        effective_custody = custody_class or record.manifest.custody_class
+        with self.kb_registry.open_store(kb_id, read_only=True) as store:
+            return run_bitemporal_kg_deduction(
+                store,
+                valid_at=valid_at,
+                known_at=known_at,
+                templates=templates,
+                custody_class=effective_custody,
+                functional_predicates=functional_predicates,
+                control_threshold=control_threshold,
+                logos_endpoint=logos_endpoint,
+                logos_client=logos_client,
+                traceparent=traceparent,
+            )
+
+    def compute_epistemic_fragility_cutset(
+        self,
+        kb_id: str,
+        claim_assertion_id: str,
+        *,
+        valid_at: str,
+        known_at: str,
+        custody_class: str | None = None,
+        max_hops: int = 6,
+        support_paths: Sequence[Sequence[str]] | None = None,
+        logos_endpoint: str | None = None,
+        logos_client: LogosHttpClient | None = None,
+        traceparent: str | None = None,
+        token_scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        self._check_kb_access(kb_id, "read", token_scopes)
+        record = self.kb_registry.kb_get(kb_id)
+        effective_custody = custody_class or record.manifest.custody_class
+        with self.kb_registry.open_store(kb_id, read_only=True) as store:
+            return compute_epistemic_fragility_cutset(
+                store,
+                claim_assertion_id,
+                valid_at=valid_at,
+                known_at=known_at,
+                custody_class=effective_custody,
+                max_hops=max_hops,
+                support_paths=support_paths,
+                logos_endpoint=logos_endpoint,
+                logos_client=logos_client,
+                traceparent=traceparent,
+            )
+
+    def check_spdx_license_compliance(
+        self,
+        dependencies: Sequence[Mapping[str, Any]],
+        target_license: str,
+        *,
+        linking_mode: str = "static",
+        dependency_edges: Sequence[Mapping[str, Any]] | None = None,
+        root_package: str | None = None,
+        normative_rules: Sequence[Mapping[str, Any]] | None = None,
+        custody_class: str = "topical_corpus",
+        logos_endpoint: str | None = None,
+        logos_client: LogosHttpClient | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        return check_spdx_license_compliance(
+            dependencies,
+            target_license,
+            linking_mode=linking_mode,
+            dependency_edges=dependency_edges,
+            root_package=root_package,
+            normative_rules=normative_rules,
+            custody_class=custody_class,
+            logos_endpoint=logos_endpoint,
+            logos_client=logos_client,
+            traceparent=traceparent,
+        )
+
+    def check_regulatory_crosswalk(
+        self,
+        frameworks: Sequence[str],
+        evidence_artifacts: Sequence[Mapping[str, Any]],
+        *,
+        retention_mandates: Sequence[Mapping[str, Any]] | None = None,
+        controls: Sequence[Mapping[str, Any]] | None = None,
+        normative_rules: Sequence[Mapping[str, Any]] | None = None,
+        as_of: str | None = None,
+        custody_class: str = "topical_corpus",
+        logos_endpoint: str | None = None,
+        logos_client: LogosHttpClient | None = None,
+        traceparent: str | None = None,
+    ) -> dict[str, Any]:
+        return check_regulatory_crosswalk(
+            frameworks,
+            evidence_artifacts,
+            retention_mandates=retention_mandates,
+            controls=controls,
+            normative_rules=normative_rules,
+            as_of=as_of,
+            custody_class=custody_class,
+            logos_endpoint=logos_endpoint,
+            logos_client=logos_client,
+            traceparent=traceparent,
         )
 
     # Work in the background

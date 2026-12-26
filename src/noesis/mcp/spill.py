@@ -88,6 +88,18 @@ TOP = (
     "trajectories_executed",
     "backend",
     "witness_sha256",
+    "compliant",
+    "conflict_count",
+    "derived_fact_count",
+    "uncovered_count",
+    "covered_count",
+    "violation_count",
+    "claim_assertion_id",
+    "fragility_classification",
+    "facts_sha256",
+    "receipt_id",
+    "target_license",
+    "linking_mode",
 )
 
 

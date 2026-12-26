@@ -61,6 +61,10 @@ TOOLS = {
     "export_bitemporal_csr",
     "analyze_bitemporal_kg_via_chora",
     "audit_quantitative_claim",
+    "run_bitemporal_kg_deduction",
+    "compute_epistemic_fragility_cutset",
+    "check_spdx_license_compliance",
+    "check_regulatory_crosswalk",
 }
 
 
