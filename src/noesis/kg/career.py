@@ -171,7 +171,7 @@ def import_dossier(
             os.replace(partial, path)
         stored.append({"note_id": note_id, "doc_sha256": digest, "bytes": len(text.encode()), "new": new})
     index = {} if replace else _index(record)
-    index |= {row["note_id"]: {"kind": kinds[row["note_id"]], "doc_sha256": row["doc_sha256"]} for row in stored}
+    index |= {note_id: {"kind": kinds[note_id], "doc_sha256": digest} for note_id, digest, _ in found}
     partial = record.capture_root / f"{INDEX}.partial"
     with contextlib.suppress(FileNotFoundError):
         partial.unlink()
