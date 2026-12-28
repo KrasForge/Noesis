@@ -1,8 +1,9 @@
 """The owner's career dossier: what an application may say, and which employers it may go to (ADR-0023).
 
-``kb_career_dossier`` holds the shareable half of the career notes in Modulo. Four things happen here:
+``kb_career_dossier`` holds the shareable half of the career notes. Five things happen here:
 
 - ``import_dossier`` stores notes as cited documents. Anything of the personal vault is refused (CAREER-INV-01).
+- ``read_dossier`` gives the notes as numbered passages with their bytes, to choose from and to cite.
 - ``check_employer_conflict`` compares an employer with the clients under NDA (CAREER-INV-02). It blocks when the list
   cannot be read, names no clients although there are engagements, or when the posting does not say who the employer is.
 - ``verify_career_bundle`` is gate #049 for an application (CAREER-INV-03). Every statement cites bytes of the dossier.
@@ -47,7 +48,9 @@ CONFLICT_SCHEMA = "aristoteles.career.employer_conflict-v1"
 RANKING_SCHEMA = "aristoteles.career.vacancy_ranking-v1"
 UNSUPPORTED_CLAIM_SPAN = "UNSUPPORTED_CLAIM_SPAN"
 CUSTODY_CONFLICT_EMPLOYER_BLOCKED = "CUSTODY_CONFLICT_EMPLOYER_BLOCKED"
-NOTE_KINDS = ("career.role", "career.project", "career.publication", "career.skill_evidence")
+DOSSIER_SCHEMA = "aristoteles.career.dossier-v1"
+NOTE_KINDS = ("career.role", "career.project", "career.publication", "career.skill_evidence", "career.education")
+INDEX = "dossier.json"  # which documents are the present notes; the others are what an older application cites
 KEY_ID = "noesis-career-gate-v1"
 
 #: Without "one", which is mostly no number ("one of the first").
@@ -71,6 +74,22 @@ _RANK = frozenset(
     first largest fastest best pioneer pioneered fluent native certified accredited proven production
     leitete leiter leiterin gründer gründerin experte expertin verantwortlich fließend muttersprache zertifiziert""".split()
 )
+#: German writes every noun with a capital, so an ordinary one looks like a name. These say nothing that needs a source. No
+#: tools, trades, degrees or ranks; a noun that is missing here is refused like a name, and the writer takes another word.
+_PLAIN_NOUNS = frozenset(
+    stem(word)
+    for word in """ich sie ihr ihre ihrem ihren ihrer ihres ihnen damen herren guten tag anliegen anschreiben ansprechpartner anwendung
+    anwendungen arbeit arbeiten arbeitsweise art aspekt aufgabe aufgaben austausch bedarf beispiel beispiele beitrag bereich
+    bereiche bereitschaft betrieb bewerbung blick code daten dabei detail details dinge ebene einblick einsatz einstieg entwicklung
+    erfahrung erfahrungen ergebnis ergebnisse fall fehler fokus frage fragen freude funktion funktionen gebiet gespräch gespräche
+    grund grundlage hintergrund ihrerseits inhalt inhalte interesse kenntnisse kern komponente komponenten kontakt kontext kopf
+    lösung lösungen menschen methode methoden mittelpunkt möglichkeit motivation nutzen nutzer nutzung person personen praxis
+    problem probleme produkt produkte projekt projekte prozess prozesse punkt qualität rahmen reihe richtung rolle rückmeldung
+    schnittstelle schnittstellen schritt schritte schwerpunkt schwerpunkte seite software stelle stellen struktur system systeme
+    systemen team teams technik teil teile termin text thema themen tests umfeld umgang umsetzung unternehmen unterlagen
+    verbindung verfügung vorgehen vorgaben vorstellung weg weise werkzeug werkzeuge wert wissen woche zeit ziel ziele
+    zusammenarbeit zusammenhang zusammenspiel""".split()
+)
 _MONTHS = "january february march april may june july august september october november december".split()
 _YES_NO = frozenset({"yes", "no", "ja", "nein"})
 
@@ -85,9 +104,32 @@ def dossier_manifest() -> KbManifest:
     )
 
 
-def import_dossier(registry: KbRegistry, notes: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Store ``notes`` (note_id, kind, body, custody_class, tlp). All of them or, if one is not allowed, none."""
+def _index(record: KbRecord) -> dict[str, dict[str, str]]:
+    try:
+        known = json.loads((record.capture_root / INDEX).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    return {str(k): dict(v) for k, v in known.items()}
+
+
+def _present(record: KbRecord) -> list[tuple[str, str, str, str]]:
+    """note_id, kind, digest and text of each present note. A dossier from before there was an index has all its documents."""
+    index = _index(record)
+    rows = [(n, v["kind"], v["doc_sha256"]) for n, v in index.items()] or [
+        (path.stem, "", path.stem) for path in sorted(record.capture_root.glob("*.txt"))
+    ]
+    return [(n, kind, d, (record.capture_root / f"{d}.txt").read_text(encoding="utf-8")) for n, kind, d in rows]
+
+
+def import_dossier(
+    registry: KbRegistry, notes: Sequence[Mapping[str, Any]], *, replace: bool = False
+) -> dict[str, Any]:
+    """Store ``notes`` (note_id, kind, body, custody_class, tlp). All of them or, if one is not allowed, none.
+
+    A note with a known ``note_id`` takes the place of the older one. With ``replace`` these notes are the whole dossier.
+    """
     found: list[tuple[str, str, str]] = []
+    kinds: dict[str, str] = {}
     for note in notes:
         note_id, body = str(note.get("note_id") or ""), note.get("body")
         if not note_id or not isinstance(body, str) or not body.strip():
@@ -104,6 +146,9 @@ def import_dossier(registry: KbRegistry, notes: Sequence[Mapping[str, Any]]) -> 
                 "CUSTODY_EGRESS_DENIED", f"{note_id}: only owner_private notes up to TLP:AMBER belong in the dossier"
             )
         text = normalise(body)
+        if note_id in kinds:
+            raise NoesisError("invalid_career_note", f"{note_id}: two notes have this note_id")
+        kinds[note_id] = str(note["kind"])
         found.append((note_id, sha256(text), text))
     if not found:
         raise NoesisError("invalid_career_note", "there is no note to import")
@@ -125,7 +170,49 @@ def import_dossier(registry: KbRegistry, notes: Sequence[Mapping[str, Any]]) -> 
                 out.write(text)
             os.replace(partial, path)
         stored.append({"note_id": note_id, "doc_sha256": digest, "bytes": len(text.encode()), "new": new})
+    index = {} if replace else _index(record)
+    index |= {row["note_id"]: {"kind": kinds[row["note_id"]], "doc_sha256": row["doc_sha256"]} for row in stored}
+    partial = record.capture_root / f"{INDEX}.partial"
+    with contextlib.suppress(FileNotFoundError):
+        partial.unlink()
+    with os.fdopen(os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as out:
+        json.dump(index, out, ensure_ascii=False, sort_keys=True)
+    os.replace(partial, record.capture_root / INDEX)
     return {"kb_id": DOSSIER_KB, "documents": stored}
+
+
+#: A bullet, a heading, or lines that belong together.
+_PASSAGE = re.compile(r"[ \t]*(?:[-*•][ \t]|#)[^\n]*(?:\n(?![ \t]*(?:[-*•][ \t]|#|\n))[^\n]+)*|[^\n]+(?:\n(?![ \t]*(?:[-*•][ \t]|#|\n))[^\n]+)*")
+
+
+def read_dossier(kb: KbRecord) -> dict[str, Any]:
+    """The present notes in passages. Each has a number and the bytes a claim cites when it rests on it."""
+    notes, number = [], 0
+    for note_id, kind, digest, text in _present(kb):
+        rows = []
+        for match in _PASSAGE.finditer(text):
+            said = match.group()
+            if not re.search(r"\w", said):
+                continue
+            number += 1
+            start = len(text[: match.start()].encode())
+            rows.append({"id": f"p{number}", "text": said.strip(), "byte_start": start, "byte_end": start + len(said.encode())})
+        notes.append({"note_id": note_id, "kind": kind, "doc_sha256": digest, "passages": rows})
+    if not notes:
+        raise NoesisError("career_dossier_empty", "import the career notes first")
+    return {"schema": DOSSIER_SCHEMA, "kb_id": DOSSIER_KB, "notes": notes}
+
+
+def notes_of(directory: Path) -> list[dict[str, Any]]:
+    """Markdown files that say in their first lines what they are: ``kind``, ``custody_class`` and ``tlp``, between ``---``."""
+    notes = []
+    for path in sorted(directory.glob("*.md")):
+        head = re.match(r"---\n(.*?)\n---\n", text := path.read_text(encoding="utf-8"), re.S)
+        if head is None:
+            raise NoesisError("invalid_career_note", f"{path.name} does not begin with kind, custody_class and tlp")
+        given = dict(line.split(":", 1) for line in head[1].splitlines() if ":" in line)
+        notes.append({"note_id": path.stem, "body": text[head.end():].strip() + "\n", **{k.strip(): v.strip() for k, v in given.items()}})
+    return notes
 
 
 def employer_identifiers(vacancy: Mapping[str, Any]) -> list[str]:
@@ -205,6 +292,7 @@ def load_key(path: Path | None) -> ed25519.Ed25519PrivateKey:
 
 def _amounts(text: str) -> list[tuple[str, tuple[str, ...]]]:
     """Each number as (value and unit, the content words after it). "5 years" and "5 teams" are not the same fact."""
+    text = re.sub(r"[-–—][ \t]+(?=\d)", " ", text)  # the mark of a list or a range, not a minus
     spelled = re.sub(r"[^\W\d_]+", lambda m: str(_NUMBER_WORDS.get(m.group().lower(), m.group())), text)
     found = []
     for number, _, end in numbers(spelled):
@@ -246,8 +334,10 @@ def _tokens(text: str) -> set[str]:
     return {stem(p) for piece in pieces for p in (piece, *re.split(r"[./-]", piece)) if p}
 
 
-def unsupported(claim: str, evidence: str) -> list[str]:
-    """What a statement says that its evidence does not. Empty: everything in it has a source."""
+def unsupported(claim: str, evidence: str, addressed: str = "") -> list[str]:
+    """What a statement says that its evidence does not. Empty: everything in it has a source.
+
+    ``addressed``: the employer and the role a letter is about. It may name them without a source."""
     problems = []
     have = _amounts(evidence)
     # Only versions the source gives as well; any other number behind a name is a count like the rest.
@@ -258,11 +348,12 @@ def unsupported(claim: str, evidence: str) -> list[str]:
         if not any(there == value and _counts_the_same(after, counted) for there, counted in have):
             problems.append(f"number {value}")
     there = _tokens(evidence)
+    named = there | _tokens(addressed) | _PLAIN_NOUNS
     lower = {stem(w) for w in words(claim)}
     problems += [f"number {w}" for w in sorted(_VAGUE_NUMBERS & set(words(claim)) - set(words(evidence)))]
     for name in sorted(_names(claim)):
         parts = [stem(p) for p in re.split(r"[./-]", name.lower()) if p]
-        if stem(name.lower()) not in there and not all(p in there for p in parts):
+        if stem(name.lower()) not in named and not all(p in named for p in parts):
             problems.append(f"name {name}")
     problems += [f"rank {word}" for word in sorted((_RANK & lower) - there)]
     return problems
@@ -361,8 +452,11 @@ def verify_career_bundle(
     violations += [
         {"code": v["code"], "claim_id": v.get("claim_id"), "message": v["message"]} for v in gate["violations"]
     ]
+    vacancy = bundle.get("vacancy") or {}
+    addressed = f"{vacancy.get('employer') or ''} {vacancy.get('role_title') or ''}"
+    letter = {str(p["claim_id"]) for p in (bundle.get("cover_letter") or {}).get("paragraphs") or []}
     for claim_id, text, _ in statements:
-        if quotes[claim_id] and (extra := unsupported(text, quotes[claim_id])):
+        if quotes[claim_id] and (extra := unsupported(text, quotes[claim_id], addressed if claim_id in letter else "")):
             refuse(UNSUPPORTED_CLAIM_SPAN, claim_id, f"the cited text does not say: {', '.join(extra)}")
 
     # Title, organisation and dates stand above the bullets, so the documents of the bullets have to name them.
@@ -433,7 +527,7 @@ def _paragraphs(text: str) -> list[str]:
 
 def rank_vacancies(kb: KbRecord, vacancies: Sequence[Mapping[str, Any]], *, most: int = 20) -> dict[str, Any]:
     """``fit_score`` is half meaning and half words. Both lie between 0 and 1 and are comparable within one call only."""
-    documents = [path.read_text(encoding="utf-8") for path in sorted(kb.capture_root.glob("*.txt"))]
+    documents = [text for *_, text in _present(kb)]
     if not documents:
         raise NoesisError("career_dossier_empty", "import the career notes first")
     if not vacancies:

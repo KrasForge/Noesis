@@ -307,3 +307,98 @@ def test_the_tools_are_offered_and_marked_private(tmp_path):
             return {t.name for t in await client.list_tools()}
 
     assert {"import_career_dossier", "check_employer_conflict", "verify_career_bundle", "rank_vacancies"} <= asyncio.run(names())
+
+
+FOLDER = """---
+kind: career.role
+custody_class: owner_private
+tlp: TLP:AMBER
+---
+# Ingenieurin für Systeme, Beispiel GmbH, 2025-01 bis heute
+
+- Betrieb einer Plattform für 40 Teams
+  mit Kubernetes
+- Größere Umstellung auf Python 3.12
+"""
+
+
+def test_passages_have_the_bytes_that_a_claim_cites(tmp_path):
+    registry = KbRegistry(tmp_path / "kbs")
+    career.import_dossier(registry, [note(body="old text of the note"), note(note_id="n2", body="another note")])
+    career.import_dossier(registry, [note(body=FOLDER.split("---\n")[2])])
+    kb = registry.kb_get(career.DOSSIER_KB)
+    read = career.read_dossier(kb)
+    assert [n["note_id"] for n in read["notes"]] == ["n1", "n2"]  # the old text of n1 is no longer offered
+    first = read["notes"][0]
+    assert [p["text"][:9] for p in first["passages"]] == ["# Ingenie", "- Betrieb", "- Größere"]
+    raw = (kb.capture_root / f"{first['doc_sha256']}.txt").read_bytes()
+    for passage in first["passages"]:
+        assert raw[passage["byte_start"] : passage["byte_end"]].decode().strip() == passage["text"]
+    work, change = first["passages"][1:]
+    cited = [{"kb_id": read["kb_id"], "doc_sha256": first["doc_sha256"], **{k: p[k] for k in ("byte_start", "byte_end")}} for p in (work, change)]
+    made = bundle(first["doc_sha256"])
+    made["tailored_cv_sections"][0] |= {"title": "Ingenieurin für Systeme", "organization": "Beispiel GmbH"}
+    made["tailored_cv_sections"][0]["bullets"] = [{"claim_id": "a", "text": "Plattform für 40 Teams mit Kubernetes und Python 3.12", "evidence_spans": cited}]
+    made["cover_letter"]["paragraphs"] = []
+    assert career.verify_career_bundle(kb, made, signing_key=KEY)["violations"] == []
+
+
+def test_the_folder_becomes_the_dossier(tmp_path, monkeypatch, capsys):
+    from noesis import cli
+
+    monkeypatch.setenv("NOESIS_HOME", str(tmp_path / "home"))
+    notes, clients = tmp_path / "notes", tmp_path / "clients"
+    notes.mkdir()
+    (notes / "a.md").write_text(FOLDER)
+    (notes / "b.md").write_text(FOLDER.replace("Beispiel", "Muster"))
+    clients.write_text("Secret Client GmbH\n")
+    assert cli.main(["career-import", str(notes), "--clients", str(clients)]) == 0
+    bloom = tmp_path / "home/custody/engagement_airgap.bloom"
+    assert career.check_employer_conflict(bloom, {"employer": "Secret Client"})["reason"] == "client_under_nda"
+    assert career.check_employer_conflict(bloom, {"employer": "Another AG"})["allowed"]
+    (notes / "b.md").unlink()
+    assert cli.main(["career-import", str(notes)]) == 0
+    assert '"clients": "kept"' in capsys.readouterr().out
+    kb = KbRegistry(tmp_path / "home/kbs").kb_get(career.DOSSIER_KB)
+    assert [n["note_id"] for n in career.read_dossier(kb)["notes"]] == ["a"]
+    (notes / "c.md").write_text("no head")
+    assert cli.main(["career-import", str(notes)]) == 1
+
+
+def test_no_clients_is_an_answer_too(tmp_path, monkeypatch):
+    from noesis import cli
+
+    monkeypatch.setenv("NOESIS_HOME", str(tmp_path / "home"))
+    (tmp_path / "a.md").write_text(FOLDER)
+    (tmp_path / "none").write_text("")
+    assert cli.main(["career-import", str(tmp_path), "--clients", str(tmp_path / "none")]) == 0
+    assert career.check_employer_conflict(tmp_path / "home/custody/engagement_airgap.bloom", {"employer": "Another AG"})["allowed"]
+
+
+def test_the_mark_of_a_list_is_no_minus():
+    assert career.unsupported("28 MCP servers", "- 28 MCP servers; closed by default") == []
+    assert career.unsupported("From 2019 to 2024", "2019 - 2024") == []
+    assert career.unsupported("29 MCP servers", "- 28 MCP servers") == ["number 29"]
+    assert career.unsupported("5 degrees", "it was -5 degrees") == ["number 5"]
+
+
+def test_a_german_noun_is_no_name():
+    source = "- Betrieb einer Plattform mit Kubernetes"
+    assert career.unsupported("Mein Schwerpunkt ist der Betrieb mit Kubernetes. Ich freue mich auf ein Gespräch mit Ihnen", source) == []
+    assert career.unsupported("Erfahrung mit Rust und Kubernetes", source) == ["name Rust"]
+    assert career.unsupported("In Ihrem Team bin ich Leiter", source) == ["name Leiter", "rank leiter"]
+
+
+def test_a_letter_names_who_it_is_for_and_a_cv_does_not(tmp_path):
+    registry = KbRegistry(tmp_path)
+    digest = career.import_dossier(registry, [note(body=FOLDER.split("---\n")[2])])["documents"][0]["doc_sha256"]
+    kb = registry.kb_get(career.DOSSIER_KB)
+    passage = career.read_dossier(kb)["notes"][0]["passages"][1]
+    cited = [{"kb_id": career.DOSSIER_KB, "doc_sha256": digest, "byte_start": passage["byte_start"], "byte_end": passage["byte_end"]}]
+    made = bundle(digest)
+    made["vacancy"] = {"employer": "Acme GmbH", "role_title": "Platform Engineer"}
+    made["tailored_cv_sections"] = [{"section": "summary", "bullets": [{"claim_id": "cv", "text": "Betrieb mit Kubernetes", "evidence_spans": cited}]}]
+    made["cover_letter"]["paragraphs"] = [{"claim_id": "l", "text": "Als Platform Engineer bei Acme bringe ich Betrieb mit Kubernetes ein.", "evidence_spans": cited}]
+    assert career.verify_career_bundle(kb, made, signing_key=KEY)["violations"] == []
+    made["tailored_cv_sections"][0]["bullets"][0]["text"] = "Betrieb mit Kubernetes bei Acme"
+    assert [v["claim_id"] for v in career.verify_career_bundle(kb, made, signing_key=KEY)["violations"]] == ["cv"]

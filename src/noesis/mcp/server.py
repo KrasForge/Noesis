@@ -113,7 +113,7 @@ def build(
             "purge_enclave",
         }:
             return "engagement_airgap"
-        if tool_name in {"import_career_dossier", "verify_career_bundle", "rank_vacancies"}:
+        if tool_name in {"import_career_dossier", "read_career_dossier", "verify_career_bundle", "rank_vacancies"}:
             return "owner_private"
         if tool_name == "init_d008_datasheet_kb":
             if arguments and arguments.get("custody_mode") == "pdk_nda_airgap":
@@ -1164,6 +1164,11 @@ def build(
     def import_career_dossier(notes: list[dict[str, Any]]) -> dict[str, Any]:
         """Store the owner's shareable career notes in kb_career_dossier. Notes of the personal vault are refused."""
         return run_kb(lambda scopes: service.import_career_dossier(notes, token_scopes=scopes))
+
+    @tool()
+    def read_career_dossier() -> dict[str, Any]:
+        """The owner's career notes as numbered passages with the bytes to cite. Needs a token for this knowledge base."""
+        return run_kb(lambda scopes: service.read_career_dossier(token_scopes=scopes))
 
     @tool()
     def check_employer_conflict(vacancy: dict[str, Any]) -> dict[str, Any]:

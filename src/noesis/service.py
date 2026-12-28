@@ -1459,6 +1459,10 @@ class Service:
         self._check_kb_access(career.DOSSIER_KB, "admin", token_scopes)
         return career.import_dossier(self.kb_registry, notes)
 
+    def read_career_dossier(self, *, token_scopes: Sequence[str] | None = None) -> dict[str, Any]:
+        self._check_kb_access(career.DOSSIER_KB, "read", token_scopes)
+        return career.read_dossier(self.kb_registry.kb_get(career.DOSSIER_KB))
+
     def check_employer_conflict(self, vacancy: Mapping[str, Any]) -> dict[str, Any]:
         return career.check_employer_conflict(self.settings.airgap_bloom, vacancy)
 

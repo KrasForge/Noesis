@@ -25,6 +25,7 @@ from noesis.mcp.spill import LIMIT
 
 TOOLS = {
     "import_career_dossier",
+    "read_career_dossier",
     "check_employer_conflict",
     "verify_career_bundle",
     "rank_vacancies",
