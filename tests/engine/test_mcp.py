@@ -24,6 +24,11 @@ from noesis.mcp.server import build
 from noesis.mcp.spill import LIMIT
 
 TOOLS = {
+    "import_career_dossier",
+    "read_career_dossier",
+    "check_employer_conflict",
+    "verify_career_bundle",
+    "rank_vacancies",
     "list_areas",
     "describe_area_schema",
     "query_area_tables",
@@ -99,6 +104,7 @@ def test_thirteen_tools(service):
         "purge_enclave",
         "ingest_laplace_postmortem",
         "index_lockfile_apis",
+        "import_career_dossier",
     }
 
 

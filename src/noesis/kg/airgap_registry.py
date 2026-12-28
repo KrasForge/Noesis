@@ -45,10 +45,13 @@ AIRGAP_CHECK_SCHEMA = "aristoteles.mev.airgap-check-v1"
 AIRGAP_G0_FILTER_SCHEMA = "aristoteles.mev.g0-custody-filter-v1"
 AIRGAP_HASH_DOMAIN = "noesis.airgap.v1"
 
-ScopeKind = Literal["contract_address", "bytecode_hash", "repo_remote", "deployer"]
+ScopeKind = Literal["contract_address", "bytecode_hash", "repo_remote", "deployer", "employer"]
 EngagementStatus = Literal["active", "historical"]
 
-SCOPE_KINDS: tuple[ScopeKind, ...] = ("contract_address", "bytecode_hash", "repo_remote", "deployer")
+#: ``employer`` is the client itself: its name, web domain, LEI, Wikidata QID or ROR id (ADR-0023, CAREER-INV-02).
+SCOPE_KINDS: tuple[ScopeKind, ...] = ("contract_address", "bytecode_hash", "repo_remote", "deployer", "employer")
+#: Kinds that came later. They are left out of an artifact while there are none, so artifacts from before stay valid.
+_LATER_KINDS: frozenset[str] = frozenset({"employer"})
 VALID_ENGAGEMENT_STATUSES: frozenset[str] = frozenset({"active", "historical"})
 
 DEFAULT_BLOOM_FPR = 1e-6
@@ -98,7 +101,37 @@ _CANDIDATE_FIELD_MAP: Mapping[ScopeKind, tuple[str, ...]] = {
         "deployer_address",
         "deployer_entity",
     ),
+    "employer": (
+        "employer",
+        "employers",
+        "employer_name",
+        "employer_domain",
+        "employer_ids",
+    ),
 }
+
+_LEGAL_FORM_RE = re.compile(
+    r"\b(?:gmbh|ag|se|kg|kgaa|ug|ev|inc|incorporated|llc|ltd|limited|plc|corp|corporation|co|bv|nv|sa|sas|sarl|srl|spa|ab|oy|as|aps)\b\.?"
+)
+_DOMAIN_RE = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$")
+#: Public suffixes of two parts that employers in reach really use. A miss only makes the match narrower to one host.
+_TWO_PART_SUFFIXES = frozenset(
+    {
+        "co.uk",
+        "ac.uk",
+        "org.uk",
+        "gov.uk",
+        "co.at",
+        "or.at",
+        "ac.at",
+        "com.au",
+        "co.nz",
+        "co.jp",
+        "com.br",
+        "co.in",
+        "com.sg",
+    }
+)
 
 _REGISTRY_TABLES_SQL = """
 CREATE TABLE IF NOT EXISTS airgap_engagements (
@@ -211,11 +244,41 @@ def canonicalize_scope_identifier(scope_kind: ScopeKind, value: str) -> str:
             raise NoesisError("invalid_scope_identifier", "repo_remote normalized to empty value")
         return combined.lower()
 
+    if scope_kind == "employer":
+        return _canonical_employer(raw)
+
     # scope_kind == "deployer"
     m_dep = _EVM_ADDRESS_RE.fullmatch(raw)
     if m_dep:
         return f"0x{m_dep.group(1).lower()}"
     return re.sub(r"\s+", " ", raw).lower()
+
+
+def _canonical_employer(raw: str) -> str:
+    """One form for each way to name an organisation. Identifiers win over domains, and domains over names."""
+    upper = raw.upper().removeprefix("D000:ORG:")
+    if re.fullmatch(r"Q[1-9][0-9]*", upper):
+        return f"qid:{upper}"
+    if re.fullmatch(r"[A-Z0-9]{18}[0-9]{2}", upper):
+        return f"lei:{upper}"
+    if m_ror := re.fullmatch(r"(?:HTTPS://ROR\.ORG/)?(0[A-Z0-9]{6}[0-9]{2})", upper):
+        return f"ror:{m_ror.group(1).lower()}"
+    host = ((urlsplit(raw).hostname or "") if "://" in raw else raw).lower().rstrip(".")
+    if _DOMAIN_RE.fullmatch(host):
+        labels = host.split(".")
+        keep = 3 if ".".join(labels[-2:]) in _TWO_PART_SUFFIXES else 2
+        return f"domain:{'.'.join(labels[-keep:])}"
+    lowered = raw.lower()
+    name = " ".join(re.findall(r"[^\W_]+", _LEGAL_FORM_RE.sub(" ", lowered))) or " ".join(
+        re.findall(r"[^\W_]+", lowered)
+    )
+    if not name:
+        raise NoesisError("invalid_scope_identifier", "employer identifier normalized to empty value")
+    return f"name:{name}"
+
+
+def _kind_counts_for_artifact(counts: Mapping[str, int]) -> dict[str, int]:
+    return {k: int(counts.get(k, 0)) for k in SCOPE_KINDS if k not in _LATER_KINDS or counts.get(k, 0)}
 
 
 def hash_scope_identifier(scope_kind: ScopeKind, value: str) -> str:
@@ -337,7 +400,7 @@ class EngagementAirgapBloom:
                 "bitset_b64": base64.b64encode(self.bitset).decode("ascii"),
             },
             "entry_count": len(self.sha256_entries),
-            "kind_counts": {k: int(self.kind_counts.get(k, 0)) for k in SCOPE_KINDS},
+            "kind_counts": _kind_counts_for_artifact(self.kind_counts),
             "engagement_count": self.engagement_count,
             "active_engagement_count": self.active_engagement_count,
             "historical_engagement_count": self.historical_engagement_count,
@@ -468,7 +531,7 @@ class EngagementAirgapBloom:
             raise _corrupt("bloom artifact missing kind_counts")
         kind_counts: dict[str, int] = {}
         for kind in SCOPE_KINDS:
-            val = raw_kind_counts.get(kind)
+            val = raw_kind_counts.get(kind, 0 if kind in _LATER_KINDS else None)
             if not isinstance(val, int) or isinstance(val, bool) or val < 0:
                 raise _corrupt(f"bloom artifact invalid kind_counts[{kind}]")
             kind_counts[kind] = val
@@ -637,9 +700,10 @@ class AirgapAuditScopeRegistry:
         bytecode_hashes: Sequence[str] = (),
         repo_remotes: Sequence[str] = (),
         deployers: Sequence[str] = (),
+        employers: Sequence[str] = (),
         status: EngagementStatus = "active",
     ) -> dict[str, Any]:
-        """Register hashed contract addresses, bytecode hashes, repo remotes, and deployers for a ``kb_audit_*``."""
+        """Register the hashed scope of a ``kb_audit_*``: addresses, bytecode, remotes, deployers and the client."""
         if status not in VALID_ENGAGEMENT_STATUSES:
             raise NoesisError("invalid_engagement_status", "status must be 'active' or 'historical'")
         clean_id, kb_id, eng_sha256 = _normalize_engagement_id(engagement_id)
@@ -649,6 +713,7 @@ class AirgapAuditScopeRegistry:
             "bytecode_hash": [hash_scope_identifier("bytecode_hash", item) for item in bytecode_hashes],
             "repo_remote": [hash_scope_identifier("repo_remote", item) for item in repo_remotes],
             "deployer": [hash_scope_identifier("deployer", item) for item in deployers],
+            "employer": [hash_scope_identifier("employer", item) for item in employers],
         }
         timestamp = now()
 

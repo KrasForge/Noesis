@@ -142,6 +142,13 @@ def parser() -> argparse.ArgumentParser:
     kb_wiki_p.add_argument("--valid-at")
     kb_wiki_p.add_argument("--recorded-at")
     kb_wiki_p.add_argument("--sync", action="store_true", help="non-destructive sync against existing --output dir")
+    one = commands.add_parser("career-import", help="make a folder of Markdown notes the career dossier (ADR-0023)")
+    one.add_argument("notes", type=Path)
+    one.add_argument(
+        "--clients",
+        type=Path,
+        help="file with one client under NDA a line, empty for none; none of them gets an application",
+    )
     one = commands.add_parser("serve", help="the MCP server")
     one.add_argument("--transport", choices=("stdio", "http"), default="stdio")
     one.add_argument("--tls-cert", type=Path, help="server TLS certificate PEM (NOESIS_TLS_CERT)")
@@ -323,6 +330,19 @@ def run(args: argparse.Namespace) -> tuple[Any, int]:
         text = lock(args.root)
         (args.root / LOCK).write_text(text, encoding="utf-8")
         return {"file": str(args.root / LOCK), "packs": text.count("[packs.")}, 0
+    if args.command == "career-import":
+        from .kg import career
+        from .kg.airgap_registry import AirgapAuditScopeRegistry, export_engagement_airgap_bloom
+        from .kg.registry import KbRegistry
+
+        made = career.import_dossier(KbRegistry(settings.kbs), career.notes_of(args.notes), replace=True)
+        if args.clients is not None:
+            clients = [line.strip() for line in args.clients.read_text(encoding="utf-8").splitlines() if line.strip()]
+            registry = AirgapAuditScopeRegistry(settings.airgap_registry)
+            if clients:
+                registry.register_audit_scope("kb_audit_career_clients", employers=clients)
+            export_engagement_airgap_bloom(registry, settings.airgap_bloom)
+        return {"notes": len(made["documents"]), "clients": "kept" if args.clients is None else len(clients)}, 0
     if args.command == "export-cold":
         from .federation.cold import export
 
