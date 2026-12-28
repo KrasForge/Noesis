@@ -30,6 +30,7 @@ class Settings:
     tls_key: Path | None = None
     tls_client_ca: Path | None = None
     health_port: int | None = None
+    publish_gate_key: Path | None = None  # Ed25519, PEM: what Praxis trusts the receipts of the career gate by
 
     @property
     def warehouse(self) -> Path:
@@ -106,4 +107,5 @@ class Settings:
             tls_key=optional_path("TLS_KEY"),
             tls_client_ca=optional_path("TLS_CLIENT_CA"),
             health_port=optional_port("HEALTH_PORT"),
+            publish_gate_key=optional_path("PUBLISH_GATE_KEY"),
         )

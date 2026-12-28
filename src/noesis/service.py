@@ -42,6 +42,7 @@ from .kg import (
     apply_wiki_sync,
     audit_path,
     audit_quantitative_claim,
+    career,
     check_airgap_exclusion,
     check_public_garden_export_allowed,
     check_regulatory_crosswalk,
@@ -951,6 +952,7 @@ class Service:
         bytecode_hashes: Sequence[str] = (),
         repo_remotes: Sequence[str] = (),
         deployers: Sequence[str] = (),
+        employers: Sequence[str] = (),
         status: EngagementStatus = "active",
         token_scopes: Sequence[str] | None = None,
     ) -> dict[str, Any]:
@@ -967,6 +969,7 @@ class Service:
             bytecode_hashes=bytecode_hashes,
             repo_remotes=repo_remotes,
             deployers=deployers,
+            employers=employers,
             status=status,
         )
 
@@ -1447,6 +1450,33 @@ class Service:
             custody_tier=custody_tier,
             raise_on_error=raise_on_error,
         )
+
+    # ADR-0023 career dossier: import, employer conflicts, grounding and ranking
+
+    def import_career_dossier(
+        self, notes: Sequence[Mapping[str, Any]], *, token_scopes: Sequence[str] | None = None
+    ) -> dict[str, Any]:
+        self._check_kb_access(career.DOSSIER_KB, "admin", token_scopes)
+        return career.import_dossier(self.kb_registry, notes)
+
+    def check_employer_conflict(self, vacancy: Mapping[str, Any]) -> dict[str, Any]:
+        return career.check_employer_conflict(self.settings.airgap_bloom, vacancy)
+
+    def verify_career_bundle(
+        self, bundle: Mapping[str, Any], *, token_scopes: Sequence[str] | None = None
+    ) -> dict[str, Any]:
+        self._check_kb_access(career.DOSSIER_KB, "read", token_scopes)
+        return career.verify_career_bundle(
+            self.kb_registry.kb_get(career.DOSSIER_KB),
+            bundle,
+            signing_key=career.load_key(self.settings.publish_gate_key),
+        )
+
+    def rank_vacancies(
+        self, vacancies: Sequence[Mapping[str, Any]], *, most: int = 20, token_scopes: Sequence[str] | None = None
+    ) -> dict[str, Any]:
+        self._check_kb_access(career.DOSSIER_KB, "read", token_scopes)
+        return career.rank_vacancies(self.kb_registry.kb_get(career.DOSSIER_KB), vacancies, most=most)
 
     def verify_duckdb_bitemporal_hygiene(self) -> dict[str, Any]:
         return verify_duckdb_bitemporal_hygiene()

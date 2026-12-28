@@ -109,9 +109,12 @@ def build(
             "register_airgap_audit_scope",
             "export_engagement_airgap_bloom",
             "check_airgap_exclusion",
+            "check_employer_conflict",
             "purge_enclave",
         }:
             return "engagement_airgap"
+        if tool_name in {"import_career_dossier", "verify_career_bundle", "rank_vacancies"}:
+            return "owner_private"
         if tool_name == "init_d008_datasheet_kb":
             if arguments and arguments.get("custody_mode") == "pdk_nda_airgap":
                 return "engagement_airgap"
@@ -689,9 +692,10 @@ def build(
         bytecode_hashes: list[str] | None = None,
         repo_remotes: list[str] | None = None,
         deployers: list[str] | None = None,
+        employers: list[str] | None = None,
         status: Literal["active", "historical"] = "active",
     ) -> dict[str, Any]:
-        """Register hashed addresses, bytecode hashes, repo remotes, and deployers for an engagement_airgap audit."""
+        """Register the hashed scope of an engagement_airgap audit; employers are the client's names, domains and ids."""
         return run_kb(
             lambda scopes: service.register_airgap_audit_scope(
                 engagement_id,
@@ -699,6 +703,7 @@ def build(
                 bytecode_hashes=bytecode_hashes or (),
                 repo_remotes=repo_remotes or (),
                 deployers=deployers or (),
+                employers=employers or (),
                 status=status,
                 token_scopes=scopes,
             )
@@ -1154,6 +1159,28 @@ def build(
                 raise_on_error=raise_on_error,
             ),
         )
+
+    @tool(writes=True)
+    def import_career_dossier(notes: list[dict[str, Any]]) -> dict[str, Any]:
+        """Store the owner's shareable career notes in kb_career_dossier. Notes of the personal vault are refused."""
+        return run_kb(lambda scopes: service.import_career_dossier(notes, token_scopes=scopes))
+
+    @tool()
+    def check_employer_conflict(vacancy: dict[str, Any]) -> dict[str, Any]:
+        """Whether an employer is a client under NDA. Blocks if that cannot be decided."""
+        return run(auth.READ, lambda _: service.check_employer_conflict(vacancy))
+
+    @tool()
+    def verify_career_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
+        """Check each statement of an application against the dossier and sign the result (#049, CAREER-INV-03)."""
+        return run_kb(lambda scopes: service.verify_career_bundle(bundle, token_scopes=scopes))
+
+    @tool()
+    def rank_vacancies(
+        vacancies: list[dict[str, Any]], most: Annotated[int, Field(ge=1, le=100)] = 20
+    ) -> dict[str, Any]:
+        """Order vacancies by how well the dossier covers them, with models that run here."""
+        return run_kb(lambda scopes: service.rank_vacancies(vacancies, most=most, token_scopes=scopes))
 
     def artifact(sha256: str, first: int | None = None, last: int | None = None) -> str:
         try:
