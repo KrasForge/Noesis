@@ -144,7 +144,11 @@ def parser() -> argparse.ArgumentParser:
     kb_wiki_p.add_argument("--sync", action="store_true", help="non-destructive sync against existing --output dir")
     one = commands.add_parser("career-import", help="make a folder of Markdown notes the career dossier (ADR-0023)")
     one.add_argument("notes", type=Path)
-    one.add_argument("--clients", type=Path, help="file with one client under NDA a line, empty for none; none of them gets an application")
+    one.add_argument(
+        "--clients",
+        type=Path,
+        help="file with one client under NDA a line, empty for none; none of them gets an application",
+    )
     one = commands.add_parser("serve", help="the MCP server")
     one.add_argument("--transport", choices=("stdio", "http"), default="stdio")
     one.add_argument("--tls-cert", type=Path, help="server TLS certificate PEM (NOESIS_TLS_CERT)")

@@ -182,7 +182,9 @@ def import_dossier(
 
 
 #: A bullet, a heading, or lines that belong together.
-_PASSAGE = re.compile(r"[ \t]*(?:[-*•][ \t]|#)[^\n]*(?:\n(?![ \t]*(?:[-*•][ \t]|#|\n))[^\n]+)*|[^\n]+(?:\n(?![ \t]*(?:[-*•][ \t]|#|\n))[^\n]+)*")
+_PASSAGE = re.compile(
+    r"[ \t]*(?:[-*•][ \t]|#)[^\n]*(?:\n(?![ \t]*(?:[-*•][ \t]|#|\n))[^\n]+)*|[^\n]+(?:\n(?![ \t]*(?:[-*•][ \t]|#|\n))[^\n]+)*"
+)
 
 
 def read_dossier(kb: KbRecord) -> dict[str, Any]:
@@ -196,7 +198,9 @@ def read_dossier(kb: KbRecord) -> dict[str, Any]:
                 continue
             number += 1
             start = len(text[: match.start()].encode())
-            rows.append({"id": f"p{number}", "text": said.strip(), "byte_start": start, "byte_end": start + len(said.encode())})
+            rows.append(
+                {"id": f"p{number}", "text": said.strip(), "byte_start": start, "byte_end": start + len(said.encode())}
+            )
         notes.append({"note_id": note_id, "kind": kind, "doc_sha256": digest, "passages": rows})
     if not notes:
         raise NoesisError("career_dossier_empty", "import the career notes first")
@@ -211,7 +215,13 @@ def notes_of(directory: Path) -> list[dict[str, Any]]:
         if head is None:
             raise NoesisError("invalid_career_note", f"{path.name} does not begin with kind, custody_class and tlp")
         given = dict(line.split(":", 1) for line in head[1].splitlines() if ":" in line)
-        notes.append({"note_id": path.stem, "body": text[head.end():].strip() + "\n", **{k.strip(): v.strip() for k, v in given.items()}})
+        notes.append(
+            {
+                "note_id": path.stem,
+                "body": text[head.end() :].strip() + "\n",
+                **{k.strip(): v.strip() for k, v in given.items()},
+            }
+        )
     return notes
 
 
