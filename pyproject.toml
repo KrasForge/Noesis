@@ -23,7 +23,7 @@ dependencies = [
   "duckdb>=1.4,<2.0",
   "fastmcp>=3.0,<4.0",
   "jsonschema>=4.23,<5.0",
-  "mcp>=1.30.0,<2.0",
+  "mcp>=1.30.0,<3.0",
   "pyarrow>=17",
   "pydantic>=2,<3",
 ]
