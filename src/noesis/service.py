@@ -568,6 +568,11 @@ class Service:
         decimal_packs: Sequence[str] | None = None,
         owner: str = "local",
         metadata: Mapping[str, Any] | None = None,
+        namespace: str = "internal_eng",
+        request_key: str | None = None,
+        references: Sequence[Any] | None = None,
+        workspace_links: Sequence[Any] | None = None,
+        plugin_links: Sequence[Any] | None = None,
     ) -> dict[str, Any]:
         return start_intake_mode(
             self.control,
@@ -578,6 +583,11 @@ class Service:
             decimal_packs=decimal_packs,
             owner=owner,
             metadata=metadata,
+            namespace=namespace,
+            request_key=request_key,
+            references=references,
+            workspace_links=workspace_links,
+            plugin_links=plugin_links,
         )
 
     def command_intake_mode(
@@ -592,6 +602,7 @@ class Service:
         promote_budget_min: int | None = None,
         note: str | None = None,
         actor: str = "local",
+        expected_revision: int | None = None,
     ) -> dict[str, Any]:
         return command_intake_mode(
             self.control,
@@ -604,6 +615,7 @@ class Service:
             promote_budget_min=promote_budget_min,
             note=note,
             actor=actor,
+            expected_revision=expected_revision,
         )
 
     def export_modulo_intake_handoff(self, session_id: str) -> dict[str, Any]:

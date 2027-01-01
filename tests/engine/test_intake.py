@@ -188,10 +188,11 @@ def test_awareness_hard_cap_and_child_promotion_without_mutating_parent(tmp_path
         assert child["origin_session_id"] == parent["session_id"]
         assert child["decimal_packs"] == ["d070_news_media"]
 
-        # Parent mode is still awareness!
+        # intake-ledger-wal/REQ-009: Parent mode and budget are unchanged and parent is paused.
         reloaded_parent = control.intake.get(parent["session_id"])
         assert reloaded_parent["mode"] == "awareness"
         assert reloaded_parent["time_budget_min"] == 15
+        assert reloaded_parent["status"] == "paused"
 
         # Deep research IS campaign-extendable
         extended = command_intake_mode(control, child["session_id"], "extend", extend_minutes=60)
@@ -221,54 +222,61 @@ def test_per_mode_exit_artifact_gates(service) -> None:
 
     # Awareness: fails with >3 promoted items or uncited summaries, passes with valid artifact
     s_aw = service.start_intake_mode("awareness", intent="Morning brief")
-    refused(
-        "incomplete_exit_artifact",
-        service.command_intake_mode,
+    # intake-ledger-wal/REQ-011: unmet exit checks leave the session non-terminal and return structured unmet_checks.
+    blocked_aw_1 = service.command_intake_mode(
         s_aw["session_id"],
         "complete",
         artifact={"watermark_advanced": True, "promoted_items": ["a", "b", "c", "d"], "uncited_summaries": 0},
     )
-    refused(
-        "incomplete_exit_artifact",
-        service.command_intake_mode,
+    assert blocked_aw_1["status"] == "active"
+    assert blocked_aw_1["exit_gate_passed"] is False
+    assert any(c["code"] == "awareness:promoted_items_must_be_0_to_3" for c in blocked_aw_1["unmet_checks"])
+    blocked_aw_2 = service.command_intake_mode(
         s_aw["session_id"],
         "complete",
         artifact={"watermark_advanced": True, "promoted_items": ["a"], "uncited_summaries": 1},
     )
+    assert blocked_aw_2["status"] == "active"
+    assert blocked_aw_2["exit_gate_passed"] is False
+    assert any(c["code"] == "awareness:uncited_summaries_forbidden" for c in blocked_aw_2["unmet_checks"])
     done_aw = service.command_intake_mode(
         s_aw["session_id"],
         "complete",
         artifact={"watermark_advanced": True, "promoted_items": ["item-1", "item-2"], "uncited_summaries": 0},
     )
     assert done_aw["status"] == "completed"
+    assert done_aw["exit_gate_passed"] is True
 
     # Deep Research: requires verified bundle (>=2 origins), counter-search logged, ABSTAIN ledger intact
     s_dr = service.start_intake_mode("deep_research", intent="Verify Acme Beta acquisition")
-    refused(
-        "incomplete_exit_artifact",
-        service.command_intake_mode,
+    blocked_dr_1 = service.command_intake_mode(
         s_dr["session_id"],
         "complete",
         artifact={"bundle": real_bundle},  # missing counter_search_logged
     )
+    assert blocked_dr_1["status"] == "active"
+    assert blocked_dr_1["exit_gate_passed"] is False
+    assert len(blocked_dr_1["unmet_checks"]) >= 1
     bad_bundle = {
         "schema": "noesis-evidence-bundle-v1",
         "claims": [{"claim": "x", "confidence": "high", "independent_hosts": 1}],
         "abstain_ledger": [],
     }
-    refused(
-        "incomplete_exit_artifact",
-        service.command_intake_mode,
+    blocked_dr_2 = service.command_intake_mode(
         s_dr["session_id"],
         "complete",
         artifact={"bundle": bad_bundle, "counter_search_logged": True, "abstain_ledger_intact": True},
     )
+    assert blocked_dr_2["status"] == "active"
+    assert blocked_dr_2["exit_gate_passed"] is False
+    assert len(blocked_dr_2["unmet_checks"]) >= 1
     done_dr = service.command_intake_mode(
         s_dr["session_id"],
         "complete",
         artifact={"bundle": real_bundle, "counter_search_logged": True, "abstain_ledger_intact": True},
     )
     assert done_dr["status"] == "completed"
+    assert done_dr["exit_gate_passed"] is True
 
     # Validate the remaining 8 modes' exit gates (fail on empty, pass on valid contract)
     valid_artifacts = {
