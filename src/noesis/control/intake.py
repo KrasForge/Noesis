@@ -2009,11 +2009,6 @@ class IntakeLedger:
                 parent_budget = int(parent_row["time_budget_min"])
                 parent_namespace = str(parent_row["namespace"] or DEFAULT_NAMESPACE)
                 parent_packs: list[str] = json.loads(str(parent_row["decimal_packs"]))
-                parent_meta: dict[str, Any] = json.loads(str(parent_row["metadata"]))
-                parent_artifacts: dict[str, Any] = json.loads(str(parent_row["artifacts"]))
-                parent_refs: list[Any] = json.loads(str(parent_row["references_json"] or "[]"))
-                parent_ws: list[Any] = json.loads(str(parent_row["workspace_links_json"] or "[]"))
-                parent_pl: list[Any] = json.loads(str(parent_row["plugin_links_json"] or "[]"))
 
                 cas_rev = exp_rev if exp_rev is not None else current_rev
                 cursor = db.execute(
