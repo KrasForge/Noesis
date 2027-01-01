@@ -148,7 +148,11 @@ def _score_matrix(
                 missing[option] = sorted(absent)
             else:
                 weighted_sum = sum(
-                    (weight * values[key] for key, weight in weights.items() if weight > 0 and values[key] is not None),
+                    (
+                        weight * val
+                        for key, weight in weights.items()
+                        if weight > 0 and (val := values[key]) is not None
+                    ),
                     start=Decimal(0),
                 )
                 scores[option] = weighted_sum / total
