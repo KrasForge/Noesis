@@ -184,11 +184,10 @@ def build_release_bundle(
     else:
         clean_payload = dict(payload)
 
-    effective_builder: Callable[[], Any]
-    if builder is not None:
-        effective_builder = builder
-    else:
-        effective_builder = lambda: clean_payload  # noqa: E731
+    def _default_builder() -> dict[str, Any]:
+        return clean_payload
+
+    effective_builder: Callable[[], Any] = builder if builder is not None else _default_builder
 
     build_hashes = compute_double_build_hashes(effective_builder)
     reproducible_verified = True

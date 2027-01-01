@@ -13,7 +13,7 @@ _SRC = str(Path(__file__).resolve().parents[2] / "src")
 if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
-from noesis.stages import (
+from noesis.stages import (  # noqa: E402
     COMPOSITION_BLOCK_KINDS,
     DECIMAL_PRECISION,
     STEP_KINDS,
