@@ -369,9 +369,7 @@ def build_decision_exit_artifact(
         "tradeoff_matrix": source.get("tradeoff_matrix") or state.get("tradeoff_matrix"),
         "selected_option": source.get("selected_option", state.get("selected_option")),
         "pareto_frontier": list(source.get("pareto_frontier") or state.get("pareto_frontier") or []),
-        "invalidation_triggers": list(
-            source.get("invalidation_triggers") or state.get("invalidation_triggers") or []
-        ),
+        "invalidation_triggers": list(source.get("invalidation_triggers") or state.get("invalidation_triggers") or []),
         "sensitivity_receipt_id": source.get("receipt_id"),
         "decimal_precision": DECIMAL_PRECISION,
     }
@@ -549,9 +547,7 @@ class DecisionSupportStage:
         eff_utilities = utilities if utilities is not None else state["utilities"]
         eff_dirs = directions if directions is not None else state["directions"]
         eff_selected = selected_option if selected_option is not None else state["selected_option"]
-        eff_triggers = (
-            invalidation_triggers if invalidation_triggers is not None else state["invalidation_triggers"]
-        )
+        eff_triggers = invalidation_triggers if invalidation_triggers is not None else state["invalidation_triggers"]
         receipt = compute_sensitivity_receipt(
             decision_id=did,
             decision_revision=state["revision"],
@@ -645,9 +641,7 @@ class DecisionSupportStage:
             eff_selected = selected_option
         else:
             eff_selected = current["selected_option"]
-        eff_triggers = (
-            invalidation_triggers if invalidation_triggers is not None else current["invalidation_triggers"]
-        )
+        eff_triggers = invalidation_triggers if invalidation_triggers is not None else current["invalidation_triggers"]
 
         decision_hash = sha256_json(
             {

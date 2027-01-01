@@ -193,9 +193,7 @@ def build_release_bundle(
     reproducible_verified = True
     artifact_hash = build_hashes[0]
 
-    bundle_id = "bundle:" + sha256_json(
-        [source_kind, source_id, source_revision, artifact_hash, pii_scrubbed]
-    )[:32]
+    bundle_id = "bundle:" + sha256_json([source_kind, source_id, source_revision, artifact_hash, pii_scrubbed])[:32]
     bundle: dict[str, Any] = {
         "contract": RELEASE_BUNDLE_CONTRACT,
         "bundle_id": bundle_id,
