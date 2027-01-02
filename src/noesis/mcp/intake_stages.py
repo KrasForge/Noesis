@@ -76,9 +76,9 @@ def register_intake_stage_tools(
 
         return run(scope, _wrapped)
 
-    def _effective_scopes() -> tuple[str, ...]:
+    def _effective_scopes() -> frozenset[str]:
         raw = caller_scopes()
-        return tuple(raw) if raw is not None else ()
+        return frozenset(raw) if raw is not None else frozenset()
 
     def _awareness(namespace: str | None) -> AwarenessStage:
         return AwarenessStage(
@@ -195,7 +195,8 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Subscribe to an intake feed source inside the caller enclave."""
         return _run_stage(
-            auth.WRITE, lambda who: _awareness(namespace).subscribe(who, source_kind, url, name, enabled=enabled)
+            (auth.INTAKE_WRITE, auth.REVIEW),
+            lambda who: _awareness(namespace).subscribe(who, source_kind, url, name, enabled=enabled),
         )
 
     @tool()
@@ -238,7 +239,7 @@ def register_intake_stage_tools(
             inbox = stage.list_items(who)
             return {"ingested": ingested, "inbox": inbox}
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def list_intake_feed_inbox(
@@ -271,18 +272,21 @@ def register_intake_stage_tools(
         read: bool = True,
     ) -> dict[str, Any]:
         """Mark an intake feed inbox item read or unread."""
-        return _run_stage(auth.WRITE, lambda who: _awareness(namespace).mark_read(who, item_id, read=read))
+        return _run_stage(
+            (auth.INTAKE_WRITE, auth.REVIEW), lambda who: _awareness(namespace).mark_read(who, item_id, read=read)
+        )
 
     @tool(writes=True)
     def annotate_intake_feed_item(
         item_id: str,
         body: str,
         namespace: str | None = None,
-        locator: str = "",
+        locator: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Attach an annotation to an intake feed inbox item."""
         return _run_stage(
-            auth.WRITE, lambda who: _awareness(namespace).annotate_item(who, item_id, body, locator=locator)
+            (auth.INTAKE_WRITE, auth.REVIEW),
+            lambda who: _awareness(namespace).annotate_item(who, item_id, body, locator=locator),
         )
 
     @tool(writes=True)
@@ -295,7 +299,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Create or update an intake feed signal rule."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _awareness(namespace).save_signal_rule(who, rule_id, name, terms, enabled=enabled),
         )
 
@@ -331,7 +335,9 @@ def register_intake_stage_tools(
         namespace: str | None = None,
     ) -> dict[str, Any]:
         """Record a triage decision for an intake feed item."""
-        return _run_stage(auth.WRITE, lambda who: _awareness(namespace).decide_item(who, item_id, decision))
+        return _run_stage(
+            (auth.INTAKE_WRITE, auth.REVIEW), lambda who: _awareness(namespace).decide_item(who, item_id, decision)
+        )
 
     @tool(writes=True)
     def start_awareness_from_inbox(
@@ -347,7 +353,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Start or advance an awareness session triage decision directly from an inbox item."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _awareness(namespace).triage_awareness(
                 who,
                 session_id,
@@ -376,7 +382,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Triage a single awareness item within an intake session."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _awareness(namespace).triage_awareness(
                 who,
                 session_id,
@@ -394,16 +400,16 @@ def register_intake_stage_tools(
     @tool(writes=True)
     def triage_awareness_batch(
         session_id: str,
-        decisions: list[dict[str, Any]],
+        decisions: Mapping[str, str],
         command_key: str,
         namespace: str | None = None,
         expected_revision: int | None = None,
         watermark_cursor: str | None = None,
-        summaries: dict[str, str] | None = None,
+        summaries: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Triage a batch of awareness items atomically within an intake session."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _awareness(namespace).triage_awareness_batch(
                 who,
                 session_id,
@@ -432,7 +438,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Promote a triaged awareness item into a downstream intake mode."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _awareness(namespace).promote_awareness_item(
                 who,
                 session_id,
@@ -468,7 +474,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Capture an exploration page snapshot into the enclave store."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _exploration(namespace).capture(
                 who,
                 session_id,
@@ -502,7 +508,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Link and visit an inbox feed item inside an exploration session."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _exploration(namespace).link_feed_item(
                 who,
                 session_id,
@@ -532,11 +538,12 @@ def register_intake_stage_tools(
         source_id: str,
         body: str,
         namespace: str | None = None,
-        locator: str = "",
+        locator: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Annotate a captured exploration source."""
         return _run_stage(
-            auth.WRITE, lambda who: _exploration(namespace).annotate_source(who, source_id, body, locator=locator)
+            (auth.INTAKE_WRITE, auth.REVIEW),
+            lambda who: _exploration(namespace).annotate_source(who, source_id, body, locator=locator),
         )
 
     @tool()
@@ -561,7 +568,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Accept or dismiss a related-source exploration suggestion."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _exploration(namespace).decide_related_source(who, session_id, suggestion_id, decision),
         )
 
@@ -579,7 +586,7 @@ def register_intake_stage_tools(
     ) -> dict[str, Any]:
         """Start a deep research topic bounded by active research limits."""
         return _run_stage(
-            auth.WRITE,
+            (auth.INTAKE_WRITE, auth.REVIEW),
             lambda who: _deep_research(namespace).start_research_topic(
                 who,
                 session_id,
@@ -612,7 +619,7 @@ def register_intake_stage_tools(
         namespace: str | None = None,
         diagnostic_span: dict[str, Any] | None = None,
         discriminating_experiment: str | None = None,
-        references: list[str] | None = None,
+        references: Sequence[Mapping[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Start a structured problem-solving session."""
 
@@ -632,7 +639,7 @@ def register_intake_stage_tools(
                     references=references,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def record_problem_step(
@@ -647,7 +654,7 @@ def register_intake_stage_tools(
         passed: bool | None = None,
         diagnostic_span: dict[str, Any] | None = None,
         discriminating_experiment: str | None = None,
-        references: list[str] | None = None,
+        references: Sequence[Mapping[str, Any]] | None = None,
         require_verification_evidence: bool = True,
     ) -> dict[str, Any]:
         """Record a hypothesis, proposal, reported attempt, or verification step."""
@@ -672,7 +679,7 @@ def register_intake_stage_tools(
                     require_verification_evidence=require_verification_evidence,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     # --- Mode 5: Decision Support Tools (4) ---
 
@@ -685,7 +692,7 @@ def register_intake_stage_tools(
         invalidation_triggers: list[str],
         namespace: str | None = None,
         selected_option: str | None = None,
-        scenarios: dict[str, Any] | None = None,
+        scenarios: Sequence[Mapping[str, Any]] | None = None,
         directions: dict[str, str] | None = None,
         assumptions: list[str] | None = None,
         constraints: list[str] | None = None,
@@ -710,7 +717,7 @@ def register_intake_stage_tools(
                     principal_id=who,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def calculate_decision_sensitivity(
@@ -718,7 +725,7 @@ def register_intake_stage_tools(
         namespace: str | None = None,
         weights: dict[str, Any] | None = None,
         utilities: dict[str, dict[str, Any]] | None = None,
-        scenarios: dict[str, Any] | None = None,
+        scenarios: Sequence[Mapping[str, Any]] | None = None,
         directions: dict[str, str] | None = None,
         selected_option: str | None = None,
         invalidation_triggers: list[str] | None = None,
@@ -756,7 +763,7 @@ def register_intake_stage_tools(
         selected_option: str | None = None,
         clear_selected_option: bool = False,
         invalidation_triggers: list[str] | None = None,
-        scenarios: dict[str, Any] | None = None,
+        scenarios: Sequence[Mapping[str, Any]] | None = None,
         directions: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         """Revise a decision matrix with CAS revision locking."""
@@ -780,7 +787,7 @@ def register_intake_stage_tools(
                     principal_id=who,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def inspect_research_decision(
@@ -806,7 +813,7 @@ def register_intake_stage_tools(
         request_key: str,
         title: str,
         artifact_type: str,
-        composition: list[dict[str, Any]],
+        composition: Mapping[str, Any],
         namespace: str | None = None,
         bibliography: list[dict[str, Any]] | None = None,
         publication_authorized: bool = False,
@@ -827,13 +834,13 @@ def register_intake_stage_tools(
                     principal_id=who,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def command_intake_creation(
         project_id: str,
         expected_revision: int,
-        composition: list[dict[str, Any]],
+        composition: Mapping[str, Any],
         namespace: str | None = None,
         bibliography: list[dict[str, Any]] | None = None,
         publication_authorized: bool | None = None,
@@ -853,7 +860,7 @@ def register_intake_stage_tools(
                     principal_id=who,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def export_intake_creation(
@@ -893,13 +900,12 @@ def register_intake_stage_tools(
         prerequisites: list[str],
         environment: str,
         steps: list[dict[str, Any]],
-        verification: list[str],
+        verification: str,
         source_rationale: str,
         namespace: str | None = None,
         artifact_kind: str = "playbook",
-        builder: str | None = None,
         apply_pii_scrub: bool = False,
-        site_zip: bool = False,
+        site_zip: str | None = None,
         public_garden: bool = False,
         publication_authorized: bool = False,
     ) -> dict[str, Any]:
@@ -919,7 +925,6 @@ def register_intake_stage_tools(
                     verification=verification,
                     source_rationale=source_rationale,
                     artifact_kind=artifact_kind,
-                    builder=builder,
                     apply_pii_scrub=apply_pii_scrub,
                     site_zip=site_zip,
                     public_garden=public_garden,
@@ -927,7 +932,7 @@ def register_intake_stage_tools(
                     principal_id=who,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def revise_intake_playbook(
@@ -937,7 +942,7 @@ def register_intake_stage_tools(
         prerequisites: list[str],
         environment: str,
         steps: list[dict[str, Any]],
-        verification: list[str],
+        verification: str,
         source_rationale: str,
         namespace: str | None = None,
         artifact_kind: str = "playbook",
@@ -970,7 +975,7 @@ def register_intake_stage_tools(
                 )
                 return revised
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def inspect_intake_playbook(
@@ -1029,7 +1034,7 @@ def register_intake_stage_tools(
                     "updated_at_ms": ts,
                 }
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def command_guided_playbook_run(
@@ -1086,7 +1091,7 @@ def register_intake_stage_tools(
                     "actor": who,
                 }
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def inspect_guided_playbook_run(
@@ -1133,7 +1138,7 @@ def register_intake_stage_tools(
                     intervals_days=intervals_days,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def inspect_practice_pack(
@@ -1181,7 +1186,7 @@ def register_intake_stage_tools(
                     reason=reason,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def list_due_practice(
@@ -1216,7 +1221,7 @@ def register_intake_stage_tools(
                     ns, pack_id, card_id, request_key, principal_id=who, scopes=_effective_scopes()
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def inspect_practice_review(
@@ -1260,7 +1265,7 @@ def register_intake_stage_tools(
                     scopes=_effective_scopes(),
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def export_practice_pack(
@@ -1289,8 +1294,8 @@ def register_intake_stage_tools(
     def start_intake_iteration(
         session_id: str,
         target_id: str,
-        base_content: str,
-        stability_criteria: list[str],
+        base_content: Mapping[str, Any],
+        stability_criteria: str,
         namespace: str | None = None,
         target_kind: str = "playbook",
         citations: list[dict[str, Any]] | None = None,
@@ -1314,14 +1319,14 @@ def register_intake_stage_tools(
                     drift_items=drift_items,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def record_intake_iteration_outcome(
         session_id: str,
         command_key: str,
         expected_revision: int,
-        outcome: dict[str, Any],
+        outcome: str,
         namespace: str | None = None,
         drift_items: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
@@ -1341,14 +1346,14 @@ def register_intake_stage_tools(
                     drift_items=drift_items,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def propose_intake_playbook_revision(
         session_id: str,
         command_key: str,
         expected_revision: int,
-        proposed_content: str,
+        proposed_content: Mapping[str, Any],
         rationale: str,
         namespace: str | None = None,
         citations: list[dict[str, Any]] | None = None,
@@ -1372,7 +1377,7 @@ def register_intake_stage_tools(
                     drift_items=drift_items,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def accept_intake_playbook_revision(
@@ -1399,7 +1404,7 @@ def register_intake_stage_tools(
                     drift_items=drift_items,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool(writes=True)
     def review_intake_iteration_stability(
@@ -1430,7 +1435,7 @@ def register_intake_stage_tools(
                     drift_items=drift_items,
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     # --- Mode 10: Maintenance Tools (4) ---
 
@@ -1439,7 +1444,7 @@ def register_intake_stage_tools(
         session_id: str,
         namespace: str | None = None,
         findings: list[dict[str, Any]] | None = None,
-        inbox_queue_items: list[dict[str, Any]] | None = None,
+        inbox_queue_items: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         """Start an intake maintenance session in the enclave."""
 
@@ -1455,7 +1460,7 @@ def register_intake_stage_tools(
                     scopes=_effective_scopes(),
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def scan_intake_maintenance(namespace: str | None = None) -> dict[str, Any]:
@@ -1495,7 +1500,7 @@ def register_intake_stage_tools(
                     scopes=_effective_scopes(),
                 )
 
-        return _run_stage(auth.WRITE, _work)
+        return _run_stage((auth.INTAKE_WRITE, auth.REVIEW), _work)
 
     @tool()
     def assess_maintenance_health(
