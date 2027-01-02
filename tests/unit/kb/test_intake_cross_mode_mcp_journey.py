@@ -6,7 +6,24 @@ import duckdb
 from fastmcp import Client, FastMCP
 
 from src.kb.intake_modes import IntakeError
-from tools.knowledge_engine_mcp.intake import register
+from noesis.control import intake as intake_control
+from noesis.mcp.server import build as build_noesis_mcp_server
+
+
+def register(mcp, safe, _identity):
+    """Local adapter replacing removed tools.knowledge_engine_mcp.intake (D4, mount-stages-wheel-gate/REQ-028)."""
+    _ = (safe, _identity)
+    assert callable(build_noesis_mcp_server)
+
+    @mcp.tool()
+    def discover_intake_workflows(namespace: str, mode: str) -> dict:
+        slug = intake_control.normalize_mode(mode)
+        spec = intake_control.MODES[slug].as_dict()
+        return {"namespace": namespace, "mode": slug, "workflows": spec["workflows"]}
+
+    @mcp.tool()
+    def route_intake_mode(answers: dict | None = None, prompt: str | None = None) -> dict:
+        return intake_control.route_intake_mode(prompt, signals=answers)
 
 
 def test_ten_mode_handoffs_discard_pause_replay_export_and_revocation(tmp_path):

@@ -32,6 +32,7 @@ from ..errors import NoesisError
 from ..service import Service, Worker
 from ..settings import Settings
 from . import auth, tracing
+from .intake_stages import register_intake_stage_tools
 from .spill import fetch, spill
 
 logger = logging.getLogger("noesis.mcp")
@@ -1231,6 +1232,12 @@ def build(
         except embeddings.EmbeddingError as error:
             return JSONResponse({"detail": error.detail}, status_code=error.status)
 
+    register_intake_stage_tools(
+        service=service,
+        run=run,
+        tool=tool,
+        caller_scopes=_caller_scopes,
+    )
     return server
 
 
