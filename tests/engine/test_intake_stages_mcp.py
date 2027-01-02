@@ -172,9 +172,17 @@ def test_representative_stage_tools_execute_via_server(service: Any, monkeypatch
 
     async def _exercise() -> dict[str, Any]:
         async with Client(server) as client:
-            catalog = (await client.call_tool("discover_intake_modes", {})).data
-            problem = (
-                await client.call_tool(
+            async def _unwrap(data: Any) -> dict[str, Any]:
+                if isinstance(data, dict) and str(data.get("uri", "")).startswith("artifact://"):
+                    res = await client.read_resource(data["uri"])
+                    loaded: dict[str, Any] = json.loads(res[0].text)
+                    return loaded
+                assert isinstance(data, dict)
+                return data
+
+            catalog = await _unwrap((await client.call_tool("discover_intake_modes", {})).data)
+            problem = await _unwrap(
+                (await client.call_tool(
                     "start_problem_session",
                     {
                         "request_key": "ps-1",
@@ -184,10 +192,10 @@ def test_representative_stage_tools_execute_via_server(service: Any, monkeypatch
                         "success_check": "p95 < 50ms",
                         "namespace": "internal_eng",
                     },
-                )
-            ).data
-            pack = (
-                await client.call_tool(
+                )).data
+            )
+            pack = await _unwrap(
+                (await client.call_tool(
                     "create_practice_pack",
                     {
                         "request_key": "pk-1",
@@ -195,19 +203,19 @@ def test_representative_stage_tools_execute_via_server(service: Any, monkeypatch
                         "cards": [{"id": "c1", "prompt": "Q?", "answer": "A."}],
                         "namespace": "internal_eng",
                     },
-                )
-            ).data
-            maint = (
-                await client.call_tool(
+                )).data
+            )
+            maint = await _unwrap(
+                (await client.call_tool(
                     "start_intake_maintenance",
                     {
                         "session_id": "m-1",
                         "namespace": "internal_eng",
                     },
-                )
-            ).data
-            sub = (
-                await client.call_tool(
+                )).data
+            )
+            sub = await _unwrap(
+                (await client.call_tool(
                     "subscribe_intake_feed",
                     {
                         "source_kind": "rss",
@@ -215,8 +223,8 @@ def test_representative_stage_tools_execute_via_server(service: Any, monkeypatch
                         "name": "Test Feed",
                         "namespace": "internal_eng",
                     },
-                )
-            ).data
+                )).data
+            )
             return {"catalog": catalog, "problem": problem, "pack": pack, "maint": maint, "sub": sub}
 
     out = asyncio.run(_exercise())
