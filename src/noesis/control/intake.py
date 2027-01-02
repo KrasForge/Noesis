@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -35,12 +36,21 @@ PREFLIGHT_CONTRACT = "noesis-intake-preflight-v2"
 SESSION_CONTRACT = "noesis-intake-session-v2"
 HANDOFF_CONTRACT = "noesis-modulo-intake-handoff-v2"
 
+DEFAULT_NAMESPACE = "internal_eng"
+MAX_REFERENCES = 1000
+MAX_WORKSPACE_LINKS = 20
+MAX_PLUGIN_LINKS = 20
+
 INTAKE_TABLES = """
 CREATE TABLE IF NOT EXISTS intake_sessions (
   session_id TEXT PRIMARY KEY,
   mode TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('active', 'paused', 'parked', 'completed', 'cancelled')),
   owner TEXT NOT NULL,
+  namespace TEXT NOT NULL DEFAULT 'internal_eng',
+  request_key TEXT,
+  payload_sha256 TEXT,
+  response_snapshot TEXT,
   intent TEXT NOT NULL,
   time_budget_min INTEGER NOT NULL,
   elapsed_min REAL NOT NULL,
@@ -49,6 +59,9 @@ CREATE TABLE IF NOT EXISTS intake_sessions (
   decimal_packs TEXT NOT NULL,
   metadata TEXT NOT NULL,
   artifacts TEXT NOT NULL,
+  references_json TEXT NOT NULL DEFAULT '[]',
+  workspace_links_json TEXT NOT NULL DEFAULT '[]',
+  plugin_links_json TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   revision INTEGER NOT NULL
@@ -65,11 +78,68 @@ CREATE TABLE IF NOT EXISTS intake_events (
   detail TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS intake_events_session ON intake_events (session_id, sequence);
+CREATE TABLE IF NOT EXISTS intake_commands (
+  command_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  expected_revision INTEGER,
+  new_revision INTEGER NOT NULL,
+  actor TEXT NOT NULL,
+  at TEXT NOT NULL,
+  request_json TEXT NOT NULL,
+  response_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS intake_commands_session ON intake_commands (session_id, command_id);
+CREATE TABLE IF NOT EXISTS intake_session_revisions (
+  revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  time_budget_min INTEGER NOT NULL,
+  actor TEXT NOT NULL,
+  action TEXT NOT NULL,
+  at TEXT NOT NULL,
+  snapshot_json TEXT NOT NULL,
+  UNIQUE (session_id, revision)
+);
+CREATE INDEX IF NOT EXISTS intake_session_revisions_session ON intake_session_revisions (session_id, revision);
 CREATE TRIGGER IF NOT EXISTS intake_events_stay BEFORE UPDATE ON intake_events
   BEGIN SELECT RAISE(ABORT, 'intake events never change'); END;
 CREATE TRIGGER IF NOT EXISTS intake_events_remain BEFORE DELETE ON intake_events
   BEGIN SELECT RAISE(ABORT, 'intake events never change'); END;
+CREATE TRIGGER IF NOT EXISTS intake_session_revisions_stay BEFORE UPDATE ON intake_session_revisions
+  BEGIN SELECT RAISE(ABORT, 'intake session revisions never change'); END;
+CREATE TRIGGER IF NOT EXISTS intake_session_revisions_remain BEFORE DELETE ON intake_session_revisions
+  BEGIN SELECT RAISE(ABORT, 'intake session revisions never change'); END;
+CREATE TRIGGER IF NOT EXISTS intake_commands_stay BEFORE UPDATE ON intake_commands
+  BEGIN SELECT RAISE(ABORT, 'intake commands never change'); END;
+CREATE TRIGGER IF NOT EXISTS intake_commands_remain BEFORE DELETE ON intake_commands
+  BEGIN SELECT RAISE(ABORT, 'intake commands never change'); END;
 """
+
+_INTAKE_SESSION_MIGRATION_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("namespace", "TEXT NOT NULL DEFAULT 'internal_eng'"),
+    ("request_key", "TEXT"),
+    ("payload_sha256", "TEXT"),
+    ("response_snapshot", "TEXT"),
+    ("references_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("workspace_links_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("plugin_links_json", "TEXT NOT NULL DEFAULT '[]'"),
+)
+
+
+def migrate_intake_schema(db: sqlite3.Connection) -> None:
+    """Idempotently upgrade legacy ``intake_sessions`` tables and enforce WAL indexes/triggers."""
+    db.executescript(INTAKE_TABLES)
+    existing = {str(row[1]) for row in db.execute("PRAGMA table_info(intake_sessions)").fetchall()}
+    for col_name, col_def in _INTAKE_SESSION_MIGRATION_COLUMNS:
+        if col_name not in existing:
+            db.execute(f"ALTER TABLE intake_sessions ADD COLUMN {col_name} {col_def}")
+    db.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS intake_sessions_idempotency "
+        "ON intake_sessions (namespace, owner, request_key) WHERE request_key IS NOT NULL"
+    )
 
 
 @dataclass(frozen=True)
@@ -1241,6 +1311,114 @@ def _elapsed_since(active_since: str | None, at: str) -> float:
         return 0.0
 
 
+def _normalize_namespace(namespace: str | None) -> str:
+    value = (namespace or "").strip()
+    return value if value else DEFAULT_NAMESPACE
+
+
+def _normalize_request_key(request_key: str | None) -> str | None:
+    if request_key is None:
+        return None
+    if not isinstance(request_key, str):
+        raise ValueError("invalid_request_key")
+    cleaned = request_key.strip()
+    return cleaned if cleaned else None
+
+
+def _normalize_bounded_list(value: Sequence[Any] | None, *, field_name: str, max_items: int) -> list[Any]:
+    if value is None:
+        return []
+    if isinstance(value, (str, bytes, Mapping)) or not isinstance(value, Sequence):
+        raise ValueError(f"invalid_{field_name}")
+    items = list(value)
+    if len(items) > max_items:
+        raise ValueError(f"{field_name}_limit_exceeded: max {max_items}, got {len(items)}")
+    return items
+
+
+def _canonical_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+def _format_unmet_checks(mode_slug: str, unmet: Sequence[str]) -> list[dict[str, str]]:
+    checks: list[dict[str, str]] = []
+    for raw in unmet:
+        check_mode, sep, reason = raw.partition(":")
+        checks.append(
+            {
+                "code": raw,
+                "mode": check_mode if sep else mode_slug,
+                "check": reason if sep else raw,
+                "message": raw.replace(":", " ").replace("_", " "),
+            }
+        )
+    return checks
+
+
+def _validate_expected_revision(expected_revision: int | None) -> int | None:
+    if expected_revision is None:
+        return None
+    if isinstance(expected_revision, bool) or not isinstance(expected_revision, int) or expected_revision < 1:
+        raise ValueError("invalid_expected_revision")
+    return expected_revision
+
+
+def _build_session_dict(
+    *,
+    session_id: str,
+    mode_slug: str,
+    status: str,
+    owner: str,
+    namespace: str,
+    request_key: str | None,
+    intent: str,
+    budget: int,
+    elapsed: float,
+    active_since: str | None,
+    origin_session_id: str | None,
+    decimal_packs: list[str],
+    metadata: dict[str, Any],
+    artifacts: dict[str, Any],
+    references: list[Any],
+    workspace_links: list[Any],
+    plugin_links: list[Any],
+    created_at: str,
+    updated_at: str,
+    revision: int,
+) -> dict[str, Any]:
+    spec = MODES[mode_slug]
+    remaining = max(0.0, round(budget - elapsed, 2))
+    return {
+        "contract": SESSION_CONTRACT,
+        "session_id": session_id,
+        "mode": spec.slug,
+        "mode_label": spec.label,
+        "status": status,
+        "owner": owner,
+        "namespace": namespace,
+        "request_key": request_key,
+        "intent": intent,
+        "time_budget_min": budget,
+        "elapsed_minutes": round(elapsed, 2),
+        "remaining_minutes": remaining,
+        "active_since": active_since,
+        "origin_session_id": origin_session_id,
+        "decimal_packs": decimal_packs,
+        "metadata": metadata,
+        "artifacts": artifacts,
+        "references": references,
+        "workspace_links": workspace_links,
+        "plugin_links": plugin_links,
+        "created_at": created_at,
+        "updated_at": updated_at,
+        "revision": revision,
+        "bound_workflows": list(spec.workflows),
+        "default_depth": spec.default_depth,
+        "default_toolset": list(spec.default_toolset),
+        "exit_contract": spec.exit_contract,
+    }
+
+
 class IntakeLedger:
     """SQLite-backed intake session state machine sharing ``Control``'s WAL database."""
 
@@ -1248,37 +1426,38 @@ class IntakeLedger:
         self.control = control
 
     def _row_to_session(self, row: Mapping[str, Any], *, at: str | None = None) -> dict[str, Any]:
-        spec = MODES[str(row["mode"])]
         current_at = at or now()
         elapsed = float(row["elapsed_min"])
         if row["status"] == "active" and row["active_since"]:
             elapsed += _elapsed_since(str(row["active_since"]), current_at)
-        budget = int(row["time_budget_min"])
-        remaining = max(0.0, round(budget - elapsed, 2))
-        return {
-            "contract": SESSION_CONTRACT,
-            "session_id": str(row["session_id"]),
-            "mode": spec.slug,
-            "mode_label": spec.label,
-            "status": str(row["status"]),
-            "owner": str(row["owner"]),
-            "intent": str(row["intent"]),
-            "time_budget_min": budget,
-            "elapsed_minutes": round(elapsed, 2),
-            "remaining_minutes": remaining,
-            "active_since": row["active_since"],
-            "origin_session_id": row["origin_session_id"],
-            "decimal_packs": json.loads(str(row["decimal_packs"])),
-            "metadata": json.loads(str(row["metadata"])),
-            "artifacts": json.loads(str(row["artifacts"])),
-            "created_at": str(row["created_at"]),
-            "updated_at": str(row["updated_at"]),
-            "revision": int(row["revision"]),
-            "bound_workflows": list(spec.workflows),
-            "default_depth": spec.default_depth,
-            "default_toolset": list(spec.default_toolset),
-            "exit_contract": spec.exit_contract,
-        }
+        keys = row.keys() if hasattr(row, "keys") else row
+        namespace = str(row["namespace"]) if "namespace" in keys and row["namespace"] else DEFAULT_NAMESPACE
+        request_key = row["request_key"] if "request_key" in keys else None
+        refs_raw = row["references_json"] if "references_json" in keys and row["references_json"] else "[]"
+        ws_raw = row["workspace_links_json"] if "workspace_links_json" in keys and row["workspace_links_json"] else "[]"
+        pl_raw = row["plugin_links_json"] if "plugin_links_json" in keys and row["plugin_links_json"] else "[]"
+        return _build_session_dict(
+            session_id=str(row["session_id"]),
+            mode_slug=str(row["mode"]),
+            status=str(row["status"]),
+            owner=str(row["owner"]),
+            namespace=namespace,
+            request_key=request_key,
+            intent=str(row["intent"]),
+            budget=int(row["time_budget_min"]),
+            elapsed=elapsed,
+            active_since=row["active_since"],
+            origin_session_id=row["origin_session_id"],
+            decimal_packs=json.loads(str(row["decimal_packs"])),
+            metadata=json.loads(str(row["metadata"])),
+            artifacts=json.loads(str(row["artifacts"])),
+            references=json.loads(str(refs_raw)),
+            workspace_links=json.loads(str(ws_raw)),
+            plugin_links=json.loads(str(pl_raw)),
+            created_at=str(row["created_at"]),
+            updated_at=str(row["updated_at"]),
+            revision=int(row["revision"]),
+        )
 
     def get(self, session_id: str) -> dict[str, Any]:
         rows = self.control.rows("SELECT * FROM intake_sessions WHERE session_id = ?", (session_id,))
@@ -1320,6 +1499,153 @@ class IntakeLedger:
         )
         return [row | {"detail": json.loads(str(row["detail"]))} for row in rows]
 
+    def revisions(self, session_id: str) -> list[dict[str, Any]]:
+        rows = self.control.rows(
+            "SELECT * FROM intake_session_revisions WHERE session_id = ? ORDER BY revision ASC",
+            (session_id,),
+        )
+        return [
+            {
+                "revision_id": int(r["revision_id"]),
+                "session_id": str(r["session_id"]),
+                "revision": int(r["revision"]),
+                "status": str(r["status"]),
+                "mode": str(r["mode"]),
+                "time_budget_min": int(r["time_budget_min"]),
+                "actor": str(r["actor"]),
+                "action": str(r["action"]),
+                "at": str(r["at"]),
+                "snapshot": json.loads(str(r["snapshot_json"])),
+            }
+            for r in rows
+        ]
+
+    def commands(self, session_id: str) -> list[dict[str, Any]]:
+        rows = self.control.rows(
+            "SELECT * FROM intake_commands WHERE session_id = ? ORDER BY command_id ASC",
+            (session_id,),
+        )
+        return [
+            {
+                "command_id": int(r["command_id"]),
+                "session_id": str(r["session_id"]),
+                "action": str(r["action"]),
+                "expected_revision": r["expected_revision"],
+                "new_revision": int(r["new_revision"]),
+                "actor": str(r["actor"]),
+                "at": str(r["at"]),
+                "request": json.loads(str(r["request_json"])),
+                "response": json.loads(str(r["response_json"])),
+            }
+            for r in rows
+        ]
+
+    def _insert_session_row(
+        self,
+        db: sqlite3.Connection,
+        *,
+        mode_slug: str,
+        owner: str,
+        namespace: str,
+        request_key: str | None,
+        payload_digest: str | None,
+        intent: str,
+        budget: int,
+        origin_session_id: str | None,
+        packs_list: list[str],
+        meta_dict: dict[str, Any],
+        refs_list: list[Any],
+        ws_links_list: list[Any],
+        plugin_links_list: list[Any],
+        at: str,
+    ) -> dict[str, Any]:
+        seed = json.dumps(
+            [mode_slug, namespace, owner, request_key, intent, origin_session_id, at, budget, packs_list],
+            sort_keys=True,
+        )
+        session_id = f"intake_{sha256(seed)[:20]}"
+        salt = 0
+        while db.execute("SELECT 1 FROM intake_sessions WHERE session_id = ?", (session_id,)).fetchone():
+            salt += 1
+            session_id = f"intake_{sha256(f'{seed}:{salt}')[:20]}"
+
+        snapshot = _build_session_dict(
+            session_id=session_id,
+            mode_slug=mode_slug,
+            status="active",
+            owner=owner,
+            namespace=namespace,
+            request_key=request_key,
+            intent=intent,
+            budget=budget,
+            elapsed=0.0,
+            active_since=at,
+            origin_session_id=origin_session_id,
+            decimal_packs=packs_list,
+            metadata=meta_dict,
+            artifacts={},
+            references=refs_list,
+            workspace_links=ws_links_list,
+            plugin_links=plugin_links_list,
+            created_at=at,
+            updated_at=at,
+            revision=1,
+        )
+        snapshot_json = _json_dumps(snapshot)
+
+        db.execute(
+            "INSERT INTO intake_sessions "
+            "(session_id, mode, status, owner, namespace, request_key, payload_sha256, response_snapshot, "
+            "intent, time_budget_min, elapsed_min, active_since, origin_session_id, decimal_packs, metadata, "
+            "artifacts, references_json, workspace_links_json, plugin_links_json, created_at, updated_at, revision) "
+            "VALUES (?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, 0.0, ?, ?, ?, ?, '{}', ?, ?, ?, ?, ?, 1)",
+            (
+                session_id,
+                mode_slug,
+                owner,
+                namespace,
+                request_key,
+                payload_digest,
+                snapshot_json,
+                intent,
+                budget,
+                at,
+                origin_session_id,
+                _json_dumps(packs_list),
+                _json_dumps(meta_dict),
+                _json_dumps(refs_list),
+                _json_dumps(ws_links_list),
+                _json_dumps(plugin_links_list),
+                at,
+                at,
+            ),
+        )
+        db.execute(
+            "INSERT INTO intake_events (session_id, revision, action, actor, at, detail) VALUES (?, 1, 'start', ?, ?, ?)",
+            (
+                session_id,
+                owner,
+                at,
+                _json_dumps(
+                    {
+                        "mode": mode_slug,
+                        "namespace": namespace,
+                        "request_key": request_key,
+                        "time_budget_min": budget,
+                        "origin_session_id": origin_session_id,
+                        "decimal_packs": packs_list,
+                    }
+                ),
+            ),
+        )
+        db.execute(
+            "INSERT INTO intake_session_revisions "
+            "(session_id, revision, status, mode, time_budget_min, actor, action, at, snapshot_json) "
+            "VALUES (?, 1, 'active', ?, ?, ?, 'start', ?, ?)",
+            (session_id, mode_slug, budget, owner, at, snapshot_json),
+        )
+        return snapshot
+
     def start(
         self,
         mode: str,
@@ -1330,8 +1656,13 @@ class IntakeLedger:
         decimal_packs: Sequence[str] | None = None,
         owner: str = "local",
         metadata: Mapping[str, Any] | None = None,
+        namespace: str = DEFAULT_NAMESPACE,
+        request_key: str | None = None,
+        references: Sequence[Any] | None = None,
+        workspace_links: Sequence[Any] | None = None,
+        plugin_links: Sequence[Any] | None = None,
     ) -> dict[str, Any]:
-        """Start a new intake session, enforcing time bounds and child-session lineage."""
+        """Start a new intake session, enforcing time bounds, link limits, idempotency, and lineage."""
         mode_slug = normalize_mode(mode)
         spec = MODES[mode_slug]
         budget = spec.default_minutes if time_budget_min is None else time_budget_min
@@ -1348,7 +1679,15 @@ class IntakeLedger:
                 f"{mode_slug} is hard-capped at {spec.max_minutes} minutes (got {budget})",
             )
 
-        packs_list: list[str]
+        ns = _normalize_namespace(namespace)
+        req_key = _normalize_request_key(request_key)
+        refs_list = _normalize_bounded_list(references, field_name="references", max_items=MAX_REFERENCES)
+        ws_links_list = _normalize_bounded_list(
+            workspace_links, field_name="workspace_links", max_items=MAX_WORKSPACE_LINKS
+        )
+        plugin_links_list = _normalize_bounded_list(plugin_links, field_name="plugin_links", max_items=MAX_PLUGIN_LINKS)
+        meta_dict = dict(metadata) if isinstance(metadata, Mapping) else {}
+
         with self.control.write() as db:
             at = now()
             parent_packs: list[str] = []
@@ -1368,49 +1707,52 @@ class IntakeLedger:
             else:
                 packs_list = list(spec.decimal_pack_routing)
 
-            seed = json.dumps([mode_slug, owner, intent, origin_session_id, at, budget, packs_list], sort_keys=True)
-            session_id = f"intake_{sha256(seed)[:20]}"
-            # Ensure uniqueness if two sessions start in the exact same microsecond.
-            salt = 0
-            while db.execute("SELECT 1 FROM intake_sessions WHERE session_id = ?", (session_id,)).fetchone():
-                salt += 1
-                session_id = f"intake_{sha256(f'{seed}:{salt}')[:20]}"
-
-            meta_dict = dict(metadata) if metadata is not None else {}
-            db.execute(
-                "INSERT INTO intake_sessions "
-                "(session_id, mode, status, owner, intent, time_budget_min, elapsed_min, active_since, "
-                "origin_session_id, decimal_packs, metadata, artifacts, created_at, updated_at, revision) "
-                "VALUES (?, ?, 'active', ?, ?, ?, 0.0, ?, ?, ?, ?, '{}', ?, ?, 1)",
-                (
-                    session_id,
-                    mode_slug,
-                    owner,
-                    intent.strip(),
-                    budget,
-                    at,
-                    origin_session_id,
-                    _json_dumps(packs_list),
-                    _json_dumps(meta_dict),
-                    at,
-                    at,
-                ),
-            )
-            db.execute(
-                "INSERT INTO intake_events (session_id, revision, action, actor, at, detail) VALUES (?, 1, 'start', ?, ?, ?)",
-                (
-                    session_id,
-                    owner,
-                    at,
-                    _json_dumps(
+            payload_digest: str | None = None
+            if req_key is not None:
+                payload_digest = sha256(
+                    _canonical_json(
                         {
                             "mode": mode_slug,
+                            "namespace": ns,
+                            "owner": owner,
+                            "intent": intent,
                             "time_budget_min": budget,
                             "origin_session_id": origin_session_id,
                             "decimal_packs": packs_list,
+                            "metadata": meta_dict,
+                            "references": refs_list,
+                            "workspace_links": ws_links_list,
+                            "plugin_links": plugin_links_list,
                         }
-                    ),
-                ),
+                    )
+                )
+                existing = db.execute(
+                    "SELECT payload_sha256, response_snapshot FROM intake_sessions "
+                    "WHERE namespace = ? AND owner = ? AND request_key = ?",
+                    (ns, owner, req_key),
+                ).fetchone()
+                if existing is not None:
+                    if str(existing["payload_sha256"]) == payload_digest:
+                        frozen = json.loads(str(existing["response_snapshot"]))
+                        return {**frozen, "idempotent": True}
+                    raise ValueError("idempotency_conflict")
+
+            snapshot = self._insert_session_row(
+                db,
+                mode_slug=mode_slug,
+                owner=owner,
+                namespace=ns,
+                request_key=req_key,
+                payload_digest=payload_digest,
+                intent=intent,
+                budget=budget,
+                origin_session_id=origin_session_id,
+                packs_list=packs_list,
+                meta_dict=meta_dict,
+                refs_list=refs_list,
+                ws_links_list=ws_links_list,
+                plugin_links_list=plugin_links_list,
+                at=at,
             )
             if origin_session_id is not None:
                 parent_rev = db.execute(
@@ -1424,10 +1766,186 @@ class IntakeLedger:
                         int(parent_rev["revision"]) if parent_rev else 1,
                         owner,
                         at,
-                        _json_dumps({"child_session_id": session_id, "child_mode": mode_slug}),
+                        _json_dumps({"child_session_id": snapshot["session_id"], "child_mode": mode_slug}),
                     ),
                 )
-        return self.get(session_id)
+            return {**snapshot, "idempotent": False} if req_key is not None else snapshot
+
+    def _record_mutation(
+        self,
+        db: sqlite3.Connection,
+        *,
+        session_id: str,
+        current_revision: int,
+        expected_revision: int | None,
+        status: str,
+        budget: int,
+        elapsed: float,
+        active_since: str | None,
+        metadata: dict[str, Any],
+        artifacts: dict[str, Any],
+        references: list[Any],
+        workspace_links: list[Any],
+        plugin_links: list[Any],
+        action: str,
+        actor: str,
+        at: str,
+        event_detail: dict[str, Any],
+        request_payload: dict[str, Any],
+        response_extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        cas_rev = expected_revision if expected_revision is not None else current_revision
+        cursor = db.execute(
+            "UPDATE intake_sessions SET status = ?, time_budget_min = ?, elapsed_min = ?, active_since = ?, "
+            "metadata = ?, artifacts = ?, references_json = ?, workspace_links_json = ?, plugin_links_json = ?, "
+            "updated_at = ?, revision = revision + 1 WHERE session_id = ? AND revision = ?",
+            (
+                status,
+                budget,
+                elapsed,
+                active_since,
+                _json_dumps(metadata),
+                _json_dumps(artifacts),
+                _json_dumps(references),
+                _json_dumps(workspace_links),
+                _json_dumps(plugin_links),
+                at,
+                session_id,
+                cas_rev,
+            ),
+        )
+        if cursor.rowcount != 1:
+            raise ValueError("revision_conflict")
+
+        updated_row = db.execute("SELECT * FROM intake_sessions WHERE session_id = ?", (session_id,)).fetchone()
+        assert updated_row is not None
+        new_revision = int(updated_row["revision"])
+        snapshot = self._row_to_session(updated_row, at=at)
+        snapshot_json = _json_dumps(snapshot)
+        response_payload = {**snapshot, **(response_extra or {})}
+
+        db.execute(
+            "INSERT INTO intake_events (session_id, revision, action, actor, at, detail) VALUES (?, ?, ?, ?, ?, ?)",
+            (session_id, new_revision, action, actor, at, _json_dumps(event_detail)),
+        )
+        db.execute(
+            "INSERT INTO intake_session_revisions "
+            "(session_id, revision, status, mode, time_budget_min, actor, action, at, snapshot_json) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                session_id,
+                new_revision,
+                str(updated_row["status"]),
+                str(updated_row["mode"]),
+                int(updated_row["time_budget_min"]),
+                actor,
+                action,
+                at,
+                snapshot_json,
+            ),
+        )
+        db.execute(
+            "INSERT INTO intake_commands "
+            "(session_id, action, expected_revision, new_revision, actor, at, request_json, response_json) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                session_id,
+                action,
+                expected_revision,
+                new_revision,
+                actor,
+                at,
+                _json_dumps(request_payload),
+                _json_dumps(response_payload),
+            ),
+        )
+        return response_payload
+
+    def mutate_stage(
+        self,
+        session_id: str,
+        *,
+        expected_revision: int | None = None,
+        artifact: Mapping[str, Any] | None = None,
+        metadata: Mapping[str, Any] | None = None,
+        references: Sequence[Any] | None = None,
+        workspace_links: Sequence[Any] | None = None,
+        plugin_links: Sequence[Any] | None = None,
+        note: str | None = None,
+        actor: str = "local",
+    ) -> dict[str, Any]:
+        """Apply a stage mutation with optional CAS ``expected_revision`` locking."""
+        exp_rev = _validate_expected_revision(expected_revision)
+        refs_override = (
+            _normalize_bounded_list(references, field_name="references", max_items=MAX_REFERENCES)
+            if references is not None
+            else None
+        )
+        ws_override = (
+            _normalize_bounded_list(workspace_links, field_name="workspace_links", max_items=MAX_WORKSPACE_LINKS)
+            if workspace_links is not None
+            else None
+        )
+        pl_override = (
+            _normalize_bounded_list(plugin_links, field_name="plugin_links", max_items=MAX_PLUGIN_LINKS)
+            if plugin_links is not None
+            else None
+        )
+
+        with self.control.write() as db:
+            row = db.execute("SELECT * FROM intake_sessions WHERE session_id = ?", (session_id,)).fetchone()
+            if row is None:
+                raise NoesisError("session_not_found", f"there is no intake session {session_id!r}")
+            current_rev = int(row["revision"])
+            if exp_rev is not None and current_rev != exp_rev:
+                raise ValueError("revision_conflict")
+            current_status = str(row["status"])
+            if current_status in {"completed", "cancelled"}:
+                raise NoesisError("closed_session", f"session {session_id!r} is already {current_status}")
+
+            at = now()
+            elapsed = float(row["elapsed_min"])
+            active_since: str | None = row["active_since"]
+            if current_status == "active" and active_since:
+                elapsed += _elapsed_since(active_since, at)
+            meta_dict: dict[str, Any] = json.loads(str(row["metadata"]))
+            if isinstance(metadata, Mapping):
+                meta_dict = {**meta_dict, **dict(metadata)}
+            artifacts_dict: dict[str, Any] = json.loads(str(row["artifacts"]))
+            if isinstance(artifact, Mapping):
+                incoming = {k: v for k, v in dict(artifact).items() if k != "exit_gate"}
+                artifacts_dict = {**artifacts_dict, **incoming}
+            refs_list = refs_override if refs_override is not None else json.loads(str(row["references_json"] or "[]"))
+            ws_list = ws_override if ws_override is not None else json.loads(str(row["workspace_links_json"] or "[]"))
+            pl_list = pl_override if pl_override is not None else json.loads(str(row["plugin_links_json"] or "[]"))
+
+            event_detail: dict[str, Any] = {}
+            if note:
+                event_detail["note"] = note
+            request_payload: dict[str, Any] = {
+                "expected_revision": exp_rev,
+                "note": note,
+            }
+            return self._record_mutation(
+                db,
+                session_id=session_id,
+                current_revision=current_rev,
+                expected_revision=exp_rev,
+                status=current_status,
+                budget=int(row["time_budget_min"]),
+                elapsed=elapsed,
+                active_since=active_since,
+                metadata=meta_dict,
+                artifacts=artifacts_dict,
+                references=refs_list,
+                workspace_links=ws_list,
+                plugin_links=pl_list,
+                action="stage_mutation",
+                actor=actor,
+                at=at,
+                event_detail=event_detail,
+                request_payload=request_payload,
+            )
 
     def command(
         self,
@@ -1441,38 +1959,155 @@ class IntakeLedger:
         promote_budget_min: int | None = None,
         note: str | None = None,
         actor: str = "local",
+        expected_revision: int | None = None,
     ) -> dict[str, Any]:
-        """Apply a state transition (pause, resume, park, extend, promote, complete) to a session."""
+        """Execute a state-machine command on an intake session with CAS revision locking."""
         valid_actions = ("pause", "resume", "park", "extend", "promote", "complete")
         if action not in valid_actions:
             raise NoesisError("invalid_action", f"action must be one of: {', '.join(valid_actions)}")
 
+        exp_rev = _validate_expected_revision(expected_revision)
+
         if action == "promote":
             if not promote_to_mode:
                 raise NoesisError("invalid_action", "promote requires promote_to_mode")
-            parent = self.get(session_id)
-            if parent["status"] in {"completed", "cancelled"}:
-                raise NoesisError("closed_session", f"cannot promote from {parent['status']} session {session_id!r}")
-            child = self.start(
-                promote_to_mode,
-                intent=promote_intent or parent["intent"] or f"Promoted from {parent['mode']}",
-                time_budget_min=promote_budget_min,
-                origin_session_id=session_id,
-                decimal_packs=parent["decimal_packs"],
-                owner=actor,
-                metadata={"promoted_from_mode": parent["mode"], **({"note": note} if note else {})},
-            )
-            return {
-                "action": "promote",
-                "promoted": True,
-                "session": self.get(session_id),
-                "child_session": child,
-            }
+            child_mode = normalize_mode(promote_to_mode)
+            child_spec = MODES[child_mode]
+            child_budget = child_spec.default_minutes if promote_budget_min is None else promote_budget_min
+            if isinstance(child_budget, bool) or not isinstance(child_budget, int):
+                raise NoesisError("invalid_budget", "time_budget_min must be an integer")
+            if child_budget < child_spec.min_minutes:
+                raise NoesisError(
+                    "invalid_budget",
+                    f"{child_mode} requires at least {child_spec.min_minutes} minutes (got {child_budget})",
+                )
+            if child_spec.max_minutes is not None and child_budget > child_spec.max_minutes:
+                raise NoesisError(
+                    "invalid_budget",
+                    f"{child_mode} is hard-capped at {child_spec.max_minutes} minutes (got {child_budget})",
+                )
+
+            with self.control.write() as db:
+                parent_row = db.execute("SELECT * FROM intake_sessions WHERE session_id = ?", (session_id,)).fetchone()
+                if parent_row is None:
+                    raise NoesisError("session_not_found", f"there is no intake session {session_id!r}")
+                current_rev = int(parent_row["revision"])
+                if exp_rev is not None and current_rev != exp_rev:
+                    raise ValueError("revision_conflict")
+                parent_status = str(parent_row["status"])
+                if parent_status in {"completed", "cancelled"}:
+                    raise NoesisError("closed_session", f"cannot promote from {parent_status} session {session_id!r}")
+
+                at = now()
+                parent_elapsed = float(parent_row["elapsed_min"])
+                parent_active_since: str | None = parent_row["active_since"]
+                if parent_status == "active" and parent_active_since:
+                    parent_elapsed += _elapsed_since(parent_active_since, at)
+                parent_mode = str(parent_row["mode"])
+                parent_budget = int(parent_row["time_budget_min"])
+                parent_namespace = str(parent_row["namespace"] or DEFAULT_NAMESPACE)
+                parent_packs: list[str] = json.loads(str(parent_row["decimal_packs"]))
+
+                cas_rev = exp_rev if exp_rev is not None else current_rev
+                cursor = db.execute(
+                    "UPDATE intake_sessions SET status = 'paused', elapsed_min = ?, active_since = NULL, "
+                    "updated_at = ?, revision = revision + 1 WHERE session_id = ? AND revision = ?",
+                    (parent_elapsed, at, session_id, cas_rev),
+                )
+                if cursor.rowcount != 1:
+                    raise ValueError("revision_conflict")
+
+                child_snapshot = self._insert_session_row(
+                    db,
+                    mode_slug=child_mode,
+                    owner=actor,
+                    namespace=parent_namespace,
+                    request_key=None,
+                    payload_digest=None,
+                    intent=promote_intent or str(parent_row["intent"]) or f"Promoted from {parent_mode}",
+                    budget=child_budget,
+                    origin_session_id=session_id,
+                    packs_list=parent_packs,
+                    meta_dict={"promoted_from_mode": parent_mode, **({"note": note} if note else {})},
+                    refs_list=[],
+                    ws_links_list=[],
+                    plugin_links_list=[],
+                    at=at,
+                )
+
+                updated_parent_row = db.execute(
+                    "SELECT * FROM intake_sessions WHERE session_id = ?", (session_id,)
+                ).fetchone()
+                assert updated_parent_row is not None
+                new_parent_rev = int(updated_parent_row["revision"])
+                parent_snapshot = self._row_to_session(updated_parent_row, at=at)
+                parent_snapshot_json = _json_dumps(parent_snapshot)
+                promote_detail = {
+                    "previous_status": parent_status,
+                    "new_status": "paused",
+                    "child_session_id": child_snapshot["session_id"],
+                    "child_mode": child_mode,
+                    **({"note": note} if note else {}),
+                }
+                result = {
+                    "action": "promote",
+                    "promoted": True,
+                    "session": parent_snapshot,
+                    "child_session": child_snapshot,
+                }
+                db.execute(
+                    "INSERT INTO intake_events (session_id, revision, action, actor, at, detail) "
+                    "VALUES (?, ?, 'promote', ?, ?, ?)",
+                    (session_id, new_parent_rev, actor, at, _json_dumps(promote_detail)),
+                )
+                db.execute(
+                    "INSERT INTO intake_events (session_id, revision, action, actor, at, detail) "
+                    "VALUES (?, ?, 'child_spawned', ?, ?, ?)",
+                    (
+                        session_id,
+                        new_parent_rev,
+                        actor,
+                        at,
+                        _json_dumps({"child_session_id": child_snapshot["session_id"], "child_mode": child_mode}),
+                    ),
+                )
+                db.execute(
+                    "INSERT INTO intake_session_revisions "
+                    "(session_id, revision, status, mode, time_budget_min, actor, action, at, snapshot_json) "
+                    "VALUES (?, ?, 'paused', ?, ?, ?, 'promote', ?, ?)",
+                    (session_id, new_parent_rev, parent_mode, parent_budget, actor, at, parent_snapshot_json),
+                )
+                db.execute(
+                    "INSERT INTO intake_commands "
+                    "(session_id, action, expected_revision, new_revision, actor, at, request_json, response_json) "
+                    "VALUES (?, 'promote', ?, ?, ?, ?, ?, ?)",
+                    (
+                        session_id,
+                        exp_rev,
+                        new_parent_rev,
+                        actor,
+                        at,
+                        _json_dumps(
+                            {
+                                "action": "promote",
+                                "expected_revision": exp_rev,
+                                "promote_to_mode": child_mode,
+                                "promote_budget_min": child_budget,
+                                "note": note,
+                            }
+                        ),
+                        _json_dumps(result),
+                    ),
+                )
+                return result
 
         with self.control.write() as db:
             row = db.execute("SELECT * FROM intake_sessions WHERE session_id = ?", (session_id,)).fetchone()
             if row is None:
                 raise NoesisError("session_not_found", f"there is no intake session {session_id!r}")
+            current_rev = int(row["revision"])
+            if exp_rev is not None and current_rev != exp_rev:
+                raise ValueError("revision_conflict")
             current_status = str(row["status"])
             if current_status in {"completed", "cancelled"}:
                 raise NoesisError("closed_session", f"session {session_id!r} is already {current_status}")
@@ -1487,9 +2122,12 @@ class IntakeLedger:
             budget = int(row["time_budget_min"])
             artifacts: dict[str, Any] = json.loads(str(row["artifacts"]))
             metadata: dict[str, Any] = json.loads(str(row["metadata"]))
-            revision = int(row["revision"]) + 1
+            refs_list: list[Any] = json.loads(str(row["references_json"] or "[]"))
+            ws_list: list[Any] = json.loads(str(row["workspace_links_json"] or "[]"))
+            pl_list: list[Any] = json.loads(str(row["plugin_links_json"] or "[]"))
             new_status = current_status
             event_detail: dict[str, Any] = {}
+            response_extra: dict[str, Any] | None = None
             if note:
                 event_detail["note"] = note
 
@@ -1531,39 +2169,76 @@ class IntakeLedger:
                 event_detail["new_budget_min"] = budget
 
             elif action == "complete":
-                merged_artifact = {**artifacts, **(dict(artifact) if isinstance(artifact, Mapping) else {})}
+                base_artifacts = {k: v for k, v in artifacts.items() if k != "exit_gate"}
+                incoming = {
+                    k: v
+                    for k, v in (dict(artifact) if isinstance(artifact, Mapping) else {}).items()
+                    if k != "exit_gate"
+                }
+                merged_artifact = {**base_artifacts, **incoming}
                 unmet = validate_exit_artifact(mode_slug, merged_artifact)
                 if unmet:
-                    raise NoesisError(
-                        "incomplete_exit_artifact",
-                        f"{mode_slug} exit gate failed: {', '.join(unmet)}",
-                    )
-                artifacts = merged_artifact
-                new_status = "completed"
-                active_since = None
-                event_detail["exit_gate_passed"] = True
+                    unmet_checks = _format_unmet_checks(mode_slug, unmet)
+                    artifacts = {
+                        **base_artifacts,
+                        "exit_gate": {
+                            "passed": False,
+                            "checked_at": at,
+                            "unmet_checks": unmet_checks,
+                        },
+                    }
+                    new_status = current_status
+                    event_detail["exit_gate_passed"] = False
+                    event_detail["unmet_checks"] = unmet_checks
+                    response_extra = {
+                        "exit_gate_passed": False,
+                        "unmet_checks": unmet_checks,
+                    }
+                else:
+                    artifacts = {
+                        **merged_artifact,
+                        "exit_gate": {
+                            "passed": True,
+                            "checked_at": at,
+                            "unmet_checks": [],
+                        },
+                    }
+                    new_status = "completed"
+                    active_since = None
+                    event_detail["exit_gate_passed"] = True
+                    event_detail["unmet_checks"] = []
+                    response_extra = {
+                        "exit_gate_passed": True,
+                        "unmet_checks": [],
+                    }
 
-            db.execute(
-                "UPDATE intake_sessions SET status = ?, time_budget_min = ?, elapsed_min = ?, active_since = ?, "
-                "metadata = ?, artifacts = ?, updated_at = ?, revision = ? WHERE session_id = ?",
-                (
-                    new_status,
-                    budget,
-                    elapsed,
-                    active_since,
-                    _json_dumps(metadata),
-                    _json_dumps(artifacts),
-                    at,
-                    revision,
-                    session_id,
-                ),
+            request_payload: dict[str, Any] = {
+                "action": action,
+                "expected_revision": exp_rev,
+                "extend_minutes": extend_minutes,
+                "note": note,
+            }
+            return self._record_mutation(
+                db,
+                session_id=session_id,
+                current_revision=current_rev,
+                expected_revision=exp_rev,
+                status=new_status,
+                budget=budget,
+                elapsed=elapsed,
+                active_since=active_since,
+                metadata=metadata,
+                artifacts=artifacts,
+                references=refs_list,
+                workspace_links=ws_list,
+                plugin_links=pl_list,
+                action=action,
+                actor=actor,
+                at=at,
+                event_detail=event_detail,
+                request_payload=request_payload,
+                response_extra=response_extra,
             )
-            db.execute(
-                "INSERT INTO intake_events (session_id, revision, action, actor, at, detail) VALUES (?, ?, ?, ?, ?, ?)",
-                (session_id, revision, action, actor, at, _json_dumps(event_detail)),
-            )
-
-        return self.get(session_id)
 
     def export_modulo_handoff(self, session_id: str) -> dict[str, Any]:
         """Export structured handoff payload for Modulo Knowledge / Inbox hubs."""
@@ -1655,6 +2330,11 @@ def start_intake_mode(
     decimal_packs: Sequence[str] | None = None,
     owner: str = "local",
     metadata: Mapping[str, Any] | None = None,
+    namespace: str = DEFAULT_NAMESPACE,
+    request_key: str | None = None,
+    references: Sequence[Any] | None = None,
+    workspace_links: Sequence[Any] | None = None,
+    plugin_links: Sequence[Any] | None = None,
 ) -> dict[str, Any]:
     """Start an intake session in ``control``'s SQLite ledger."""
     return IntakeLedger(control).start(
@@ -1665,6 +2345,11 @@ def start_intake_mode(
         decimal_packs=decimal_packs,
         owner=owner,
         metadata=metadata,
+        namespace=namespace,
+        request_key=request_key,
+        references=references,
+        workspace_links=workspace_links,
+        plugin_links=plugin_links,
     )
 
 
@@ -1680,6 +2365,7 @@ def command_intake_mode(
     promote_budget_min: int | None = None,
     note: str | None = None,
     actor: str = "local",
+    expected_revision: int | None = None,
 ) -> dict[str, Any]:
     """Run a session command (pause, resume, park, extend, promote, complete) in ``control``."""
     return IntakeLedger(control).command(
@@ -1692,6 +2378,7 @@ def command_intake_mode(
         promote_budget_min=promote_budget_min,
         note=note,
         actor=actor,
+        expected_revision=expected_revision,
     )
 
 
