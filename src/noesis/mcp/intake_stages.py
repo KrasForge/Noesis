@@ -1003,9 +1003,7 @@ def register_intake_stage_tools(
             with _stage_db(ns, "externalization") as conn:
                 _guided_runs_db(conn)
                 run_id = f"grun-{sha256_json({'ns': ns, 'pb': playbook_id, 'k': request_key})[:16]}"
-                existing = conn.execute(
-                    "SELECT * FROM guided_playbook_runs WHERE run_id = ?", (run_id,)
-                ).fetchone()
+                existing = conn.execute("SELECT * FROM guided_playbook_runs WHERE run_id = ?", (run_id,)).fetchone()
                 if existing is not None:
                     return dict(zip(existing.keys(), existing, strict=True))
                 ts = now_ms()
@@ -1466,9 +1464,7 @@ def register_intake_stage_tools(
         def _work(who: str) -> dict[str, Any]:
             ns = validate_namespace(namespace or DEFAULT_NAMESPACE)
             with _stage_db(ns, "maintenance") as conn:
-                return MaintenanceStore(conn, initialize=True).scan(
-                    ns, principal_id=who, scopes=_effective_scopes()
-                )
+                return MaintenanceStore(conn, initialize=True).scan(ns, principal_id=who, scopes=_effective_scopes())
 
         return _run_stage(auth.READ, _work)
 
