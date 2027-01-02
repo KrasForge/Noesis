@@ -880,8 +880,7 @@ class PracticeStore:
             updated["updated_at_ms"] = ts
             encoded = json.dumps(updated, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
             self.conn.execute(
-                "UPDATE practice_reviews SET revision=?, status=?, content_json=?, updated_at_ms=? "
-                "WHERE review_id=?",
+                "UPDATE practice_reviews SET revision=?, status=?, content_json=?, updated_at_ms=? WHERE review_id=?",
                 (next_rev, updated["status"], encoded, ts, review_id),
             )
             self.conn.execute(
@@ -1223,7 +1222,7 @@ class SkillStore:
                 "notes": str(row[3]),
                 "recorded_at_ms": int(row[4]),
             }
-            grouped.setdefault(entry["basis"], []).append(entry)
+            grouped.setdefault(str(row[2]), []).append(entry)
         return {"skill_id": skill_id, "namespace": ns, "evidence_by_basis": grouped, "total": len(rows)}
 
     def inspect(

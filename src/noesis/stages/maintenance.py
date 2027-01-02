@@ -116,10 +116,7 @@ def preview_hash(preview: Mapping[str, Any]) -> str:
 
 def _extract_exit_code(name: str, source: DoctorInput) -> int:
     raw = source() if callable(source) else source
-    if isinstance(raw, Mapping):
-        code = raw.get("exit_code")
-    else:
-        code = raw
+    code = raw.get("exit_code") if isinstance(raw, Mapping) else raw
     if type(code) is not int:
         raise NoesisError("invalid_doctor_result", f"{name} must produce an integer exit_code")
     return code
@@ -773,8 +770,11 @@ class MaintenanceStore:
         principal = require_principal(principal_id)
         state = self._load_session(ns, sid)
         check_access(state, principal, scopes, write=False)
-        if noesis_doctor is not None or metron_doctor is not None or (
-            self._noesis_doctor is not None and self._metron_doctor is not None
+        doc_status: Any
+        if (
+            noesis_doctor is not None
+            or metron_doctor is not None
+            or (self._noesis_doctor is not None and self._metron_doctor is not None)
         ):
             n_doc, m_doc = self._resolve_doctors(noesis_doctor, metron_doctor)
             doc_status = compute_doctor_status(n_doc, m_doc, at_ms=self._clock())
