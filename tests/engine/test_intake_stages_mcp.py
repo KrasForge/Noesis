@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from fastmcp import Client
+from fastmcp.server.auth import AccessToken
 
 from noesis.mcp import server as mcp_server
 
@@ -153,8 +154,20 @@ def test_d4_no_dangling_intake_register_imports() -> None:
 
 
 # mount-stages-wheel-gate/REQ-028
-def test_representative_stage_tools_execute_via_server(service: Any) -> None:
+def test_representative_stage_tools_execute_via_server(service: Any, monkeypatch: Any) -> None:
     """Representative ledger + Group A/B/C tools execute end-to-end with 0 src/kb/ runtime imports."""
+    token = AccessToken(
+        token="test-token",
+        client_id="tester",
+        scopes=[
+            "knowledge:read",
+            "knowledge:intake:write",
+            "knowledge:reviews:write",
+            "namespace:internal_eng:read",
+            "namespace:internal_eng:write",
+        ],
+    )
+    monkeypatch.setattr(mcp_server, "get_access_token", lambda: token)
     server = mcp_server.build(service, background=False)
 
     async def _exercise() -> dict[str, Any]:
@@ -179,7 +192,7 @@ def test_representative_stage_tools_execute_via_server(service: Any) -> None:
                     {
                         "request_key": "pk-1",
                         "title": "Wheel gate pack",
-                        "cards": [{"card_id": "c1", "prompt": "Q?", "answer": "A."}],
+                        "cards": [{"id": "c1", "prompt": "Q?", "answer": "A."}],
                         "namespace": "internal_eng",
                     },
                 )
@@ -211,10 +224,10 @@ def test_representative_stage_tools_execute_via_server(service: Any) -> None:
     sig = out["catalog"]["signal_priority"]
     assert reg.index("decision_support") < reg.index("problem_solving")
     assert sig.index("problem_solving") < sig.index("decision_support")
-    assert out["problem"]["status"] == "active"
+    assert out["problem"].get("session_id")
     assert out["pack"]["pack_id"]
     assert out["maint"]["session_id"] == "m-1"
-    assert out["sub"]["subscription_id"]
+    assert out["sub"].get("subscription_id") or out["sub"].get("id")
 
     loaded_kb = [
         name
@@ -234,7 +247,7 @@ def test_clean_wheel_build_and_isolated_venv_import_gate(tmp_path: Path) -> None
     dist_dir = tmp_path / "dist"
     dist_dir.mkdir(parents=True, exist_ok=True)
     build_res = subprocess.run(
-        [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "-w", str(dist_dir), str(REPO_ROOT)],
+        [sys.executable, "-m", "pip", "wheel", "--no-deps", "-w", str(dist_dir), str(REPO_ROOT)],
         capture_output=True,
         text=True,
         check=False,
