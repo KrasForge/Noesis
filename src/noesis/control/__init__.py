@@ -25,6 +25,7 @@ from .intake import (
     ModeSpec,
     command_intake_mode,
     export_modulo_intake_handoff,
+    migrate_intake_schema,
     normalize_mode,
     preflight_intake_mode,
     route_intake_mode,
@@ -43,6 +44,7 @@ __all__ = [
     "TABLES",
     "command_intake_mode",
     "export_modulo_intake_handoff",
+    "migrate_intake_schema",
     "normalize_mode",
     "preflight_intake_mode",
     "route_intake_mode",
@@ -81,7 +83,7 @@ class Control:
         self._lock = threading.Lock()  # one writer of this process at a time; others wait in SQLite
         self._closed = False
         self._db().executescript(TABLES)
-        self._db().executescript(INTAKE_TABLES)
+        migrate_intake_schema(self._db())
 
     @property
     def intake(self) -> IntakeLedger:
