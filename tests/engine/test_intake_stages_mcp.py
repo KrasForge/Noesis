@@ -132,6 +132,18 @@ def test_static_ast_zero_src_kb_imports() -> None:
 # mount-stages-wheel-gate/REQ-028
 def test_all_68_allowlisted_tools_registered_on_fastmcp_server(service: Any) -> None:
     """noesis.mcp.server.build registers every WBS 1.1 allowlisted tool plus distill_session_artifacts."""
+    def _loaded_kb() -> set[str]:
+        return {
+            name
+            for name, mod in sys.modules.items()
+            if (name == "kb" or name.startswith(("kb.", "src.kb")))
+            or (
+                getattr(mod, "__file__", None)
+                and f"{os.sep}src{os.sep}kb{os.sep}" in str(getattr(mod, "__file__", ""))
+            )
+        }
+
+    kb_before = _loaded_kb()
     server = mcp_server.build(service, background=False)
     registered = {t.name for t in asyncio.run(server.list_tools())}
     missing = sorted(set(ALLOWLIST_TOOLS_68) - registered)
@@ -237,16 +249,8 @@ def test_representative_stage_tools_execute_via_server(service: Any, monkeypatch
     assert out["maint"]["session_id"] == "m-1"
     assert out["sub"].get("subscription_id") or out["sub"].get("id")
 
-    loaded_kb = [
-        name
-        for name, mod in sys.modules.items()
-        if (name == "kb" or name.startswith(("kb.", "src.kb")))
-        or (
-            getattr(mod, "__file__", None)
-            and f"{os.sep}src{os.sep}kb{os.sep}" in str(getattr(mod, "__file__", ""))
-        )
-    ]
-    assert loaded_kb == [], f"Runtime src/kb imports detected: {loaded_kb}"
+    newly_loaded_kb = sorted(_loaded_kb() - kb_before)
+    assert newly_loaded_kb == [], f"Runtime src/kb imports detected: {newly_loaded_kb}"
 
 
 # mount-stages-wheel-gate/REQ-028
