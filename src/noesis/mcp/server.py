@@ -32,6 +32,7 @@ from ..errors import NoesisError
 from ..service import Service, Worker
 from ..settings import Settings
 from . import auth, tracing
+from .intake_stages import register_intake_stage_tools
 from .spill import fetch, spill
 
 logger = logging.getLogger("noesis.mcp")
@@ -120,12 +121,7 @@ def build(
                 return "engagement_airgap"
             return "topical_corpus"
         if tool_name == "distill_session_artifacts":
-            tier_map = {
-                "engagement_airgap": "engagement_airgap",
-                "pdk_nda_airgap": "engagement_airgap",
-                "personal_vault": "owner_private",
-                "internal_eng": "topical_corpus",
-            }
+            tier_map = tracing.MODULO_ENCLAVE_TO_CUSTODY_CLASS
             bundle_arg = arguments.get("session_bundle") if arguments else None
             if not isinstance(bundle_arg, Mapping):
                 return "tlp_restricted"
@@ -163,11 +159,8 @@ def build(
         direct_tier = arguments.get("custody_tier")
         if isinstance(direct_tier, str) and direct_tier:
             tier_to_class = {
-                "engagement_airgap": "engagement_airgap",
+                **tracing.MODULO_ENCLAVE_TO_CUSTODY_CLASS,
                 "d005_software_security": "topical_corpus",
-                "pdk_nda_airgap": "engagement_airgap",
-                "personal_vault": "owner_private",
-                "internal_eng": "topical_corpus",
             }
             if direct_tier in tier_to_class:
                 candidates.append(tier_to_class[direct_tier])
@@ -191,10 +184,16 @@ def build(
         )
     )
 
+    def _caller_scopes() -> list[str] | None:
+        token = get_access_token()
+        return list(token.scopes) if token is not None else None
+
     def run(scope: str | tuple[str, ...], work: Callable[[str], dict[str, Any]]) -> dict[str, Any]:
         who = caller(scope)
         try:
             return spill(service.settings.artifacts, work(who))
+        except PermissionError as error:
+            raise tracing.AuthorizationToolError(str(error), status_code=getattr(error, "status_code", 403)) from error
         except NoesisError as error:
             raise ToolError(str(error)) from error
 
@@ -455,13 +454,17 @@ def build(
                 promote_budget_min=promote_budget_min,
                 note=note,
                 actor=who,
+                scopes=_caller_scopes(),
             ),
         )
 
     @tool()
     def export_modulo_intake_handoff(session_id: str) -> dict[str, Any]:
         """Export an intake session handoff payload for Modulo Knowledge and Inbox hubs."""
-        return run(auth.READ, lambda _: service.export_modulo_intake_handoff(session_id))
+        return run(
+            auth.READ,
+            lambda _: service.export_modulo_intake_handoff(session_id, scopes=_caller_scopes()),
+        )
 
     @tool()
     def verify_quantitative_claim(
@@ -1229,6 +1232,12 @@ def build(
         except embeddings.EmbeddingError as error:
             return JSONResponse({"detail": error.detail}, status_code=error.status)
 
+    register_intake_stage_tools(
+        service=service,
+        run=run,
+        tool=tool,
+        caller_scopes=_caller_scopes,
+    )
     return server
 
 

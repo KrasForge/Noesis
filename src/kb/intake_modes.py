@@ -1393,11 +1393,22 @@ def verify_export(bundle: dict[str, Any]) -> dict[str, Any]:
         ):
             reasons.append("broken_revision_chain")
             break
-    if bundle.get("sha256") != _hash(revisions):
-        reasons.append("digest_mismatch")
-    return {
+    expected_keys = {"contract", "session_id", "revisions", "sha256"}
+    expected_digest = _hash(revisions)
+    actual_digest = bundle.get("sha256")
+    if actual_digest != expected_digest or set(bundle.keys()) != expected_keys:
+        if "digest_mismatch" not in reasons:
+            reasons.append("digest_mismatch")
+    result: dict[str, Any] = {
         "contract": "noesis-intake-session-export-verification-v1",
         "valid": not reasons,
         "reasons": reasons,
         "revision_count": len(revisions),
     }
+    if reasons:
+        result["error"] = (
+            f"digest_mismatch: expected {expected_digest}, got {actual_digest}"
+            if reasons == ["digest_mismatch"]
+            else f"{reasons[0]}: export verification failed"
+        )
+    return result

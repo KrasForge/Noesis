@@ -50,6 +50,7 @@ Issues = "https://github.com/KrasForge/Noesis/issues"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["noesis", "noesis.*"]
+exclude = ["kb", "kb.*"]
 
 [tool.setuptools.package-data]
 "noesis.schemas" = ["*.json"]
