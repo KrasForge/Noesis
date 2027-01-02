@@ -1685,9 +1685,7 @@ class IntakeLedger:
         ws_links_list = _normalize_bounded_list(
             workspace_links, field_name="workspace_links", max_items=MAX_WORKSPACE_LINKS
         )
-        plugin_links_list = _normalize_bounded_list(
-            plugin_links, field_name="plugin_links", max_items=MAX_PLUGIN_LINKS
-        )
+        plugin_links_list = _normalize_bounded_list(plugin_links, field_name="plugin_links", max_items=MAX_PLUGIN_LINKS)
         meta_dict = dict(metadata) if isinstance(metadata, Mapping) else {}
 
         with self.control.write() as db:
@@ -2172,7 +2170,11 @@ class IntakeLedger:
 
             elif action == "complete":
                 base_artifacts = {k: v for k, v in artifacts.items() if k != "exit_gate"}
-                incoming = {k: v for k, v in (dict(artifact) if isinstance(artifact, Mapping) else {}).items() if k != "exit_gate"}
+                incoming = {
+                    k: v
+                    for k, v in (dict(artifact) if isinstance(artifact, Mapping) else {}).items()
+                    if k != "exit_gate"
+                }
                 merged_artifact = {**base_artifacts, **incoming}
                 unmet = validate_exit_artifact(mode_slug, merged_artifact)
                 if unmet:
