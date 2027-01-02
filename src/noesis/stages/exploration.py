@@ -828,9 +828,7 @@ class ExplorationStage(StageStore):
                 "WHERE namespace = ? AND owner = ? AND session_id = ? AND suggestion_id = ?",
                 [decision, at_ms, self.namespace, owner_clean, session_clean, sug_clean],
             )
-        return self.respond(
-            {"status": "ok", "suggestion_id": sug_clean, "decision": decision, "decided_at_ms": at_ms}
-        )
+        return self.respond({"status": "ok", "suggestion_id": sug_clean, "decision": decision, "decided_at_ms": at_ms})
 
     def get_concept_map(self, owner: str, session_id: str) -> dict[str, Any]:
         owner_clean = clean_text(owner, field="owner", max_len=128)

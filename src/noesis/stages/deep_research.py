@@ -189,8 +189,7 @@ class DeepResearchStage(StageStore):
 
     def _active_count(self, owner: str) -> int:
         row = self.conn.execute(
-            "SELECT COUNT(*) FROM intake_research_projects "
-            "WHERE namespace = ? AND owner = ? AND status = 'active'",
+            "SELECT COUNT(*) FROM intake_research_projects WHERE namespace = ? AND owner = ? AND status = 'active'",
             [self.namespace, owner],
         ).fetchone()
         return int(row[0]) if row is not None else 0

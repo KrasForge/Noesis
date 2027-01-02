@@ -175,9 +175,7 @@ def _count_uncited_summaries(items: Sequence[Mapping[str, Any]]) -> int:
         summary = str(item.get("summary") or "").strip()
         url = str(item.get("original_url") or "").strip()
         cited = bool(item.get("cited", True))
-        if summary and (not cited or not url):
-            uncited += 1
-        elif not cited:
+        if summary and (not cited or not url) or not cited:
             uncited += 1
     return uncited
 
@@ -756,8 +754,7 @@ class AwarenessStage(StageStore):
             not isinstance(decisions, Mapping)
             or not 1 <= len(decisions) <= MAX_BATCH_DECISIONS
             or any(
-                not isinstance(k, str) or not k.strip() or v not in AWARENESS_DECISIONS
-                for k, v in decisions.items()
+                not isinstance(k, str) or not k.strip() or v not in AWARENESS_DECISIONS for k, v in decisions.items()
             )
         ):
             raise NoesisError("invalid_decision", "provide 1-100 valid awareness decisions")
@@ -847,9 +844,7 @@ class AwarenessStage(StageStore):
                 )
             self._advance_watermark(owner_clean, session_clean, cursor, at_ms)
 
-            effective_artifacts = (
-                dict(updated_session["artifacts"]) if updated_session is not None else exit_fields
-            )
+            effective_artifacts = dict(updated_session["artifacts"]) if updated_session is not None else exit_fields
             unmet = validate_exit_artifact("awareness", effective_artifacts)
             response: dict[str, Any] = {
                 "status": "ok",
@@ -1004,9 +999,7 @@ class AwarenessStage(StageStore):
                 )
             self._advance_watermark(owner_clean, session_clean, cursor, at_ms)
 
-            effective_artifacts = (
-                dict(updated_session["artifacts"]) if updated_session is not None else exit_fields
-            )
+            effective_artifacts = dict(updated_session["artifacts"]) if updated_session is not None else exit_fields
             unmet = validate_exit_artifact("awareness", effective_artifacts)
             response: dict[str, Any] = {
                 "status": "ok",
