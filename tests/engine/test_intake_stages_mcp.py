@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from fastmcp import Client
+
 from noesis.mcp import server as mcp_server
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

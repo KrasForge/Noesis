@@ -15,7 +15,13 @@ from .decision_support import DecisionSupportStage
 from .deep_research import DeepResearchStage
 from .exploration import ExplorationStage
 from .externalization import ExternalizationStage
-from .internalization import InternalizationStage, PracticeDraftBuilder, PracticeStore, SkillStore, verify_practice_export
+from .internalization import (
+    InternalizationStage,
+    PracticeDraftBuilder,
+    PracticeStore,
+    SkillStore,
+    verify_practice_export,
+)
 from .iteration import IterationStage, IterationStore
 from .maintenance import MaintenanceStage, MaintenanceStore
 from .problem_solving import ProblemSolvingStage

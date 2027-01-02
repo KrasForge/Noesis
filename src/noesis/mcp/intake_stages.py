@@ -27,6 +27,7 @@ from ..stages.internalization import PracticeStore
 from ..stages.internalization import verify_practice_export as _verify_practice_export
 from ..stages.iteration import IterationStore
 from ..stages.maintenance import MaintenanceStore
+from ..stages.problem_solving import ProblemSolvingStage
 from . import auth
 
 RunFn = Callable[[str | tuple[str, ...], Callable[[str], dict[str, Any]]], dict[str, Any]]
@@ -1006,7 +1007,7 @@ def register_intake_stage_tools(
                     "SELECT * FROM guided_playbook_runs WHERE run_id = ?", (run_id,)
                 ).fetchone()
                 if existing is not None:
-                    return {str(k): existing[k] for k in existing.keys()}
+                    return dict(zip(existing.keys(), existing, strict=True))
                 ts = now_ms()
                 conn.execute(
                     """
@@ -1104,7 +1105,7 @@ def register_intake_stage_tools(
                     "SELECT * FROM guided_playbook_runs WHERE run_id = ? AND namespace = ?", (run_id, ns)
                 ).fetchone()
                 if row is not None:
-                    return {str(k): row[k] for k in row.keys()}
+                    return dict(zip(row.keys(), row, strict=True))
                 return ExternalizationStage(conn, initialize=True).inspect_run(ns, run_id, principal_id=who)
 
         return _run_stage(auth.READ, _work)
