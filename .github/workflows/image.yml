@@ -18,6 +18,12 @@ jobs:
         docker run --rm "$IMAGE" --version
         docker run -d --name noesis-engine --cap-drop ALL --security-opt no-new-privileges -p 8100:8100 \
           -e NOESIS_MCP_HOST=127.0.0.1 -e NOESIS_MCP_ALLOW_UNAUTHENTICATED=1 "$IMAGE"
-        docker exec noesis-engine python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=4)" \
-          || { docker logs noesis-engine | tail -40; exit 1; }
+        # The server needs a few seconds to start; one that exits is not waited for.
+        healthy=
+        for _ in $(seq 60); do
+          if docker exec noesis-engine python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=4)" 2>/dev/null; then healthy=1; break; fi
+          [ "$(docker inspect -f '{{.State.Running}}' noesis-engine)" = true ] || break
+          sleep 1
+        done
+        [ -n "$healthy" ] || { docker logs noesis-engine 2>&1 | tail -40; exit 1; }
         docker rm -f noesis-engine
