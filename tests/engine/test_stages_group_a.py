@@ -10,7 +10,7 @@ import pytest
 
 from noesis.control import Control, command_intake_mode, start_intake_mode, validate_exit_artifact
 from noesis.errors import NoesisError
-from noesis.mcp.spill import LIMIT, read_artifact
+from noesis.mcp.spill import LIMIT, fetch
 from noesis.stages import (
     AwarenessStage,
     DeepResearchStage,
@@ -125,7 +125,7 @@ def test_spill_ceiling_2048_bytes_for_oversized_response(tmp_path: Path) -> None
         assert _byte_len(resp) <= LIMIT
         assert resp["schema"] == "noesis.artifact-v1"
         assert resp["uri"].startswith("artifact://")
-        full = read_artifact(enclave_artifacts_dir(tmp_path, "alpha"), resp["sha256"])
+        full = fetch(enclave_artifacts_dir(tmp_path, "alpha"), resp["sha256"])
         assert "Large article" in full
 
 
