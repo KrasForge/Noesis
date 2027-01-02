@@ -61,6 +61,22 @@ VALID_SPAN_ROLES: frozenset[str] = frozenset(
 VALID_FINISH_REASONS: frozenset[str] = frozenset({"stop", "tool_calls", "length", "content_filter"})
 RESTRICTED_CUSTODY_CLASSES: frozenset[str] = frozenset({"engagement_airgap", "owner_private", "tlp_restricted"})
 REMOTE_EXPORTABLE_CUSTODY_CLASSES: frozenset[str] = frozenset({"public_reference", "topical_corpus"})
+MODULO_ENCLAVE_TO_CUSTODY_CLASS: dict[str, str] = {
+    "engagement_airgap": "engagement_airgap",
+    "pdk_nda_airgap": "engagement_airgap",
+    "personal_vault": "owner_private",
+    "internal_eng": "topical_corpus",
+}
+
+
+def map_custody_class(value: str | None) -> str | None:
+    """Map a canonical custody class or Modulo enclave name into ``VALID_CUSTODY_CLASSES``."""
+    if not isinstance(value, str):
+        return None
+    normalized = value.strip().lower()
+    if normalized in VALID_CUSTODY_CLASSES:
+        return normalized
+    return MODULO_ENCLAVE_TO_CUSTODY_CLASS.get(normalized)
 
 _ABSTAIN_VERDICTS: frozenset[str] = frozenset({"abstain", "unknown_or_timeout"})
 _ERROR_STATUSES: frozenset[str] = frozenset({"error", "failed"})
@@ -383,8 +399,11 @@ def sanitize_attributes(raw_attributes: Mapping[str, Any]) -> dict[str, Attribut
         coerced = _coerce_attr_value(expected, value)
         if coerced is None:
             continue
-        if key == "aristoteles.custody.class" and coerced not in VALID_CUSTODY_CLASSES:
-            continue
+        if key == "aristoteles.custody.class":
+            mapped_custody = map_custody_class(coerced if isinstance(coerced, str) else None)
+            if mapped_custody is None:
+                continue
+            coerced = mapped_custody
         if key == "mcp.tool.outcome" and coerced not in VALID_OUTCOMES:
             continue
         if key == "aristoteles.praxis.span_role" and coerced not in VALID_SPAN_ROLES:
@@ -425,7 +444,7 @@ def extract_propagation_attributes(params_meta: Any | None = None) -> dict[str, 
 
 def resolve_custody_class(*candidates: str | None) -> str:
     """Select the effective custody class fail-closed (never downgrades a restricted class)."""
-    valid = [c for c in candidates if isinstance(c, str) and c in VALID_CUSTODY_CLASSES]
+    valid = [m for c in candidates if (m := map_custody_class(c)) is not None]
     for restricted_priority in ("engagement_airgap", "tlp_restricted", "owner_private"):
         if restricted_priority in valid:
             return restricted_priority
@@ -454,15 +473,16 @@ def _extract_verdict(payload: Mapping[str, Any]) -> str | None:
 def _extract_custody_from_payload(payload: Mapping[str, Any] | None) -> str | None:
     if not isinstance(payload, Mapping):
         return None
-    direct = payload.get("custody_class")
-    if isinstance(direct, str) and direct in VALID_CUSTODY_CLASSES:
-        return direct
-    summary = payload.get("summary")
-    if isinstance(summary, Mapping):
-        nested = summary.get("custody_class")
-        if isinstance(nested, str) and nested in VALID_CUSTODY_CLASSES:
-            return nested
-    return None
+    candidates: list[str] = []
+    keys = ("custody_class", "custody_tier", "target_custody_tier", "enclave", "namespace")
+    for source in (payload, payload.get("summary")):
+        if not isinstance(source, Mapping):
+            continue
+        for key in keys:
+            mapped = map_custody_class(source.get(key))
+            if mapped is not None:
+                candidates.append(mapped)
+    return resolve_custody_class(*candidates) if candidates else None
 
 
 def _extract_payload_from_tool_result(result: ToolResult) -> Mapping[str, Any] | None:
@@ -776,8 +796,8 @@ def validate_trace_conformance(spans: Sequence[SpanRecord], *, require_complete_
 
 def is_remote_export_allowed(span: SpanRecord) -> bool:
     """Enforce ``OBS-INV-02`` fail-closed: only ``public_reference`` and ``topical_corpus`` may leave host."""
-    custody = span.attributes.get("aristoteles.custody.class")
-    return isinstance(custody, str) and custody in REMOTE_EXPORTABLE_CUSTODY_CLASSES
+    mapped = map_custody_class(span.attributes.get("aristoteles.custody.class"))
+    return mapped in REMOTE_EXPORTABLE_CUSTODY_CLASSES
 
 
 @runtime_checkable

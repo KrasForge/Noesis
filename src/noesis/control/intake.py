@@ -7,6 +7,7 @@ and mandatory per-mode exit artifact gates before completion.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
@@ -35,6 +36,14 @@ ROUTE_CONTRACT = "noesis-intake-route-v2"
 PREFLIGHT_CONTRACT = "noesis-intake-preflight-v2"
 SESSION_CONTRACT = "noesis-intake-session-v2"
 HANDOFF_CONTRACT = "noesis-modulo-intake-handoff-v2"
+EXPORT_CONTRACT = "noesis-intake-session-export-v1"
+EXPORT_VERIFICATION_CONTRACT = "noesis-intake-session-export-verification-v1"
+_GENESIS_PREV_SHA256 = "0" * 64
+_RESTRICTED_CUSTODY = frozenset(
+    {"engagement_airgap", "owner_private", "pdk_nda_airgap", "personal_vault"}
+)
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+_LEGACY_EXPORT_KEYS = frozenset({"contract", "session_id", "revisions", "sha256"})
 
 DEFAULT_NAMESPACE = "internal_eng"
 MAX_REFERENCES = 1000
@@ -1419,6 +1428,461 @@ def _build_session_dict(
     }
 
 
+
+class IntakeAuthorizationError(NoesisError, PermissionError):
+    """Fail-closed 403 error raised when a caller lacks read scope for a session or linked reference."""
+
+    status_code: int = 403
+
+    def __init__(self, message: str, *, required: str | None = None, resource: str | None = None) -> None:
+        self.required = required
+        self.resource = resource
+        super().__init__("unauthorized", f"403 unauthorized: {message}")
+
+
+def _is_valid_namespace_token(namespace: str) -> bool:
+    if not isinstance(namespace, str):
+        return False
+    cleaned = namespace.strip()
+    if not cleaned or cleaned != namespace:
+        return False
+    return not any(ch in cleaned for ch in (":", "*", " ", "\t", "\r", "\n"))
+
+
+def _has_namespace_read_scope(scopes: Sequence[str], namespace: str) -> bool:
+    if not _is_valid_namespace_token(namespace):
+        return False
+    scope_set = set(scopes)
+    if "operator" in scope_set or "namespace:admin" in scope_set:
+        return True
+    return (
+        f"namespace:{namespace}:read" in scope_set
+        or f"namespace:{namespace}:write" in scope_set
+    )
+
+
+def _has_kb_read_scope(scopes: Sequence[str], kb_id: str, *, custody_class: str | None = None) -> bool:
+    scope_set = set(scopes)
+    if "operator" in scope_set or "noesis:kb:admin" in scope_set:
+        return True
+    if f"noesis:kb:{kb_id}:read" in scope_set or f"noesis:kb:{kb_id}:write" in scope_set:
+        return True
+    if (
+        "noesis:kb:public_*" in scope_set
+        and custody_class not in _RESTRICTED_CUSTODY
+        and (custody_class == "public_reference" or kb_id.startswith("public_"))
+    ):
+        return True
+    has_any_kb = any(s.startswith("noesis:kb:") for s in scopes)
+    return (
+        not has_any_kb
+        and custody_class not in _RESTRICTED_CUSTODY
+        and ("knowledge:read" in scope_set or "noesis:read" in scope_set)
+    )
+
+
+def _item_read_check(
+    item: Any,
+    session_namespace: str,
+    scopes: Sequence[str],
+    *,
+    kind: str,
+) -> tuple[bool, str | None]:
+    """Return ``(allowed, missing_scope_hint)`` for a single reference or link entry."""
+    scope_set = set(scopes)
+    if "operator" in scope_set or "namespace:admin" in scope_set:
+        return True, None
+    if isinstance(item, Mapping):
+        raw_req = item.get("required_scope")
+        if isinstance(raw_req, str) and raw_req.strip():
+            req = raw_req.strip()
+            if req not in scope_set:
+                return False, req
+        raw_ns = item.get("namespace")
+        if isinstance(raw_ns, str) and raw_ns.strip():
+            ns = raw_ns.strip()
+            if not _has_namespace_read_scope(scopes, ns):
+                return False, f"namespace:{ns}:read"
+        elif kind == "reference":
+            # References without an explicit namespace inherit the session namespace.
+            if not _has_namespace_read_scope(scopes, session_namespace):
+                return False, f"namespace:{session_namespace}:read"
+        raw_kb = item.get("kb_id")
+        if isinstance(raw_kb, str) and raw_kb.strip():
+            kb_id = raw_kb.strip()
+            custody = item.get("custody_class")
+            custody_str = custody.strip() if isinstance(custody, str) else None
+            if not _has_kb_read_scope(scopes, kb_id, custody_class=custody_str):
+                return False, f"noesis:kb:{kb_id}:read"
+        # Document-level scope check when document_id is present alongside restricted custody.
+        raw_custody = item.get("custody_class")
+        if isinstance(raw_custody, str) and raw_custody.strip() in _RESTRICTED_CUSTODY:
+            ns_target = raw_ns.strip() if isinstance(raw_ns, str) and raw_ns.strip() else session_namespace
+            if not _has_namespace_read_scope(scopes, ns_target) and not (
+                isinstance(raw_kb, str)
+                and raw_kb.strip()
+                and _has_kb_read_scope(scopes, raw_kb.strip(), custody_class=raw_custody.strip())
+            ):
+                return False, f"namespace:{ns_target}:read"
+        return True, None
+    if isinstance(item, str):
+        if item.startswith("namespace:"):
+            parts = item.split(":", 2)
+            if len(parts) >= 2 and not _has_namespace_read_scope(scopes, parts[1]):
+                return False, f"namespace:{parts[1]}:read"
+        elif not _has_namespace_read_scope(scopes, session_namespace):
+            return False, f"namespace:{session_namespace}:read"
+        return True, None
+    return _has_namespace_read_scope(scopes, session_namespace), f"namespace:{session_namespace}:read"
+
+
+def _apply_read_visibility(session: Mapping[str, Any], scopes: Sequence[str] | None) -> dict[str, Any]:
+    """Project an intake session for ``inspect_intake_mode`` / ``list_intake_modes`` (REQ-013)."""
+    projected = json.loads(json.dumps(dict(session)))
+    projected["access_degraded"] = False
+    if scopes is None:
+        return projected
+
+    scope_set = set(scopes)
+    if "operator" in scope_set or "namespace:admin" in scope_set:
+        return projected
+
+    session_ns = str(projected.get("namespace") or DEFAULT_NAMESPACE)
+    degraded = not _has_namespace_read_scope(scopes, session_ns)
+
+    new_refs: list[Any] = []
+    for ref in projected.get("references", []):
+        allowed, _ = _item_read_check(ref, session_ns, scopes, kind="reference")
+        if allowed:
+            new_refs.append(ref)
+        else:
+            new_refs.append({"redacted": True})
+            degraded = True
+    projected["references"] = new_refs
+
+    new_plugin_links: list[Any] = []
+    for link in projected.get("plugin_links", []):
+        allowed, _ = _item_read_check(link, session_ns, scopes, kind="plugin_link")
+        if allowed:
+            new_plugin_links.append(link)
+        else:
+            new_plugin_links.append({"redacted": True})
+            degraded = True
+    projected["plugin_links"] = new_plugin_links
+
+    new_ws_links: list[Any] = []
+    for link in projected.get("workspace_links", []):
+        if isinstance(link, Mapping) and link.get("namespace"):
+            allowed, _ = _item_read_check(link, session_ns, scopes, kind="workspace_link")
+        else:
+            allowed = True
+        if allowed:
+            new_ws_links.append(link)
+        else:
+            new_ws_links.append({"redacted": True})
+            degraded = True
+    projected["workspace_links"] = new_ws_links
+
+    if degraded:
+        projected["access_degraded"] = True
+        projected["data"] = {"redacted": True}
+        projected["metadata"] = {"redacted": True}
+        projected["artifacts"] = {"redacted": True}
+    return projected
+
+
+def _require_full_read_access(session: Mapping[str, Any], scopes: Sequence[str] | None) -> None:
+    """Enforce fail-closed 403 unauthorized when any session namespace or linked reference is unreadable (REQ-014)."""
+    if scopes is None:
+        return
+    scope_set = set(scopes)
+    if "operator" in scope_set or "namespace:admin" in scope_set:
+        return
+    session_ns = str(session.get("namespace") or DEFAULT_NAMESPACE)
+    if not _has_namespace_read_scope(scopes, session_ns):
+        raise IntakeAuthorizationError(
+            f"read scope required for session namespace {session_ns!r}",
+            required=f"namespace:{session_ns}:read",
+            resource=session_ns,
+        )
+    for ref in session.get("references", []):
+        allowed, missing = _item_read_check(ref, session_ns, scopes, kind="reference")
+        if not allowed:
+            raise IntakeAuthorizationError(
+                f"current read scope required for all linked references (missing {missing!r})",
+                required=missing,
+                resource=str(session.get("session_id") or ""),
+            )
+    for link in session.get("plugin_links", []):
+        allowed, missing = _item_read_check(link, session_ns, scopes, kind="plugin_link")
+        if not allowed:
+            raise IntakeAuthorizationError(
+                f"current read scope required for plugin-linked references (missing {missing!r})",
+                required=missing,
+                resource=str(session.get("session_id") or ""),
+            )
+    for link in session.get("workspace_links", []):
+        if isinstance(link, Mapping) and link.get("namespace"):
+            allowed, missing = _item_read_check(link, session_ns, scopes, kind="workspace_link")
+            if not allowed:
+                raise IntakeAuthorizationError(
+                    f"current read scope required for workspace-linked references (missing {missing!r})",
+                    required=missing,
+                    resource=str(session.get("session_id") or ""),
+                )
+
+
+def _export_canonical_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def _export_sha256(value: Any) -> str:
+    return hashlib.sha256(_export_canonical_json(value).encode("utf-8")).hexdigest()
+
+
+def _strict_json_loads(raw: str) -> Any:
+    def _reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        obj: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"duplicate key {k!r}")
+            obj[k] = v
+        return obj
+
+    def _reject_constant(token: str) -> Any:
+        raise ValueError(f"invalid JSON constant {token!r}")
+
+    return json.loads(raw, object_pairs_hook=_reject_duplicates, parse_constant=_reject_constant)
+
+
+def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearray) -> dict[str, Any]:
+    """Verify a ``noesis-intake-session-export-v1`` bundle completely offline (REQ-015, REQ-016).
+
+    Performs zero network, database, or filesystem access. Checks:
+    1. Strict JSON parsing when passed serialized bytes/str.
+    2. Contract identifier (``noesis-intake-session-export-v1``) and ``session_id`` format.
+    3. Revision contiguity ``1..N`` (strict int, not bool) and immutable header fields
+       (``session_id``, ``namespace``, ``owner``, ``mode``, ``contract``).
+    4. SHA-256 chain integrity (``prev_sha256`` / ``entry_sha256``) when chained revisions are present.
+    5. Deterministic digest verification (``sha256`` and ``bundle_sha256`` / exact key set).
+    """
+    reasons: list[str] = []
+    error_detail: str | None = None
+    expected_sha: str | None = None
+    actual_sha: str | None = None
+
+    parsed: Any = bundle
+    if isinstance(bundle, (bytes, bytearray)):
+        try:
+            text = bytes(bundle).decode("utf-8")
+            parsed = _strict_json_loads(text)
+        except (UnicodeDecodeError, ValueError) as exc:
+            return {
+                "contract": EXPORT_VERIFICATION_CONTRACT,
+                "valid": False,
+                "reasons": ["digest_mismatch"],
+                "error": f"digest_mismatch: invalid JSON export bundle ({type(exc).__name__})",
+                "revision_count": 0,
+                "expected_sha256": None,
+                "actual_sha256": None,
+            }
+    elif isinstance(bundle, str):
+        try:
+            parsed = _strict_json_loads(bundle)
+        except ValueError as exc:
+            return {
+                "contract": EXPORT_VERIFICATION_CONTRACT,
+                "valid": False,
+                "reasons": ["digest_mismatch"],
+                "error": f"digest_mismatch: invalid JSON export bundle ({type(exc).__name__})",
+                "revision_count": 0,
+                "expected_sha256": None,
+                "actual_sha256": None,
+            }
+
+    if not isinstance(parsed, Mapping):
+        return {
+            "contract": EXPORT_VERIFICATION_CONTRACT,
+            "valid": False,
+            "reasons": ["invalid_contract"],
+            "error": "invalid_contract: export bundle must be a JSON object",
+            "revision_count": 0,
+            "expected_sha256": None,
+            "actual_sha256": None,
+        }
+
+    bundle_map: dict[str, Any] = dict(parsed)
+    if bundle_map.get("contract") != EXPORT_CONTRACT:
+        reasons.append("invalid_contract")
+        error_detail = f"invalid_contract: expected {EXPORT_CONTRACT!r}"
+
+    revisions_raw = bundle_map.get("revisions")
+    session_id = bundle_map.get("session_id")
+    if not isinstance(revisions_raw, list) or not revisions_raw:
+        reasons.append("missing_revisions")
+        if error_detail is None:
+            error_detail = "missing_revisions: export must contain a non-empty revisions list"
+        revisions: list[Any] = []
+    else:
+        revisions = revisions_raw
+
+    if not isinstance(session_id, str) or not (
+        session_id.startswith("intake:") or session_id.startswith("intake_")
+    ):
+        reasons.append("invalid_session_id")
+        if error_detail is None:
+            error_detail = "invalid_session_id: session_id must start with 'intake:' or 'intake_'"
+
+    first = revisions[0] if revisions and isinstance(revisions[0], Mapping) else {}
+    header_ns = bundle_map.get("namespace") if "namespace" in bundle_map else None
+    header_owner = bundle_map.get("owner") if "owner" in bundle_map else None
+    header_mode = bundle_map.get("mode") if "mode" in bundle_map else None
+
+    for ordinal, state in enumerate(revisions, 1):
+        broken = False
+        if not isinstance(state, Mapping):
+            broken = True
+        else:
+            rev_num = state.get("revision")
+            if type(rev_num) is not int or rev_num != ordinal:
+                broken = True
+            elif state.get("session_id") != session_id:
+                broken = True
+            elif state.get("namespace") != first.get("namespace"):
+                broken = True
+            elif state.get("owner") != first.get("owner"):
+                broken = True
+            elif state.get("mode") != first.get("mode"):
+                broken = True
+            elif "contract" in first and state.get("contract") != first.get("contract"):
+                broken = True
+            elif "namespace" in bundle_map and state.get("namespace") != header_ns:
+                broken = True
+            elif "owner" in bundle_map and state.get("owner") != header_owner:
+                broken = True
+            elif "mode" in bundle_map and state.get("mode") != header_mode:
+                broken = True
+            elif "history" in state:
+                history = state.get("history")
+                if (
+                    not isinstance(history, list)
+                    or len(history) != ordinal - 1
+                    or (
+                        ordinal > 1
+                        and (
+                            not isinstance(history[-1], Mapping)
+                            or history[-1].get("revision") != ordinal
+                        )
+                    )
+                ):
+                    broken = True
+        if broken:
+            reasons.append("broken_revision_chain")
+            if error_detail is None:
+                error_detail = (
+                    f"broken_revision_chain: revision {ordinal} violates contiguity or immutable header fields"
+                )
+            break
+
+    has_chain = any(
+        isinstance(state, Mapping) and ("prev_sha256" in state or "entry_sha256" in state)
+        for state in revisions
+    )
+    if has_chain:
+        expected_prev = _GENESIS_PREV_SHA256
+        for ordinal, state in enumerate(revisions, 1):
+            if not isinstance(state, Mapping):
+                reasons.append("chain_digest_mismatch")
+                if error_detail is None:
+                    error_detail = f"chain_digest_mismatch: revision {ordinal} is not an object"
+                break
+            prev_hash = state.get("prev_sha256")
+            entry_hash = state.get("entry_sha256")
+            if (
+                not isinstance(prev_hash, str)
+                or not _HEX64_RE.fullmatch(prev_hash)
+                or prev_hash != expected_prev
+            ):
+                reasons.append("chain_digest_mismatch")
+                if error_detail is None:
+                    error_detail = (
+                        f"chain_digest_mismatch: revision {ordinal} prev_sha256 "
+                        f"expected {expected_prev}, got {prev_hash!r}"
+                    )
+                break
+            entry_payload = {k: v for k, v in state.items() if k != "entry_sha256"}
+            try:
+                computed_entry = _export_sha256(entry_payload)
+            except (TypeError, ValueError):
+                reasons.append("chain_digest_mismatch")
+                if error_detail is None:
+                    error_detail = f"chain_digest_mismatch: revision {ordinal} is not canonically serializable"
+                break
+            if not isinstance(entry_hash, str) or entry_hash != computed_entry:
+                reasons.append("chain_digest_mismatch")
+                if error_detail is None:
+                    error_detail = (
+                        f"chain_digest_mismatch: revision {ordinal} entry_sha256 "
+                        f"expected {computed_entry}, got {entry_hash!r}"
+                    )
+                break
+            expected_prev = entry_hash
+
+    # Verify revisions digest (sha256)
+    try:
+        expected_rev_sha = _export_sha256(revisions)
+    except (TypeError, ValueError):
+        expected_rev_sha = None
+    actual_rev_sha = bundle_map.get("sha256") if isinstance(bundle_map.get("sha256"), str) else None
+    if expected_rev_sha is None or actual_rev_sha != expected_rev_sha:
+        if "digest_mismatch" not in reasons:
+            reasons.append("digest_mismatch")
+        expected_sha = expected_rev_sha
+        actual_sha = actual_rev_sha
+        if error_detail is None:
+            error_detail = f"digest_mismatch: sha256 expected {expected_rev_sha}, got {actual_rev_sha}"
+
+    # Verify full envelope digest (bundle_sha256) for header-bearing/chained bundles,
+    # or exact key set for legacy 4-key kb/intake_modes.py bundles.
+    has_header_fields = any(k in bundle_map for k in ("namespace", "owner", "mode"))
+    if has_header_fields or has_chain or "bundle_sha256" in bundle_map:
+        envelope_payload = {k: v for k, v in bundle_map.items() if k != "bundle_sha256"}
+        try:
+            expected_bundle_sha = _export_sha256(envelope_payload)
+        except (TypeError, ValueError):
+            expected_bundle_sha = None
+        actual_bundle_sha = (
+            bundle_map.get("bundle_sha256")
+            if isinstance(bundle_map.get("bundle_sha256"), str)
+            else None
+        )
+        if expected_bundle_sha is None or actual_bundle_sha != expected_bundle_sha:
+            if "digest_mismatch" not in reasons:
+                reasons.append("digest_mismatch")
+            expected_sha = expected_bundle_sha
+            actual_sha = actual_bundle_sha
+            error_detail = (
+                f"digest_mismatch: bundle_sha256 expected {expected_bundle_sha}, got {actual_bundle_sha}"
+            )
+    elif set(bundle_map.keys()) != _LEGACY_EXPORT_KEYS:
+        if "digest_mismatch" not in reasons:
+            reasons.append("digest_mismatch")
+        if error_detail is None:
+            extra = sorted(set(bundle_map.keys()) - _LEGACY_EXPORT_KEYS)
+            missing = sorted(_LEGACY_EXPORT_KEYS - set(bundle_map.keys()))
+            error_detail = f"digest_mismatch: unexpected bundle keys (extra={extra}, missing={missing})"
+
+    return {
+        "contract": EXPORT_VERIFICATION_CONTRACT,
+        "valid": not reasons,
+        "reasons": reasons,
+        "error": error_detail if reasons else None,
+        "revision_count": len(revisions),
+        "expected_sha256": expected_sha,
+        "actual_sha256": actual_sha,
+    }
+
+
 class IntakeLedger:
     """SQLite-backed intake session state machine sharing ``Control``'s WAL database."""
 
@@ -1465,6 +1929,15 @@ class IntakeLedger:
             raise NoesisError("session_not_found", f"there is no intake session {session_id!r}")
         return self._row_to_session(rows[0])
 
+    def inspect_session(
+        self,
+        session_id: str,
+        *,
+        scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        """Inspect an intake session with partial-revocation redaction when ``scopes`` is supplied (REQ-013)."""
+        return _apply_read_visibility(self.get(session_id), scopes)
+
     def list_sessions(
         self,
         *,
@@ -1472,6 +1945,7 @@ class IntakeLedger:
         status: str | None = None,
         owner: str | None = None,
         limit: int = 50,
+        scopes: Sequence[str] | None = None,
     ) -> list[dict[str, Any]]:
         where = ["1=1"]
         values: list[Any] = []
@@ -1489,7 +1963,7 @@ class IntakeLedger:
             f"SELECT * FROM intake_sessions WHERE {' AND '.join(where)} ORDER BY updated_at DESC, session_id LIMIT ?",
             values,
         )
-        return [self._row_to_session(row) for row in rows]
+        return [_apply_read_visibility(self._row_to_session(row), scopes) for row in rows]
 
     def events(self, session_id: str) -> list[dict[str, Any]]:
         rows = self.control.rows(
@@ -1962,6 +2436,7 @@ class IntakeLedger:
         note: str | None = None,
         actor: str = "local",
         expected_revision: int | None = None,
+        scopes: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         """Execute a state-machine command on an intake session with CAS revision locking."""
         valid_actions = ("pause", "resume", "park", "extend", "promote", "complete")
@@ -1969,6 +2444,8 @@ class IntakeLedger:
             raise NoesisError("invalid_action", f"action must be one of: {', '.join(valid_actions)}")
 
         exp_rev = _validate_expected_revision(expected_revision)
+        if action in ("complete", "promote") and scopes is not None:
+            _require_full_read_access(self.get(session_id), scopes)
 
         if action == "promote":
             if not promote_to_mode:
@@ -2238,9 +2715,58 @@ class IntakeLedger:
                 response_extra=response_extra,
             )
 
-    def export_modulo_handoff(self, session_id: str) -> dict[str, Any]:
+    def export_intake_mode(
+        self,
+        session_id: str,
+        *,
+        scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        """Export a portable SHA-256 chained ``noesis-intake-session-export-v1`` bundle (REQ-014, REQ-015)."""
+        session = self.get(session_id)
+        _require_full_read_access(session, scopes)
+        rows = self.control.rows(
+            "SELECT revision, snapshot_json FROM intake_session_revisions "
+            "WHERE session_id = ? ORDER BY revision ASC",
+            (session_id,),
+        )
+        revisions: list[dict[str, Any]] = []
+        prev_sha = _GENESIS_PREV_SHA256
+        for row in rows:
+            snap = json.loads(str(row["snapshot_json"]))
+            if not isinstance(snap, dict):
+                raise NoesisError("invalid_revision", f"revision snapshot for {session_id!r} is not an object")
+            entry = dict(snap)
+            entry["session_id"] = session["session_id"]
+            entry["namespace"] = session["namespace"]
+            entry["owner"] = session["owner"]
+            entry["mode"] = session["mode"]
+            entry["revision"] = int(row["revision"])
+            entry["prev_sha256"] = prev_sha
+            entry_sha = _export_sha256(entry)
+            entry["entry_sha256"] = entry_sha
+            revisions.append(entry)
+            prev_sha = entry_sha
+        revisions_sha256 = _export_sha256(revisions)
+        header: dict[str, Any] = {
+            "contract": EXPORT_CONTRACT,
+            "session_id": session["session_id"],
+            "namespace": session["namespace"],
+            "owner": session["owner"],
+            "mode": session["mode"],
+            "revisions": revisions,
+            "sha256": revisions_sha256,
+        }
+        return {**header, "bundle_sha256": _export_sha256(header)}
+
+    def export_modulo_handoff(
+        self,
+        session_id: str,
+        *,
+        scopes: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
         """Export structured handoff payload for Modulo Knowledge / Inbox hubs."""
         session = self.get(session_id)
+        _require_full_read_access(session, scopes)
         spec = MODES[session["mode"]]
         child_rows = self.control.rows(
             "SELECT session_id, mode, status, time_budget_min, created_at FROM intake_sessions "
@@ -2364,6 +2890,7 @@ def command_intake_mode(
     note: str | None = None,
     actor: str = "local",
     expected_revision: int | None = None,
+    scopes: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Run a session command (pause, resume, park, extend, promote, complete) in ``control``."""
     return IntakeLedger(control).command(
@@ -2377,9 +2904,50 @@ def command_intake_mode(
         note=note,
         actor=actor,
         expected_revision=expected_revision,
+        scopes=scopes,
     )
 
 
-def export_modulo_intake_handoff(control: Control, session_id: str) -> dict[str, Any]:
+def inspect_intake_mode(
+    control: Control,
+    session_id: str,
+    *,
+    scopes: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Inspect a session in ``control`` with partial-revocation redaction when ``scopes`` is supplied."""
+    return IntakeLedger(control).inspect_session(session_id, scopes=scopes)
+
+
+def list_intake_modes(
+    control: Control,
+    *,
+    mode: str | None = None,
+    status: str | None = None,
+    owner: str | None = None,
+    limit: int = 50,
+    scopes: Sequence[str] | None = None,
+) -> list[dict[str, Any]]:
+    """List intake sessions in ``control`` with partial-revocation redaction when ``scopes`` is supplied."""
+    return IntakeLedger(control).list_sessions(
+        mode=mode, status=status, owner=owner, limit=limit, scopes=scopes
+    )
+
+
+def export_intake_mode(
+    control: Control,
+    session_id: str,
+    *,
+    scopes: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Export a SHA-256 chained ``noesis-intake-session-export-v1`` bundle for ``session_id``."""
+    return IntakeLedger(control).export_intake_mode(session_id, scopes=scopes)
+
+
+def export_modulo_intake_handoff(
+    control: Control,
+    session_id: str,
+    *,
+    scopes: Sequence[str] | None = None,
+) -> dict[str, Any]:
     """Export a Modulo Knowledge/Inbox handoff payload for ``session_id``."""
-    return IntakeLedger(control).export_modulo_handoff(session_id)
+    return IntakeLedger(control).export_modulo_handoff(session_id, scopes=scopes)
