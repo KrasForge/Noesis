@@ -18,36 +18,52 @@ from ..errors import NoesisError
 from ..kb.text import sha256
 from ..times import now
 from .intake import (
+    EXPORT_CONTRACT,
+    EXPORT_VERIFICATION_CONTRACT,
     INTAKE_TABLES,
     MODE_SLUGS,
     MODES,
+    IntakeAuthorizationError,
     IntakeLedger,
     ModeSpec,
     command_intake_mode,
+    export_intake_mode,
     export_modulo_intake_handoff,
+    inspect_intake_mode,
+    list_intake_modes,
+    migrate_intake_schema,
     normalize_mode,
     preflight_intake_mode,
     route_intake_mode,
     start_intake_mode,
     validate_exit_artifact,
+    verify_intake_mode_export,
 )
 
 __all__ = [
     "Control",
     "DECISIONS",
+    "EXPORT_CONTRACT",
+    "EXPORT_VERIFICATION_CONTRACT",
     "INTAKE_TABLES",
+    "IntakeAuthorizationError",
     "IntakeLedger",
     "MODES",
     "MODE_SLUGS",
     "ModeSpec",
     "TABLES",
     "command_intake_mode",
+    "export_intake_mode",
     "export_modulo_intake_handoff",
+    "inspect_intake_mode",
+    "list_intake_modes",
+    "migrate_intake_schema",
     "normalize_mode",
     "preflight_intake_mode",
     "route_intake_mode",
     "start_intake_mode",
     "validate_exit_artifact",
+    "verify_intake_mode_export",
 ]
 
 TABLES = """
@@ -81,7 +97,7 @@ class Control:
         self._lock = threading.Lock()  # one writer of this process at a time; others wait in SQLite
         self._closed = False
         self._db().executescript(TABLES)
-        self._db().executescript(INTAKE_TABLES)
+        migrate_intake_schema(self._db())
 
     @property
     def intake(self) -> IntakeLedger:

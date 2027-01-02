@@ -31,7 +31,11 @@ KB_READ_LEGACY = "noesis:read"
 EVERYTHING = frozenset({READ, REVIEW, MONITOR, INTAKE_WRITE, KB_ADMIN})
 FILE, OPEN = "NOESIS_MCP_AUTH_TOKENS_FILE", "NOESIS_MCP_ALLOW_UNAUTHENTICATED"
 
-_RESTRICTED_CUSTODY = frozenset({"engagement_airgap", "owner_private"})
+MODULO_ENCLAVES: frozenset[str] = frozenset({"engagement_airgap", "pdk_nda_airgap", "personal_vault", "internal_eng"})
+NAMESPACE_ADMIN = "namespace:admin"
+OPERATOR_SCOPE = "operator"
+
+_RESTRICTED_CUSTODY = frozenset({"engagement_airgap", "owner_private", "pdk_nda_airgap", "personal_vault"})
 
 
 class KbAuthorizationError(PermissionError):
@@ -110,6 +114,65 @@ def require_kb_scope(
             KB_ADMIN if action == "admin" else kb_write_scope(kb_id) if action == "write" else kb_read_scope(kb_id)
         )
         raise KbAuthorizationError(kb_id, action, required)
+
+
+class NamespaceAuthorizationError(PermissionError):
+    """Raised fail-closed (HTTP 403 / PermissionError) when a token lacks scope for a namespace/enclave."""
+
+    status_code: int = 403
+
+    def __init__(self, namespace: str, action: str, required: str) -> None:
+        self.namespace = namespace
+        self.action = action
+        self.required = required
+        super().__init__(f"403 unauthorized: token lacks scope {required!r} for namespace {namespace!r} ({action})")
+
+
+def namespace_read_scope(namespace: str) -> str:
+    return f"namespace:{namespace}:read"
+
+
+def namespace_write_scope(namespace: str) -> str:
+    return f"namespace:{namespace}:write"
+
+
+def _is_valid_namespace_token(namespace: str) -> bool:
+    if not isinstance(namespace, str):
+        return False
+    cleaned = namespace.strip()
+    if not cleaned or cleaned != namespace:
+        return False
+    return not any(ch in cleaned for ch in (":", "*", " ", "\t", "\r", "\n"))
+
+
+def has_namespace_scope(
+    scopes: Sequence[str],
+    namespace: str,
+    action: Literal["read", "write"] = "read",
+) -> bool:
+    """Evaluate ``namespace:<enclave>:{read,write}`` scope rules fail-closed."""
+    if not _is_valid_namespace_token(namespace):
+        return False
+    if action not in ("read", "write"):
+        return False
+    scope_set = set(scopes)
+    if OPERATOR_SCOPE in scope_set or NAMESPACE_ADMIN in scope_set:
+        return True
+    if action == "write":
+        return namespace_write_scope(namespace) in scope_set
+    # action == "read"
+    return namespace_read_scope(namespace) in scope_set or namespace_write_scope(namespace) in scope_set
+
+
+def require_namespace_scope(
+    scopes: Sequence[str],
+    namespace: str,
+    action: Literal["read", "write"] = "read",
+) -> None:
+    """Assert that ``scopes`` permit ``action`` on ``namespace``, else raise ``NamespaceAuthorizationError`` (403)."""
+    if not has_namespace_scope(scopes, namespace, action):
+        required = namespace_write_scope(namespace) if action == "write" else namespace_read_scope(namespace)
+        raise NamespaceAuthorizationError(namespace, action, required)
 
 
 class Tokens(TokenVerifier):

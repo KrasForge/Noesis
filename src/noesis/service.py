@@ -16,10 +16,14 @@ from . import monitors
 from .control import (
     Control,
     command_intake_mode,
+    export_intake_mode,
     export_modulo_intake_handoff,
+    inspect_intake_mode,
+    list_intake_modes,
     preflight_intake_mode,
     route_intake_mode,
     start_intake_mode,
+    verify_intake_mode_export,
 )
 from .errors import NoesisError
 from .federation import Federation, Table
@@ -568,6 +572,11 @@ class Service:
         decimal_packs: Sequence[str] | None = None,
         owner: str = "local",
         metadata: Mapping[str, Any] | None = None,
+        namespace: str = "internal_eng",
+        request_key: str | None = None,
+        references: Sequence[Any] | None = None,
+        workspace_links: Sequence[Any] | None = None,
+        plugin_links: Sequence[Any] | None = None,
     ) -> dict[str, Any]:
         return start_intake_mode(
             self.control,
@@ -578,6 +587,11 @@ class Service:
             decimal_packs=decimal_packs,
             owner=owner,
             metadata=metadata,
+            namespace=namespace,
+            request_key=request_key,
+            references=references,
+            workspace_links=workspace_links,
+            plugin_links=plugin_links,
         )
 
     def command_intake_mode(
@@ -592,6 +606,8 @@ class Service:
         promote_budget_min: int | None = None,
         note: str | None = None,
         actor: str = "local",
+        expected_revision: int | None = None,
+        scopes: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         return command_intake_mode(
             self.control,
@@ -604,10 +620,32 @@ class Service:
             promote_budget_min=promote_budget_min,
             note=note,
             actor=actor,
+            expected_revision=expected_revision,
+            scopes=scopes,
         )
 
-    def export_modulo_intake_handoff(self, session_id: str) -> dict[str, Any]:
-        return export_modulo_intake_handoff(self.control, session_id)
+    def inspect_intake_mode(self, session_id: str, *, scopes: Sequence[str] | None = None) -> dict[str, Any]:
+        return inspect_intake_mode(self.control, session_id, scopes=scopes)
+
+    def list_intake_modes(
+        self,
+        *,
+        mode: str | None = None,
+        status: str | None = None,
+        owner: str | None = None,
+        limit: int = 50,
+        scopes: Sequence[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        return list_intake_modes(self.control, mode=mode, status=status, owner=owner, limit=limit, scopes=scopes)
+
+    def export_intake_mode(self, session_id: str, *, scopes: Sequence[str] | None = None) -> dict[str, Any]:
+        return export_intake_mode(self.control, session_id, scopes=scopes)
+
+    def export_modulo_intake_handoff(self, session_id: str, *, scopes: Sequence[str] | None = None) -> dict[str, Any]:
+        return export_modulo_intake_handoff(self.control, session_id, scopes=scopes)
+
+    def verify_intake_mode_export(self, bundle: Mapping[str, Any] | str | bytes | bytearray) -> dict[str, Any]:
+        return verify_intake_mode_export(bundle)
 
     # Bitemporal Metron Vintage Claim Verifier (NOESIS-3202)
 
