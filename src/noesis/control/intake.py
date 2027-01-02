@@ -39,9 +39,7 @@ HANDOFF_CONTRACT = "noesis-modulo-intake-handoff-v2"
 EXPORT_CONTRACT = "noesis-intake-session-export-v1"
 EXPORT_VERIFICATION_CONTRACT = "noesis-intake-session-export-verification-v1"
 _GENESIS_PREV_SHA256 = "0" * 64
-_RESTRICTED_CUSTODY = frozenset(
-    {"engagement_airgap", "owner_private", "pdk_nda_airgap", "personal_vault"}
-)
+_RESTRICTED_CUSTODY = frozenset({"engagement_airgap", "owner_private", "pdk_nda_airgap", "personal_vault"})
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _LEGACY_EXPORT_KEYS = frozenset({"contract", "session_id", "revisions", "sha256"})
 
@@ -1428,7 +1426,6 @@ def _build_session_dict(
     }
 
 
-
 class IntakeAuthorizationError(NoesisError, PermissionError):
     """Fail-closed 403 error raised when a caller lacks read scope for a session or linked reference."""
 
@@ -1455,10 +1452,7 @@ def _has_namespace_read_scope(scopes: Sequence[str], namespace: str) -> bool:
     scope_set = set(scopes)
     if "operator" in scope_set or "namespace:admin" in scope_set:
         return True
-    return (
-        f"namespace:{namespace}:read" in scope_set
-        or f"namespace:{namespace}:write" in scope_set
-    )
+    return f"namespace:{namespace}:read" in scope_set or f"namespace:{namespace}:write" in scope_set
 
 
 def _has_kb_read_scope(scopes: Sequence[str], kb_id: str, *, custody_class: str | None = None) -> bool:
@@ -1503,10 +1497,9 @@ def _item_read_check(
             ns = raw_ns.strip()
             if not _has_namespace_read_scope(scopes, ns):
                 return False, f"namespace:{ns}:read"
-        elif kind == "reference":
+        elif kind == "reference" and not _has_namespace_read_scope(scopes, session_namespace):
             # References without an explicit namespace inherit the session namespace.
-            if not _has_namespace_read_scope(scopes, session_namespace):
-                return False, f"namespace:{session_namespace}:read"
+            return False, f"namespace:{session_namespace}:read"
         raw_kb = item.get("kb_id")
         if isinstance(raw_kb, str) and raw_kb.strip():
             kb_id = raw_kb.strip()
@@ -1538,7 +1531,7 @@ def _item_read_check(
 
 def _apply_read_visibility(session: Mapping[str, Any], scopes: Sequence[str] | None) -> dict[str, Any]:
     """Project an intake session for ``inspect_intake_mode`` / ``list_intake_modes`` (REQ-013)."""
-    projected = json.loads(json.dumps(dict(session)))
+    projected: dict[str, Any] = json.loads(json.dumps(dict(session)))
     projected["access_degraded"] = False
     if scopes is None:
         return projected
@@ -1726,9 +1719,7 @@ def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearra
     else:
         revisions = revisions_raw
 
-    if not isinstance(session_id, str) or not (
-        session_id.startswith("intake:") or session_id.startswith("intake_")
-    ):
+    if not isinstance(session_id, str) or not (session_id.startswith("intake:") or session_id.startswith("intake_")):
         reasons.append("invalid_session_id")
         if error_detail is None:
             error_detail = "invalid_session_id: session_id must start with 'intake:' or 'intake_'"
@@ -1744,23 +1735,22 @@ def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearra
             broken = True
         else:
             rev_num = state.get("revision")
-            if type(rev_num) is not int or rev_num != ordinal:
-                broken = True
-            elif state.get("session_id") != session_id:
-                broken = True
-            elif state.get("namespace") != first.get("namespace"):
-                broken = True
-            elif state.get("owner") != first.get("owner"):
-                broken = True
-            elif state.get("mode") != first.get("mode"):
-                broken = True
-            elif "contract" in first and state.get("contract") != first.get("contract"):
-                broken = True
-            elif "namespace" in bundle_map and state.get("namespace") != header_ns:
-                broken = True
-            elif "owner" in bundle_map and state.get("owner") != header_owner:
-                broken = True
-            elif "mode" in bundle_map and state.get("mode") != header_mode:
+            if (
+                type(rev_num) is not int
+                or rev_num != ordinal
+                or state.get("session_id") != session_id
+                or state.get("namespace") != first.get("namespace")
+                or state.get("owner") != first.get("owner")
+                or state.get("mode") != first.get("mode")
+                or "contract" in first
+                and state.get("contract") != first.get("contract")
+                or "namespace" in bundle_map
+                and state.get("namespace") != header_ns
+                or "owner" in bundle_map
+                and state.get("owner") != header_owner
+                or "mode" in bundle_map
+                and state.get("mode") != header_mode
+            ):
                 broken = True
             elif "history" in state:
                 history = state.get("history")
@@ -1768,11 +1758,7 @@ def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearra
                     not isinstance(history, list)
                     or len(history) != ordinal - 1
                     or (
-                        ordinal > 1
-                        and (
-                            not isinstance(history[-1], Mapping)
-                            or history[-1].get("revision") != ordinal
-                        )
+                        ordinal > 1 and (not isinstance(history[-1], Mapping) or history[-1].get("revision") != ordinal)
                     )
                 ):
                     broken = True
@@ -1785,8 +1771,7 @@ def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearra
             break
 
     has_chain = any(
-        isinstance(state, Mapping) and ("prev_sha256" in state or "entry_sha256" in state)
-        for state in revisions
+        isinstance(state, Mapping) and ("prev_sha256" in state or "entry_sha256" in state) for state in revisions
     )
     if has_chain:
         expected_prev = _GENESIS_PREV_SHA256
@@ -1798,11 +1783,7 @@ def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearra
                 break
             prev_hash = state.get("prev_sha256")
             entry_hash = state.get("entry_sha256")
-            if (
-                not isinstance(prev_hash, str)
-                or not _HEX64_RE.fullmatch(prev_hash)
-                or prev_hash != expected_prev
-            ):
+            if not isinstance(prev_hash, str) or not _HEX64_RE.fullmatch(prev_hash) or prev_hash != expected_prev:
                 reasons.append("chain_digest_mismatch")
                 if error_detail is None:
                     error_detail = (
@@ -1852,18 +1833,14 @@ def verify_intake_mode_export(bundle: Mapping[str, Any] | str | bytes | bytearra
         except (TypeError, ValueError):
             expected_bundle_sha = None
         actual_bundle_sha = (
-            bundle_map.get("bundle_sha256")
-            if isinstance(bundle_map.get("bundle_sha256"), str)
-            else None
+            bundle_map.get("bundle_sha256") if isinstance(bundle_map.get("bundle_sha256"), str) else None
         )
         if expected_bundle_sha is None or actual_bundle_sha != expected_bundle_sha:
             if "digest_mismatch" not in reasons:
                 reasons.append("digest_mismatch")
             expected_sha = expected_bundle_sha
             actual_sha = actual_bundle_sha
-            error_detail = (
-                f"digest_mismatch: bundle_sha256 expected {expected_bundle_sha}, got {actual_bundle_sha}"
-            )
+            error_detail = f"digest_mismatch: bundle_sha256 expected {expected_bundle_sha}, got {actual_bundle_sha}"
     elif set(bundle_map.keys()) != _LEGACY_EXPORT_KEYS:
         if "digest_mismatch" not in reasons:
             reasons.append("digest_mismatch")
@@ -2159,9 +2136,7 @@ class IntakeLedger:
         ws_links_list = _normalize_bounded_list(
             workspace_links, field_name="workspace_links", max_items=MAX_WORKSPACE_LINKS
         )
-        plugin_links_list = _normalize_bounded_list(
-            plugin_links, field_name="plugin_links", max_items=MAX_PLUGIN_LINKS
-        )
+        plugin_links_list = _normalize_bounded_list(plugin_links, field_name="plugin_links", max_items=MAX_PLUGIN_LINKS)
         meta_dict = dict(metadata) if isinstance(metadata, Mapping) else {}
 
         with self.control.write() as db:
@@ -2649,7 +2624,11 @@ class IntakeLedger:
 
             elif action == "complete":
                 base_artifacts = {k: v for k, v in artifacts.items() if k != "exit_gate"}
-                incoming = {k: v for k, v in (dict(artifact) if isinstance(artifact, Mapping) else {}).items() if k != "exit_gate"}
+                incoming = {
+                    k: v
+                    for k, v in (dict(artifact) if isinstance(artifact, Mapping) else {}).items()
+                    if k != "exit_gate"
+                }
                 merged_artifact = {**base_artifacts, **incoming}
                 unmet = validate_exit_artifact(mode_slug, merged_artifact)
                 if unmet:
@@ -2725,8 +2704,7 @@ class IntakeLedger:
         session = self.get(session_id)
         _require_full_read_access(session, scopes)
         rows = self.control.rows(
-            "SELECT revision, snapshot_json FROM intake_session_revisions "
-            "WHERE session_id = ? ORDER BY revision ASC",
+            "SELECT revision, snapshot_json FROM intake_session_revisions WHERE session_id = ? ORDER BY revision ASC",
             (session_id,),
         )
         revisions: list[dict[str, Any]] = []
@@ -2928,9 +2906,7 @@ def list_intake_modes(
     scopes: Sequence[str] | None = None,
 ) -> list[dict[str, Any]]:
     """List intake sessions in ``control`` with partial-revocation redaction when ``scopes`` is supplied."""
-    return IntakeLedger(control).list_sessions(
-        mode=mode, status=status, owner=owner, limit=limit, scopes=scopes
-    )
+    return IntakeLedger(control).list_sessions(mode=mode, status=status, owner=owner, limit=limit, scopes=scopes)
 
 
 def export_intake_mode(

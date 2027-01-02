@@ -192,9 +192,7 @@ def build(
         try:
             return spill(service.settings.artifacts, work(who))
         except PermissionError as error:
-            raise tracing.AuthorizationToolError(
-                str(error), status_code=getattr(error, "status_code", 403)
-            ) from error
+            raise tracing.AuthorizationToolError(str(error), status_code=getattr(error, "status_code", 403)) from error
         except NoesisError as error:
             raise ToolError(str(error)) from error
 

@@ -624,9 +624,7 @@ class Service:
             scopes=scopes,
         )
 
-    def inspect_intake_mode(
-        self, session_id: str, *, scopes: Sequence[str] | None = None
-    ) -> dict[str, Any]:
+    def inspect_intake_mode(self, session_id: str, *, scopes: Sequence[str] | None = None) -> dict[str, Any]:
         return inspect_intake_mode(self.control, session_id, scopes=scopes)
 
     def list_intake_modes(
@@ -638,18 +636,12 @@ class Service:
         limit: int = 50,
         scopes: Sequence[str] | None = None,
     ) -> list[dict[str, Any]]:
-        return list_intake_modes(
-            self.control, mode=mode, status=status, owner=owner, limit=limit, scopes=scopes
-        )
+        return list_intake_modes(self.control, mode=mode, status=status, owner=owner, limit=limit, scopes=scopes)
 
-    def export_intake_mode(
-        self, session_id: str, *, scopes: Sequence[str] | None = None
-    ) -> dict[str, Any]:
+    def export_intake_mode(self, session_id: str, *, scopes: Sequence[str] | None = None) -> dict[str, Any]:
         return export_intake_mode(self.control, session_id, scopes=scopes)
 
-    def export_modulo_intake_handoff(
-        self, session_id: str, *, scopes: Sequence[str] | None = None
-    ) -> dict[str, Any]:
+    def export_modulo_intake_handoff(self, session_id: str, *, scopes: Sequence[str] | None = None) -> dict[str, Any]:
         return export_modulo_intake_handoff(self.control, session_id, scopes=scopes)
 
     def verify_intake_mode_export(self, bundle: Mapping[str, Any] | str | bytes | bytearray) -> dict[str, Any]:

@@ -31,15 +31,11 @@ KB_READ_LEGACY = "noesis:read"
 EVERYTHING = frozenset({READ, REVIEW, MONITOR, INTAKE_WRITE, KB_ADMIN})
 FILE, OPEN = "NOESIS_MCP_AUTH_TOKENS_FILE", "NOESIS_MCP_ALLOW_UNAUTHENTICATED"
 
-MODULO_ENCLAVES: frozenset[str] = frozenset(
-    {"engagement_airgap", "pdk_nda_airgap", "personal_vault", "internal_eng"}
-)
+MODULO_ENCLAVES: frozenset[str] = frozenset({"engagement_airgap", "pdk_nda_airgap", "personal_vault", "internal_eng"})
 NAMESPACE_ADMIN = "namespace:admin"
 OPERATOR_SCOPE = "operator"
 
-_RESTRICTED_CUSTODY = frozenset(
-    {"engagement_airgap", "owner_private", "pdk_nda_airgap", "personal_vault"}
-)
+_RESTRICTED_CUSTODY = frozenset({"engagement_airgap", "owner_private", "pdk_nda_airgap", "personal_vault"})
 
 
 class KbAuthorizationError(PermissionError):
@@ -129,9 +125,7 @@ class NamespaceAuthorizationError(PermissionError):
         self.namespace = namespace
         self.action = action
         self.required = required
-        super().__init__(
-            f"403 unauthorized: token lacks scope {required!r} for namespace {namespace!r} ({action})"
-        )
+        super().__init__(f"403 unauthorized: token lacks scope {required!r} for namespace {namespace!r} ({action})")
 
 
 def namespace_read_scope(namespace: str) -> str:
@@ -167,10 +161,7 @@ def has_namespace_scope(
     if action == "write":
         return namespace_write_scope(namespace) in scope_set
     # action == "read"
-    return (
-        namespace_read_scope(namespace) in scope_set
-        or namespace_write_scope(namespace) in scope_set
-    )
+    return namespace_read_scope(namespace) in scope_set or namespace_write_scope(namespace) in scope_set
 
 
 def require_namespace_scope(

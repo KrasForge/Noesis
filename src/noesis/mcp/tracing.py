@@ -78,6 +78,7 @@ def map_custody_class(value: str | None) -> str | None:
         return normalized
     return MODULO_ENCLAVE_TO_CUSTODY_CLASS.get(normalized)
 
+
 _ABSTAIN_VERDICTS: frozenset[str] = frozenset({"abstain", "unknown_or_timeout"})
 _ERROR_STATUSES: frozenset[str] = frozenset({"error", "failed"})
 
@@ -796,7 +797,8 @@ def validate_trace_conformance(spans: Sequence[SpanRecord], *, require_complete_
 
 def is_remote_export_allowed(span: SpanRecord) -> bool:
     """Enforce ``OBS-INV-02`` fail-closed: only ``public_reference`` and ``topical_corpus`` may leave host."""
-    mapped = map_custody_class(span.attributes.get("aristoteles.custody.class"))
+    custody = span.attributes.get("aristoteles.custody.class")
+    mapped = map_custody_class(custody if isinstance(custody, str) else None)
     return mapped in REMOTE_EXPORTABLE_CUSTODY_CLASSES
 
 
